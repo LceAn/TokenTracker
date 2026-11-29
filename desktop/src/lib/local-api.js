@@ -3919,10 +3919,12 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
     if (p === "/functions/tokentracker-instance-config") {
       const {
         DEFAULT_BASE_URL,
+        CLOUDFLARE_API_URL,
         DEFAULT_ANON_KEY,
         normalizeInstanceBaseUrl: normalizeInstance,
         isPublicAnonKey,
       } = require("./runtime-config");
+      const { findHostedInstance, findHostedInstanceById, describeHostedInstances } = require("./hosted-instances");
       const { writeFileAtomic, chmod600IfPossible } = require("./fs");
       const configPath = path.join(path.dirname(qp), "config.json");
       const readConfig = () => {
@@ -3941,14 +3943,22 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         await writeFileAtomic(configPath, JSON.stringify(next, null, 2), { mode: 0o600 });
         await chmod600IfPossible(configPath);
       };
+      // The official cloud answers on two addresses: its original one and,
+      // since upstream v1.5.31, the Cloudflare one that sessions migrate to.
+      const officialBases = [DEFAULT_BASE_URL, CLOUDFLARE_API_URL].map((value) => normalizeInstance(value));
+      const isOfficial = (baseUrl) => officialBases.includes(baseUrl);
       const describe = () => {
         const runtime = getRuntime();
-        const officialBase = normalizeInstance(DEFAULT_BASE_URL);
         const normalized = normalizeInstance(runtime.baseUrl) || "";
+        const preset = findHostedInstance(normalized);
         return {
           baseUrl: normalized,
-          officialUrl: officialBase,
-          custom: Boolean(normalized) && normalized !== officialBase,
+          officialUrl: normalizeInstance(DEFAULT_BASE_URL),
+          official: isOfficial(normalized),
+          custom: Boolean(normalized) && !isOfficial(normalized),
+          preset: preset ? preset.id : null,
+          // Public addresses only; the keys stay on this side of the API.
+          presets: describeHostedInstances(),
           dashboardUrl: normalizeInstance(runtime.dashboardUrl) || "",
           anonKeySet: Boolean(runtime.anonKey),
           configurationError: runtime.configurationError || null,
@@ -3971,19 +3981,40 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           json(res, { ok: false, error: "invalid JSON" }, 400);
           return true;
         }
-        const requested = normalizeInstance(String(body?.baseUrl ?? ""));
+        // A preset is chosen by name, and this server fills in its address,
+        // key and dashboard. Anything the client sent alongside is ignored.
+        const preset = findHostedInstanceById(body?.preset);
+        if (body?.preset !== undefined && !preset) {
+          json(res, { ok: false, error: "unknown_instance_preset" }, 400);
+          return true;
+        }
+        const requested = preset ? preset.baseUrl : normalizeInstance(String(body?.baseUrl ?? ""));
         if (!requested) {
           json(res, { ok: false, error: "invalid_instance_url" }, 400);
           return true;
         }
-        const official = requested === normalizeInstance(DEFAULT_BASE_URL);
-        if (!official) {
-          const anonKey = typeof body?.anonKey === "string" ? body.anonKey.trim() : "";
-          if (!anonKey) {
+        // What will be written. A custom instance may serve its web dashboard
+        // on another host than its API; device pairing opens that page, so the
+        // address has to be known here. It defaults to the API's own.
+        const target = isOfficial(requested)
+          ? { baseUrl: DEFAULT_BASE_URL, anonKey: DEFAULT_ANON_KEY, dashboardUrl: null }
+          : preset
+            ? { baseUrl: preset.baseUrl, anonKey: preset.anonKey, dashboardUrl: preset.dashboardUrl }
+            : {
+              baseUrl: requested,
+              anonKey: typeof body?.anonKey === "string" ? body.anonKey.trim() : "",
+              dashboardUrl: body?.dashboardUrl === undefined ? requested : normalizeInstance(String(body.dashboardUrl)),
+            };
+        if (target.dashboardUrl === null && !isOfficial(requested)) {
+          json(res, { ok: false, error: "invalid_dashboard_url" }, 400);
+          return true;
+        }
+        if (!isOfficial(requested)) {
+          if (!target.anonKey) {
             json(res, { ok: false, error: "instance_anon_key_required" }, 400);
             return true;
           }
-          if (!isPublicAnonKey(anonKey) || anonKey === DEFAULT_ANON_KEY) {
+          if (!isPublicAnonKey(target.anonKey) || target.anonKey === DEFAULT_ANON_KEY) {
             json(res, { ok: false, error: "invalid_instance_anon_key" }, 400);
             return true;
           }
@@ -3995,7 +4026,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         try {
           await withConfigLock(async () => {
             const current = readConfig();
-            if (official) {
+            if (isOfficial(requested)) {
               // Persist the official selection explicitly: merely deleting the
               // override would let a custom TOKENTRACKER_INSFORGE_BASE_URL in the
               // environment become active again while the UI reports success.
@@ -4003,9 +4034,9 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
               current.anonKey = DEFAULT_ANON_KEY;
               delete current.dashboardUrl;
             } else {
-              current.baseUrl = requested;
-              current.anonKey = typeof body?.anonKey === "string" ? body.anonKey.trim() : "";
-              current.dashboardUrl = requested;
+              current.baseUrl = target.baseUrl;
+              current.anonKey = target.anonKey;
+              current.dashboardUrl = target.dashboardUrl;
             }
             await writeConfig(current);
           });

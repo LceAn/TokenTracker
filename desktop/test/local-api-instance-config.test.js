@@ -307,10 +307,112 @@ test("POST instance-test reports reachability without insisting on a 2xx", async
   assert.equal(body.reachable, true);
   assert.equal(body.status, 404);
 
-  const unreachable = await probe("https://instance.unreachable.invalid");
-  assert.equal(unreachable.statusCode, 200);
-  const down = unreachable.json();
-  assert.equal(down.ok, true);
-  assert.equal(down.reachable, false);
-  assert.equal(typeof down.error, "string");
+    const unreachable = await probe("https://instance.unreachable.invalid");
+    assert.equal(unreachable.statusCode, 200);
+    const down = unreachable.json();
+    assert.equal(down.ok, true);
+    assert.equal(down.reachable, false);
+    assert.equal(typeof down.error, "string");
+  });
+
+test("the official cloud counts as official on both of its addresses", async () => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const { DEFAULT_BASE_URL, CLOUDFLARE_API_URL } = require("../src/lib/runtime-config");
+  // Sessions on the original address migrate to the Cloudflare one, so that
+  // is the address the runtime reports while a user is on the official cloud.
+  // It used to be reported as "custom", which labelled the official cloud as
+  // a self-hosted server in Settings.
+  process.env.TOKENTRACKER_SESSION_MIGRATION = "1";
+  try {
+    const res = await call(handler, { endpoint: "/functions/tokentracker-instance-config" });
+    const body = res.json();
+    assert.equal(body.baseUrl, CLOUDFLARE_API_URL);
+    assert.equal(body.official, true);
+    assert.equal(body.custom, false);
+    assert.equal(body.officialUrl, DEFAULT_BASE_URL);
+    assert.equal(body.preset, null);
+  } finally {
+    delete process.env.TOKENTRACKER_SESSION_MIGRATION;
+  }
+});
+
+test("choosing the fork's hosted instance writes its address, key and dashboard, and keeps the key out of GETs", async () => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const { HOSTED_INSTANCES } = require("../src/lib/hosted-instances");
+  const hosted = HOSTED_INSTANCES[0];
+
+  // Whatever the page sends next to the preset's name is ignored.
+  const saved = await call(handler, {
+    method: "POST",
+    endpoint: "/functions/tokentracker-instance-config",
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ preset: hosted.id, baseUrl: "https://ignored.example.com", anonKey: "not-a-key" }),
+  });
+  assert.equal(saved.statusCode, 200);
+  const body = saved.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.preset, hosted.id);
+  assert.equal(body.custom, true);
+  assert.equal(body.official, false);
+  assert.equal(body.baseUrl, hosted.baseUrl);
+  assert.equal(body.dashboardUrl, hosted.dashboardUrl);
+
+  const persisted = JSON.parse(fs.readFileSync(configPath(), "utf-8"));
+  assert.equal(persisted.baseUrl, hosted.baseUrl);
+  assert.equal(persisted.anonKey, hosted.anonKey);
+  assert.equal(persisted.dashboardUrl, hosted.dashboardUrl);
+  assert.equal(persisted.machineId, "machine-abcdef12");
+
+  const read = await call(handler, { endpoint: "/functions/tokentracker-instance-config" });
+  assert.ok(!read.body().includes(hosted.anonKey), "the key is never handed back to the page");
+  const after = read.json();
+  assert.equal(after.preset, hosted.id);
+  assert.deepEqual(after.presets, [
+    { id: hosted.id, baseUrl: hosted.baseUrl, dashboardUrl: hosted.dashboardUrl },
+  ]);
+});
+
+test("a custom instance may serve its dashboard on another host", async () => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const post = (payload) =>
+    call(handler, {
+      method: "POST",
+      endpoint: "/functions/tokentracker-instance-config",
+      headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+      body: JSON.stringify(payload),
+    });
+
+  const separate = await post({ baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY, dashboardUrl: "https://dash.self.example.com/" });
+  assert.equal(separate.statusCode, 200);
+  assert.equal(separate.json().dashboardUrl, "https://dash.self.example.com");
+  assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf-8")).dashboardUrl, "https://dash.self.example.com");
+
+  const insecure = await post({ baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY, dashboardUrl: "http://dash.self.example.com" });
+  assert.equal(insecure.statusCode, 400);
+  assert.equal(insecure.json().error, "invalid_dashboard_url");
+
+  // Left out, the dashboard is assumed to live where the API does, as before.
+  const same = await post({ baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY });
+  assert.equal(same.statusCode, 200);
+  assert.equal(same.json().dashboardUrl, SELF_HOSTED_URL);
+});
+
+test("an unknown preset is refused and nothing is written", async () => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const res = await call(handler, {
+    method: "POST",
+    endpoint: "/functions/tokentracker-instance-config",
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ preset: "nobody" }),
+  });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.json().error, "unknown_instance_preset");
+  assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf-8")).baseUrl, undefined);
 });

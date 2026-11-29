@@ -10,6 +10,7 @@ const { createHmac, randomUUID } = require("node:crypto");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { resolveRuntimeConfig, isPublicAnonKey, DEFAULT_ANON_KEY, DEFAULT_BASE_URL, DEFAULT_DASHBOARD_URL } = require("../src/lib/runtime-config");
+const { defaultHostedInstance } = require("../src/lib/hosted-instances");
 const { createLocalApiHandler } = require("../src/lib/local-api");
 const { cmdDeviceLogin } = require("../src/commands/device-login");
 
@@ -199,6 +200,48 @@ test("CLI init persists its own public configuration and resets cloud identity w
   assert.deepEqual(JSON.parse(await fs.readFile(configPath, "utf8")), signedIn);
   assert.equal(await fs.readFile(relayPath, "utf8"), "{}");
   assert.equal(JSON.parse(await fs.readFile(path.join(tracker, "queue.state.json"), "utf8")).offset, 123);
+});
+
+test("a fresh install of the fork starts on its hosted instance unless a server was named", async t => {
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "tt-hosted-default-"));
+  t.after(() => fs.rm(home, { recursive: true, force: true }));
+  const tracker = path.join(home, ".tokentracker", "tracker"); await fs.mkdir(tracker, { recursive: true });
+  const configPath = path.join(tracker, "config.json");
+  const hosted = defaultHostedInstance();
+  assert.ok(hosted, "the fork offers at least one hosted instance");
+  const env = { PATH: process.env.PATH, HOME: home, USERPROFILE: home,
+    CODEX_HOME: path.join(home, ".codex"), OPENCODE_CONFIG_DIR: path.join(home, ".config", "opencode"),
+    TOKENTRACKER_SKIP_LOCAL_RUNTIME_COPY: "1", TOKENTRACKER_SKIP_FIRST_SYNC: "1", TOKENTRACKER_SKIP_OPENCLAW_CLI: "1" };
+  for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "TMPDIR", "TEMP", "TMP"]) if (process.env[key]) env[key] = process.env[key];
+  const run = extraEnv => promisify(execFile)(process.execPath,
+    [path.join(__dirname, "..", "bin", "tracker.js"), "init", "--yes", "--no-auth", "--no-open"],
+    { env: { ...env, ...extraEnv }, cwd: home, timeout: 15000 });
+  const saved = async () => JSON.parse(await fs.readFile(configPath, "utf8"));
+
+  // Nothing named a server: the fork's own instance is the starting point.
+  await run({});
+  const fresh = await saved();
+  assert.equal(fresh.baseUrl, hosted.baseUrl);
+  assert.equal(fresh.anonKey, hosted.anonKey);
+  assert.equal(fresh.dashboardUrl, hosted.dashboardUrl);
+
+  // An address in the environment is a choice too, and wins on a fresh install.
+  await fs.rm(configPath);
+  const b = "https://b.example.test"; const anonB = opaque(64);
+  await run({ TOKENTRACKER_INSFORGE_BASE_URL: b, TOKENTRACKER_INSFORGE_ANON_KEY: anonB, TOKENTRACKER_DASHBOARD_URL: b + "/dash" });
+  const fromEnv = await saved();
+  assert.equal(fromEnv.baseUrl, b);
+  assert.equal(fromEnv.anonKey, anonB);
+  assert.equal(fromEnv.dashboardUrl, b + "/dash");
+
+  // A choice saved earlier is never replaced by the default. (init stamps
+  // installedAt on every run; everything else must come back as it was.)
+  const official = { machineId: "same-machine", baseUrl: DEFAULT_BASE_URL, anonKey: DEFAULT_ANON_KEY, dashboardUrl: DEFAULT_DASHBOARD_URL };
+  await fs.writeFile(configPath, JSON.stringify(official));
+  await run({});
+  const { installedAt, ...kept } = await saved();
+  assert.ok(installedAt);
+  assert.deepEqual(kept, official);
 });
 
 test("device login rejects another dashboard before publishing any credentials", async t => {

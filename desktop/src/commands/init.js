@@ -87,6 +87,7 @@ const {
 } = require("../lib/rollout");
 const { resolveRuntimeConfig, DEFAULT_BASE_URL, normalizeInstanceBaseUrl, assertInsforgeRuntime,
   clearDeviceIdentity, resetInstanceState } = require("../lib/runtime-config");
+const { defaultHostedInstance } = require("../lib/hosted-instances");
 const {
   BOLD,
   DIM,
@@ -384,9 +385,16 @@ async function runSetup({
       ? existingConfig
       : {};
   const previousRuntime = resolveRuntimeConfig({ config: existingPlainConfig, env: {} });
-  const configuredBase = runtime.sessionMigrationFrom || runtime.baseUrl;
+  // A fresh install of this fork starts on the instance the fork runs itself.
+  // An address named on the command line, saved in an existing config or set
+  // in the environment still wins, so nothing changes for anybody who chose.
+  const hostedDefault = runtime.sources.baseUrl === "default" ? defaultHostedInstance() : null;
+  const selected = hostedDefault
+    ? { baseUrl: hostedDefault.baseUrl, anonKey: hostedDefault.anonKey, dashboardUrl: hostedDefault.dashboardUrl }
+    : runtime;
+  const configuredBase = selected.sessionMigrationFrom || selected.baseUrl;
   const changedInstance = normalizeInstanceBaseUrl(previousRuntime.baseUrl) !== configuredBase ||
-    previousRuntime.anonKey !== runtime.anonKey;
+    previousRuntime.anonKey !== selected.anonKey;
   if (changedInstance) {
     resetInstanceState(trackerDir);
     deviceToken = null; deviceId = null;
@@ -400,12 +408,12 @@ async function runSetup({
     baseUrl: opts.baseUrl || existingPlainConfig.baseUrl || DEFAULT_BASE_URL,
   };
   if (changedInstance || opts.dashboardUrl) {
-    config.dashboardUrl = runtime.dashboardUrl;
+    config.dashboardUrl = selected.dashboardUrl;
   }
-  if (changedInstance || opts.anonKey || runtime.sources.anonKey === "env") config.anonKey = runtime.anonKey;
+  if (changedInstance || opts.anonKey || selected.sources?.anonKey === "env") config.anonKey = selected.anonKey;
   if (configuredBase !== DEFAULT_BASE_URL) {
     config.baseUrl = configuredBase;
-    config.dashboardUrl = runtime.dashboardUrl;
+    config.dashboardUrl = selected.dashboardUrl;
   }
 
   await writeJson(configPath, config);
