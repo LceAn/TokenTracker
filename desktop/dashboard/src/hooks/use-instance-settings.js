@@ -8,10 +8,22 @@ const DEFAULT_CONFIG = {
   baseUrl: "",
   officialUrl: "",
   custom: false,
+  preset: null,
+  presets: [],
   dashboardUrl: "",
   anonKeySet: false,
   configurationError: null,
 };
+
+function normalizePreset(entry) {
+  if (!entry || typeof entry.id !== "string" || !entry.id) return null;
+  if (typeof entry.baseUrl !== "string" || !entry.baseUrl) return null;
+  return {
+    id: entry.id,
+    baseUrl: entry.baseUrl,
+    dashboardUrl: typeof entry.dashboardUrl === "string" ? entry.dashboardUrl : entry.baseUrl,
+  };
+}
 
 function normalizeLoaded(data) {
   // An invalid persisted URL yields an empty baseUrl plus a configurationError
@@ -23,6 +35,8 @@ function normalizeLoaded(data) {
     baseUrl: data.baseUrl,
     officialUrl: typeof data.officialUrl === "string" ? data.officialUrl : "",
     custom: data.custom === true,
+    preset: typeof data.preset === "string" && data.preset ? data.preset : null,
+    presets: Array.isArray(data.presets) ? data.presets.map(normalizePreset).filter(Boolean) : [],
     dashboardUrl: typeof data.dashboardUrl === "string" ? data.dashboardUrl : "",
     anonKeySet: data.anonKeySet === true,
     configurationError:
@@ -119,10 +133,12 @@ export function useInstanceSettings() {
   }, []);
 
   const save = useCallback(async (next) => {
-    const res = await postWithAuthRefresh(INSTANCE_CONFIG_PATH, {
-      baseUrl: next.baseUrl,
-      anonKey: next.anonKey || "",
-    });
+    // A preset goes by name only: the local server holds its address, its key
+    // and the address of its web dashboard, and ignores anything else sent.
+    const payload = next.preset
+      ? { preset: next.preset }
+      : { baseUrl: next.baseUrl, anonKey: next.anonKey || "", ...(next.dashboardUrl ? { dashboardUrl: next.dashboardUrl } : {}) };
+    const res = await postWithAuthRefresh(INSTANCE_CONFIG_PATH, payload);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data || data.ok !== true) {
       throw new Error(

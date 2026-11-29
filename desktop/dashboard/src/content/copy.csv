@@ -526,14 +526,14 @@ settings.about.contributors.viewAll,ui,SettingsPage,AboutSection,contributors_vi
 settings.about.contributors.itemTitle,ui,SettingsPage,AboutSection,contributors_item_title,"{{contributor}} — {{contributions}} contributions",,active
 settings.about.contributors.topNote,ui,SettingsPage,AboutSection,contributors_top_note,"Showing the {{count}} most active.",,active
 settings.instance.title,ui,SettingsPage,InstanceSectionCard,inst_title,"Server",,active
-settings.instance.subtitle,ui,SettingsPage,InstanceSectionCard,inst_subtitle,"Point this client at the official cloud or your own self-hosted instance.",,active
 settings.instance.official,ui,SettingsPage,InstanceSectionCard,inst_official,"Official cloud",,active
 settings.instance.badge.official,ui,SettingsPage,InstanceSectionCard,inst_badge_official,"Official",,active
 settings.instance.badge.selfHosted,ui,SettingsPage,InstanceSectionCard,inst_badge_selfhosted,"Self-hosted",,active
-settings.instance.action.useSelfHosted,ui,SettingsPage,InstanceSectionCard,inst_action_use_selfhosted,"Use self-hosted server",,active
 settings.instance.action.edit,ui,SettingsPage,InstanceSectionCard,inst_action_edit,"Change server",,active
+settings.instance.option.hosted,ui,SettingsPage,InstancePicker,opt_hosted,"This fork's hosted instance",,active
+settings.instance.option.custom,ui,SettingsPage,InstancePicker,opt_custom,"Self-hosted",,active
+settings.instance.option.customCurrent,ui,SettingsPage,InstancePicker,opt_custom_current,"Self-hosted ({{host}})",,active
 settings.instance.action.save,ui,SettingsPage,InstanceSectionCard,inst_action_save,"Save and reconnect",,active
-settings.instance.action.restoreOfficial,ui,SettingsPage,InstanceSectionCard,inst_action_restore,"Restore official cloud",,active
 settings.instance.field.url,ui,SettingsPage,InstanceSectionCard,inst_field_url,"Server address",,active
 settings.instance.field.anonKey,ui,SettingsPage,InstanceSectionCard,inst_field_key,"Anon key",,active
 settings.instance.field.anonKeyHint,ui,SettingsPage,InstanceSectionCard,inst_field_key_hint,"Required for a custom server: the public anon key of your InsForge deployment (role=anon, provided by your instance operator).",,active
@@ -2022,6 +2022,9 @@ cloud.prompt.deadline_active,cloud,*,Cloud,text,"Your Cloud access remains avail
 instance.configuration.invalid,cloud,*,Cloud,text,"This instance connection is not configured safely. The operator must provide a valid backend URL and that instance's public anon key, then reload and sign in.",,active
 instance.configuration.changed,cloud,*,Cloud,text,The backend instance changed. Reload and sign in to the selected instance.,,active
 cloud.status.self_hosted,cloud,*,Cloud,text,Self-hosted · free,,active
+cloud.status.hosted,cloud,*,InstancePicker,status_hosted,"Hosted instance",,active
+cloud.hosted.free_forever,cloud,*,InstancePicker,hosted_free_forever,"Free to use, for good.",,active
+cloud.hosted.note,cloud,*,InstancePicker,hosted_note,"Run by this fork's maintainer as an individual; its address may change.",,active
 cloud.self_host.instance_title,cloud,*,Cloud,text,Your free self-hosted instance,,active
 cloud.self_host.instance_body,cloud,*,Cloud,text,"This account uses your own TokenTracker backend. It does not require an official Cloud subscription or payment, and its accounts and leaderboard are separate from the official service.",,active
 cloud.self_host.instance_retention,cloud,*,Cloud,text,"The instance operator manages server capacity, backups and history retention. Ask them about its storage policy; official Cloud device/history pricing limits do not apply.",,active

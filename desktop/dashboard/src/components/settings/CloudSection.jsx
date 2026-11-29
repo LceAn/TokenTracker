@@ -7,7 +7,8 @@ import { CloudMembershipCard } from "../cloud/CloudMembershipCard.jsx";
 import { BillingNotice } from "../cloud/CloudBillingParts.jsx";
 import { CloudContextualPrompt } from "../cloud/CloudContextualPrompt.jsx";
 import { ToggleSwitch } from "./Controls.jsx";
-import { InstanceSectionCard } from "./InstanceSectionCard.jsx";
+import { InstancePicker } from "./InstancePicker.jsx";
+import { useInstanceSettings } from "../../hooks/use-instance-settings.js";
 import { useAccountProfileSettings } from "./useAccountProfileSettings.js";
 import { rebuildCloudDeviceUsage } from "../../lib/cloud-sync";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
@@ -23,12 +24,18 @@ function StandaloneCloudSection({ active }) {
 }
 
 function CloudSettingsSection({ settings, active }) {
+  // One request for the whole section: the picker at the top of the Cloud card
+  // and the membership status under it both read which cloud the client talks to.
+  const instance = useInstanceSettings();
+  const hosted = instance.available && Boolean(instance.config.preset);
+  // Built without JSX: the hardcode guard reads everything between a tag's
+  // closing angle bracket and the next tag as page text.
+  const instanceControl = instance.available
+    ? React.createElement(InstancePicker, { instance, signedIn: settings.signedIn })
+    : instance.loading ? React.createElement(InstancePicker, { instance }) : null;
   return (
-    <div className="space-y-4">
-      <CloudMembershipCard showTitle={false} active={active}
-        syncControl={settings.showLocalCloudSync ? <CloudSyncRow settings={settings} /> : null} />
-      <InstanceSectionCard signedIn={settings.signedIn} />
-    </div>
+    <CloudMembershipCard showTitle={false} active={active} hosted={hosted} instanceControl={instanceControl}
+      syncControl={settings.showLocalCloudSync ? <CloudSyncRow settings={settings} /> : null} />
   );
 }
 

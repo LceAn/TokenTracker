@@ -171,4 +171,44 @@ describe("useInstanceSettings", () => {
     });
     expect(caught?.message).toBe("invalid_instance_url");
   });
+
+  it("hands the fork's hosted instances to the page, with the active one named", async () => {
+    setHostname("localhost");
+    const hosted = { id: "lcean", baseUrl: "https://token-api.lcean.com", dashboardUrl: "https://token.lcean.com" };
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(200, {
+      ...GET_BODY, baseUrl: hosted.baseUrl, custom: true, official: false, preset: hosted.id, presets: [hosted, { id: "broken" }],
+    })));
+
+    const { result } = renderHook(() => useInstanceSettings());
+    await waitFor(() => expect(result.current.available).toBe(true));
+    expect(result.current.config.preset).toBe("lcean");
+    // A preset without an address cannot be offered.
+    expect(result.current.config.presets).toEqual([hosted]);
+  });
+
+  it("saves a hosted instance by name only, so its key never crosses to the page", async () => {
+    setHostname("localhost");
+    const bodies = [];
+    const fetchMock = vi.fn(async (url, init) => {
+      if (init?.method === "POST") {
+        bodies.push(JSON.parse(init.body));
+        return jsonResponse(200, { ok: true, ...GET_BODY });
+      }
+      return jsonResponse(200, GET_BODY);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useInstanceSettings());
+    await waitFor(() => expect(result.current.available).toBe(true));
+
+    await act(async () => {
+      await result.current.save({ preset: "lcean" });
+    });
+    expect(bodies).toEqual([{ preset: "lcean" }]);
+
+    await act(async () => {
+      await result.current.save({ baseUrl: SELF_HOSTED, anonKey: "anon_key", dashboardUrl: "https://dash.self.example.com" });
+    });
+    expect(bodies[1]).toEqual({ baseUrl: SELF_HOSTED, anonKey: "anon_key", dashboardUrl: "https://dash.self.example.com" });
+  });
 });

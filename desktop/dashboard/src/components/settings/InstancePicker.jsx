@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { BookOpen, Loader2, Server } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { resetInsforgeClientForInstanceChange } from "../../lib/insforge-config";
-import { useInstanceSettings } from "../../hooks/use-instance-settings.js";
-import { SectionCard, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
+import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
+import { SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
+
+const OFFICIAL = "official";
+const CUSTOM = "custom";
 
 const ERROR_COPY_KEYS = {
   invalid_instance_url: "settings.instance.error.url",
@@ -38,14 +41,35 @@ function normalizeBaseUrlInput(value) {
   return `https://${trimmed}`;
 }
 
+function hostOf(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return String(url || "");
+  }
+}
+
+// Which of the choices the current server is: the official cloud, one of the
+// instances this fork runs, or somebody's own deployment. A preset the page
+// was not told about counts as the last one, so it still gets a tab.
+function selectionOf(config) {
+  if (!config.custom) return OFFICIAL;
+  return config.presets?.some((entry) => entry.id === config.preset) ? config.preset : CUSTOM;
+}
+
+const OFFICIAL_BADGE_CLASS =
+  "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400";
+const SELF_HOSTED_BADGE_CLASS =
+  "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium border-oai-gray-200 bg-oai-gray-50 text-oai-gray-700 dark:border-oai-gray-800 dark:bg-oai-gray-800/60 dark:text-oai-gray-300";
+
 /**
- * Cloud instance target: point the local client at a self-hosted InsForge
- * deployment instead of the official cloud. Only renders when the local
- * dashboard server exposes the instance-config API — public deploys have
- * nothing to reconfigure.
+ * Cloud server picker: sits at the top of the Cloud card and says which
+ * cloud the client talks to. Three choices — the official cloud, an instance
+ * this fork runs, or a self-hosted deployment whose address the user enters.
+ * `instance` is the value of useInstanceSettings(), shared with the card.
  */
-export function InstanceSectionCard({ signedIn = false } = {}) {
-  const { available, loading, config, save, test } = useInstanceSettings();
+export function InstancePicker({ instance, signedIn = false }) {
+  const { available, loading, config, save, test } = instance;
   const [baseUrl, setBaseUrl] = useState("");
   const [anonKey, setAnonKey] = useState("");
   const [editing, setEditing] = useState(false);
@@ -60,12 +84,17 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
   // async completions compare against this instead of the render-time closure.
   const currentTargetRef = useRef("");
 
+  const selection = selectionOf(config);
+  const presets = config.presets || [];
+  const activePreset = presets.find((entry) => entry.id === config.preset) || null;
+  const isCustom = selection === CUSTOM;
+
   useEffect(() => {
     if (!available) return;
-    setBaseUrl(config.custom ? config.baseUrl : "");
+    setBaseUrl(isCustom ? config.baseUrl : "");
     currentTargetRef.current = config.custom ? config.baseUrl : config.officialUrl;
     setAnonKey("");
-  }, [available, config.baseUrl, config.custom, config.officialUrl]);
+  }, [available, config.baseUrl, config.custom, config.officialUrl, isCustom]);
 
   // One silent probe of the active server on load, so a downed self-hosted
   // instance is visible at a glance instead of surfacing as vague login or
@@ -84,18 +113,15 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
     };
   }, [available, config.baseUrl, test]);
 
-  // A pending availability check is not the same as an unavailable API: show
-  // the card's loading line while the probe is in flight so Settings does not
-  // silently omit the Server section, and only hide it once the local API is
-  // known to be absent (public deploys, older embedded servers).
+  // A pending availability check is not the same as an unavailable API: show a
+  // loading line until the probe settles, and only render nothing once the
+  // local API is known to be absent (public deploys, older embedded servers).
   if (!available && loading) {
     return (
-      <SectionCard title={copy("settings.instance.title")} subtitle={copy("settings.instance.subtitle")}>
-        <p role="status" className="py-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-          <Loader2 size={12} className="mr-1 inline motion-safe:animate-spin" aria-hidden />
-          {copy("settings.instance.loading")}
-        </p>
-      </SectionCard>
+      <p role="status" className="pb-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+        <Loader2 size={12} className="mr-1 inline motion-safe:animate-spin" aria-hidden />
+        {copy("settings.instance.loading")}
+      </p>
     );
   }
   if (!available) return null;
@@ -137,6 +163,19 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
     persist(payload);
   };
 
+  const choose = (id) => {
+    if (busy || applied || id === selection) return;
+    // "Self-hosted" is not a server yet: it opens the form that names one.
+    if (id === CUSTOM) {
+      setEditing(true);
+      setApplied(false);
+      setError(null);
+      return;
+    }
+    const preset = presets.find((entry) => entry.id === id);
+    request(preset ? { preset: preset.id } : { baseUrl: config.officialUrl });
+  };
+
   const runTest = async () => {
     const target = normalizeBaseUrlInput(baseUrl) || config.officialUrl;
     if (target !== baseUrl) setBaseUrl(target);
@@ -157,68 +196,84 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
     }
   };
 
+  const options = [
+    { id: OFFICIAL, label: copy("settings.instance.official") },
+    ...presets.map((entry) => ({ id: entry.id, label: copy("settings.instance.option.hosted") })),
+    {
+      id: CUSTOM,
+      label: isCustom
+        ? copy("settings.instance.option.customCurrent", { host: hostOf(config.baseUrl) })
+        : copy("settings.instance.option.custom"),
+    },
+  ];
+
   return (
-    <SectionCard
-      title={copy("settings.instance.title")}
-      subtitle={copy("settings.instance.subtitle")}
-    >
-      <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <Server className="h-4 w-4 shrink-0 text-oai-gray-400" aria-hidden />
-          <span className="min-w-0 break-all text-sm text-oai-gray-700 dark:text-oai-gray-300">
-            {config.custom ? config.baseUrl : copy("settings.instance.official")}
-          </span>
-          {config.configurationError ? (
-            <span className="shrink-0 text-xs text-red-600 dark:text-red-400">
-              {copy("settings.instance.error.invalidConfig")}
+    <div className="pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <span className="text-sm font-medium text-oai-gray-700 dark:text-oai-gray-300">
+          {copy("settings.instance.title")}
+        </span>
+        <SegmentedControl
+          ariaLabel={copy("settings.instance.title")}
+          value={selection}
+          onChange={choose}
+          disabled={busy || applied}
+          options={options}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+        {config.configurationError ? (
+          <span className="text-red-600 dark:text-red-400">{copy("settings.instance.error.invalidConfig")}</span>
+        ) : null}
+        {selection === OFFICIAL ? (
+          <span className={OFFICIAL_BADGE_CLASS}>{copy("settings.instance.badge.official")}</span>
+        ) : null}
+        {activePreset ? (
+          <>
+            <span className="font-medium text-emerald-600 dark:text-emerald-400">
+              {copy("cloud.hosted.free_forever")}
             </span>
-          ) : null}
+            <span>{copy("cloud.hosted.note")}</span>
+            <span className="break-all">{hostOf(config.baseUrl)}</span>
+          </>
+        ) : null}
+        {isCustom ? (
+          <>
+            <Server className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="break-all">{config.baseUrl}</span>
+            <span className={SELF_HOSTED_BADGE_CLASS}>{copy("settings.instance.badge.selfHosted")}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy || applied || editing}
+              onClick={() => {
+                setEditing(true);
+                setApplied(false);
+                setError(null);
+              }}
+            >
+              {copy("settings.instance.action.edit")}
+            </Button>
+          </>
+        ) : null}
+        {selection !== OFFICIAL && health ? (
           <span
-            className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-              config.custom
-                ? "border-oai-gray-200 bg-oai-gray-50 text-oai-gray-700 dark:border-oai-gray-800 dark:bg-oai-gray-800/60 dark:text-oai-gray-300"
-                : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
+            className={`inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium ${
+              health === "reachable"
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-red-600 dark:text-red-400"
             }`}
           >
-            {config.custom
-              ? copy("settings.instance.badge.selfHosted")
-              : copy("settings.instance.badge.official")}
-          </span>
-          {health ? (
             <span
-              className={`inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium ${
-                health === "reachable"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-red-600 dark:text-red-400"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${health === "reachable" ? "bg-emerald-500" : "bg-red-500"}`}
-                aria-hidden
-              />
-              {copy(health === "reachable" ? "settings.instance.health.ok" : "settings.instance.health.unreachable")}
-            </span>
-          ) : null}
-        </div>
-        {!editing ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={busy || applied}
-            onClick={() => {
-              setEditing(true);
-              setApplied(false);
-              setError(null);
-            }}
-          >
-            {config.custom
-              ? copy("settings.instance.action.edit")
-              : copy("settings.instance.action.useSelfHosted")}
-          </Button>
+              className={`h-1.5 w-1.5 rounded-full ${health === "reachable" ? "bg-emerald-500" : "bg-red-500"}`}
+              aria-hidden
+            />
+            {copy(health === "reachable" ? "settings.instance.health.ok" : "settings.instance.health.unreachable")}
+          </span>
         ) : null}
       </div>
       {editing ? (
-        <div className="flex flex-col gap-3 pb-3">
+        <div className="mt-3 flex flex-col gap-3 rounded-lg border border-oai-gray-200 p-3 dark:border-oai-gray-800">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm text-oai-gray-900 dark:text-oai-gray-200">
               {copy("settings.instance.field.url")}
@@ -293,16 +348,6 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
                 copy("settings.instance.action.test")
               )}
             </Button>
-            {config.custom ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={busy || applied}
-                onClick={() => request({ baseUrl: config.officialUrl })}
-              >
-                {copy("settings.instance.action.restoreOfficial")}
-              </Button>
-            ) : null}
             <Button
               size="sm"
               variant="ghost"
@@ -311,13 +356,25 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
                 setEditing(false);
                 setError(null);
                 setTestResult(null);
-                setBaseUrl(config.custom ? config.baseUrl : "");
+                setBaseUrl(isCustom ? config.baseUrl : "");
                 setAnonKey("");
               }}
             >
               {copy("shared.action.cancel")}
             </Button>
           </div>
+          {testResult ? (
+            <p
+              role="status"
+              className={`text-xs ${testResult.reachable ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+            >
+              {testResult.reachable
+                ? copy("settings.instance.test.ok", { status: testResult.status ?? "—" })
+                : testResult.error === "certificate"
+                  ? copy("settings.instance.test.certificate")
+                  : copy("settings.instance.test.unreachable")}
+            </p>
+          ) : null}
           <a
             href={selfHostingGuideUrl()}
             target="_blank"
@@ -329,32 +386,14 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
           </a>
         </div>
       ) : null}
-      {testResult ? (
-        <p
-          role="status"
-          className={`pb-3 text-xs ${testResult.reachable ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
-        >
-          {testResult.reachable
-            ? copy("settings.instance.test.ok", { status: testResult.status ?? "—" })
-            : testResult.error === "certificate"
-              ? copy("settings.instance.test.certificate")
-              : copy("settings.instance.test.unreachable")}
-        </p>
-      ) : null}
       {applied ? (
-        <p role="status" className="pb-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+        <p role="status" className="pt-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
           {copy("settings.instance.applied")}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="pb-3 text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="pt-3 text-xs text-red-600 dark:text-red-400">
           {error}
-        </p>
-      ) : null}
-      {loading ? (
-        <p role="status" className="pb-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-          <Loader2 size={12} className="mr-1 inline motion-safe:animate-spin" aria-hidden />
-          {copy("settings.instance.loading")}
         </p>
       ) : null}
       <ConfirmModal
@@ -372,6 +411,6 @@ export function InstanceSectionCard({ signedIn = false } = {}) {
         }}
         onCancel={() => setPendingSwitch(null)}
       />
-    </SectionCard>
+    </div>
   );
 }

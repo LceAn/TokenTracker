@@ -453,6 +453,37 @@ describe("Cloud membership management", () => {
     expect(screen.queryByRole("button", { name: "Cancel auto-renewal" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Continue payment/ })).not.toBeInTheDocument();
   });
+  it("puts the server picker at the top of the Cloud card, above the membership status", () => {
+    const picker = <div data-testid="instance-picker" />;
+    const view = show({ instanceControl: picker });
+    const status = screen.getByText("Cloud active");
+    expect(screen.getByTestId("instance-picker").compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
+    view.unmount();
+
+    // Signed out, the same card offers the picker above the sign-in prompt.
+    mocks.signedIn = false;
+    show({ instanceControl: picker });
+    const signIn = screen.getByRole("button", { name: copy("cloud.action.sign_in_continue") });
+    expect(screen.getByTestId("instance-picker").compareDocumentPosition(signIn) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
+
+    // Without a picker the card is what it was.
+    cleanup();
+    show();
+    expect(screen.queryByTestId("instance-picker")).not.toBeInTheDocument();
+  });
+  it("names the fork's hosted instance and says it is free for good", async () => {
+    mocks.account.membership = { status: "self_hosted", hosting_mode: "self_hosted", machine_limit: null,
+      trial_available: false, can_read_cloud: true, can_upload_cloud: true };
+    mocks.request.mockResolvedValue({ machines: [], machine_count: 1, machine_limit: null });
+    show({ hosted: true, instanceControl: <div data-testid="instance-picker" /> });
+    await screen.findByText("1 registered sync devices");
+    expect(screen.getByText("Hosted instance")).toBeInTheDocument();
+    expect(screen.getByText("Free to use, for good.")).toBeInTheDocument();
+    expect(screen.queryByText("Self-hosted · free")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Manage subscription" })).not.toBeInTheDocument();
+  });
   it("shows payment conflicts with billing recovery and keeps the confirmed membership", async () => {
     mocks.account.subscriptions = [];
     mocks.account.pending_orders = [];

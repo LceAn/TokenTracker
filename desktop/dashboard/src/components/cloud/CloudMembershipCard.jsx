@@ -466,7 +466,7 @@ function CloudPaymentRecords({ payments }) {
   </>;
 }
 
-export function CloudMembershipCard({ showTitle = true, heading, syncControl, active = true }) {
+export function CloudMembershipCard({ showTitle = true, heading, syncControl, instanceControl = null, hosted = false, active = true }) {
   const values = useCloudAccount();
   return (
     <CloudMembershipAccount
@@ -474,13 +474,15 @@ export function CloudMembershipCard({ showTitle = true, heading, syncControl, ac
       showTitle={showTitle}
       heading={heading}
       syncControl={syncControl}
+      instanceControl={instanceControl}
+      hosted={hosted}
       active={active}
       {...values}
     />
   );
 }
 
-export function CloudMembershipAccount({ account, auth, loading, error, refresh, showTitle, heading, syncControl, active = true }) {
+export function CloudMembershipAccount({ account, auth, loading, error, refresh, showTitle, heading, syncControl, instanceControl = null, hosted = false, active = true }) {
   const { openLoginModal } = useLoginModal();
   const [activeDialog, setActiveDialog] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -565,6 +567,10 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
       await refresh();
     });
   const membershipSummary = cloudMembershipSummary(membership, endDate);
+  // On an instance this fork runs there is no plan and no expiry: the label
+  // says what the server is, and the summary says it is free for good.
+  const statusLabel = hosted ? copy("cloud.status.hosted") : cloudMembershipLabel(membership?.status);
+  const statusSummary = hosted ? copy("cloud.hosted.free_forever") : membershipSummary;
   const gifted = membership?.status === "active" && membership?.access_source === "gift";
   const hasTools = (waffoPortal && !activeSubscription) || membership?.can_read_cloud ||
     (!selfHosted && account?.gift_redemption_available === true);
@@ -573,6 +579,7 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
     return (
       <div className="space-y-4">
         <SectionCard title={heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"))}>
+          {instanceControl}
           <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
               {copy("cloud.membership.signed_out")}
@@ -612,6 +619,9 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
           </Button>
         }
       >
+        {instanceControl ? (
+          <div className="border-b border-oai-gray-200 dark:border-oai-gray-800">{instanceControl}</div>
+        ) : null}
         <div className="pt-0.5 pb-2.5">
           {gifted ? (
             <div className="flex items-center gap-3.5">
@@ -643,7 +653,7 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-oai-black dark:text-white">
-                    {cloudMembershipLabel(membership?.status)}
+                    {statusLabel}
                   </span>
                   {membership?.status === "active" ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-oai-gray-200 bg-oai-gray-50 px-2 py-0.5 text-[11px] font-medium text-oai-gray-700 dark:border-oai-gray-800 dark:bg-oai-gray-800/60 dark:text-oai-gray-300">
@@ -652,9 +662,9 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
                     </span>
                   ) : null}
                 </div>
-                {membershipSummary && membershipSummary !== cloudMembershipLabel(membership?.status) ? (
+                {statusSummary && statusSummary !== statusLabel ? (
                   <p className="mt-1 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-                    {membershipSummary}
+                    {statusSummary}
                   </p>
                 ) : null}
               </div>

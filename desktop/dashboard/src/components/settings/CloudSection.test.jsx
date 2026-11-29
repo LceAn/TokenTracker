@@ -6,16 +6,37 @@ import { copy, setCopyLocale } from "../../lib/copy";
 import { AccountSection } from "./AccountSection.jsx";
 import { CloudSection } from "./CloudSection.jsx";
 
-const state = vi.hoisted(() => ({ useSettings: vi.fn(), membershipActive: null }));
+const state = vi.hoisted(() => ({ useSettings: vi.fn(), membershipActive: null, membershipProps: {}, instance: null }));
 vi.mock("./useAccountProfileSettings.js", () => ({ useAccountProfileSettings: state.useSettings }));
+vi.mock("../../hooks/use-instance-settings.js", () => ({ useInstanceSettings: () => state.instance }));
 vi.mock("../cloud/CloudMembershipCard.jsx", () => ({
-  CloudMembershipCard: ({ active }) => { state.membershipActive = active; return <button type="button">{copy("cloud.action.sign_in_continue")}</button>; },
+  CloudMembershipCard: (props) => { state.membershipActive = props.active; state.membershipProps = props; return <button type="button">{copy("cloud.action.sign_in_continue")}</button>; },
 }));
 beforeEach(() => {
   setCopyLocale("en");
+  state.membershipProps = {};
+  state.instance = { available: false, loading: false, config: { preset: null, presets: [] }, save: vi.fn(), test: vi.fn() };
   state.useSettings.mockReset().mockReturnValue({ enabled: false, signedIn: false, showLocalCloudSync: false });
 });
 afterEach(cleanup);
+
+it("passes the server picker to the Cloud card when the local instance API is available", () => {
+  const config = { baseUrl: "https://token-api.lcean.com", custom: true, preset: "lcean", presets: [] };
+  state.instance = { available: true, loading: false, config, save: vi.fn(), test: vi.fn() };
+  const settings = { enabled: false, signedIn: true, showLocalCloudSync: false };
+  render(<MemoryRouter><CloudSection settings={settings} active /></MemoryRouter>);
+  const picker = state.membershipProps.instanceControl;
+  expect(picker.type.name).toBe("InstancePicker");
+  // The picker gets the shared instance state and whether the user is signed in.
+  expect(picker.props).toMatchObject({ signedIn: true, instance: state.instance });
+  expect(state.membershipProps.hosted).toBe(true);
+
+  // Without the API (a public deploy) there is no picker and no claim about the server.
+  state.instance = { available: false, loading: false, config, save: vi.fn(), test: vi.fn() };
+  render(<MemoryRouter><CloudSection settings={settings} active /></MemoryRouter>);
+  expect(state.membershipProps.instanceControl).toBeNull();
+  expect(state.membershipProps.hosted).toBe(false);
+});
 
 it("forwards panel activity without recreating shared account settings", () => {
   const settings = { enabled: false, signedIn: false, showLocalCloudSync: false };
