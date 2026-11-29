@@ -26,6 +26,15 @@ on:
         required: false
         type: boolean
         default: true
+      only:
+        description: "Build one platform on its own, for example after a failed check"
+        required: false
+        type: choice
+        options:
+          - all
+          - macos
+          - linux
+        default: all
 
 permissions:
   contents: read
@@ -42,6 +51,7 @@ jobs:
   # ───────────────────────────── macOS ─────────────────────────────
   macos:
     name: macOS DMG (universal)
+    if: ${{ inputs.only != 'linux' }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -313,6 +323,7 @@ jobs:
   # ───────────────────────────── Linux ─────────────────────────────
   linux:
     name: Linux packages (AppImage, deb, rpm)
+    if: ${{ inputs.only != 'macos' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -513,9 +524,11 @@ jobs:
           rpm_pkg="$(pick_one rpm "$bundle_root"/rpm/*.rpm)"
           [ "$(rpm -qp --qf '%{VERSION}' "$rpm_pkg")" = "$FORK_VERSION" ] || fail "rpm version is $(rpm -qp --qf '%{VERSION}' "$rpm_pkg"), expected $FORK_VERSION"
           mkdir -p "$workdir/rpm"
+          # Resolved before the subshell changes directory.
+          rpm_abs="$(realpath "$rpm_pkg")"
           # Some rpm2cpio/cpio combinations return a non-zero status after
           # extracting the complete payload; verify_payload stays authoritative.
-          if ! (cd "$workdir/rpm" && rpm2cpio "$(realpath "$rpm_pkg")" | cpio -idm --quiet); then
+          if ! (cd "$workdir/rpm" && rpm2cpio "$rpm_abs" | cpio -idm --quiet); then
             echo "::warning::RPM extraction returned a non-zero status; checking the extracted payload"
           fi
           verify_payload "rpm" "$workdir/rpm"
@@ -598,7 +611,7 @@ jobs:
   # flaky test costs a re-run, not a rebuild; read their conclusions separately.
   tests-linux:
     name: Linux test suites
-    if: ${{ inputs.run_tests }}
+    if: ${{ inputs.run_tests && inputs.only != 'macos' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     continue-on-error: true
@@ -670,7 +683,7 @@ jobs:
 
   tests-macos:
     name: macOS test suites
-    if: ${{ inputs.run_tests }}
+    if: ${{ inputs.run_tests && inputs.only != 'linux' }}
     runs-on: macos-26
     timeout-minutes: 75
     continue-on-error: true
