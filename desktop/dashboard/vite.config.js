@@ -1313,6 +1313,12 @@ export default defineConfig(({ mode, command }) => {
   if (!env.VITE_APP_VERSION && fallbackVersion) {
     define["import.meta.env.VITE_APP_VERSION"] = JSON.stringify(fallbackVersion);
   }
+  // The package's own version is the original project's number. A build may
+  // carry a different one through VITE_APP_VERSION (this fork numbers its own
+  // releases); the About page shows both so nobody has to guess which is which.
+  if (fallbackVersion) {
+    define["import.meta.env.VITE_UPSTREAM_VERSION"] = JSON.stringify(fallbackVersion);
+  }
 
   // Build inputs. The Windows and Linux apps' floating-pet page (pet.html) is an
   // OPT-IN extra entry, enabled only when TOKENTRACKER_BUILD_PET=1 (set by the

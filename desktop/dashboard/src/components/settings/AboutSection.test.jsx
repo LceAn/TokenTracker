@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutSection } from "./AboutSection.jsx";
 
@@ -23,6 +23,13 @@ const CONTRIBUTORS = [
     type: "User",
   },
   {
+    login: "late-comer",
+    html_url: "https://github.com/late-comer",
+    avatar_url: "https://avatars.githubusercontent.com/u/4?v=4",
+    contributions: 130,
+    type: "User",
+  },
+  {
     login: "dependabot[bot]",
     html_url: "https://github.com/apps/dependabot",
     avatar_url: "https://avatars.githubusercontent.com/u/3?v=4",
@@ -31,10 +38,20 @@ const CONTRIBUTORS = [
   },
 ];
 
-function mockFetchSuccess() {
+function contributor(login, contributions, index) {
+  return {
+    login,
+    html_url: `https://github.com/${login}`,
+    avatar_url: `https://avatars.githubusercontent.com/u/${index}?v=4`,
+    contributions,
+    type: "User",
+  };
+}
+
+function mockFetchSuccess(entries = CONTRIBUTORS) {
   return vi.fn().mockResolvedValue({
     ok: true,
-    json: () => Promise.resolve(CONTRIBUTORS),
+    json: () => Promise.resolve(entries),
   });
 }
 
@@ -48,20 +65,33 @@ describe("AboutSection", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
-  it("introduces the project with version, license and links", async () => {
+  it("introduces the fork with its version, license, links and the original project", async () => {
+    vi.stubEnv("VITE_UPSTREAM_VERSION", "1.5.34");
     render(<AboutSection />);
     await act(async () => {});
 
     expect(screen.getByText("settings.about.intro.body")).toBeTruthy();
     expect(screen.getByText("settings.about.intro.version")).toBeTruthy();
     expect(screen.getByText("settings.about.intro.licenseMit")).toBeTruthy();
+    // The fork's own number first, with the original project's number under it.
+    expect(screen.getByText("settings.about.intro.upstreamVersion:{" + '"version":"1.5.34"}')).toBeTruthy();
 
-    const repo = screen.getByRole("link", { name: /settings.about.intro.github|github\.com/i });
-    expect(repo.getAttribute("href")).toBe("https://github.com/xiufengsun/TokenTracker");
+    const repo = screen.getByRole("link", { name: /settings.about.intro.github/i });
+    expect(repo.getAttribute("href")).toBe("https://github.com/LceAn/TokenTracker");
     const site = screen.getByRole("link", { name: "settings.about.intro.website" });
-    expect(site.getAttribute("href")).toBe("https://www.tokentracker.cc");
+    expect(site.getAttribute("href")).toBe("https://token.lcean.com");
+    const upstream = screen.getByRole("link", { name: "settings.about.intro.upstreamLink" });
+    expect(upstream.getAttribute("href")).toBe("https://github.com/xiufengsun/TokenTracker");
+  });
+
+  it("leaves the upstream line out when the build does not say which one it carries", async () => {
+    render(<AboutSection />);
+    await act(async () => {});
+    expect(screen.queryByText(/settings.about.intro.upstreamVersion/)).toBeNull();
+    expect(screen.getByText("settings.about.intro.upstream")).toBeTruthy();
   });
 
   it("defers the contributors request until the section is active", async () => {
@@ -74,25 +104,47 @@ describe("AboutSection", () => {
     expect(fetchMock).toHaveBeenCalled();
   });
 
-  it("loads contributors from the GitHub API and hides bot accounts", async () => {
+  it("loads the fork's contributors from the GitHub API, hides bots and puts the most active first", async () => {
     render(<AboutSection />);
 
     await waitFor(() => {
       expect(screen.getByText("xiufengsun")).toBeTruthy();
     });
-    expect(screen.getByText("LceAn")).toBeTruthy();
+    const list = screen.getByRole("list");
+    const chips = within(list).getAllByRole("link").map((link) => link.getAttribute("href"));
+    // 742, then 130, then 96: the API's own order is not trusted.
+    expect(chips).toEqual([
+      "https://github.com/xiufengsun",
+      "https://github.com/late-comer",
+      "https://github.com/LceAn",
+    ]);
     expect(screen.queryByText("dependabot[bot]")).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/xiufengsun/TokenTracker/contributors?per_page=100",
+      "https://api.github.com/repos/LceAn/TokenTracker/contributors?per_page=100",
       expect.objectContaining({ headers: expect.anything() }),
     );
+    expect(screen.queryByText(/settings.about.contributors.topNote/)).toBeNull();
+  });
 
-    const profile = screen.getByText("LceAn").closest("a");
-    expect(profile.getAttribute("href")).toBe("https://github.com/LceAn");
-    const chip = screen.getByTitle(
-      'settings.about.contributors.itemTitle:{"contributor":"LceAn","contributions":96}',
+  it("shows the fifteen most active contributors and says so when it had to cut the list", async () => {
+    // Twenty names, in no particular order, so the cut has to follow the sort.
+    const many = Array.from({ length: 20 }, (_, index) =>
+      contributor(`person-${String(index).padStart(2, "0")}`, (index * 7) % 20, index),
     );
-    expect(chip).toBeTruthy();
+    vi.stubGlobal("fetch", mockFetchSuccess(many));
+    render(<AboutSection />);
+
+    await waitFor(() => {
+      expect(screen.getByText("settings.about.contributors.topNote:" + '{"count":15}')).toBeTruthy();
+    });
+    const chips = within(screen.getByRole("list")).getAllByRole("link");
+    expect(chips).toHaveLength(15);
+    const counts = chips.map((chip) => Number(chip.querySelector(".tabular-nums")?.textContent));
+    expect(counts).toEqual([19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5]);
+    expect(within(screen.getByRole("list")).queryByText("person-00")).toBeNull();
+
+    const viewAll = screen.getByRole("link", { name: /settings.about.contributors.viewAll/i });
+    expect(viewAll.getAttribute("href")).toBe("https://github.com/LceAn/TokenTracker/graphs/contributors");
   });
 
   it("falls back to a readable message when the contributors request fails", async () => {

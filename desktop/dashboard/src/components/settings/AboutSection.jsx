@@ -3,19 +3,29 @@ import { ExternalLink, Globe, Scale } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
 
-const GITHUB_REPO = "xiufengsun/TokenTracker";
+const GITHUB_REPO = "LceAn/TokenTracker";
 const REPO_URL = `https://github.com/${GITHUB_REPO}`;
-const PROJECT_URL = "https://www.tokentracker.cc";
+const UPSTREAM_REPO = "xiufengsun/TokenTracker";
+const UPSTREAM_URL = `https://github.com/${UPSTREAM_REPO}`;
+const PROJECT_URL = "https://token.lcean.com";
 const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${GITHUB_REPO}/contributors?per_page=100`;
+// The list is a thank-you, not a directory. The fork's history carries every
+// upstream commit, so the full list is long and mostly the original project's.
+const MAX_CONTRIBUTORS = 15;
+
+const LINK_CLASS =
+  "inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-600 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-400 dark:hover:text-white";
 
 /**
- * About the project: what Token Tracker is, where it lives, and the people
- * who build it. Static information only — the contributors fall back to a
- * plain GitHub link. Sections stay mounted while hidden, so the GitHub
+ * About this fork: what it is, the original project it builds on, and the
+ * people who build it. Static information only — the contributors fall back
+ * to a plain GitHub link. Sections stay mounted while hidden, so the GitHub
  * request is gated on `active` to keep other Settings pages from firing it.
  */
 export function AboutSection({ active = true } = {}) {
   const version = import.meta.env.VITE_APP_VERSION;
+  // The number the original project is on, which this fork carries inside it.
+  const upstreamVersion = import.meta.env.VITE_UPSTREAM_VERSION;
   return (
     <div className="space-y-4">
       <SectionCard title={copy("settings.section.about")}>
@@ -27,8 +37,15 @@ export function AboutSection({ active = true } = {}) {
         <SettingsRow
           label={copy("settings.about.intro.version")}
           control={
-            <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
-              {version}
+            <span className="flex flex-col items-end gap-0.5">
+              <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
+                {version}
+              </span>
+              {upstreamVersion && upstreamVersion !== version ? (
+                <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                  {copy("settings.about.intro.upstreamVersion", { version: upstreamVersion })}
+                </span>
+              ) : null}
             </span>
           }
         />
@@ -45,25 +62,24 @@ export function AboutSection({ active = true } = {}) {
           label={copy("settings.about.intro.links")}
           control={
             <span className="flex items-center gap-4">
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-600 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-400 dark:hover:text-white"
-              >
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
                 <GithubMark />
                 {copy("settings.about.intro.github")}
               </a>
-              <a
-                href={PROJECT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-600 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-400 dark:hover:text-white"
-              >
+              <a href={PROJECT_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
                 <Globe className="h-3.5 w-3.5 text-oai-gray-400" aria-hidden />
                 {copy("settings.about.intro.website")}
               </a>
             </span>
+          }
+        />
+        <SettingsRow
+          label={copy("settings.about.intro.upstream")}
+          control={
+            <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              <GithubMark />
+              {copy("settings.about.intro.upstreamLink")}
+            </a>
           }
         />
       </SectionCard>
@@ -103,8 +119,16 @@ function useContributors(active) {
             profileUrl: entry.html_url,
             avatarUrl: entry.avatar_url,
             contributions: typeof entry.contributions === "number" ? entry.contributions : 0,
-          }));
-        if (!cancelled) setState({ status: "ready", contributors });
+          }))
+          // Most contributions first; the API's order is not guaranteed.
+          .sort((a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login));
+        if (!cancelled) {
+          setState({
+            status: "ready",
+            contributors: contributors.slice(0, MAX_CONTRIBUTORS),
+            truncated: contributors.length > MAX_CONTRIBUTORS,
+          });
+        }
       })
       .catch(() => {
         if (!cancelled) setState({ status: "error" });
@@ -117,7 +141,7 @@ function useContributors(active) {
 }
 
 function ContributorsCard({ active }) {
-  const { status, contributors } = useContributors(active);
+  const { status, contributors, truncated } = useContributors(active);
   return (
     <SectionCard
       title={copy("settings.about.contributors.title")}
@@ -181,6 +205,11 @@ function ContributorsCard({ active }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {status === "ready" && truncated ? (
+        <p className="pb-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+          {copy("settings.about.contributors.topNote", { count: MAX_CONTRIBUTORS })}
+        </p>
       ) : null}
     </SectionCard>
   );
