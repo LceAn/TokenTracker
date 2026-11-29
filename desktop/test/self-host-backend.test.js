@@ -30,6 +30,21 @@ test("clean self-host installation is repeatable and preserves real usage and id
   assert.equal((await instance.db.query("SELECT id FROM tokentracker_devices WHERE user_id=$1",[owner])).rows[0].id,device.device_id);
 });
 
+test("the billing account read works on a fresh install, so the dashboard can show the free membership",async()=>{
+  // The dashboard's Cloud card opens with this call. It lists a user's orders
+  // with columns upstream added after the waffo migrations; an installer that
+  // does not carry them made every account read fail with a 503, and the card
+  // showed an error instead of the self-hosted membership.
+  const owner=await instance.user();
+  const account=await instance.request("tokentracker-billing?action=account",undefined,owner);
+  assert.equal(account.response.status,200,account.data.error);
+  assert.equal(account.data.membership.status,"self_hosted");
+  assert.deepEqual(account.data.pending_orders,[]);assert.deepEqual(account.data.payments,[]);
+  const catalog=await instance.request("tokentracker-billing?action=catalog",undefined,owner);
+  assert.equal(catalog.response.status,200,catalog.data.error);
+  assert.equal(catalog.data.policy.hosting_mode,"self_hosted");assert.deepEqual(catalog.data.prices,[]);
+});
+
 test("self-hosted access is explicitly free without paid orders, trials, device quotas, or hosted history windows",async()=>{
   const owner=await instance.user();
   const state=await query("cloud_membership",[owner,"live"]);

@@ -78,6 +78,11 @@ REVOKE ALL ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) FROM PU
 GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO project_admin;`,
       stripTransaction(readMigration("migrations/20261124022850_usage-cost-provenance.sql")),
     ].join("\n")},
+    // Fixes what the 14 functions read on a fresh install: without these
+    // columns tokentracker-billing cannot list orders and every account read
+    // fails with a 503. It is appended, never folded into an earlier step, so
+    // existing installations pick it up on their next run of the installer.
+    {id:"15-cloud-order-columns",sql:readOwn("cloud-order-columns.sql")},
   ];
 }
 module.exports={root,read,functionSql,privateFunctions,steps};
