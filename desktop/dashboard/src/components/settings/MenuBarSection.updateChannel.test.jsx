@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -135,6 +135,125 @@ describe("MenuBarSection update channel", () => {
     expect(
       screen.getByText('settings.menubar.updates.footerCore:{"version":"2.0.0"}'),
     ).toBeInTheDocument();
+  });
+});
+
+describe("MenuBarSection custom update channel", () => {
+  const CUSTOM = "settings.menubar.updateChannel.custom";
+  const REPO_FIELD = `${CUSTOM}.repo`;
+  const APPLY = `${CUSTOM}.apply`;
+  const typed = (settings) => ({ ...FORK_SETTINGS, updateChannel: "custom", updateChannelRepo: "someone/TokenTracker-Build", ...settings });
+
+  const form = () => screen.queryByRole("textbox", { name: REPO_FIELD });
+  const typeInto = async (field, text) => {
+    const user = userEvent.setup();
+    await act(async () => {
+      await user.type(field, text);
+    });
+  };
+  const clickOn = async (name) => {
+    const user = userEvent.setup();
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name }));
+    });
+  };
+
+  beforeEach(() => {
+    nativeSettingsMock.available = true;
+    nativeSettingsMock.settings = { ...FORK_SETTINGS };
+    nativeSettingsMock.setSetting.mockReset();
+    nativeSettingsMock.runAction.mockReset();
+  });
+
+  it("is the third choice, and opens a form rather than switching at once", async () => {
+    renderSection();
+
+    await choose(CHANNEL_LABEL, CUSTOM);
+
+    // Nothing is followed yet: the channel has no repository to name.
+    expect(nativeSettingsMock.setSetting).not.toHaveBeenCalled();
+    expect(form()).toHaveValue("");
+    expect(screen.getByText(`${CUSTOM}.warning`)).toBeInTheDocument();
+    expect(screen.getByText(`${CUSTOM}.manual`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: APPLY })).toBeDisabled();
+    expect(screen.queryByText(/settings\.menubar\.updateChannelHint/)).toHaveTextContent("settings.menubar.updateChannelHint.fork");
+  });
+
+  it("follows the repository once one is named, sending its name before the channel", async () => {
+    renderSection();
+    await choose(CHANNEL_LABEL, CUSTOM);
+
+    await typeInto(form(), "https://github.com/someone/TokenTracker-Build");
+    await clickOn(APPLY);
+
+    expect(nativeSettingsMock.setSetting.mock.calls).toEqual([
+      ["updateChannelRepo", "someone/TokenTracker-Build"],
+      ["updateChannel", "custom"],
+    ]);
+  });
+
+  it.each([
+    ["someone", "error.shape"],
+    ["someone/", "error.shape"],
+    ["gitlab.com/someone/TokenTracker-Build", "error.shape"],
+    ["https://gitlab.com/someone/TokenTracker-Build", "error.not_github"],
+    ["ftp://github.com/someone/TokenTracker-Build", "error.not_github"],
+    ["LceAn/TokenTracker", "error.builtin"],
+    ["https://github.com/xiufengsun/TokenTracker", "error.builtin"],
+  ])("refuses %s and says why", async (value, reason) => {
+    renderSection();
+    await choose(CHANNEL_LABEL, CUSTOM);
+
+    await typeInto(form(), value);
+    await clickOn(APPLY);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(`${CUSTOM}.${reason}`);
+    expect(form()).toHaveAttribute("aria-invalid", "true");
+    expect(nativeSettingsMock.setSetting).not.toHaveBeenCalled();
+  });
+
+  it("shows the repository being followed, with what following it means", async () => {
+    nativeSettingsMock.settings = typed();
+    renderSection();
+
+    expect(screen.getByRole("combobox", { name: CHANNEL_LABEL })).toHaveTextContent(CUSTOM);
+    expect(screen.getByText("settings.menubar.updateChannelHint.custom")).toBeInTheDocument();
+    expect(form()).toHaveValue("someone/TokenTracker-Build");
+
+    // Naming another repository follows that one instead.
+    fireEvent.change(form(), { target: { value: "other/Builds" } });
+    await clickOn(APPLY);
+    expect(nativeSettingsMock.setSetting.mock.calls).toEqual([
+      ["updateChannelRepo", "other/Builds"],
+      ["updateChannel", "custom"],
+    ]);
+  });
+
+  it("closes the form without following anything when cancelled", async () => {
+    renderSection();
+    await choose(CHANNEL_LABEL, CUSTOM);
+
+    await clickOn("shared.action.cancel");
+
+    expect(form()).toBeNull();
+    expect(nativeSettingsMock.setSetting).not.toHaveBeenCalled();
+  });
+
+  it("still switches straight to the fork or the official release", async () => {
+    nativeSettingsMock.settings = typed({ updateChannel: "official" });
+    renderSection();
+
+    expect(form()).toBeNull();
+    expect(screen.getByText("settings.menubar.updateChannelHint.official")).toBeInTheDocument();
+    await choose(CHANNEL_LABEL, "settings.menubar.updateChannel.fork");
+    expect(nativeSettingsMock.setSetting.mock.calls).toEqual([["updateChannel", "fork"]]);
+  });
+
+  it("shows the fork for a channel it has not heard of", () => {
+    nativeSettingsMock.settings = { ...FORK_SETTINGS, updateChannel: "bogus" };
+    renderSection();
+
+    expect(screen.getByRole("combobox", { name: CHANNEL_LABEL })).toHaveTextContent("settings.menubar.updateChannel.fork");
   });
 });
 

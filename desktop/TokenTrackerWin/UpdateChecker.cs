@@ -115,6 +115,13 @@ internal sealed class UpdateChecker
     public bool PendingReleaseCrossesChannels
         => State == UpdateState.UpdateAvailable && PreparedReleaseCrossesChannels;
 
+    /// <summary>
+    /// The channel the prepared release was found in, for the words the tray
+    /// uses about it: a switch to the official release, or to a repository the
+    /// user named, is not an ordinary update.
+    /// </summary>
+    public UpdateChannel? PendingChannel => _pendingChannel;
+
     public string ReleasePageUrl => Channel.ReleasePageUrl;
 
     // ── Public API ─────────────────────────────────────────────────────
@@ -173,8 +180,10 @@ internal sealed class UpdateChecker
                 // resumable installer flow used by the tray action; it asks the
                 // tray to quit only after the download is complete. A release from
                 // another channel is never installed this way: it stays pending in
-                // the tray until the user confirms it.
-                if (silent && AutoUpdatePolicy.IsEnabled() && release.Channel == _installed.Channel)
+                // the tray until the user confirms it. That goes doubly for a
+                // custom channel, which is never this build's own, whoever
+                // publishes it.
+                if (silent && AutoUpdatePolicy.IsEnabled() && release.Channel == _installed.Channel && !release.Channel.IsCustom)
                 {
                     _ = DownloadAndInstallAsync();
                 }
@@ -350,6 +359,18 @@ internal sealed class UpdateChecker
     {
         if (_checksumsUrl is null)
         {
+            // A custom channel's release is already refused at lookup when it
+            // carries no checksums. Should one still arrive here, it is not
+            // installed: nothing from a repository the user named runs on
+            // this machine unverified, whoever published it.
+            if (_pendingChannel is { IsCustom: true })
+            {
+                Diag.Log("update", "a release from a custom channel without a checksums asset is never installed");
+                DiscardDownload(setupPath);
+                IntegrityCheckFailed?.Invoke();
+                return false;
+            }
+
             Diag.Log("update", $"no {UpdateIntegrity.ChecksumsAssetName} asset on this release — installing unverified (legacy release)");
             return true;
         }

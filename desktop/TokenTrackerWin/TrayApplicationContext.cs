@@ -756,24 +756,25 @@ internal sealed class TrayApplicationContext : ApplicationContext
         string? updateStatus = _updateChecker.State switch
         {
             UpdateChecker.UpdateState.Checking => _updateStrings.Checking,
-            UpdateChecker.UpdateState.UpdateAvailable => string.Format(
-                _updateChecker.PendingReleaseCrossesChannels
-                    ? _updateChannelStrings.SwitchNow
-                    : _updateStrings.UpdateNow,
-                _updateChecker.LatestVersion ?? ""),
+            UpdateChecker.UpdateState.UpdateAvailable => _updateChecker.PendingReleaseCrossesChannels
+                ? CrossChannelActionText()
+                : string.Format(_updateStrings.UpdateNow, _updateChecker.LatestVersion ?? ""),
             UpdateChecker.UpdateState.Downloading => string.Format(
                 _updateStrings.Downloading, _updateChecker.ProgressPercent),
             UpdateChecker.UpdateState.Installing => _updateStrings.Installing,
             _ => null,
         };
 
+        var channel = _updateChecker.Channel;
         _dashboard.PushNativeSettings(new
         {
             platform = "windows",
             autoUpdateEnabled = _updateChecker.AutoUpdateEnabled,
-            // Which releases to follow ("fork" / "official"). Only a fork build
-            // offers the choice; an official build has a single channel.
-            updateChannel = _updateChecker.Channel.Id,
+            // Which releases to follow ("fork" / "official" / "custom"). Only a
+            // fork build offers the choice; an official build has a single
+            // channel. The custom one is named by its repository.
+            updateChannel = channel.Id,
+            updateChannelRepo = channel.IsCustom ? channel.OwnerRepo : null,
             updateChannelSupported = _updateChecker.CanChooseChannel,
             launchAtLogin = LaunchAtStartup.IsEnabled,
             // Startup can still be toggled from the tray menu; keep the
@@ -799,7 +800,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
             case "autoUpdateEnabled" when value is bool enabled:
                 _updateChecker.AutoUpdateEnabled = enabled;
                 break;
-            case "updateChannel" when value is string channelId && UpdateChannel.TryFromId(channelId, out var channel):
+            case "updateChannelRepo" when value is string repo:
+                // The repository the "custom" channel names. The dashboard sends
+                // it before the channel itself; what cannot be read as a
+                // repository clears it, and a later "custom" then falls back to
+                // this build's own channel instead of to a guess.
+                UpdateChannelPolicy.SetCustomRepo(repo);
+                break;
+            case "updateChannel" when value is string channelId
+                && UpdateChannel.TryFromId(channelId, UpdateChannelPolicy.GetCustomRepo(), out var channel):
                 // Ignored while a check, download or installation is in flight;
                 // the settings push below then puts the previous value back.
                 if (_updateChecker.Reset())
@@ -907,10 +916,33 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     /// <summary>Ask before replacing this build with a release from another channel.</summary>
     private bool ConfirmCrossChannelInstall()
-        => MessageBox.Show(
-               string.Format(_updateChannelStrings.SwitchPrompt, _updateChecker.LatestVersion ?? "", _updateChecker.DisplayVersion),
-               _updateChannelStrings.SwitchTitle,
-               MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    {
+        // The official release gets its own words, and so does a repository the
+        // user named: the latter is somebody else's installer, and the prompt
+        // says so before anything is downloaded.
+        var (title, prompt) = _updateChecker.PendingChannel is { IsCustom: true } custom
+            ? (_updateChannelStrings.CustomSwitchTitle,
+               string.Format(_updateChannelStrings.CustomSwitchPrompt,
+                   _updateChecker.LatestVersion ?? "", _updateChecker.DisplayVersion, custom.OwnerRepo))
+            : (_updateChannelStrings.SwitchTitle,
+               string.Format(_updateChannelStrings.SwitchPrompt,
+                   _updateChecker.LatestVersion ?? "", _updateChecker.DisplayVersion));
+        return MessageBox.Show(
+                   prompt, title,
+                   MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    }
+
+    /// <summary>The tray item for a release from another channel: to the official release, or to one from a repository the user named.</summary>
+    private string CrossChannelActionText()
+        => _updateChecker.PendingChannel is { IsCustom: true } custom
+            ? string.Format(_updateChannelStrings.CustomSwitchNow, _updateChecker.LatestVersion ?? "", custom.OwnerRepo)
+            : string.Format(_updateChannelStrings.SwitchNow, _updateChecker.LatestVersion ?? "");
+
+    /// <summary>The balloon for a release from another channel that is waiting for the user.</summary>
+    private string CrossChannelBalloonText()
+        => _updateChecker.PendingChannel is { IsCustom: true } custom
+            ? string.Format(_updateChannelStrings.CustomSwitchBalloon, _updateChecker.LatestVersion ?? "", custom.OwnerRepo)
+            : string.Format(_updateChannelStrings.SwitchBalloon, _updateChecker.LatestVersion ?? "");
 
     private async Task RunManualCheckAsync()
     {
@@ -960,9 +992,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 break;
             case UpdateChecker.UpdateState.UpdateAvailable:
                 var crossesChannels = _updateChecker.PendingReleaseCrossesChannels;
-                _checkUpdatesItem.Text = string.Format(
-                    crossesChannels ? _updateChannelStrings.SwitchNow : _updateStrings.UpdateNow,
-                    _updateChecker.LatestVersion);
+                _checkUpdatesItem.Text = crossesChannels
+                    ? CrossChannelActionText()
+                    : string.Format(_updateStrings.UpdateNow, _updateChecker.LatestVersion);
                 _checkUpdatesItem.Enabled = true;
                 if (!crossesChannels && _updateChecker.AutoUpdateEnabled)
                 {
@@ -977,9 +1009,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 {
                     _updateBalloonShown = true;
                     _trayIcon.ShowBalloonTip(5000, Constants.AppDisplayName,
-                        string.Format(
-                            crossesChannels ? _updateChannelStrings.SwitchBalloon : _updateStrings.NewVersionBalloon,
-                            _updateChecker.LatestVersion),
+                        crossesChannels
+                            ? CrossChannelBalloonText()
+                            : string.Format(_updateStrings.NewVersionBalloon, _updateChecker.LatestVersion),
                         ToolTipIcon.Info);
                 }
                 break;

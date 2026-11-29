@@ -739,6 +739,17 @@ settings.menubar.updateChannel.fork,ui,SettingsPage,MenuBarSection,mb_update_cha
 settings.menubar.updateChannel.official,ui,SettingsPage,MenuBarSection,mb_update_channel_official,"Official release (xiufengsun/TokenTracker)",,active
 settings.menubar.updateChannelHint.fork,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_fork,"Follow the community fork's releases. This is the fork build, so its extra features are kept.",,active
 settings.menubar.updateChannelHint.official,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_official,"Follow the official releases. The next update replaces this fork build with the official version and removes the fork-only features; you confirm before anything is installed. To come back, install the fork's setup again.",,active
+settings.menubar.updateChannel.custom,ui,SettingsPage,MenuBarSection,mb_update_channel_custom,A repository of your own…,,active
+settings.menubar.updateChannelHint.custom,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_custom,Follow the releases of a GitHub repository you name. This project does not check what it ships: follow only one whose publisher you trust.,,active
+settings.menubar.updateChannel.custom.repo,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_repo,Repository,,active
+settings.menubar.updateChannel.custom.placeholder,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_placeholder,owner/repo,,active
+settings.menubar.updateChannel.custom.help,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_help,"A GitHub repository as owner/repo, or its GitHub address. Its releases need TokenTracker-Setup.exe and a SHA256SUMS that lists it.",,active
+settings.menubar.updateChannel.custom.warning,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_warning,"Not checked by this project. Its installer runs with your rights, so follow it only if you trust whoever publishes it.",,active
+settings.menubar.updateChannel.custom.manual,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_manual,"Its updates are never installed automatically, and only a version higher than this one is offered.",,active
+settings.menubar.updateChannel.custom.apply,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_apply,Follow this repository,,active
+settings.menubar.updateChannel.custom.error.shape,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_error_shape,"Enter a GitHub repository as owner/repo, or its GitHub address.",,active
+settings.menubar.updateChannel.custom.error.not_github,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_error_not_github,Only a GitHub repository can be followed.,,active
+settings.menubar.updateChannel.custom.error.builtin,ui,SettingsPage,MenuBarSection,mb_update_channel_custom_error_builtin,That repository is one of the built-in channels. Pick it from the list instead.,,active
 settings.menubar.checkUpdates,ui,SettingsPage,SettingsPage,mb_check_updates,"Check for updates",,active
 settings.footer.statusPage,ui,SettingsPage,NativeAppFooter,status_page,"System status",,active
 menubar.slot.primary,ui,WidgetsPage,MenuBarDisplayCard,slot_primary,"Primary slot",,active

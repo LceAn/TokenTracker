@@ -49,3 +49,43 @@ test("the Windows installer force-closes a crashed host during upgrade", () => {
   assert.doesNotMatch(iss, /^\s*ForceCloseApplications\s*=/m);
   assert.match(iss, /^\s*RestartApplications=no\s*$/m);
 });
+
+// A custom update channel is a GitHub repository the user named. Nobody has
+// vouched for what it ships, so four things hold for it in the updater, and
+// each one lives on a single line that this pins.
+test("a release from a custom update channel is offered only when higher, never installed unattended, never unverified", () => {
+  const decision = read("TokenTrackerWin", "UpdateChannel.cs");
+  // Only a higher number: typing a name must not talk the build into
+  // "updating" to an older or arbitrary version of somebody else's project.
+  assert.match(
+    decision,
+    /if \(channel\.IsCustom\) return UpdateChecker\.CompareVersions\(installed\.Version, version\) < 0;/,
+    "a custom channel must not be offered whatever it publishes, as the two built-in channels are",
+  );
+
+  const checker = read("TokenTrackerWin", "UpdateChecker.cs");
+  // Never unattended: the launch-time check installs on its own only for this
+  // build's own channel.
+  assert.match(
+    checker,
+    /if \(silent && AutoUpdatePolicy\.IsEnabled\(\) && release\.Channel == _installed\.Channel && !release\.Channel\.IsCustom\)/,
+  );
+  // Never unverified: a custom release without checksums is refused even at
+  // the last gate, where an old release of the built-in channels still passes.
+  const verify = checker.slice(
+    checker.indexOf("private async Task<bool> VerifySetupIntegrityAsync"),
+    checker.indexOf("private static void DiscardDownload"),
+  );
+  assert.match(verify, /if \(_pendingChannel is \{ IsCustom: true \}\)[\s\S]*?IntegrityCheckFailed\?\.Invoke\(\);\s*return false;/);
+
+  const client = read("TokenTrackerWin", "UpdateReleaseClient.cs");
+  // Every address the release yields has to be a download of that repository,
+  // and it has to carry checksums in the first place.
+  assert.match(
+    client,
+    /if \(channel\.IsCustom\)\s*\{[\s\S]*?RequireOwnedDownloadUrl\(channel, tag, setupUrl, SetupAssetName\);\s*RequireOwnedDownloadUrl\(channel, tag, checksumsUrl, UpdateIntegrity\.ChecksumsAssetName\);/,
+  );
+  assert.match(client, /uri\.Scheme != Uri\.UriSchemeHttps \|\| !uri\.IsDefaultPort/);
+  assert.match(client, /!uri\.Host\.Equals\("github\.com", StringComparison\.OrdinalIgnoreCase\)/);
+  assert.match(client, /!uri\.AbsolutePath\.Equals\(expectedPath, StringComparison\.OrdinalIgnoreCase\)/);
+});

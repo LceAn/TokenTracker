@@ -99,7 +99,36 @@ internal sealed class UpdateReleaseClient(HttpClient http, Func<DateTimeOffset>?
 
         if (string.IsNullOrWhiteSpace(setupUrl) || setupSize <= 0)
             throw new InvalidDataException("The release has no usable Windows installer asset.");
+        if (channel.IsCustom)
+        {
+            // The built-in channels are this project's own repositories, and
+            // their asset addresses come from GitHub's API. A custom channel is
+            // whatever the user typed, so each address its release yields is
+            // checked against that repository, and it must carry checksums:
+            // nothing from it is ever installed unverified.
+            RequireOwnedDownloadUrl(channel, tag, setupUrl, SetupAssetName);
+            RequireOwnedDownloadUrl(channel, tag, checksumsUrl, UpdateIntegrity.ChecksumsAssetName);
+        }
         return Release(channel, baseVersion, forkRevision, setupUrl, setupSize, checksumsUrl);
+    }
+
+    /// <summary>
+    /// A release asset's address must be the given file of the given tag under
+    /// the channel's own releases on github.com, over https, with nothing else
+    /// on the URL. Compared without case: GitHub spells the repository in the
+    /// owner's case, which may differ from the user's.
+    /// </summary>
+    internal static void RequireOwnedDownloadUrl(UpdateChannel channel, string tag, string? url, string assetName)
+    {
+        // The path GitHub serves the asset from, under this repository, this tag.
+        var expectedPath = new Uri(channel.DownloadBase).AbsolutePath + tag + "/" + assetName;
+        if (url is null
+            || !Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort
+            || !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+            || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0
+            || !uri.AbsolutePath.Equals(expectedPath, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"The release's {assetName} is not a download from this repository.");
     }
 
     private async Task<ReleaseInfo> ReadReleasePageAsync(UpdateChannel channel, CancellationToken cancellationToken)
