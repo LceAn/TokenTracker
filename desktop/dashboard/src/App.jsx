@@ -6,6 +6,7 @@ import { copy } from "./lib/copy";
 import { ThemeProvider } from "./ui/foundation/ThemeProvider.jsx";
 import { useInsforgeAuth } from "./contexts/InsforgeAuthContext.jsx";
 import { LoginModalProvider } from "./contexts/LoginModalContext.jsx";
+import { UpdatesProvider } from "./contexts/UpdatesContext.jsx";
 import { getBackendBaseUrl, getLeaderboardBaseUrl } from "./lib/config";
 import { isMockEnabled } from "./lib/mock-mode";
 import { isScreenshotModeEnabled } from "./lib/screenshot-mode";
@@ -47,6 +48,11 @@ const LoginModal = lazy(() =>
 const CommandPalette = lazy(() =>
   import("./ui/dashboard/components/CommandPalette.jsx")
     .then((m) => ({ default: m.CommandPalette }))
+    .catch(() => ({ default: nullComponent })),
+);
+const UpdatesDialog = lazy(() =>
+  import("./components/updates/UpdatesDialog.jsx")
+    .then((m) => ({ default: m.UpdatesDialog }))
     .catch(() => ({ default: nullComponent })),
 );
 // NativeAuthCallbackPage must be eager-imported: its module-level code
@@ -400,18 +406,21 @@ export default function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <ToastProvider>
-          <LoginModalProvider>
-            <Suspense fallback={null}>{content}</Suspense>
-            {!isLocalMode && !showSidebar && !hasLandingFooter && (
-              <footer className="px-4 py-6"><LegalLinks /></footer>
-            )}
-            <Suspense fallback={null}>
-              {showSidebar ? <CommandPalette /> : null}
-              <LoginModal />
-              <Analytics />
-              <SpeedInsights />
-            </Suspense>
-          </LoginModalProvider>
+          <UpdatesProvider>
+            <LoginModalProvider>
+              <Suspense fallback={null}>{content}</Suspense>
+              {!isLocalMode && !showSidebar && !hasLandingFooter && (
+                <footer className="px-4 py-6"><LegalLinks /></footer>
+              )}
+              <Suspense fallback={null}>
+                {showSidebar ? <CommandPalette /> : null}
+                <LoginModal />
+                <UpdatesDialog />
+                <Analytics />
+                <SpeedInsights />
+              </Suspense>
+            </LoginModalProvider>
+          </UpdatesProvider>
         </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>

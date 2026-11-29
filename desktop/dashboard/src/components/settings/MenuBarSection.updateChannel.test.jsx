@@ -29,9 +29,9 @@ vi.mock("../../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
 }));
 
-const showToast = vi.hoisted(() => vi.fn());
-vi.mock("../../ui/components/Toast.jsx", () => ({
-  showToast: (...args) => showToast(...args),
+const updatesMock = vi.hoisted(() => ({ openUpdates: vi.fn(), update: null }));
+vi.mock("../../contexts/UpdatesContext.jsx", () => ({
+  useUpdates: () => updatesMock,
 }));
 
 // What the Windows app pushes for a community-fork build.
@@ -254,107 +254,5 @@ describe("MenuBarSection custom update channel", () => {
     renderSection();
 
     expect(screen.getByRole("combobox", { name: CHANNEL_LABEL })).toHaveTextContent("settings.menubar.updateChannel.fork");
-  });
-});
-
-describe("NativeAppFooter check for updates without the native app", () => {
-  const forkReleasePage = (tag) => `https://github.com/LceAn/TokenTracker/releases/tag/${tag}`;
-  const release = (tag, htmlUrl = forkReleasePage(tag)) => ({
-    ok: true,
-    json: async () => ({ tag_name: tag, html_url: htmlUrl }),
-  });
-
-  let fetchMock;
-  let user;
-
-  beforeEach(() => {
-    nativeSettingsMock.available = false;
-    nativeSettingsMock.settings = {};
-    showToast.mockReset();
-    fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    vi.stubEnv("VITE_APP_VERSION", "2.0.0");
-    user = userEvent.setup();
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
-
-  const check = async () => {
-    renderFooter();
-    await act(async () => {
-      await user.click(screen.getByRole("button", { name: "settings.menubar.checkUpdates" }));
-    });
-  };
-
-  it("checks the official repository unless the build says otherwise", async () => {
-    fetchMock.mockResolvedValue(release("v1.5.34", "https://github.com/xiufengsun/TokenTracker/releases/tag/v1.5.34"));
-
-    await check();
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/xiufengsun/TokenTracker/releases/latest",
-    );
-  });
-
-  it("offers a newer fork release", async () => {
-    fetchMock.mockResolvedValue(release("v2.0.1"));
-
-    await check();
-
-    expect(await screen.findByRole("dialog")).toHaveTextContent(
-      'settings.menubar.updates.modalDescription:{"version":"v2.0.1"}',
-    );
-    expect(showToast).not.toHaveBeenCalled();
-  });
-
-  it("offers the fork's own numbering to the fork's first release", async () => {
-    // 1.5.29-fork.1 carried the upstream version plus a revision, before the fork started at 2.0.0.
-    vi.stubEnv("VITE_APP_VERSION", "1.5.29-fork.1");
-    fetchMock.mockResolvedValue(release("v2.0.0"));
-
-    await check();
-
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(showToast).not.toHaveBeenCalled();
-  });
-
-  it.each(["v2.0.0", "v1.9.9", "v1.5.29-fork.2"])(
-    "stays quiet when the fork release %s is not newer",
-    async (tag) => {
-      fetchMock.mockResolvedValue(release(tag));
-
-      await check();
-
-      expect(screen.queryByRole("dialog")).toBeNull();
-      expect(showToast).toHaveBeenCalledWith({ title: "settings.menubar.updates.upToDate" });
-    },
-  );
-
-  it("never treats a tag it cannot parse as an update", async () => {
-    fetchMock.mockResolvedValue(release("nightly"));
-
-    await check();
-
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(showToast).toHaveBeenCalledWith({ title: "settings.menubar.updates.upToDate" });
-  });
-
-  it("checks the fork repository when the build points at it", async () => {
-    vi.resetModules();
-    vi.stubEnv("VITE_RELEASE_REPO", "LceAn/TokenTracker");
-    fetchMock.mockResolvedValue(release("v2.0.1"));
-    const { NativeAppFooter: ForkFooter } = await import("./MenuBarSection.jsx");
-
-    renderFooter(ForkFooter);
-    await act(async () => {
-      await user.click(screen.getByRole("button", { name: "settings.menubar.checkUpdates" }));
-    });
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/LceAn/TokenTracker/releases/latest",
-    );
   });
 });

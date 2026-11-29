@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { ExternalLink, Globe, Scale } from "lucide-react";
+import { ExternalLink, Globe, Scale, Sparkles } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
+import { Button } from "../../ui/components/Button.jsx";
 
 const GITHUB_REPO = "LceAn/TokenTracker";
 const REPO_URL = `https://github.com/${GITHUB_REPO}`;
@@ -26,6 +28,7 @@ export function AboutSection({ active = true } = {}) {
   const version = import.meta.env.VITE_APP_VERSION;
   // The number the original project is on, which this fork carries inside it.
   const upstreamVersion = import.meta.env.VITE_UPSTREAM_VERSION;
+  const updates = useUpdates();
   return (
     <div className="space-y-4">
       <SectionCard title={copy("settings.section.about")}>
@@ -47,6 +50,16 @@ export function AboutSection({ active = true } = {}) {
                 </span>
               ) : null}
             </span>
+          }
+        />
+        <SettingsRow
+          label={copy("updates.title")}
+          hint={updates.update ? copy("updates.available", { version: updates.update.tag }) : copy("updates.about.hint")}
+          control={
+            <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => updates.openUpdates()}>
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              {copy("updates.open")}
+            </Button>
           }
         />
         <SettingsRow

@@ -1428,13 +1428,29 @@ limits.apiKey.local_note,ui,LimitsPage,UsageLimitsPanel,api_key_local_note,"Stor
 limits.apiKey.env_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_note,"Using {{env}} from the environment. Save a key here so you can stop exporting it globally.",,active
 limits.apiKey.env_unset_command,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_command,"launchctl unsetenv {{env}}",,active
 limits.apiKey.env_unset_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_note,"Then reopen TokenTracker.",,active
-settings.menubar.updates.checking,ui,SettingsPage,NativeAppFooter,updates_checking,"Checking...","正在检测...",active
-settings.menubar.updates.upToDate,ui,SettingsPage,NativeAppFooter,updates_uptodate,"You are up to date!","已是最新版本",active
-settings.menubar.updates.failed,ui,SettingsPage,NativeAppFooter,updates_failed,"Failed to check for updates. Please try again.","检查更新失败，请重试",active
-settings.menubar.updates.modalTitle,ui,SettingsPage,NativeAppFooter,updates_title,"Update Available","发现新版本",active
-settings.menubar.updates.modalDescription,ui,SettingsPage,NativeAppFooter,updates_desc,"A new version {{version}} is available. Would you like to view and download it on GitHub?","发现新版本 {{version}}。是否前往 GitHub 查看并下载？",active
-settings.menubar.updates.modalConfirm,ui,SettingsPage,NativeAppFooter,updates_confirm,"Download","前往下载",active
-settings.menubar.updates.modalCancel,ui,SettingsPage,NativeAppFooter,updates_cancel,"Cancel","取消",active
+updates.title,ui,Updates,UpdatesDialog,title,What's new,,active
+updates.open,ui,SettingsPage,AboutSection,open,Open,,active
+updates.settings.hint,ui,SettingsPage,MenuBarSection,settings_hint,"Release notes of the latest versions, and whether a newer one is available.",,active
+updates.about.hint,ui,SettingsPage,AboutSection,about_hint,Release notes of the latest versions.,,active
+updates.sidebar.label,ui,Sidebar,Sidebar,sidebar_label,What's new,,active
+updates.sidebar.available,ui,Sidebar,Sidebar,sidebar_available,Version {{version}} is available. Open to see what's new.,,active
+updates.current,ui,Updates,UpdatesDialog,current,Current version {{version}},,active
+updates.unknownVersion,ui,Updates,UpdatesDialog,unknown_version,unknown,,active
+updates.available,ui,Updates,UpdatesDialog,available,Version {{version}} is available,,active
+updates.availableHint,ui,Updates,UpdatesDialog,available_hint,See below for what changed.,,active
+updates.updateInApp,ui,Updates,UpdatesDialog,update_in_app,Update in the app,,active
+updates.download,ui,Updates,UpdatesDialog,download,Go to download,,active
+updates.upToDate,ui,Updates,UpdatesDialog,up_to_date,You are on the latest version.,,active
+updates.noReleases,ui,Updates,UpdatesDialog,no_releases,No releases were found for this build's repository.,,active
+updates.checking,ui,Updates,UpdatesDialog,checking,Checking for updates…,,active
+updates.failed,ui,Updates,UpdatesDialog,failed,Could not reach GitHub. Try again in a moment.,,active
+updates.failedCached,ui,Updates,UpdatesDialog,failed_cached,Could not reach GitHub just now. This is the result of the last check.,,active
+updates.recent,ui,Updates,UpdatesDialog,recent,Recent releases,,active
+updates.noNotes,ui,Updates,UpdatesDialog,no_notes,This release has no notes.,,active
+updates.lastChecked,ui,Updates,UpdatesDialog,last_checked,Last checked {{time}},,active
+updates.neverChecked,ui,Updates,UpdatesDialog,never_checked,Not checked yet,,active
+updates.checkAgain,ui,Updates,UpdatesDialog,check_again,Check again,,active
+updates.allReleases,ui,Updates,UpdatesDialog,all_releases,All releases,,active
 settings.menubar.updates.footerCore,ui,SettingsPage,NativeAppFooter,updates_footer_core,"TokenTracker v{{version}}",,active
 settings.menubar.updates.footerCombined,ui,SettingsPage,NativeAppFooter,updates_footer_combined,"TokenTrackerBar v{{barVersion}} (Core v{{coreVersion}})",,active
 nav.pet,shared,*,Sidebar,nav_pet,"Pet",,active

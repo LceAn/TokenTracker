@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,8 +29,14 @@ const LABELS = {
   "shared.github.star": "Star",
 };
 
+const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
+
+vi.mock("../../contexts/UpdatesContext.jsx", () => ({
+  useUpdates: () => updatesMock,
+}));
+
 vi.mock("../../lib/copy", () => ({
-  copy: (key) => LABELS[key] || key,
+  copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : LABELS[key] || key),
 }));
 
 vi.mock("../../hooks/useTheme.js", () => ({
@@ -184,5 +190,65 @@ describe("AppLayout sidebar controls", () => {
     expect(document.body.style.overflow).toBe("");
     expect(document.activeElement).toBe(mainContent);
     expect(document.activeElement).not.toBe(openButton);
+  });
+});
+
+// The utilities row's What's new button, beside the GitHub star pill. It is
+// the one entry into the update dialog that is on every page.
+describe("AppLayout What's new button", () => {
+  const LABEL = "updates.sidebar.label";
+  const AVAILABLE = 'updates.sidebar.available:{"version":"v2.1.0"}';
+
+  beforeEach(() => {
+    updatesMock.update = null;
+    updatesMock.openUpdates.mockReset();
+  });
+
+  it("opens the What's new dialog, and has no dot while the version running is the latest", async () => {
+    const user = userEvent.setup();
+    desktopMatches = true;
+    renderLayout();
+
+    const button = screen.getByRole("button", { name: LABEL });
+    expect(button).toHaveTextContent(LABEL);
+    expect(button.querySelector(".bg-red-500")).toBeNull();
+    expect(screen.queryByRole("button", { name: AVAILABLE })).toBeNull();
+
+    await act(async () => user.click(button));
+
+    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("is marked and says which version is available when there is a newer release", async () => {
+    const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
+    desktopMatches = true;
+    renderLayout();
+
+    const button = screen.getByRole("button", { name: AVAILABLE });
+    expect(button.querySelector(".bg-red-500")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: LABEL })).toBeNull();
+
+    // Collapsed, only the icon shows; the mark and the name stay.
+    await act(async () => user.click(screen.getByRole("button", { name: "Collapse sidebar" })));
+
+    const collapsed = screen.getByRole("button", { name: AVAILABLE });
+    expect(collapsed).not.toHaveTextContent(LABEL);
+    expect(collapsed.querySelector(".bg-red-500")).not.toBeNull();
+
+    await act(async () => user.click(collapsed));
+
+    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("is there in the mobile drawer too", async () => {
+    const user = userEvent.setup();
+    desktopMatches = false;
+    renderLayout();
+
+    await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
+
+    const drawer = screen.getByRole("dialog", { name: "Main navigation" });
+    expect(within(drawer).getByRole("button", { name: LABEL })).toBeInTheDocument();
   });
 });

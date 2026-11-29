@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowUpRight, Download, RefreshCw } from "lucide-react";
+import { Activity, ArrowUpRight, Download, RefreshCw, Sparkles } from "lucide-react";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
-import { useLocale } from "../../hooks/useLocale.js";
-import { ConfirmModal } from "../../ui/components";
-import { showToast } from "../../ui/components/Toast.jsx";
+import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { STATUSPAGE_URL } from "../../lib/config";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
@@ -14,17 +12,13 @@ import { SectionCard, SETTINGS_INPUT_CLASS, SettingsRow, ToggleSwitch } from "./
 import { Button } from "../../ui/components/Button.jsx";
 import { Select } from "../../ui/components";
 
-// Where browser / CLI mode looks for releases. The native apps have their own
-// updater; this only serves the footer shown when that bridge is absent. A
-// community-fork build points it at the fork's repository at build time.
-const RELEASE_REPO = import.meta.env.VITE_RELEASE_REPO || "xiufengsun/TokenTracker";
-
 // The three channels the Windows app can follow: this fork, the official
 // release, or a GitHub repository the user names.
 const UPDATE_CHANNELS = ["fork", "official", "custom"];
 
 export function MenuBarSection() {
   const { available, settings, setSetting, runAction } = useNativeSettings();
+  const { openUpdates, update: pendingRelease } = useUpdates();
   if (!available) return null;
   const isWindows = isNativeWindowsApp();
 
@@ -142,6 +136,16 @@ export function MenuBarSection() {
           }}
         />
       ) : null}
+      <SettingsRow
+        label={copy("updates.title")}
+        hint={pendingRelease ? copy("updates.available", { version: pendingRelease.tag }) : copy("updates.settings.hint")}
+        control={
+          <Button variant="secondary" size="sm" onClick={() => openUpdates()} className="gap-1.5">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            <span>{copy("updates.open")}</span>
+          </Button>
+        }
+      />
       <SettingsRow
         label={copy("settings.menubar.updates")}
         hint={updateStatus || undefined}
@@ -279,79 +283,12 @@ function UpdateChannelRow({ channel, repo, busy, onChange }) {
   );
 }
 
-// Accepts "v2.0.0" and the fork's first release, which was tagged after
-// upstream ("v1.5.29-fork.1") before the fork started its own numbering.
-// Anything else is not an update: a tag that cannot be parsed must never turn
-// into a download prompt.
-function parseReleaseVersion(value) {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-fork\.(\d+))?$/.exec(
-    String(value || "").trim(),
-  );
-  if (!match) return null;
-  return {
-    base: match.slice(1, 4).map(Number),
-    fork: match[4] === undefined ? -1 : Number(match[4]),
-  };
-}
-
-function hasUpdate(current, latest) {
-  const curr = parseReleaseVersion(current);
-  const late = parseReleaseVersion(latest);
-  if (!curr || !late) return false;
-  for (let i = 0; i < curr.base.length; i += 1) {
-    if (curr.base[i] !== late.base[i]) return curr.base[i] < late.base[i];
-  }
-  return late.fork > curr.fork;
-}
-
 export function NativeAppFooter() {
   const { available, settings, runAction } = useNativeSettings();
+  const { openUpdates } = useUpdates();
   const showNativeInfo = available && settings?.version;
   const nativePlatform = settings?.platform || "macos";
-  const [checking, setChecking] = React.useState(false);
-  const [updateModal, setUpdateModal] = React.useState({
-    open: false,
-    latestVersion: "",
-    htmlUrl: "",
-  });
-  const { resolvedLocale } = useLocale();
   const currentVersion = import.meta.env.VITE_APP_VERSION || "0.64.2";
-
-  const handleCheckUpdates = async () => {
-    setChecking(true);
-    try {
-      const res = await fetch(`https://api.github.com/repos/${RELEASE_REPO}/releases/latest`);
-      if (!res.ok) throw new Error("Failed to fetch");
-      const data = await res.json();
-      const latestVersion = data.tag_name;
-
-      if (hasUpdate(currentVersion, latestVersion)) {
-        setUpdateModal({
-          open: true,
-          latestVersion,
-          htmlUrl: data.html_url
-        });
-      } else {
-        showToast({
-          title: copy("settings.menubar.updates.upToDate"),
-        });
-      }
-    } catch (err) {
-      console.error("Check updates failed:", err);
-      showToast({
-        title: copy("settings.menubar.updates.failed"),
-      });
-    } finally {
-      setChecking(false);
-    }
-  };
-
-  const modalTitle = copy("settings.menubar.updates.modalTitle");
-  const modalDescription = copy("settings.menubar.updates.modalDescription", {
-    version: updateModal.latestVersion,
-  });
-  const modalConfirm = copy("settings.menubar.updates.modalConfirm");
-  const modalCancel = copy("settings.menubar.updates.modalCancel");
 
   return (
     <div className="mt-6 flex flex-col items-center justify-center gap-4 text-xs text-oai-gray-500 dark:text-oai-gray-500">
@@ -380,13 +317,14 @@ export function NativeAppFooter() {
           <>
             <span>{copy("settings.menubar.updates.footerCore", { version: currentVersion })}</span>
             <span aria-hidden>·</span>
+            {/* Asks GitHub again before showing the dialog, so the answer is
+                from now rather than from the last six hours. */}
             <button
               type="button"
-              onClick={handleCheckUpdates}
-              disabled={checking}
-              className="underline-offset-2 transition-colors hover:text-oai-gray-700 hover:underline dark:hover:text-oai-gray-300 disabled:opacity-50"
+              onClick={() => openUpdates({ refresh: true })}
+              className="underline-offset-2 transition-colors hover:text-oai-gray-700 hover:underline dark:hover:text-oai-gray-300"
             >
-              {checking ? copy("settings.menubar.updates.checking") : copy("settings.menubar.checkUpdates")}
+              {copy("settings.menubar.checkUpdates")}
             </button>
             <span aria-hidden>·</span>
           </>
@@ -401,19 +339,6 @@ export function NativeAppFooter() {
           {copy("settings.footer.statusPage")}
         </a>
       </div>
-
-      <ConfirmModal
-        open={updateModal.open}
-        title={modalTitle}
-        description={modalDescription}
-        confirmLabel={modalConfirm}
-        cancelLabel={modalCancel}
-        onConfirm={() => {
-          window.open(updateModal.htmlUrl, "_blank");
-          setUpdateModal((prev) => ({ ...prev, open: false }));
-        }}
-        onCancel={() => setUpdateModal((prev) => ({ ...prev, open: false }))}
-      />
     </div>
   );
 }

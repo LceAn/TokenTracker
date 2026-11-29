@@ -1,10 +1,16 @@
 import React from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutSection } from "./AboutSection.jsx";
 
 vi.mock("../../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
+}));
+
+const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
+vi.mock("../../contexts/UpdatesContext.jsx", () => ({
+  useUpdates: () => updatesMock,
 }));
 
 const CONTRIBUTORS = [
@@ -61,6 +67,8 @@ describe("AboutSection", () => {
   beforeEach(() => {
     fetchMock = mockFetchSuccess();
     vi.stubGlobal("fetch", fetchMock);
+    updatesMock.update = null;
+    updatesMock.openUpdates.mockReset();
   });
 
   afterEach(() => {
@@ -92,6 +100,26 @@ describe("AboutSection", () => {
     await act(async () => {});
     expect(screen.queryByText(/settings.about.intro.upstreamVersion/)).toBeNull();
     expect(screen.getByText("settings.about.intro.upstream")).toBeTruthy();
+  });
+
+  it("opens the What's new dialog from its row, naming a newer release when there is one", async () => {
+    updatesMock.update = { tag: "v2.1.0" };
+    render(<AboutSection />);
+    await act(async () => {});
+
+    expect(screen.getByText('updates.available:{"version":"v2.1.0"}')).toBeInTheDocument();
+    await act(async () => {
+      await userEvent.setup().click(screen.getByRole("button", { name: "updates.open" }));
+    });
+    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the dialog closed until asked", async () => {
+    render(<AboutSection />);
+    await act(async () => {});
+
+    expect(screen.getByText("updates.about.hint")).toBeInTheDocument();
+    expect(updatesMock.openUpdates).not.toHaveBeenCalled();
   });
 
   it("defers the contributors request until the section is active", async () => {

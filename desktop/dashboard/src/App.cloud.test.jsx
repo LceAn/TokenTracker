@@ -27,6 +27,11 @@ vi.mock("./contexts/InsforgeAuthContext.jsx", () => ({
 vi.mock("./hooks/useLocale.js", () => ({
   useLocale: () => ({ resolvedLocale: "en" }),
 }));
+// The dashboard asks GitHub for releases when it starts; not from a test.
+vi.mock("./hooks/use-app-updates.js", () => ({
+  useAppUpdates: () => ({ loading: false, failed: false, checkedAt: null, releases: [], update: null, refresh: () => {}, currentVersion: "" }),
+}));
+vi.mock("./components/updates/UpdatesDialog.jsx", () => ({ UpdatesDialog: () => null }));
 vi.mock("./hooks/use-cloud-usage-sync", () => ({ useCloudUsageSync: vi.fn() }));
 vi.mock("./lib/mock-mode", () => ({ isMockEnabled: () => false }));
 vi.mock("./lib/dashboard-preload.js", () => ({

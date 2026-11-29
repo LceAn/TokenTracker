@@ -59,6 +59,10 @@ vi.mock("./lib/dashboard-preload.js", () => ({
 vi.mock("./hooks/useLocale.js", () => ({
   useLocale: () => ({ resolvedLocale: "en" }),
 }));
+// The dashboard asks GitHub for releases when it starts; not from a test.
+vi.mock("./hooks/use-app-updates.js", () => ({
+  useAppUpdates: () => ({ loading: false, failed: false, checkedAt: null, releases: [], update: null, refresh: () => {}, currentVersion: "" }),
+}));
 
 vi.mock("./contexts/InsforgeAuthContext.jsx", () => ({
   useInsforgeAuth: () => insforgeMock,
