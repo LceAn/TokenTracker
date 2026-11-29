@@ -26,20 +26,20 @@ Token Tracker 是一个本地优先的 AI 用量统计工具。它读取你电�
 | **显示当前服务器状态** | 打开设置时自动检查，显示「已连接」或「服务器不可达」；地址没写协议时自动补上 `https://`。 |
 | **更新渠道可选**（仅 Windows） | 在设置里选择跟随本分支还是官方版本的发布，见下文。 |
 | **「关于」页面** | 「设置 → 应用 → 关于」：项目介绍、版本、许可证和贡献者。 |
-| **服务端部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端，客户端怎样连上去。 |
+| **服务端部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端（在线版就是按它部署的），以及客户端怎样连上去。 |
 | **在线实例** | 本分支自己部署了一个实例：[token.lcean.com](https://token.lcean.com)。不想自己搭服务器的可以直接用，见下文「在线版」。 |
 
 前四项和「关于」页面已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)），通过了测试并按评审意见返工过；截至 2026-11-28 还没有合并，是否已合并请以上游页面为准。
 
 ## 在线版
 
-本分支自己部署了一个实例，可以直接用：**[token.lcean.com](https://token.lcean.com)**。它就是「自部署」那一套服务端，只是由本分支来运维；不想自己搭服务器的，可以跳过部署这一步。
+本分支自己部署了一个实例，可以直接用：**[token.lcean.com](https://token.lcean.com)**。它就是按 [server/README.md](server/README.md) 里的方法部署的——InsForge 平台、本仓库的应用部分和一份网页仪表盘——只是由本分支来运维；不想自己搭服务器的，可以直接用它。
 
 - **在浏览器里用。** 打开上面的地址，注册并登录。网页里看到的是同步到这个实例的用量，所以要先在命令行或桌面程序里登录同一个账号。
 - **让桌面程序连到它。** 在「设置 → 云服务 → 服务器」里点「使用自部署服务器」，「服务器地址」填 `https://token-api.lcean.com`，anon key 填 `anon_79c2466a4c5e1056782103762bd223554bf33be1`。先点「测试连接」，通过后再保存；保存会退出当前登录，在新服务器上重新登录即可。这个 anon key 是实例的公开访问凭据，本来就包含在公开的网页里，不是秘密。
 - **数据在哪里。** 用量记录仍然只在你自己的电脑上解析。登录之后同步到实例的只有用量数据（token 数、时间、模型、费用），不含对话内容。
 
-实例由维护者个人运营，地址和是否开放注册都可能调整。想完全自己掌握，就按 [server/README.md](server/README.md) 部署一份，客户端的填法相同。
+实例由维护者个人运营，地址和是否开放注册都可能调整。想自己部署一份，照着 [server/README.md](server/README.md) 从头走一遍即可；那套步骤已经从一台空环境从头验证过，客户端的填法相同。
 
 ## 下载
 

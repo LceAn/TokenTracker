@@ -25,7 +25,7 @@ server/    服务端：可以自己部署的云端，见 server/README.md
 | `CLAUDE.md` | 给 AI 协作工具看的项目说明，人读也有用 |
 | `LICENSE`、`THIRD_PARTY_NOTICES.md` | npm 包的许可文件。打包脚本从包的根目录读取它们；`LICENSE` 和仓库根目录的那份内容相同，上游改动时两份一起改 |
 
-`.github/workflows/` 是从上游继承的发布和运维流程。它们面向原作者的账号和基础设施，在本分支里不会运行；里面的路径仍按上游的目录结构书写，没有跟着本次重组修改。
+`.github/workflows/` 里有两类流程。`fork-build-mac-linux.yml` 是本分支自己的，在 GitHub 上构建 macOS 和 Linux 的安装包，见下文「发布 macOS 和 Linux 版」。其余 11 个是从上游继承的发布和运维流程：它们面向原作者的账号和基础设施，路径仍按上游的目录结构书写，在本分支里跑不通，已经在仓库的 Actions 设置里逐个停用。每次同步上游之后看一眼 Actions 页面：上游如果新增了流程文件，默认是启用的，要手动停用，否则其中的定时任务会空跑，跑多了 GitHub 会把整个仓库的 Actions 停掉（2026 年 10 月发生过一次，恢复需要仓库主人在 Actions 页面点「Enable workflows」）。
 
 ### 开发环境
 
@@ -121,6 +121,25 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 之后的步骤：推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，上传三个文件，核对远端的摘要和本地一致后再发布。发布说明里写清楚基于上游哪个版本。
 
+### 发布 macOS 和 Linux 版
+
+这两个平台需要 macOS/Xcode 和 Linux 的工具链，本机没有，所以在 GitHub 上构建：`.github/workflows/fork-build-mac-linux.yml` 从**已有的发布标签**取源码（标签处的 `desktop/FORK_VERSION` 必须和标签一致），不改任何源码。构建时把分支的版本号传进去（macOS 用 `MARKETING_VERSION`，Linux 用合并进 Tauri 的配置），并让网页面板指向本分支的发布。上游的版本号文件原样保留。
+
+先推送 `main` 和标签，再触发。没有 `gh` 时用接口：
+
+```bash
+curl -sS -X POST \
+  -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/LceAn/TokenTracker/actions/workflows/fork-build-mac-linux.yml/dispatches \
+  --data '{"ref":"main","inputs":{"tag":"v<版本号>","run_tests":true,"only":"all"}}'
+```
+
+`run_tests` 让两个平台的测试和构建一起跑；`only` 可以只重打一个平台（`macos` 或 `linux`），检查失败重跑时用得上，省得把成功的那一边再跑一遍。
+
+流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
+
+已知限制：这两个平台的程序没有本分支的更新渠道。macOS 版自带的更新检查连的是上游的发布，所以分支的版本号要一直高于上游的，否则会被静默替换成官方版。
+
 ---
 
 ## English
@@ -146,7 +165,7 @@ server/    the server: the cloud you can deploy yourself; see server/README.en.m
 | `CLAUDE.md` | project notes written for AI coding tools; useful for people too |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md` | the npm package's license files. Build scripts read them from the package root; `LICENSE` is identical to the copy at the repository root, and an upstream change to it has to reach both |
 
-`.github/workflows/` holds the release and operations workflows inherited from upstream. They target the original author's accounts and infrastructure and do not run in this fork. Their paths still follow upstream's layout and were not changed by the restructure.
+`.github/workflows/` holds two kinds of workflows. `fork-build-mac-linux.yml` is the fork's own and builds the macOS and Linux installers on GitHub; see "Releasing the macOS and Linux builds" below. The other 11 are the release and operations workflows inherited from upstream: they target the original author's accounts and infrastructure, their paths still follow upstream's layout, and they cannot run in this fork, so each has been disabled in the repository's Actions settings. After every upstream sync, look at the Actions page: a workflow file upstream added is enabled by default and has to be disabled by hand. Otherwise its scheduled jobs run for nothing, and after enough of them GitHub disables Actions for the whole repository (it happened in October 2026; recovering needs the repository owner to click "Enable workflows" on the Actions page).
 
 ### Development setup
 
@@ -241,3 +260,22 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 The script runs the tests and validators, builds the dashboard, bundles the Node runtime and the CLI, publishes, confirms that the built app reports the right version and carries the fork's marker, and writes the zip, the installer and the checksums to `TokenTrackerWin\installer\Output\<version>\`. It only builds: it does not tag or publish. It needs the .NET 8 SDK and Inno Setup 6.
 
 Then: push `main` and the tag `v<version>`, create the GitHub Release, upload the three files, and publish only after the remote digests match the local ones. The release notes name the upstream version the build is based on.
+
+### Releasing the macOS and Linux builds
+
+These two platforms need toolchains this machine does not have (macOS with Xcode, and Linux), so they are built on GitHub: `.github/workflows/fork-build-mac-linux.yml` checks out **an existing release tag** (`desktop/FORK_VERSION` at the tag must match it) and changes no source. The build passes the fork's version in (through `MARKETING_VERSION` on macOS and the merged Tauri config on Linux) and points the dashboard at the fork's releases. Upstream's version files stay as they are.
+
+Push `main` and the tag first, then trigger it. Without `gh`, use the API:
+
+```bash
+curl -sS -X POST \
+  -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/LceAn/TokenTracker/actions/workflows/fork-build-mac-linux.yml/dispatches \
+  --data '{"ref":"main","inputs":{"tag":"v<version>","run_tests":true,"only":"all"}}'
+```
+
+`run_tests` runs the test suites on both platforms alongside the builds. `only` rebuilds a single platform (`macos` or `linux`), which is what a re-run after a failed check wants, so the side that succeeded is not built again.
+
+The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
+
+Known limit: these two apps have no update channel for this fork. The macOS app's own update check follows the upstream releases, so the fork's version number has to stay above upstream's; otherwise the app is silently replaced by the official release.
