@@ -2,8 +2,10 @@ import React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, LogOut } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { isOfficialInsforgeInstance } from "../../lib/insforge-config";
 import { useAccountProfileSettings } from "./useAccountProfileSettings.js";
 import { PublicProfileFields, SignedOutAccountSection } from "./AccountSectionParts.jsx";
+import { OfficialAccountCard } from "./OfficialAccountCard.jsx";
 import { SectionCard, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 
@@ -21,20 +23,60 @@ function AccountProfileSection({ settings }) {
   if (!settings.signedIn) { return <SignedOutAccountSection />; }
 
   return (
-    <SectionCard
-      title={copy("settings.section.account")}
-      subtitle={settings.email || (settings.name.customDisplayName || settings.name.displayName)}
-      action={<SignOutButton onSignOut={settings.signOut} />}
-    >
-      <UserIdRow userId={settings.userId} />
-      <PublicProfileToggleRow
-        checked={settings.publicProfileOn}
-        disabled={settings.profileLoading || settings.profileSaving || settings.publicProfileAvailable === false}
-        onChange={settings.handlePublicProfileToggle}
-        unavailable={settings.publicProfileAvailable === false}
-      />
-      <PublicProfileDetails visible={settings.publicProfileOn} name={settings.name} github={settings.github} />
-    </SectionCard>
+    <div className="space-y-4">
+      <SectionCard
+        title={copy("settings.account.current.title")}
+        action={<SignOutButton onSignOut={settings.signOut} />}
+      >
+        <IdentityRow name={settings.name} email={settings.email} />
+        <SettingsRow label={copy("settings.account.current.server")} hint={serverName(settings)} />
+        <UserIdRow userId={settings.userId} />
+      </SectionCard>
+      <SectionCard title={copy("settings.account.publicProfile")}>
+        <PublicProfileToggleRow
+          checked={settings.publicProfileOn}
+          disabled={settings.profileLoading || settings.profileSaving || settings.publicProfileAvailable === false}
+          onChange={settings.handlePublicProfileToggle}
+          unavailable={settings.publicProfileAvailable === false}
+        />
+        <PublicProfileDetails visible={settings.publicProfileOn} name={settings.name} github={settings.github} />
+      </SectionCard>
+      {/* Built without JSX: the hardcode guard reads everything between a
+          tag's closing angle bracket and the next tag as page text. */}
+      {isOfficialInsforgeInstance()
+        ? null
+        : React.createElement(OfficialAccountCard, { signedIn: settings.signedIn, getAccessToken: settings.getAccessToken })}
+    </div>
+  );
+}
+
+// Which server the account lives on. The auth context names a private
+// instance by its host; the official cloud goes by its name.
+function serverName(settings) {
+  if (isOfficialInsforgeInstance()) return copy("settings.instance.official");
+  return settings.connectionHost || copy("settings.instance.option.hosted");
+}
+
+// Who is signed in, at a glance: the first letter of the name, the name, and
+// the address under it.
+function IdentityRow({ name, email }) {
+  const shown = name?.customDisplayName || name?.displayName || email || "";
+  const initial = (Array.from(shown.trim())[0] || "?").toUpperCase();
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span
+        aria-hidden
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-oai-gray-900 text-sm font-semibold text-white dark:bg-white dark:text-oai-gray-950"
+      >
+        {initial}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-oai-gray-900 dark:text-oai-gray-100">{shown}</p>
+        {email && shown !== email ? (
+          <p className="truncate text-xs text-oai-gray-500 dark:text-oai-gray-400">{email}</p>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

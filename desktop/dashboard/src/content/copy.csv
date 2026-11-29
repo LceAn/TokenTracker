@@ -581,6 +581,33 @@ settings.instance.switched.created,ui,SettingsPage,InstancePicker,switched_creat
 settings.instance.switched.verify,ui,SettingsPage,InstancePicker,switched_verify,"The account {{email}} is created. Verify the email first, then sign in.",,active
 settings.instance.switched.loginSubtitle,ui,SettingsPage,InstancePicker,switched_login_subtitle,Sign in to {{target}}.,,active
 settings.instance.switched.dismiss,ui,SettingsPage,InstancePicker,switched_dismiss,Not now,,active
+settings.account.current.title,ui,SettingsPage,AccountSection,current_title,Current account,,active
+settings.account.current.server,ui,SettingsPage,AccountSection,current_server,Signed in on,,active
+settings.account.official.title,ui,SettingsPage,OfficialAccountCard,title,Official cloud account,,active
+settings.account.official.intro,ui,SettingsPage,OfficialAccountCard,intro,"Bind your official cloud account. Later this server can sync your usage to the official cloud, so you keep your place on its leaderboard.",,active
+settings.account.official.notLinked,ui,SettingsPage,OfficialAccountCard,not_linked,No official cloud account is bound.,,active
+settings.account.official.linked,ui,SettingsPage,OfficialAccountCard,linked,Bound to {{email}},,active
+settings.account.official.linkedAt,ui,SettingsPage,OfficialAccountCard,linked_at,Bound on {{date}},,active
+settings.account.official.action.bind,ui,SettingsPage,OfficialAccountCard,action_bind,Bind,,active
+settings.account.official.action.unbind,ui,SettingsPage,OfficialAccountCard,action_unbind,Unbind,,active
+settings.account.official.sync.title,ui,SettingsPage,OfficialAccountCard,sync_title,Sync to the official cloud,,active
+settings.account.official.sync.body,ui,SettingsPage,OfficialAccountCard,sync_body,Upload this server's usage to the official cloud and keep your place on its leaderboard.,,active
+settings.account.official.sync.soon,ui,SettingsPage,OfficialAccountCard,sync_soon,Coming soon,,active
+settings.account.official.needsApp,ui,SettingsPage,OfficialAccountCard,needs_app,Binding is done from the desktop app: the sign-in to the official cloud goes through your own computer.,,active
+settings.account.official.loading,ui,SettingsPage,OfficialAccountCard,loading,Reading the binding…,,active
+settings.account.official.dialog.title,ui,SettingsPage,OfficialAccountCard,dialog_title,Bind your official cloud account,,active
+settings.account.official.dialog.body,ui,SettingsPage,OfficialAccountCard,dialog_body,"Sign in to the official cloud once. Your password goes from this computer to the official cloud and nowhere else, and is not kept. The short-lived access token it returns is handed to this server, which asks the official cloud whom it belongs to and keeps only that.",,active
+settings.account.official.unbind.title,ui,SettingsPage,OfficialAccountCard,unbind_title,Unbind this official cloud account?,,active
+settings.account.official.unbind.body,ui,SettingsPage,OfficialAccountCard,unbind_body,This server forgets the official cloud account bound here. The official cloud account itself is not changed.,,active
+settings.account.official.error.rejected,ui,SettingsPage,OfficialAccountCard,error_rejected,"The official cloud did not accept the email or password, or the account has no password sign-in.",,active
+settings.account.official.error.rateLimited,ui,SettingsPage,OfficialAccountCard,error_rate_limited,The official cloud is limiting sign-ins for a while. Try again in a few minutes.,,active
+settings.account.official.error.unreachable,ui,SettingsPage,OfficialAccountCard,error_unreachable,The official cloud could not be reached. Nothing has changed.,,active
+settings.account.official.error.tokenRejected,ui,SettingsPage,OfficialAccountCard,error_token_rejected,The official cloud did not recognize the sign-in. Try again.,,active
+settings.account.official.error.tokenTaken,ui,SettingsPage,OfficialAccountCard,error_token_taken,This official cloud account is already bound to another account on this server.,,active
+settings.account.official.error.tooManyAttempts,ui,SettingsPage,OfficialAccountCard,error_too_many_attempts,Too many attempts. Wait ten minutes and try again.,,active
+settings.account.official.error.generic,ui,SettingsPage,OfficialAccountCard,error_generic,The official cloud account could not be bound. Try again.,,active
+settings.account.official.error.load,ui,SettingsPage,OfficialAccountCard,error_load,The binding could not be read from this server.,,active
+settings.account.official.unavailable,ui,SettingsPage,OfficialAccountCard,unavailable,This server does not offer the binding yet.,,active
 settings.instance.guide,ui,SettingsPage,InstanceSectionCard,inst_guide,"Self-hosting guide",,active
 settings.instance.health.ok,ui,SettingsPage,InstanceSectionCard,inst_health_ok,"Connected",,active
 settings.instance.health.unreachable,ui,SettingsPage,InstanceSectionCard,inst_health_down,"Server unreachable",,active

@@ -181,8 +181,10 @@ test("installer refuses incomplete platform roles, existing unregistered applica
 });
 
 test("installation and function manifests exclude production data repairs and merchant secrets",async()=>{
-  assert.equal(instance.manifest.functions.length,14);
+  assert.equal(instance.manifest.functions.length,15);
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-device-flow-authorize"));
+  // The official cloud binding is private: it speaks only to a signed-in user.
+  assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-official-link"&&!f.public));
   assert.ok(!instance.manifest.functions.some(f=>/webhook|leaderboard|public-visibility/.test(f.slug)));
   assert.ok(!instance.manifest.serverSecrets.some(name=>/WAFFO|PADDLE|ALIPAY|WECHAT/.test(name)));
   assert.ok(!buildSql().includes("ban-confirmed-leaderboard-manipulation"));
@@ -191,9 +193,14 @@ test("installation and function manifests exclude production data repairs and me
 test("the policy migration keeps hosted charging semantics and leaves installed usage readers intact",async()=>{
   const db=await platform();
   try {
-    for(const step of steps().slice(0,-1))await db.exec(step.sql);
+    // The policy step is held back and applied after the others, whichever
+    // position it holds: later steps have been appended to the installer.
+    // One list, so the step is picked out by identity rather than by equal
+    // content — steps() builds fresh objects on every call.
+    const all=steps();const policy=all.find(step=>step.id==="10-self-hosted-policy");
+    for(const step of all.filter(step=>step!==policy))await db.exec(step.sql);
     const before=(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
-    await db.exec(steps().at(-1).sql);
+    await db.exec(policy.sql);
     const after=(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
     assert.equal(after,before);
     await db.exec("UPDATE tokentracker_cloud_policy SET phase='active',launch_at=clock_timestamp() WHERE environment='live'");
@@ -275,4 +282,151 @@ test("self-host billing preserves the installed payment dependency locks and the
     await buildFunctions(directory);
     assert.equal(await fs.readFile(path.join(directory,"tokentracker-billing.js"),"utf8"),code);
   } finally {await fs.rm(directory,{recursive:true,force:true});}
+});
+
+// The official cloud, standing in for the one at api.tokentracker.cc: a
+// token it would accept, shaped as the access tokens it issues (HS256, with
+// an expiry). Only the official cloud can check the signature, which is the
+// point of the function asking it.
+const officialToken=(subject,expired=false)=>{
+  const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${part({alg:"HS256",typ:"JWT"})}.${part({sub:subject,exp:Math.floor(Date.now()/1000)+(expired?-60:900)})}.`+
+    Buffer.from("signed by the official cloud").toString("base64url");
+};
+
+test("an account binds, reads back and drops its official cloud account, and touches nobody else's",async()=>{
+  const ada=await instance.user();const grace=await instance.user();
+  const adaToken=officialToken("official-ada");const graceToken=officialToken("official-grace");const unknown=officialToken("official-nobody");
+  const users=new Map([
+    [adaToken,{id:"official-ada",email:"ada@official.example",profile:{name:"Ada Lovelace"}}],
+    [graceToken,{id:"official-grace",email:"grace@official.example",profile:{}}],
+  ]);
+  let mode="ok";const asked=[];
+  const fixtureFetch=globalThis.fetch;
+  globalThis.fetch=async(input,init)=>{
+    const url=new URL(typeof input==="string"?input:input.url||input.href);
+    if(url.origin!=="https://api.tokentracker.cc")return fixtureFetch(input,init);
+    const authorization=String(init?.headers?.Authorization||"");
+    asked.push({path:url.pathname,authorization});
+    if(mode==="down")throw new Error("connect ENETUNREACH");
+    const user=users.get(authorization.replace(/^Bearer\s+/i,""));
+    const status=user?(mode==="busy"?429:200):401;
+    return new Response(JSON.stringify(user?{user}:{error:"AUTH_UNAUTHORIZED",message:"Unauthorized"}),{status,headers:{"Content-Type":"application/json"}});
+  };
+  const link="tokentracker-official-link";
+  const TABLE="tokentracker_official_account_links";
+  // [status, the error code when there is one, otherwise the whole answer]
+  const call=(user,token)=>instance.request(link,{token},user).then(result=>[result.response.status,result.data.error??result.data]);
+  const read=user=>instance.request(link,undefined,user).then(result=>result.data);
+  const drop=user=>fetch(`${instance.base}/functions/${link}`,{method:"DELETE",headers:{...(user?{Authorization:"Bearer "+instance.token(user)}:{})}})
+    .then(async response=>[response.status,await response.json()]);
+  const stored=user=>instance.db.query(`SELECT * FROM ${TABLE} WHERE user_id=$1`,[user]).then(result=>result.rows[0]);
+  const holders=()=>instance.db.query("SELECT user_id FROM tokentracker_official_account_links WHERE official_user_id='official-ada'").then(result=>result.rows.length);
+  const unbound={linked:false,official:null};
+  try {
+    // Only a signed-in user gets an answer, whichever way they come.
+    assert.equal((await instance.request(link)).response.status,401);
+    assert.equal((await instance.request(link,{token:adaToken})).response.status,401);
+    assert.equal((await instance.request(link,undefined,"not-a-token")).response.status,401);
+    assert.equal((await drop())[0],401);
+    assert.equal(asked.length,0);
+
+    // Nothing is bound, and nobody is asked about it.
+    assert.deepEqual(await read(ada),unbound);assert.deepEqual(await read(grace),unbound);
+    assert.equal(await stored(ada),undefined);assert.equal(asked.length,0);
+
+    // A token that is not a JWT, or has expired, is turned away unasked and
+    // costs no attempt.
+    for(const token of ["not-a-jwt",officialToken("official-ada",true)])
+      assert.deepEqual(await call(ada,token),[400,"invalid_token"]);
+    assert.equal(asked.length,0);assert.equal(await stored(ada),undefined);
+
+    // The official cloud has the last word on a token.
+    assert.deepEqual(await call(ada,unknown),[401,"official_token_rejected"]);
+    assert.deepEqual(asked.at(-1),{path:"/api/auth/sessions/current",authorization:"Bearer "+unknown});
+    // The ask was counted, and bound nothing.
+    assert.equal((await stored(ada)).official_user_id,null);assert.equal((await stored(ada)).attempt_count,1);
+
+    // A good token binds, and only the account's identity is kept.
+    const bound=await instance.request(link,{token:adaToken},ada);
+    assert.equal(bound.response.status,200,bound.data.error);
+    const adaLink={id:"official-ada",email:"ada@official.example",display_name:"Ada Lovelace",linked_at:bound.data.official.linked_at};
+    assert.deepEqual(bound.data,{linked:true,official:adaLink});
+    const row=await stored(ada);
+    assert.deepEqual(Object.keys(row).sort(),["attempt_count","attempt_window_started_at","linked_at","official_display_name","official_email","official_user_id","updated_at","user_id"]);
+    assert.equal(row.official_user_id,"official-ada");assert.equal(row.official_email,"ada@official.example");
+    assert.equal(row.linked_at.toISOString(),adaLink.linked_at);assert.equal(row.attempt_count,2);
+    assert.ok(!JSON.stringify(row).includes(adaToken),"the token is used for the one request and not kept");
+    assert.deepEqual(await read(ada),bound.data);
+    // Another account sees nothing of it.
+    assert.deepEqual(await read(grace),unbound);
+
+    // Binding again replaces the binding, and dates it from then.
+    await new Promise(resolve=>setTimeout(resolve,5));
+    const rebound=await instance.request(link,{token:graceToken},ada);
+    assert.equal(rebound.response.status,200,rebound.data.error);
+    assert.deepEqual(rebound.data.official,{id:"official-grace",email:"grace@official.example",display_name:"",linked_at:rebound.data.official.linked_at});
+    assert.ok(Date.parse(rebound.data.official.linked_at)>Date.parse(adaLink.linked_at));
+    assert.equal((await stored(ada)).official_user_id,"official-grace");
+    // An official account belongs to one account here.
+    assert.deepEqual(await call(grace,graceToken),[409,"official_account_taken"]);
+    assert.equal((await stored(grace)).official_user_id,null);
+
+    // Unbinding is the owner's alone, and clears rather than deletes: the
+    // row still counts the account's attempts.
+    assert.deepEqual(await drop(grace),[200,unbound]);
+    assert.equal((await stored(ada)).official_user_id,"official-grace");
+    assert.deepEqual(await drop(ada),[200,unbound]);
+    const cleared=await stored(ada);
+    assert.equal(cleared.official_user_id,null);assert.equal(cleared.linked_at,null);assert.equal(cleared.official_email,null);
+    assert.equal(cleared.attempt_count,3);
+    assert.deepEqual(await read(ada),unbound);
+
+    // Two accounts binding the same official account at once: neither finds
+    // it taken beforehand, the unique index decides, and the other is told.
+    const race=await Promise.all([call(ada,adaToken),call(grace,adaToken)]);
+    assert.deepEqual(race.map(([status])=>status).sort(),[200,409]);
+    assert.equal(await holders(),1);
+    assert.deepEqual([await drop(ada),await drop(grace)],[[200,unbound],[200,unbound]]);
+    assert.equal(await holders(),0);
+
+    // The official cloud not answering is not reported as a bad token.
+    const pat=await instance.user();
+    for(const outage of ["down","busy"]) {
+      mode=outage;
+      assert.deepEqual(await call(pat,adaToken),[502,"official_unreachable"],outage);
+      assert.equal((await stored(pat)).official_user_id,null);
+    }
+    mode="ok";
+
+    // A loop of attempts is cut off before it becomes a stream of requests,
+    // and unbinding does not start the count over.
+    const loop=await instance.user();const before=asked.length;
+    for(let i=0;i<5;i++)assert.deepEqual(await call(loop,unknown),[401,"official_token_rejected"]);
+    await drop(loop);
+    assert.deepEqual(await call(loop,adaToken),[429,"too_many_attempts"]);
+    assert.equal(asked.length,before+5);
+    assert.equal((await stored(loop)).official_user_id,null);
+    // A closed window starts the count over.
+    await instance.db.query(`UPDATE ${TABLE} SET attempt_window_started_at=clock_timestamp()-interval '11 minutes' WHERE user_id=$1`,[loop]);
+    const afterWindow=await call(loop,adaToken);
+    assert.equal(afterWindow[0],200,JSON.stringify(afterWindow[1]));
+    assert.equal(afterWindow[1].official.id,"official-ada");assert.equal((await stored(loop)).attempt_count,1);
+
+    // The table and its counter are reachable only through the server role.
+    const privileges=(await instance.db.query(`SELECT
+      has_table_privilege('anon','${TABLE}','SELECT') AS anon_read,
+      has_table_privilege('authenticated','${TABLE}','SELECT') AS user_read,
+      has_function_privilege('authenticated','tokentracker_official_link_attempt(uuid)','EXECUTE') AS user_count,
+      has_table_privilege('project_admin','${TABLE}','SELECT,INSERT,UPDATE') AS server_write`)).rows[0];
+    assert.deepEqual(privileges,{anon_read:false,user_read:false,user_count:false,server_write:true});
+    await assert.rejects(instance.db.transaction(async tx=>{
+      await tx.exec("SET LOCAL ROLE authenticated");
+      await tx.query(`SELECT * FROM ${TABLE}`);
+    }),/permission denied/);
+    await assert.rejects(instance.db.transaction(async tx=>{
+      await tx.exec("SET LOCAL ROLE authenticated");
+      await tx.query("SELECT tokentracker_official_link_attempt($1)",[randomUUID()]);
+    }),/permission denied/);
+  } finally {globalThis.fetch=fixtureFetch;}
 });

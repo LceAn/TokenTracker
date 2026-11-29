@@ -623,3 +623,161 @@ test("POST instance-signup reports an instance that cannot be reached", async (t
   // The config is untouched: a failed signup is not a switch.
   assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf8")).baseUrl, undefined);
 });
+
+// --- sign-in to the official cloud, for the Account page's binding ---
+
+const OFFICIAL_SIGNIN = "/functions/tokentracker-official-signin";
+const OFFICIAL_SESSIONS = "https://api.tokentracker.cc/api/auth/sessions";
+const OFFICIAL_ACCESS_TOKEN = "eyJ-official-access-token";
+const OFFICIAL_PASSWORD = "a-password-1";
+
+// A handler whose client sits on a self-hosted instance. On the official
+// cloud itself there is no other account to bind.
+function handlerOnSelfHosted(queuePath) {
+  fs.writeFileSync(configPath(), JSON.stringify({
+    machineId: "machine-abcdef12", telemetry: true, baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY,
+  }));
+  return freshHandler(queuePath);
+}
+
+// Stands in for the official cloud. `answer` decides what it replies.
+function stubOfficial(t) {
+  const realFetch = global.fetch;
+  const calls = [];
+  let next = () => { throw new Error("the official cloud must not be called"); };
+  t.after(() => { global.fetch = realFetch; });
+  global.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return next(url, init);
+  };
+  return {
+    calls,
+    answer: (reply) => { next = reply; },
+  };
+}
+
+async function officialSignin(handler, token, payload) {
+  return call(handler, {
+    method: "POST",
+    endpoint: OFFICIAL_SIGNIN,
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify(payload),
+  });
+}
+
+test("POST official-signin requires local auth and refuses other methods", async () => {
+  const queuePath = setupQueue();
+  const handler = handlerOnSelfHosted(queuePath);
+  const denied = await call(handler, {
+    method: "POST",
+    endpoint: OFFICIAL_SIGNIN,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "ada@example.com", password: OFFICIAL_PASSWORD }),
+  });
+  assert.equal(denied.statusCode, 401);
+
+  const token = await authToken(handler);
+  const wrongMethod = await call(handler, { endpoint: OFFICIAL_SIGNIN, headers: { "x-tokentracker-local-auth": token } });
+  assert.equal(wrongMethod.statusCode, 405);
+});
+
+test("POST official-signin checks the fields before it calls the official cloud", async (t) => {
+  const queuePath = setupQueue();
+  const handler = handlerOnSelfHosted(queuePath);
+  const token = await authToken(handler);
+  const official = stubOfficial(t);
+
+  const refused = [
+    [{ email: "not-an-email", password: OFFICIAL_PASSWORD }, "invalid_official_email"],
+    [{ email: "ada@example.com", password: "" }, "invalid_official_password"],
+    [{ email: "ada@example.com" }, "invalid_official_password"],
+    [{ email: "ada@example.com", password: "p".repeat(1025) }, "invalid_official_password"],
+  ];
+  for (const [payload, error] of refused) {
+    const res = await officialSignin(handler, token, payload);
+    assert.equal(res.statusCode, 400, JSON.stringify(payload));
+    assert.equal(res.json().error, error, JSON.stringify(payload));
+  }
+  assert.equal(official.calls.length, 0);
+});
+
+test("POST official-signin signs in at the official cloud's own address and hands back only its access token", async (t) => {
+  const queuePath = setupQueue();
+  const handler = handlerOnSelfHosted(queuePath);
+  const token = await authToken(handler);
+  const official = stubOfficial(t);
+  official.answer(() => jsonResponse(200, {
+    user: { id: "official-ada", email: "ada@example.com", emailVerified: true, profile: { name: "Ada" } },
+    accessToken: OFFICIAL_ACCESS_TOKEN,
+    csrfToken: "csrf-token-for-browsers",
+  }));
+
+  const res = await officialSignin(handler, token, { email: " ada@example.com ", password: OFFICIAL_PASSWORD });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { ok: true, token: OFFICIAL_ACCESS_TOKEN, user: { id: "official-ada", email: "ada@example.com" } });
+  // The password went to the official cloud and is in nothing that comes back.
+  assert.ok(!res.body().includes(OFFICIAL_PASSWORD));
+  assert.ok(!res.body().includes("csrf-token-for-browsers"));
+
+  assert.equal(official.calls.length, 1);
+  const { url, init } = official.calls[0];
+  assert.equal(url, OFFICIAL_SESSIONS);
+  assert.equal(init.method, "POST");
+  assert.deepEqual(JSON.parse(init.body), { email: "ada@example.com", password: OFFICIAL_PASSWORD });
+  // Fixed address, no redirects, nothing else sent along.
+  assert.equal(init.redirect, "manual");
+  assert.deepEqual(init.headers, { "Content-Type": "application/json", Accept: "application/json" });
+  assert.ok(init.signal, "the request carries a timeout");
+});
+
+test("POST official-signin tells a refused sign-in from a busy or failing official cloud", async (t) => {
+  const queuePath = setupQueue();
+  const handler = handlerOnSelfHosted(queuePath);
+  const token = await authToken(handler);
+  const official = stubOfficial(t);
+  const payload = { email: "ada@example.com", password: "wrong-password" };
+  const send = async () => {
+    const res = await officialSignin(handler, token, payload);
+    return [res.statusCode, res.json()];
+  };
+
+  official.answer(() => jsonResponse(401, { error: "Invalid credentials" }));
+  assert.deepEqual(await send(), [401, { ok: false, error: "official_signin_rejected" }]);
+
+  official.answer(() => jsonResponse(429, { error: "Too many attempts" }));
+  assert.deepEqual(await send(), [429, { ok: false, error: "official_rate_limited" }]);
+
+  official.answer(() => jsonResponse(503, { error: "Authentication not configured" }));
+  assert.deepEqual(await send(), [502, { ok: false, error: "official_unavailable" }]);
+
+  // A success status without a token is not a sign-in.
+  official.answer(() => jsonResponse(200, { user: { id: "official-ada" } }));
+  assert.deepEqual(await send(), [502, { ok: false, error: "official_unavailable" }]);
+
+  official.answer(() => { throw new Error("connect ETIMEDOUT"); });
+  assert.deepEqual(await send(), [502, { ok: false, error: "official_unreachable" }]);
+  assert.equal(official.calls.length, 5);
+});
+
+test("POST official-signin has nothing to do while the client is on the official cloud", async (t) => {
+  const queuePath = setupQueue();
+  const official = stubOfficial(t);
+  const { CLOUDFLARE_API_URL } = require("../src/lib/runtime-config");
+  const payload = { email: "ada@example.com", password: OFFICIAL_PASSWORD };
+
+  // Its original address by default, and the one sessions migrate to.
+  for (const migrate of [undefined, "1"]) {
+    if (migrate) process.env.TOKENTRACKER_SESSION_MIGRATION = migrate;
+    try {
+      const handler = freshHandler(queuePath);
+      const token = await authToken(handler);
+      const res = await officialSignin(handler, token, payload);
+      assert.equal(res.statusCode, 400);
+      assert.equal(res.json().error, "already_on_official");
+    } finally {
+      delete process.env.TOKENTRACKER_SESSION_MIGRATION;
+    }
+  }
+  assert.equal(official.calls.length, 0);
+  assert.equal(CLOUDFLARE_API_URL, "https://api.tokentracker.cc");
+});

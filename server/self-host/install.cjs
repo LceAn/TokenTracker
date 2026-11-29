@@ -39,7 +39,8 @@ function buildSql({transactional=true}={}) {
   });
   const verify=`DO $verify$ DECLARE v_name text; BEGIN
     FOREACH v_name IN ARRAY ARRAY['tokentracker_devices','tokentracker_device_codes','tokentracker_device_tokens',
-      'tokentracker_hourly','tokentracker_device_machine','tokentracker_account_session_states','tokentracker_cloud_machines'] LOOP
+      'tokentracker_hourly','tokentracker_device_machine','tokentracker_account_session_states','tokentracker_cloud_machines',
+      'tokentracker_official_account_links'] LOOP
       IF to_regclass('public.'||v_name) IS NULL THEN RAISE EXCEPTION 'Installed table is missing: %',v_name; END IF;
     END LOOP;
     FOREACH v_name IN ARRAY ARRAY['cloud_membership(uuid,text)','cloud_account_access(uuid,text,text)',
@@ -47,7 +48,8 @@ function buildSql({transactional=true}={}) {
       'account_summary_wire(uuid,uuid,timestamptz,timestamptz,text,integer,text,text)',
       'account_daily_wire(uuid,uuid,timestamptz,timestamptz,text,integer,text,text)',
       'account_heatmap_wire(uuid,uuid,timestamptz,timestamptz,text,integer,text,text)',
-      'account_model_breakdown_wire(uuid,uuid,timestamptz,timestamptz,text,integer,text,text)'] LOOP
+      'account_model_breakdown_wire(uuid,uuid,timestamptz,timestamptz,text,integer,text,text)',
+      'tokentracker_official_link_attempt(uuid)'] LOOP
       IF to_regprocedure('public.'||v_name) IS NULL THEN RAISE EXCEPTION 'Installed function is missing: %',v_name; END IF;
       IF has_function_privilege('anon','public.'||v_name,'EXECUTE') OR
         has_function_privilege('authenticated','public.'||v_name,'EXECUTE') THEN

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { isLocalDashboardHost } from "../lib/host-mode";
+import { postWithAuthRefresh } from "../lib/local-api-post";
 
 const INSTANCE_CONFIG_PATH = "/functions/tokentracker-instance-config";
 const INSTANCE_TEST_PATH = "/functions/tokentracker-instance-test";
@@ -50,30 +51,6 @@ function normalizeLoaded(data) {
 async function authHeaders() {
   const { getLocalApiAuthHeaders } = await import("../lib/local-api-auth");
   return getLocalApiAuthHeaders();
-}
-
-async function postWithAuthRefresh(path, payload) {
-  const { getLocalApiAuthHeaders, clearLocalApiAuthToken } = await import("../lib/local-api-auth");
-  let headers = await getLocalApiAuthHeaders();
-  let res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },
-    cache: "no-store",
-    body: JSON.stringify(payload),
-  });
-  if (res.status === 401) {
-    // A restarted CLI (or an instance switch on older builds) invalidates the
-    // cached local-auth token. Re-fetch it once instead of failing the call.
-    clearLocalApiAuthToken();
-    headers = await getLocalApiAuthHeaders();
-    res = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },
-      cache: "no-store",
-      body: JSON.stringify(payload),
-    });
-  }
-  return res;
 }
 
 /**

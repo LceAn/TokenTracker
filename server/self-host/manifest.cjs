@@ -28,7 +28,7 @@ const privateFunctions = [
   "tokentracker-device-token-issue","tokentracker-device-rename","tokentracker-ingest",
   "tokentracker-account-summary","tokentracker-account-daily","tokentracker-account-hourly",
   "tokentracker-account-monthly","tokentracker-account-heatmap","tokentracker-account-model-breakdown",
-  "tokentracker-account-devices","tokentracker-billing",
+  "tokentracker-account-devices","tokentracker-billing","tokentracker-official-link",
 ];
 function steps() {
   const sessions=readMigration("migrations/20260817120000_account-session-states.sql");
@@ -83,6 +83,10 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // fails with a 503. It is appended, never folded into an earlier step, so
     // existing installations pick it up on their next run of the installer.
     {id:"15-cloud-order-columns",sql:readOwn("cloud-order-columns.sql")},
+    // The table behind the Account page's official cloud binding. Appended for
+    // the same reason as the step above: existing installations keep their
+    // recorded checksums and pick this one up on the next run.
+    {id:"16-official-account-links",sql:readOwn("official-account-links.sql")},
   ];
 }
 module.exports={root,read,functionSql,privateFunctions,steps};

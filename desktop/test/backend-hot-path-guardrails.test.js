@@ -33,6 +33,7 @@ const USER_JWT_FUNCTIONS = [
   "tokentracker-leaderboard-refresh.ts",
   "tokentracker-profile-likes.ts",
   "tokentracker-public-visibility.ts",
+  "tokentracker-official-link.ts",
 ];
 
 test("user-authenticated edge functions verify current RS256 and legacy HS256 tokens", () => {

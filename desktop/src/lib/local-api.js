@@ -1128,7 +1128,13 @@ function hasAllowedLoopbackOrigin(headers = {}) {
   return true;
 }
 
-function readJsonBody(req) {
+  // A sanity check, not a full RFC pass: the service being called decides
+  // what it accepts. Keeps typos and blanks from becoming a request.
+  function looksLikeEmail(value) {
+    return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
@@ -4183,7 +4189,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       const email = String(body?.email ?? "").trim();
       const password = typeof body?.password === "string" ? body.password : "";
       const name = String(body?.name ?? "").trim().slice(0, 100);
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!looksLikeEmail(email)) {
         json(res, { ok: false, error: "invalid_signup_email" }, 400);
         return true;
       }
@@ -4239,6 +4245,95 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         json(res, { ok: false, error: "signup_rate_limited" }, 429);
       } else {
         json(res, { ok: false, error: "signup_rejected", ...(message ? { message } : {}) }, response.status >= 500 ? 502 : 400);
+      }
+      return true;
+    }
+
+    // --- sign in to the official cloud, to bind that account here ---
+    // A user on another instance can bind their official cloud account from
+    // the Account page. The official API takes a password, and that password
+    // stays on this side of the page: this loopback-only server makes the one
+    // sign-in call and hands back the short-lived access token the official
+    // cloud issues for it. The page then gives the token to the instance's
+    // link function, which asks the official cloud whom it is for and keeps
+    // only the answer. The password is used for this request and is not
+    // logged, stored or echoed.
+    if (p === "/functions/tokentracker-official-signin") {
+      if (String(req.method || "GET").toUpperCase() !== "POST") {
+        json(res, { error: "Method Not Allowed" }, 405);
+        return true;
+      }
+      if (!isAuthorizedLocalMutation(req)) {
+        json(res, { ok: false, error: "Unauthorized" }, 401);
+        return true;
+      }
+      let body = {};
+      try {
+        body = JSON.parse((await readBodyLimited(req, 8 * 1024)).toString("utf8"));
+      } catch {
+        json(res, { ok: false, error: "invalid JSON" }, 400);
+        return true;
+      }
+      const {
+        DEFAULT_BASE_URL,
+        CLOUDFLARE_API_URL,
+        normalizeInstanceBaseUrl: normalizeInstance,
+      } = require("./runtime-config");
+      const email = String(body?.email ?? "").trim();
+      const password = typeof body?.password === "string" ? body.password : "";
+      if (!looksLikeEmail(email)) {
+        json(res, { ok: false, error: "invalid_official_email" }, 400);
+        return true;
+      }
+      // The official cloud's own ceiling on a password.
+      if (!password || password.length > 1024) {
+        json(res, { ok: false, error: "invalid_official_password" }, 400);
+        return true;
+      }
+      // On the official cloud itself the account already is the official one.
+      const current = normalizeInstance(getRuntime().baseUrl);
+      if ([DEFAULT_BASE_URL, CLOUDFLARE_API_URL].some((value) => normalizeInstance(value) === current)) {
+        json(res, { ok: false, error: "already_on_official" }, 400);
+        return true;
+      }
+      let response;
+      let data = null;
+      try {
+        // The official cloud's own sign-in, at its fixed address — nothing
+        // here comes from the request. No Origin goes along, so the official
+        // router does not apply its browser-origin check.
+        response = await fetch(`${CLOUDFLARE_API_URL}/api/auth/sessions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email, password }),
+          redirect: "manual",
+          signal: AbortSignal.timeout(15000),
+        });
+        data = await response.json().catch(() => null);
+      } catch {
+        json(res, { ok: false, error: "official_unreachable" }, 502);
+        return true;
+      }
+      if (response.ok && data && typeof data.accessToken === "string" && data.accessToken) {
+        // The access token and the account it is for. The refresh token and
+        // the CSRF token that a browser session would need are left behind.
+        const user = data.user && typeof data.user === "object" ? data.user : {};
+        json(res, {
+          ok: true,
+          token: data.accessToken,
+          user: {
+            id: typeof user.id === "string" ? user.id : "",
+            email: typeof user.email === "string" ? user.email : "",
+          },
+        });
+        return true;
+      }
+      if (response.status === 401) {
+        json(res, { ok: false, error: "official_signin_rejected" }, 401);
+      } else if (response.status === 429) {
+        json(res, { ok: false, error: "official_rate_limited" }, 429);
+      } else {
+        json(res, { ok: false, error: "official_unavailable" }, 502);
       }
       return true;
     }
