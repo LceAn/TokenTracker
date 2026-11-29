@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, Server } from "lucide-react";
 import { Link } from "react-router-dom";
 import { copy } from "../lib/copy";
 import { Button } from "../ui/components/Button.jsx";
+import { REPO_URL } from "../lib/release-repo";
 
 export function SelfHostPage() {
   const pageRef=useRef(null);
@@ -62,7 +63,7 @@ export function SelfHostPage() {
               {copy("self_host.link.insforge")}
               <ExternalLink size={14} className="ml-2" aria-hidden />
             </Button>
-            <Button as="a" href="https://github.com/xiufengsun/TokenTracker/tree/main/dashboard/edge-patches" target="_blank" rel="noopener noreferrer" variant="secondary" className="no-underline">
+            <Button as="a" href={`${REPO_URL}/tree/main/desktop/dashboard/edge-patches`} target="_blank" rel="noopener noreferrer" variant="secondary" className="no-underline">
               {copy("self_host.link.source")}
               <ExternalLink size={14} className="ml-2" aria-hidden />
             </Button>

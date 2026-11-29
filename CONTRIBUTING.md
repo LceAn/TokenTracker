@@ -64,6 +64,20 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release   # Wi
 - Windows 上如果 `%TEMP%` 所在的盘写入很慢（例如安全软件会扫描每个新文件），带时间预算的用例可能超时。把测试用的临时目录指到更快的盘即可：运行前设置 `TMP` 和 `TEMP` 环境变量。
 - 上游的两条规则：用户可见的文案一律登记在 `dashboard/src/content/copy.csv`，不写在组件里；`zh` 和 `zh-TW` 的覆盖率必须达到 100%。
 
+### 构建在线实例的网页
+
+`server/README.md` 是给别人的通用部署指南。本分支自己的实例（token.lcean.com）用下面这条命令构建，三个变量缺一不可——尤其 `VITE_INSFORGE_BASE_URL`，不传的话界面会回退到官方云，登录后读的是别人家的数据：
+
+```bash
+cd desktop
+VITE_INSFORGE_BASE_URL=https://token-api.lcean.com \
+VITE_INSFORGE_ANON_KEY=anon_79c2466a4c5e1056782103762bd223554bf33be1 \
+VITE_TOKENTRACKER_SITE_URL=https://token.lcean.com \
+npm --prefix dashboard run build
+```
+
+anon key 是实例的公开访问凭据，本来就在网页源码里，不是秘密。产物在 `dashboard/dist/`，整目录传到网页根目录即可。改了 `public/` 下的静态页、`copy.csv` 的 meta、或 `config.ts` 里的仓库地址，都要重新构建。
+
 ### 提交约定
 
 - 提交信息用英文，使用 `feat:`、`fix:`、`refactor:`、`docs:`、`test:`、`chore:`、`ci:` 这些前缀。
@@ -203,6 +217,20 @@ About the tests:
 - `npm test` is upstream's full suite. A few dozen of its tests cannot pass on Windows, and they fail the same way on pristine upstream: some need a database, symbolic links or the macOS toolchain; some are sensitive to timing, to file-write speed, or to other software installed on the machine. To tell whether you broke something, compare the **list of failing tests** before and after your change, not the number. When in doubt, run the same test on a pristine checkout of upstream and compare.
 - On Windows, when writes to the `%TEMP%` drive are slow (for example because security software scans every new file), tests with a time budget can time out. Point the test scratch space at a faster drive by setting the `TMP` and `TEMP` environment variables before the run.
 - Two upstream rules: user-visible text lives in `dashboard/src/content/copy.csv`, never in a component; `zh` and `zh-TW` coverage must be 100%.
+
+### Building the hosted instance's dashboard
+
+`server/README.en.md` is the generic deployment guide. This fork's own instance (token.lcean.com) is built with the command below. All three variables matter — especially `VITE_INSFORGE_BASE_URL`: without it the dashboard falls back to the official cloud and reads somebody else's data after sign-in.
+
+```bash
+cd desktop
+VITE_INSFORGE_BASE_URL=https://token-api.lcean.com \
+VITE_INSFORGE_ANON_KEY=anon_79c2466a4c5e1056782103762bd223554bf33be1 \
+VITE_TOKENTRACKER_SITE_URL=https://token.lcean.com \
+npm --prefix dashboard run build
+```
+
+The anon key is the instance's public credential and already ships in the page source; it is not a secret. The output is `dashboard/dist/`; copy the whole directory to the web root. Rebuild after changing anything under `public/`, the meta rows in `copy.csv`, or the repository URLs in `config.ts`.
 
 ### Commit conventions
 

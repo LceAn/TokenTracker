@@ -33,7 +33,7 @@ import {
   pageContainingRank,
   prependMeRowToPage,
 } from "../lib/leaderboard-ui";
-import { getLeaderboardBaseUrl } from "../lib/config";
+import { getLeaderboardBaseUrl, REPO_URL } from "../lib/config";
 import { getDashboardEntryPath } from "../lib/host-mode";
 import { isMockEnabled } from "../lib/mock-data";
 import {
@@ -1215,7 +1215,7 @@ export function LeaderboardPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 text-sm text-oai-gray-400 dark:text-oai-gray-500">
           <p>{copy("landing.v2.footer.line")}</p>
           <a
-            href="https://github.com/xiufengsun/TokenTracker"
+            href={REPO_URL}
             className="text-oai-gray-400 dark:text-oai-gray-500 hover:text-oai-black dark:hover:text-white transition-colors"
             target="_blank"
             rel="noopener noreferrer"

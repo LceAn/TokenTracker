@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-stars.js";
 import { copy } from "../../lib/copy";
+import { RELEASE_REPO } from "../../lib/release-repo";
 
 /**
  * Dashboard / marketing header: single row — icon + Star + count (matches Shell header).
  */
-export function HeaderGithubStar({ repo = "xiufengsun/TokenTracker" }) {
+export function HeaderGithubStar({ repo = RELEASE_REPO }) {
   const [stars, setStars] = useState(null);
 
   useEffect(() => {

@@ -4,6 +4,8 @@
 
 本仓库是 [xiufengsun/TokenTracker](https://github.com/xiufengsun/TokenTracker)（作者 [@xiufengsun](https://github.com/xiufengsun)）的社区维护分支，由 [@LceAn](https://github.com/LceAn) 维护，遵循 MIT 协议。
 
+> **这是社区版（Community Edition），不是原项目的官方仓库。** 它有自己编号的版本、自己构建的安装包、自己部署的云端实例，全部免费，没有订阅和内购。原项目、官方云和官方 npm 包都由原作者运营，和这里的东西互不相干。下面说的「本分支」和「社区版」是同一件事。
+
 Token Tracker 的全部基础能力都来自原作者。**完整的功能介绍、截图和使用说明请看上游仓库**：[中文](https://github.com/xiufengsun/TokenTracker/blob/main/README.zh-CN.md) · [English](https://github.com/xiufengsun/TokenTracker) · [日本語](https://github.com/xiufengsun/TokenTracker/blob/main/README.ja.md) · [한국어](https://github.com/xiufengsun/TokenTracker/blob/main/README.ko.md) · [Deutsch](https://github.com/xiufengsun/TokenTracker/blob/main/README.de.md)。这里只写两件事：这个工具是什么，以及本分支多了什么。
 
 ## 这个工具是什么

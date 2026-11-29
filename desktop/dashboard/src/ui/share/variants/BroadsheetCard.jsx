@@ -1,5 +1,6 @@
 import React from "react";
 import { copy } from "../../../lib/copy";
+import { siteHost } from "../../../lib/config";
 import {
   formatTokens,
   formatCost,
@@ -423,7 +424,7 @@ export function BroadsheetCard({ data }) {
         </div>
         <div>
           {copy("share.card.broadsheet.track_yours")}{" "}
-          <span style={{ color: VERMILLION }}>→ tokentracker.cc</span>
+          <span style={{ color: VERMILLION }}>→ {siteHost()}</span>
         </div>
       </footer>
     </div>

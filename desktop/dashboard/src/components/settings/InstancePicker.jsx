@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { BookOpen, Loader2, Server } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
+import { REPO_URL } from "../../lib/release-repo";
 import { resetInsforgeClientForInstanceChange } from "../../lib/insforge-config";
 import { rememberInstanceSwitch } from "../../lib/instance-switch-notice";
 import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
@@ -20,8 +21,8 @@ const ERROR_COPY_KEYS = {
 };
 
 const SELF_HOSTING_GUIDE = {
-  chinese: "https://github.com/LceAn/TokenTracker/blob/main/server/README.md",
-  default: "https://github.com/LceAn/TokenTracker/blob/main/server/README.en.md",
+  chinese: `${REPO_URL}/blob/main/server/README.md`,
+  default: `${REPO_URL}/blob/main/server/README.en.md`,
 };
 
 function selfHostingGuideUrl() {

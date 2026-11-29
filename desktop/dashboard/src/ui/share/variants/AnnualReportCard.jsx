@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { copy } from "../../../lib/copy";
+import { siteHost } from "../../../lib/config";
 import { formatTokens, formatCost } from "../build-share-card-data";
 import { VARIANT_SIZES } from "../share-card-constants";
 
@@ -231,7 +232,7 @@ export function AnnualReportCard({ data }) {
             <img src="/app-icon.png" alt="" width={44} height={44} style={{width:44,height:44,borderRadius:8,display:"block"}}/>
             <span style={{fontSize:22,fontWeight:600,color:WHITE}}>Token Tracker</span>
           </div>
-          <span style={{fontSize:22,fontWeight:600,color:ACCENT}}>tokentracker.cc</span>
+          <span style={{fontSize:22,fontWeight:600,color:ACCENT}}>{siteHost()}</span>
         </div>
 
       </div>

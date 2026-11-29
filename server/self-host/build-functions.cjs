@@ -110,7 +110,7 @@ async function buildFunctions(directory) {
   }
   const manifest={schemaVersion:1,mode:"self_hosted",functions:entries,
     serverSecrets:["INSFORGE_BASE_URL","INSFORGE_SERVICE_ROLE_KEY","ANON_KEY","JWT_SECRET or JWT_PUBLIC_KEY","TOKENTRACKER_DASHBOARD_URL"],
-    dashboardBuildVariables:["VITE_INSFORGE_BASE_URL","VITE_INSFORGE_ANON_KEY"],
+    dashboardBuildVariables:["VITE_INSFORGE_BASE_URL","VITE_INSFORGE_ANON_KEY","VITE_TOKENTRACKER_SITE_URL"],
     excluded:["official community publishing","payment provider webhooks","billing merchant credentials"]};
   await fs.writeFile(path.join(directory,"functions.json"),JSON.stringify(manifest,null,2)+"\n");
   return manifest;

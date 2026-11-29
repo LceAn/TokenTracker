@@ -4,6 +4,7 @@ import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { useAchievements } from "../hooks/use-achievements.js";
 import { getUserBadges } from "../lib/api";
 import { copy } from "../lib/copy";
+import { ISSUES_URL } from "../lib/config";
 import { isMockEnabled } from "../lib/mock-data";
 import { AchievementsSection } from "../ui/achievements/AchievementsSection.jsx";
 import { BADGE_CATALOG } from "../ui/achievements/badge-catalog.js";
@@ -183,7 +184,7 @@ export default function AchievementsPage() {
               <p className="mt-10 text-center text-xs text-oai-gray-400 dark:text-oai-gray-500">
                 {copy("achievements.page.suggest")}{" "}
                 <a
-                  href="https://github.com/xiufengsun/TokenTracker/issues"
+                  href={ISSUES_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline decoration-oai-gray-300 underline-offset-2 transition-colors hover:text-oai-gray-700 hover:decoration-oai-gray-500 dark:decoration-oai-gray-600 dark:hover:text-oai-gray-300"

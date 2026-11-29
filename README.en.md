@@ -4,6 +4,8 @@
 
 This repository is a community-maintained fork of [xiufengsun/TokenTracker](https://github.com/xiufengsun/TokenTracker) (by [@xiufengsun](https://github.com/xiufengsun)), maintained by [@LceAn](https://github.com/LceAn) under the MIT license.
 
+> **This is the community edition, not the original project's repository.** It has its own version numbers, its own builds and its own hosted cloud, and it is entirely free — no subscription, no in-app purchase. The original project, its official cloud and the official npm package are run by the original author and are separate from everything here. "This fork" and "community edition" mean the same thing below.
+
 Everything Token Tracker can do comes from the original author. **For the full feature tour, screenshots and usage guides, see the upstream repository**: [English](https://github.com/xiufengsun/TokenTracker) · [中文](https://github.com/xiufengsun/TokenTracker/blob/main/README.zh-CN.md) · [日本語](https://github.com/xiufengsun/TokenTracker/blob/main/README.ja.md) · [한국어](https://github.com/xiufengsun/TokenTracker/blob/main/README.ko.md) · [Deutsch](https://github.com/xiufengsun/TokenTracker/blob/main/README.de.md). This page covers only two things: what the tool is, and what this fork adds.
 
 ## What the tool is

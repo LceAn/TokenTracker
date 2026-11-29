@@ -29,6 +29,7 @@ import { useLocale } from "../../hooks/useLocale.js";
 import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-stars.js";
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
+import { RELEASE_REPO } from "../../lib/release-repo";
 import { isNativeApp, isNativeEmbed, isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
 
 const STORAGE_KEY = "tt.sidebarCollapsed";
@@ -199,7 +200,7 @@ function utilityPillClass(glassChrome) {
  * Refined GitHub Star pill — Linear "Free plan" style: bordered, tight, with text + count.
  * `glassChrome`: Mac 侧栏毛玻璃上：gray-500 描边 — 亮色 /20 更淡，暗色 dark:/30 保持可见。
  */
-function StarPill({ repo = "xiufengsun/TokenTracker", glassChrome = false }) {
+function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
   const [stars, setStars] = useState(null);
   useEffect(() => {
     if (typeof window === "undefined") return;

@@ -24,7 +24,7 @@ internal static class Constants
     public const int StartupTimeoutSeconds = 90;
 
     public const string AppDisplayName = "TokenTracker";
-    public const string GitHubUrl = "https://github.com/xiufengsun/TokenTracker";
+    public const string GitHubUrl = "https://github.com/LceAn/TokenTracker";
 
     /// <summary>HKCU Run-key value name used for launch-at-startup.</summary>
     public const string StartupRegistryValueName = "TokenTracker";

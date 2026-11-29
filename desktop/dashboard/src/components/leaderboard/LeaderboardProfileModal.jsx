@@ -3,6 +3,7 @@ import { X, ArrowUpRight, Check, Link2, Code2 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { copy } from "../../lib/copy";
+import { siteUrl } from "../../lib/config";
 import { formatCompactNumber, formatUsdCurrency } from "../../lib/format";
 import { formatProviderDisplayName } from "../../lib/provider-display";
 import { useCurrency } from "../../hooks/useCurrency.js";
@@ -470,7 +471,7 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
   // leaderboard user_id matches the signed-in InsForge auth user id.
   const auth = useInsforgeAuth();
   const isOwnProfile = Boolean(auth?.user?.id && user?.user_id && auth.user.id === user.user_id);
-  const profileUrl = user?.user_id ? `https://www.tokentracker.cc/u/${user.user_id}` : null;
+  const profileUrl = user?.user_id ? siteUrl(`/u/${user.user_id}`) : null;
   const badgeSnippet = user?.user_id
     ? `[![My AI coding usage](${getInsforgeRemoteUrl()}/functions/tokentracker-embed-svg?user_id=${user.user_id}&theme=dark)](${profileUrl}?ref=readme)`
     : null;

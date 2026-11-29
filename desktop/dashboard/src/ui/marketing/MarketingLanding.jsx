@@ -6,7 +6,6 @@ import { HeaderGithubStar } from "../components/HeaderGithubStar.jsx";
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
 import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
-import { STATUSPAGE_URL } from "../../lib/config";
 import { LV3_CSS_VARS } from "./v3/palette.js";
 import { REPO_URL } from "../../lib/config";
 import { LegalLinks } from "../components/LegalLinks.jsx";
@@ -80,6 +79,9 @@ export function MarketingLanding({
               <img src="/app-icon.png" alt="" width={24} height={24} className="rounded-md" />
               <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-white">
                 Token Tracker
+              </span>
+              <span className="hidden whitespace-nowrap rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-medium tracking-wide text-oai-gray-300 sm:inline">
+                {copy("landing.brand.community_badge")}
               </span>
             </Link>
             <div className="hidden sm:block">
@@ -190,14 +192,6 @@ export function MarketingLanding({
             <Link to="/cloud" className="font-medium text-oai-gray-400 transition-colors hover:text-white">
               {copy("cloud.nav")}
             </Link>
-            <a
-              href={STATUSPAGE_URL}
-              className="font-medium text-oai-gray-400 transition-colors hover:text-white"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {copy("landing.v2.nav.status")}
-            </a>
             <a
               href={REPO_URL}
               className="font-medium text-oai-gray-400 transition-colors hover:text-white"

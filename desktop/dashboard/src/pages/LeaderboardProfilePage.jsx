@@ -4,6 +4,7 @@ import { Trophy, Download } from "lucide-react";
 import { MetalFx } from "metal-fx";
 import { copy } from "../lib/copy";
 import { isNativeApp } from "../lib/native-bridge.js";
+import { LATEST_RELEASE_URL } from "../lib/release-repo";
 import { useCurrency } from "../hooks/useCurrency.js";
 import { useTheme } from "../hooks/useTheme.js";
 import { ThemeToggle } from "../ui/foundation/ThemeToggle.jsx";
@@ -17,7 +18,7 @@ import {
   useLeaderboardProfileData,
 } from "../components/leaderboard/LeaderboardProfileModal.jsx";
 
-const RELEASE_URL = "https://github.com/xiufengsun/TokenTracker/releases/latest";
+const RELEASE_URL = LATEST_RELEASE_URL;
 
 /**
  * Standalone, shareable per-user profile page at /u/:userId. Reuses the same

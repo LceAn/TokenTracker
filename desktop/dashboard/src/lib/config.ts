@@ -1,15 +1,93 @@
 import { getInsforgeRemoteUrl } from "./insforge-config";
+import { ISSUES_URL, LATEST_RELEASE_URL, REPO_URL, UPSTREAM_REPO_URL } from "./release-repo";
 
+// This fork's repository — source, releases and issues — and the original
+// project's, for the "thanks to upstream" links. Both live in release-repo.js;
+// every link to this project is derived from them.
+export { REPO_URL, ISSUES_URL, UPSTREAM_REPO_URL };
+
+/**
+ * Origin of the site this build is served from.
+ *
+ * Build-time `VITE_TOKENTRACKER_SITE_URL` wins so a self-hosted deployment can
+ * bake its own domain into absolute links (canonicals, share URLs, legal
+ * pages). Otherwise the runtime origin is used, except on loopback — the
+ * desktop app serves the dashboard from 127.0.0.1, where a "share" link has to
+ * leave the machine, so it falls back to the fork's hosted instance.
+ */
+const FALLBACK_SITE_ORIGIN = "https://token.lcean.com";
+
+// The desktop app serves this dashboard from loopback, so `location.origin`
+// cannot be shared. The share link has to point at the site that owns the
+// data, which is the dashboard belonging to the selected backend. Custom
+// instances do not advertise their dashboard origin, so they fall back to the
+// fork's hosted instance.
+const DASHBOARD_ORIGIN_BY_BACKEND: Record<string, string> = {
+  "https://token-api.lcean.com": "https://token.lcean.com",
+  "https://api.tokentracker.cc": "https://www.tokentracker.cc",
+  "https://srctyff5.us-east.insforge.app": "https://www.tokentracker.cc",
+};
+
+function configuredSiteOrigin() {
+  const env = typeof import.meta !== "undefined" ? import.meta.env : undefined;
+  const value = env?.VITE_TOKENTRACKER_SITE_URL;
+  return typeof value === "string" && value.trim() ? value.trim() : "";
+}
+
+export function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+export function siteOrigin(): string {
+  const configured = configuredSiteOrigin();
+  if (configured) return configured.replace(/\/+$/, "");
+  if (typeof window !== "undefined" && window.location?.origin) {
+    const origin = window.location.origin;
+    if (!isLoopbackOrigin(origin)) return origin.replace(/\/+$/, "");
+  }
+  try {
+    const mapped = DASHBOARD_ORIGIN_BY_BACKEND[getInsforgeRemoteUrl()];
+    if (mapped) return mapped;
+  } catch {
+    /* Unreadable configuration falls back to the hosted instance. */
+  }
+  return FALLBACK_SITE_ORIGIN;
+}
+
+export function siteHost(): string {
+  try {
+    return new URL(siteOrigin()).host;
+  } catch {
+    return new URL(FALLBACK_SITE_ORIGIN).host;
+  }
+}
+
+/** Absolute URL on this site, for links that leave the app (share, profile). */
+export function siteUrl(pathname: string): string {
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${siteOrigin()}${path}`;
+}
+
+// Status page of the official hosted service. The fork has none of its own, so
+// this stays only where the official cloud is still a selectable backend (the
+// desktop app's settings footer). Public pages of the fork's own instance must
+// not link to it.
 export const STATUSPAGE_URL = "https://tokentracker.statuspage.io/";
 
-export const REPO_URL = "https://github.com/xiufengsun/TokenTracker";
-export const PRIVACY_URL = `${REPO_URL}/blob/main/docs/PRIVACY.md`;
-// The releases page lists every asset (used for the "other platforms" link and
-// as the fallback when we can't detect the OS).
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+export const PRIVACY_URL = "/privacy.html";
+export const TERMS_URL = "/terms.html";
+
+// Releases page lists every asset (used for the "other platforms" link and as
+// the fallback when we can't detect the OS).
+export const RELEASES_URL = LATEST_RELEASE_URL;
 // Stable, version-less asset names so these deep links survive version bumps.
-// macOS: TokenTrackerBar.dmg (already stable). Windows: TokenTracker-Setup.exe
-// (the per-user installer; release-windows.yml uploads this alias every release).
+// The fork's release workflow uploads the same names as upstream, so switching
+// REPO_URL is enough to move every download button off the official releases.
 export const MAC_DMG_URL = `${RELEASES_URL}/download/TokenTrackerBar.dmg`;
 export const WIN_SETUP_URL = `${RELEASES_URL}/download/TokenTracker-Setup.exe`;
 
@@ -22,10 +100,10 @@ export function getBackendBaseUrl() {
     (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   if (isLocalhost) return "";
 
-  // Non-localhost (tokentracker.cc): dashboard usage data comes from the
-  // cloud. Delegate to getInsforgeRemoteUrl so the hardcoded prod fallback
+  // Non-localhost: dashboard usage data comes from the configured cloud
+  // instance. Delegate to getInsforgeRemoteUrl so the configured fallback
   // applies when VITE_* env wasn't injected at build time — otherwise this
-  // returned "" and usage API calls hit the Vercel host (no edge functions
+  // returned "" and usage API calls hit the static host (no edge functions
   // there) → 404 → an empty dashboard after login.
   return getInsforgeRemoteUrl();
 }

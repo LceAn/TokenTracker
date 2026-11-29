@@ -1,284 +1,77 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy Policy | TokenTracker</title><link rel="stylesheet" href="/legal.css"></head><body><header><a href="/">TokenTracker</a></header><main><h1>Privacy Policy</h1>
-<p><em>Last updated: 2026-10-08 · Applies to the <code>tokentracker-cli</code> npm package, the macOS app, the Windows app, the Linux app, and <a href="https://www.tokentracker.cc">www.tokentracker.cc</a>.</em></p>
-<p>TokenTracker reads the local logs that AI coding tools already write to your disk, and turns them into token counts and cost estimates. It is local-first: the dashboard, the parsers and the database all run on your machine.</p>
-<p>This document lists <strong>every</strong> network request the software can make, what each one sends, and how to switch it off. If you find a request that is not listed here, that is a bug — please <a href="https://github.com/xiufengsun/TokenTracker/issues">open an issue</a>.</p>
-<hr />
-<h2>1. What never leaves your machine</h2>
-<p>TokenTracker's parsers extract numbers and timestamps only. TRAE Work CN is a narrow exception to the local-only source model, and it is off by default: only when you explicitly set <code>TOKENTRACKER_TRAE_CN_USAGE=1</code>, during an eligible non-background sync, when local TRAE Work CN auth exists, does TokenTracker transmit the existing sign-in authorization from the locally signed-in app to TRAE's internal API for a read-only usage request. Without that variable nothing is ever sent. It is not an unconditional or default generic network request. That authorization is never persisted or logged.</p>
-<p><strong>Never retained as usage data or uploaded to TokenTracker:</strong></p>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>隐私政策 | Token Tracker 社区版</title><link rel="stylesheet" href="/legal.css"></head><body><header><a href="/">Token Tracker 社区版</a></header><main><h1>隐私政策</h1>
+<p><em>最后更新：2026-11-29 · 适用于本网站（本实例）、本分支发布的 Windows / macOS / Linux 程序，以及本分支的云端服务。</em></p>
+
+<h2>中文</h2>
+<h3>谁在运营这个实例</h3>
+<p>本实例是 <a href="https://github.com/LceAn/TokenTracker">LceAn/TokenTracker</a> 社区分支自己部署的云端，由该分支的维护者个人运营，不是公司服务，也不是原作者的官方服务。原项目及其官方云由 <a href="https://github.com/xiufengsun/TokenTracker">xiufengsun/TokenTracker</a> 的作者运营，与本实例的账号和数据无关。</p>
+<p>问题、删除请求和安全报告请提到<a href="https://github.com/LceAn/TokenTracker/issues">本分支的 Issue 区</a>。请不要在 issue 里粘贴密码、令牌或私有 anon key。</p>
+
+<h3>本地优先：什么不会离开你的电脑</h3>
+<p>用量解析全部在你自己的机器上完成。以下内容不会被记录为用量数据，也不会同步到本实例：</p>
 <ul>
-<li><strong>Prompts, responses, and conversation bodies</strong> — TokenTracker may parse local tool files containing conversation records to extract usage metrics, but prompt and response texts are never persisted, collected, or transmitted</li>
-<li><strong>File contents</strong> from your projects</li>
-<li><strong>Commit messages and diffs</strong> — Git attribution runs <code>git log</code> locally, uses the subject line only to detect reverts, and keeps nothing</li>
-<li><strong>API keys, cookies, and session tokens</strong> belonging to your AI providers are never persisted or logged by TokenTracker</li>
+<li>提示词、模型回复和对话正文</li>
+<li>项目文件的正文</li>
+<li>提交信息与 diff（本地只用 <code>git log</code> 判断回退，不保留内容）</li>
+<li>你使用的 AI 服务商的 API Key、Cookie 和会话令牌</li>
 </ul>
-<p><strong>Recorded locally, never uploaded:</strong></p>
+<p>本地数据存放在 <code>~/.tokentracker/</code>（Windows 为 <code>%USERPROFILE%\.tokentracker\</code>）。项目名、仓库地址和会话工作目录只写在本地的 <code>project.queue.jsonl</code> 与 <code>session.queue.jsonl</code>，不参与云同步。</p>
+
+<h3>登录之后同步什么</h3>
+<p>只有你主动登录并开启同步时，才会向本实例上传：</p>
 <ul>
-<li><strong>File paths, project names, and repository names.</strong> The Projects view needs to know which repo a session belonged to, so <code>project.queue.jsonl</code> stores a project key and git remote URL, and <code>session.queue.jsonl</code> stores each session's working directory. Both files stay on your machine — they are excluded from cloud sync (see §4) and the Projects view is computed entirely locally. Set <code>TOKENTRACKER_DISABLE_GIT_ATTRIBUTION=1</code> to stop deriving them at all.</li>
+<li>按半小时聚合的用量桶：来源工具、模型名、输入/输出/缓存 token 数、时间段和费用估算</li>
+<li>设备信息：设备显示名、平台，以及用于区分设备的标识</li>
+<li>账号信息：邮箱、用户名和头像地址</li>
+<li>你选择公开时，排行榜可见的汇总数据（总 token 数、模型分布、活跃天数等）</li>
 </ul>
-<p>You can verify this in <a href="https://github.com/xiufengsun/TokenTracker/blob/main/src/lib/rollout.js"><code>src/lib/rollout.js</code></a>: every <code>parse*Incremental</code> function emits only the queue row shapes described below.</p>
+<p>同步是增量的，按用量桶合并。随时可以在设置里暂停同步或退出登录，之后不再上传新数据。</p>
+
+<h3>本实例的日志与分析</h3>
+<p>本实例的网页不接入第三方行为分析，也不做会话录制。服务器为了排障会保留常规访问日志（IP、时间、路径、状态码），保留时间由维护者按容量决定。桌面程序内置匿名使用统计，可用环境变量 <code>TOKENTRACKER_NO_TELEMETRY=1</code> 或配置项 <code>"telemetry": false</code> 关闭。</p>
+
+<h3>数据保留与删除</h3>
+<p>账号和用量数据保留到你删除它们为止。想删除账号及全部云端数据，请在本分支的 Issue 区提出，并附上账号邮箱；处理完成后会回复确认。本实例由个人维护，备份保留周期不承诺具体天数，请把重要数据在本地留一份。</p>
+
+<h3>安全</h3>
+<p>本实例通过 HTTPS 提供服务，数据库不对公网开放。但请把它当作个人维护的免费服务：不要上传敏感信息，不要在多个服务复用同一个密码。发现安全问题请通过 Issue 区联系维护者。</p>
+
 <hr />
-<h2>2. What is stored locally</h2>
-<p>Everything lives under <code>~/.tokentracker/</code> (<code>%USERPROFILE%\.tokentracker\</code> on Windows):</p>
-<table>
-<thead>
-<tr>
-<th>Path</th>
-<th>Contents</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tracker/queue.jsonl</code></td>
-<td>Append-only hourly buckets: source, model, token counts, timestamp</td>
-</tr>
-<tr>
-<td><code>tracker/project.queue.jsonl</code></td>
-<td>The same hourly buckets, split per project: git remote URL and <code>owner/repo</code> key. Never uploaded</td>
-</tr>
-<tr>
-<td><code>tracker/session.queue.jsonl</code></td>
-<td>Per-session token totals and timing for the Sessions view, plus each session's working directory. Never uploaded</td>
-</tr>
-<tr>
-<td><code>tracker/cursors.json</code></td>
-<td>Read offsets so parsing stays incremental</td>
-</tr>
-<tr>
-<td><code>tracker/config.json</code></td>
-<td>Your preferences</td>
-</tr>
-<tr>
-<td><code>tracker/*-usage-limits-cache.json</code></td>
-<td>Last successful quota reading per provider, so a timeout shows stale bars instead of an error</td>
-</tr>
-<tr>
-<td><code>pets/</code>, <code>skills/</code>, <code>cache/</code></td>
-<td>Desktop pet assets, skill index, misc caches</td>
-</tr>
-</tbody>
-</table>
-<p>To erase everything TokenTracker knows about you, delete that directory. <code>tokentracker uninstall</code> additionally removes the hooks it installed into your AI tools.</p>
-<hr />
-<h2>3. Network requests</h2>
-<h3>3.1 Enabled by default</h3>
-<table>
-<thead>
-<tr>
-<th>Request</th>
-<th>Destination</th>
-<th>What is sent</th>
-<th>Frequency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Anonymous heartbeat</strong></td>
-<td><code>srctyff5.us-east.insforge.app</code></td>
-<td>A one-way hash of the machine id, plus the app version, OS platform, and app shell (<code>cli</code> / <code>macos</code> / <code>windows</code> / <code>linux</code>) as separate plain fields. Nothing else.</td>
-<td>At most once per day</td>
-</tr>
-<tr>
-<td><strong>Dashboard analytics</strong></td>
-<td><code>us.i.posthog.com</code> (PostHog)</td>
-<td>Pageviews and explicitly instrumented feature events, plus which shell you use. Autocapture and session recording are <strong>off</strong>; browser Do-Not-Track is respected.</td>
-<td>While the dashboard is open</td>
-</tr>
-<tr>
-<td><strong>Error reporting</strong></td>
-<td><code>*.ingest.sentry.io</code> (Sentry)</td>
-<td>Crash and exception events from the dashboard: stack traces, release, environment, and shell tag. <strong>Off unless a DSN is configured.</strong> Session Replay and performance tracing are off; common secret patterns are scrubbed and console breadcrumbs are dropped. Browser Do-Not-Track / Global Privacy Control is respected on the hosted site.</td>
-<td>On uncaught errors only</td>
-</tr>
-<tr>
-<td><strong>Provider quota reads</strong></td>
-<td>The provider's own API (<code>api.anthropic.com</code>, <code>chatgpt.com</code>, <code>cursor.com</code>, <code>api.github.com</code>, <code>api.kimi.com</code>, <code>api.z.ai</code>, <code>qoder.com</code>, <code>qoder.com.cn</code>, <code>openapi.qoder.sh</code>, <code>openapi.qoder.com.cn</code>, <code>cloudcode-pa.googleapis.com</code>, …)</td>
-<td>Whatever that provider's own endpoint requires, authenticated with the credentials <strong>that provider already stored on your machine</strong>. These requests go directly from your machine to the provider — they never pass through our servers, and we never see the response.</td>
-<td>While quota bars are visible</td>
-</tr>
-<tr>
-<td><strong>TRAE Work CN usage read</strong></td>
-<td>TRAE's internal API</td>
-<td>Transmits the existing sign-in authorization from the locally signed-in TRAE Work CN app to TRAE; reads usage metadata only. TokenTracker never persists or logs the auth token or prompt/response content.</td>
-<td>Off unless you set <code>TOKENTRACKER_TRAE_CN_USAGE=1</code>; then during eligible non-background sync when local TRAE Work CN auth exists</td>
-</tr>
-<tr>
-<td><strong>GitHub star count</strong></td>
-<td><code>api.github.com</code></td>
-<td>Nothing but the request itself (public repo metadata)</td>
-<td>On dashboard load</td>
-</tr>
-<tr>
-<td><strong>Update check</strong></td>
-<td><code>api.github.com</code></td>
-<td>Nothing but the request itself</td>
-<td>Windows: once at launch. macOS: only when you click "Check for Updates"</td>
-</tr>
-<tr>
-<td><strong>Pricing data refresh</strong></td>
-<td><code>raw.githubusercontent.com</code></td>
-<td>Nothing but the request itself (public model pricing JSON from BerriAI/litellm)</td>
-<td>At most once every 24 hours when the local pricing cache is missing or stale</td>
-</tr>
-</tbody>
-</table>
-<p>Heartbeat, dashboard analytics, and Sentry error reporting are disabled together by a single switch:</p>
-<pre><code class="language-bash">export TOKENTRACKER_NO_TELEMETRY=1     # or DO_NOT_TRACK=1
-</code></pre>
-<p>You can also set <code>"telemetry": false</code> in <code>~/.tokentracker/tracker/config.json</code>. On localhost and inside the desktop apps, the dashboard asks the local server for this preference before initialising analytics — and if the answer cannot be confirmed, analytics stays <strong>off</strong> (fail-closed).</p>
-<p>Audit: <a href="https://github.com/xiufengsun/TokenTracker/blob/main/src/lib/telemetry.js"><code>src/lib/telemetry.js</code></a>, <a href="https://github.com/xiufengsun/TokenTracker/blob/main/dashboard/src/lib/analytics.js"><code>dashboard/src/lib/analytics.js</code></a>, <a href="https://github.com/xiufengsun/TokenTracker/blob/main/src/lib/sentry.js"><code>src/lib/sentry.js</code></a>, <a href="https://github.com/xiufengsun/TokenTracker/blob/main/dashboard/src/lib/sentry.js"><code>dashboard/src/lib/sentry.js</code></a>, <a href="https://github.com/xiufengsun/TokenTracker/blob/main/src/lib/pricing/litellm-fetcher.js"><code>src/lib/pricing/litellm-fetcher.js</code></a>.</p>
-<h3>3.2 Only after you opt in or click something</h3>
-<table>
-<thead>
-<tr>
-<th>Request</th>
-<th>Destination</th>
-<th>What is sent</th>
-<th>Trigger</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Devin quota read</strong></td>
-<td><code>server.codeium.com</code> (Devin's official <code>GetPlanStatus</code> RPC)</td>
-<td>An empty JSON body, authenticated with the Devin CLI session token already stored on your machine. The token is never persisted or logged by TokenTracker.</td>
-<td>Off by default — only while the Devin provider switch in Settings → Usage &amp; Limits → Providers is on, and only on a locally authenticated request</td>
-</tr>
-<tr>
-<td><strong>Cloud sync / leaderboard</strong></td>
-<td><code>srctyff5.us-east.insforge.app</code></td>
-<td>Hourly buckets only — see §4</td>
-<td>Signing in to a TokenTracker account</td>
-</tr>
-<tr>
-<td><strong>Exchange rates</strong></td>
-<td><code>open.er-api.com</code></td>
-<td>Nothing but the request itself</td>
-<td>Selecting a non-USD display currency</td>
-</tr>
-<tr>
-<td><strong>Desktop pet download</strong></td>
-<td><code>codex-pets.net</code></td>
-<td>The pet id you chose</td>
-<td>Importing a pet from a link</td>
-</tr>
-<tr>
-<td><strong>IP check page</strong></td>
-<td><code>ip.net.coffee</code>, <code>claude.ai</code>, <code>1.1.1.1</code></td>
-<td>Your IP address is, by design, what these endpoints observe — that page exists to tell you how providers see your network</td>
-<td>Opening the IP Check page</td>
-</tr>
-<tr>
-<td><strong>Service status page</strong></td>
-<td>Provider status pages (<code>status.claude.com</code>, <code>status.openai.com</code>, <code>status.cursor.com</code>, …)</td>
-<td>Nothing but the request itself</td>
-<td>Opening the Service Status page</td>
-</tr>
-<tr>
-<td><strong>Share card fonts</strong></td>
-<td><code>fonts.googleapis.com</code></td>
-<td>Standard web-font request; Google can see your IP address</td>
-<td>Generating a share image</td>
-</tr>
-</tbody>
-</table>
-<h3>3.3 Never</h3>
+
+<h2>English</h2>
+<h3>Who runs this instance</h3>
+<p>This instance is the cloud deployed by the <a href="https://github.com/LceAn/TokenTracker">LceAn/TokenTracker</a> community fork. It is operated by that fork's maintainer as an individual. It is not a company service, and it is not the original author's official service. The original project and its official cloud are operated by the author of <a href="https://github.com/xiufengsun/TokenTracker">xiufengsun/TokenTracker</a>; their accounts and data are separate from this instance.</p>
+<p>Questions, deletion requests and security reports go to <a href="https://github.com/LceAn/TokenTracker/issues">this fork's issue tracker</a>. Never paste passwords, tokens or private anon keys into an issue.</p>
+
+<h3>Local first: what never leaves your machine</h3>
+<p>Usage parsing happens entirely on your own computer. None of the following is stored as usage data or synced to this instance:</p>
 <ul>
-<li>No request contains prompt text, responses, file contents, paths, or project names.</li>
-<li>We operate no ad network, no data broker integration, and no cross-site tracking.</li>
-<li>We do not sell or rent your data. Service providers listed in this policy process data only for the purposes described here.</li>
+<li>Prompts, model responses and conversation bodies</li>
+<li>The contents of files in your projects</li>
+<li>Commit messages and diffs (a local <code>git log</code> is used only to detect reverts; nothing is kept)</li>
+<li>API keys, cookies and session tokens of the AI providers you use</li>
 </ul>
-<hr />
-<h2>4. Cloud account and leaderboard</h2>
-<p>Signing in is <strong>entirely optional</strong>. TokenTracker is fully functional without an account; the leaderboard, cross-device aggregation, badges and public profiles are the only features that require one.</p>
-<p><strong>Sent when signed in:</strong></p>
+<p>Local data lives under <code>~/.tokentracker/</code> (<code>%USERPROFILE%\.tokentracker\</code> on Windows). Project names, repository URLs and session working directories stay in the local <code>project.queue.jsonl</code> and <code>session.queue.jsonl</code> and are excluded from cloud sync.</p>
+
+<h3>What syncs once you sign in</h3>
+<p>Only after you sign in and enable sync does this instance receive:</p>
 <ul>
-<li>Hourly usage buckets, each containing exactly: <code>hour_start</code>, <code>source</code>, <code>model</code>, <code>input_tokens</code>, <code>output_tokens</code>, <code>cached_input_tokens</code>, <code>cache_creation_input_tokens</code>, <code>reasoning_output_tokens</code>, <code>total_tokens</code>, <code>conversation_count</code></li>
-<li>A machine id at device-registration time, so usage from several computers can be merged into one account without double-counting</li>
-<li>The email address and display name from your OAuth provider (GitHub or Google)</li>
+<li>Half-hour usage buckets: source tool, model name, input/output/cached token counts, time window and cost estimate</li>
+<li>Device information: display name, platform and an identifier used to tell devices apart</li>
+<li>Account information: email, username and avatar URL</li>
+<li>Aggregates visible on the leaderboard if you choose to publish them (total tokens, model mix, active days)</li>
 </ul>
-<p><strong>Not sent, ever:</strong></p>
-<ul>
-<li>Prompts, responses, file contents, project or repository names, file paths</li>
-<li>Local session records — <code>session.queue.jsonl</code> stays on your machine</li>
-<li>Per-project breakdowns — <code>project.queue.jsonl</code> is never uploaded</li>
-<li>Any provider credential</li>
-</ul>
-<p><strong>Public visibility:</strong> your profile appears on the public leaderboard only while <code>Settings → Account → Public profile</code> is on. Turning it off removes you from the leaderboard and turns badges into a "private" placeholder.</p>
-<p><strong>Deleting cloud data:</strong> contact us privately at <a href="mailto:rynnsun0509@gmail.com">rynnsun0509@gmail.com</a> and we will remove the account and its rows. Deleting <code>~/.tokentracker/</code> removes the local copy immediately.</p>
-<hr />
-<h2>5. Third parties</h2>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Role</th>
-<th>Their policy</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>InsForge</td>
-<td>Backend for accounts, cloud sync, leaderboard, heartbeat</td>
-<td><a href="https://github.com/InsForge">github.com/InsForge</a></td>
-</tr>
-<tr>
-<td>PostHog</td>
-<td>Anonymous product analytics</td>
-<td><a href="https://posthog.com/privacy">posthog.com/privacy</a></td>
-</tr>
-<tr>
-<td>Vercel</td>
-<td>Hosting for www.tokentracker.cc</td>
-<td><a href="https://vercel.com/legal/privacy-policy">vercel.com/legal/privacy-policy</a></td>
-</tr>
-<tr>
-<td>GitHub</td>
-<td>Source hosting, releases, OAuth, star counts, upstream pricing data (<code>raw.githubusercontent.com</code>)</td>
-<td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement">GitHub Privacy Statement</a></td>
-</tr>
-<tr>
-<td>Google</td>
-<td>OAuth sign-in, fonts on share cards</td>
-<td><a href="https://policies.google.com/privacy">policies.google.com/privacy</a></td>
-</tr>
-</tbody>
-</table>
-<p>AI providers whose quota endpoints TokenTracker reads (Anthropic, OpenAI, Cursor, GitHub Copilot, Google, Moonshot, Z.ai, Qoder, Devin, …) are governed by their own policies. TokenTracker acts on your behalf with credentials already on your machine; it does not create any new relationship with them.</p>
-<hr />
-<h2>6. Turning things off</h2>
-<table>
-<thead>
-<tr>
-<th>Variable</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>TOKENTRACKER_NO_TELEMETRY=1</code></td>
-<td>Disables the daily heartbeat <strong>and</strong> dashboard analytics</td>
-</tr>
-<tr>
-<td><code>DO_NOT_TRACK=1</code></td>
-<td>Same as above (respects the standard)</td>
-</tr>
-<tr>
-<td><code>TOKENTRACKER_DISABLE_GIT_ATTRIBUTION=1</code></td>
-<td>Stops TokenTracker running <code>git log</code> inside your project directories</td>
-</tr>
-</tbody>
-</table>
-<p>Signing out removes cloud sync. Not signing in means it never starts.</p>
-<hr />
-<h2>7. Children</h2>
-<p>TokenTracker is a developer tool and is not directed at children under 13. We do not knowingly collect personal information from children.</p>
-<h2>8. Changes</h2>
-<p>Material changes to this policy will be noted in the release notes and in the <code>Last updated</code> date above. The full history is in <a href="https://github.com/xiufengsun/TokenTracker/commits/main/dashboard/public/privacy.html">this file's Git log</a>.</p>
-<h2>9. Contact</h2>
-<p>Questions, corrections, or deletion requests: <a href="mailto:rynnsun0509@gmail.com">rynnsun0509@gmail.com</a>. Do not publish private account or payment information in GitHub issues.</p>
-<h2>Planned Cloud billing</h2>
-<p>Waffo Pancake operates hosted checkout and handles payment details under its own terms and privacy policy. TokenTracker receives the order/payment reference, billing email, purchased plan, amount/currency, payment status, subscription term and refund status necessary to deliver access and handle billing. Full payment card numbers and security codes are not stored by TokenTracker. Only the usage metrics described above are synchronized.</p>
-<p>Cloud membership provides access to 90 days of hourly details and 24 months of daily summaries. After membership expires, personal history has a 30-day read/export window. These are access windows, not a promise to delete all stored usage on the expiry date. Aggregated community statistics and compressed usage metrics may be retained to preserve and correct lifetime statistics. Necessary billing records may be retained to meet legal/accounting obligations and resolve payment disputes. Contact the private support address for access, correction or deletion requests; legally required records may be retained. Local data is unaffected by Cloud expiry.</p>
-<p>TokenTracker is operated by Sun Xiufeng, an individual developer in China. Account and usage storage uses the existing InsForge backend, including infrastructure in the United States; other providers can process data in their operating regions. Contact <a href="mailto:rynnsun0509@gmail.com">rynnsun0509@gmail.com</a> for privacy and security requests. This billing supplement was updated on 10 October 2026.</p></main><footer><a href="/pricing.html">Cloud pricing</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><a href="mailto:rynnsun0509@gmail.com">Support: rynnsun0509@gmail.com</a></footer></body></html>
+<p>Sync is incremental and merges by bucket. You can pause syncing or sign out at any time; no new data is uploaded afterwards.</p>
+
+<h3>Logs and analytics on this instance</h3>
+<p>The web app served here ships no third-party product analytics and no session recording. The server keeps ordinary access logs (IP, time, path, status) for troubleshooting, for as long as capacity allows. The desktop app includes anonymous usage analytics, which you can disable with <code>TOKENTRACKER_NO_TELEMETRY=1</code> or <code>"telemetry": false</code>.</p>
+
+<h3>Retention and deletion</h3>
+<p>Account and usage data are kept until you delete them. To delete your account and all cloud data, open an issue in this fork's tracker from the account's email; you will get a confirmation when it is done. This instance is maintained by one person on a best-effort basis and no specific backup window is promised — keep your own local copy of anything important.</p>
+
+<h3>Security</h3>
+<p>This instance is served over HTTPS and its database is not exposed to the public internet. Treat it as a free service run by an individual: do not upload sensitive material and do not reuse an important password here. Report security problems through the issue tracker.</p>
+
+<h3>Changes</h3>
+<p>Material changes to this policy will be noted in the repository and, where practical, on this page with a new date.</p>
+</main><footer><a href="/">首页</a><a href="/terms.html">服务条款</a><a href="/pricing.html">价格</a><a href="https://github.com/LceAn/TokenTracker/issues">反馈</a></footer></body></html>

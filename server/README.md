@@ -1,8 +1,10 @@
-# 服务端：部署自己的云端
+# 服务端：部署社区版自己的云端
 
 **简体中文** · [English](README.en.md)
 
-这份指南讲怎样部署一套 TokenTracker 的云端：账号、设备配对、用量同步，以及在浏览器里看的网页仪表盘。**本分支的在线版 [token.lcean.com](https://token.lcean.com) 就是用这份指南的方法部署的。**
+这份指南讲怎样部署一套 TokenTracker 社区版的云端：账号、设备配对、用量同步，以及在浏览器里看的网页仪表盘。**本分支的在线版 [token.lcean.com](https://token.lcean.com) 就是用这份指南的方法部署的。**
+
+社区版的服务端和原项目的官方云没有关系：它不接支付、没有订阅、不连官方账号，也不往官方服务发数据。部署出来的是**你自己的**实例，账号和数据都归你。
 
 文中的每一步都在 2026-11-29 用 InsForge v2.3.3 在一套全新的容器环境里从头走过一遍，除了单独注明的地方。那是在 Windows 的 Docker Desktop 里做的，不是一台真正的 Linux 服务器；nginx 的两段配置用临时证书检查过语法和实际转发。
 
@@ -11,7 +13,7 @@
 | 部分 | 放在哪里 | 管什么 |
 | --- | --- | --- |
 | InsForge 平台 | `api.example.com` | 开源的后端即服务：PostgreSQL、登录、数据接口、函数运行时 |
-| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 14 个后端函数 |
+| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 15 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
 
 - 客户端（桌面程序、命令行、网页）只和 `api.example.com` 说话，走 HTTPS。其余端口不对外开放，7130 的处理见第 1 步。
@@ -104,7 +106,7 @@ docker compose exec -T postgres psql -U postgres -d insforge \
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-得到 14 个打包好的函数和一份清单 `functions.json`。
+得到 15 个打包好的函数和一份清单 `functions.json`。
 
 函数运行时需要知道一个地址：设备配对时给用户打开的验证链接指向哪里。写进一个小文件 `tokentracker.env`：
 
@@ -128,21 +130,24 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-看到 `14 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 限制每 5 分钟最多 15 次函数写入，14 个正好占满一个窗口；刚部署完就重跑会被限流，脚本会按实例要求的等待时间自动重试，不需要盯着。
+看到 `15 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 限制每 5 分钟最多 15 次函数写入，15 个正好占满一个窗口；刚部署完就重跑会被限流，脚本会按实例要求的等待时间自动重试，不需要盯着。
 
 关于密钥，只需要上面那一个。InsForge 自己已经给函数提供了 `INSFORGE_BASE_URL`、`ANON_KEY`、`API_KEY` 和签名公钥，部署脚本遇到这些平台自带的会自动跳过。
 
 ## 第 4 步：部署网页仪表盘（可选）
 
-在构建机的仓库根目录，用你的接口地址和公开的 anon key 构建：
+在构建机的仓库根目录，用你的接口地址、公开的 anon key 和网页域名构建：
 
 ```bash
 npm --prefix desktop/dashboard ci
 cd desktop
 VITE_INSFORGE_BASE_URL=https://api.example.com \
 VITE_INSFORGE_ANON_KEY=anon_your-public-anon-key \
+VITE_TOKENTRACKER_SITE_URL=https://dashboard.example.com \
 npm --prefix dashboard run build
 ```
+
+`VITE_TOKENTRACKER_SITE_URL` 决定网页里的绝对地址：canonical、Open Graph、`sitemap.xml`、`robots.txt`、分享链接和水印都用它。不填会退回到本分支的在线实例地址，所以自部署时**一定要填你自己的网页域名**，否则搜索引擎会把你的页面当成别人的副本。它必须是完整的 `https://` 地址，只取 origin 部分。
 
 产物在 `desktop/dashboard/dist/`，大约 270 个文件、10 MB。构建会检查 anon key：填成管理员 key、service-role key 或用户凭证会直接报错退出，而且不会把你填的值打印出来。
 
@@ -199,7 +204,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 在服务器的真实 HTTPS 地址上逐条确认：
 
 1. **平台在线。** `curl https://api.example.com/api/health` 返回 `"status":"ok"`。
-2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 14 个 `"active"`：
+2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 15 个 `"active"`：
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -221,12 +226,27 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 - **换密钥。** 改了 `.env` 里的密钥后，在管理界面或用部署脚本的 `--env-file` 更新函数用到的值。数据库密码在首次初始化之后改 `.env` 是不生效的。
 - **容量。** 用量上传每次多大取决于使用情况。反向代理对请求体都有上限（nginx 默认 1 MB），上传报 413 的时候把它调大。
 
+## 换成你自己的品牌和链接
+
+部署出来的网页默认是社区版的样子：链接指向本分支的仓库和发布，页脚写明这是社区版、全部免费。如果你要把它变成完全属于你的实例，改这几处就够了：
+
+| 想改的东西 | 位置 |
+| --- | --- |
+| 仓库、下载、Issue 链接 | `desktop/dashboard/src/lib/config.ts` 里的 `REPO_URL`、`ISSUES_URL`，以及 `RELEASES_URL` 派生出的下载地址 |
+| 站点名称、SEO 描述 | `desktop/dashboard/src/content/copy.csv` 的 `landing.meta.*`、`share.meta.*`；各语言在 `src/content/i18n/<locale>/marketing.json` |
+| 价格、条款、隐私 | `desktop/dashboard/public/pricing.html`、`terms.html`、`privacy.html` |
+| 站点地图、robots、llms.txt、feed | `desktop/dashboard/public/` 下的同名文件，里面的 `__TOKENTRACKER_SITE_ORIGIN__` 由构建替换成 `VITE_TOKENTRACKER_SITE_URL` |
+
+**关于统计。** 网页构建默认不接第三方行为分析：没有设置 `VITE_POSTHOG_KEY` 时不发送任何事件，也不加载分析脚本。想接自己的分析就构建时传这个变量；桌面程序内置的匿名统计由 `TOKENTRACKER_NO_TELEMETRY=1` 控制，两者互不影响。
+
 ## 已知问题
 
 这些是自托管目前真实存在的问题，本分支只在文档里说明，还没有在代码里修。
 
-- **计费接口返回 503。** 在全新的实例上，`/functions/tokentracker-billing` 一律返回 `billing_operation_failed`。这个函数把底层的错误藏起来了，我们没有查到原因；能确定的是注册登录、设备配对、用量读写都不经过它，不受影响。受影响的应该是网页里显示订阅和价格的那一块，界面上具体的表现我们没有核对。
-- **没有排行榜。** 14 个函数和建库脚本里都不含公开排行榜，这部分只在官方云上有。
+- **计费接口返回 503。** 在全新的实例上，`/functions/tokentracker-billing` 一律返回 `billing_operation_failed`。这个函数把底层的错误藏起来了，我们没有查到原因；能确定的是注册登录、设备配对、用量读写都不经过它，不受影响。社区版没有付费计划，这个函数用不上；网页遇到自托管实例时会显示「自托管 · 免费」，不会走订阅界面。
+- **安装集里没有排行榜。** 15 个函数和建库脚本里不含公开排行榜，`tokentracker-leaderboard`、`tokentracker-leaderboard-profile` 这些只在官方云上有。网页的排行榜页面在缺少这个函数时取不到数据。本分支的在线实例另外部署了排行榜函数，所以那里可以用；照本指南从零装的实例不会有。
+- **网页空状态里的安装提示还指向官方 npm 包。** 账号还没有数据时，网页会提示运行 `npx --yes tokentracker-cli init`，那是上游发布的包，默认连官方云。社区版目前以桌面安装包为主要分发方式，这条提示还没改；照它做的话，装下来的是官方 CLI。
+- **README 徽章需要额外函数。** 个人页的徽章片段调用 `tokentracker-embed-svg`，它同样不在这 15 个函数里，自建实例上会 404。
 - **从官方云迁移数据时，迁移量可能算高。** 同一个 `(hour_start, source, model)` 只保留 `total_tokens` 最大的一条，而客户端的 `queue.jsonl` 是不断累加的快照。迁移时每个键取最大值再上传，不要把队列逐行求和。
 
 下面几条来自早先的一次自部署记录，当时基于更早的代码，我们在当前代码上没有复现，改数据库或函数时可以参考：
@@ -244,7 +264,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 | `cloudflare/` | 官方托管云的新后端（Cloudflare Worker）的源码。它和上游的账号、支付、公开排行榜以及官方域名绑在一起，**不支持自托管** |
 | `docs/` | 上游写的自托管文档原文 |
 
-还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)，共 46 个 `.ts` 文件。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 14 个。
+还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)，共 47 个 `.ts` 文件。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 15 个。
 
 ## 官方云和自部署实例各走哪里
 

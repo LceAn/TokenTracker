@@ -19,11 +19,21 @@ import { isNativeEmbed, isNativeWindowsApp } from "./native-bridge.js";
 
 // Public project write key (phc_*) — ships in every browser bundle by design
 // and cannot read any data. Hardcoded rather than injected via VITE_ env so
-// release builds (Vercel, DMG / Windows embedded dashboard, npm package)
-// can't silently lose analytics to a missing CI env var.
-const POSTHOG_KEY =
-  import.meta.env.VITE_POSTHOG_KEY || "phc_nXhUfFbyrW9gNvp8iBL83eWPUhAuAYJgcgqUJxwUbBgj";
+// release builds (DMG / Windows embedded dashboard, npm package) can't
+// silently lose analytics to a missing CI env var.
+//
+// It belongs to the original project, so it is only used by the desktop
+// surfaces. A deployed web instance would otherwise report its visitors to
+// somebody else's analytics project; hosted builds must supply their own
+// VITE_POSTHOG_KEY, and otherwise send nothing.
+const BUILT_IN_POSTHOG_KEY = "phc_nXhUfFbyrW9gNvp8iBL83eWPUhAuAYJgcgqUJxwUbBgj";
 const POSTHOG_HOST = "https://us.i.posthog.com";
+
+function resolvePosthogKey(shell) {
+  const configured = import.meta.env.VITE_POSTHOG_KEY;
+  if (typeof configured === "string" && configured.trim()) return configured.trim();
+  return shell === "web" ? "" : BUILT_IN_POSTHOG_KEY;
+}
 
 export function resolveAnalyticsShell() {
   if (typeof window === "undefined") return "web";
@@ -35,11 +45,13 @@ export function resolveAnalyticsShell() {
 }
 
 async function startPosthog(shell) {
+  const key = resolvePosthogKey(shell);
+  if (!key) return;
   // Dynamic import keeps posthog-js (~70-90 KB gzip) out of the eager entry
   // chunk — analytics only ever activates in production builds, so localhost
   // CLI users, native WebViews, and the share page should not pay for it.
   const { default: posthog } = await import("posthog-js");
-  posthog.init(POSTHOG_KEY, {
+  posthog.init(key, {
     api_host: POSTHOG_HOST,
     capture_pageview: "history_change", // SPA route changes count as pageviews
     autocapture: false,

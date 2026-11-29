@@ -1,7 +1,13 @@
-// Where this build's releases live. The fork's build sets VITE_RELEASE_REPO
-// (LceAn/TokenTracker); an unmarked build keeps upstream's repository, which is
-// where its own releases are. The one address everything that points at the
-// project's releases comes from.
-export const RELEASE_REPO = import.meta.env.VITE_RELEASE_REPO || "xiufengsun/TokenTracker";
-export const RELEASES_URL = `https://github.com/${RELEASE_REPO}/releases`;
+// Where this build's project lives — its source, its releases and its issues
+// — and the one address every "this project" link is derived from: the star
+// pills, the download links, the About pages of the apps, the feedback links.
+// The fork's own repository, unless the build names another (an upstream-style
+// build names the upstream repository through VITE_RELEASE_REPO). The original
+// project is credited with a link of its own, UPSTREAM_REPO_URL, and keeps its
+// service and documentation links where they are.
+export const RELEASE_REPO = import.meta.env.VITE_RELEASE_REPO || "LceAn/TokenTracker";
 export const REPO_URL = `https://github.com/${RELEASE_REPO}`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
+export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`;
+export const ISSUES_URL = `${REPO_URL}/issues`;
+export const UPSTREAM_REPO_URL = "https://github.com/xiufengsun/TokenTracker";

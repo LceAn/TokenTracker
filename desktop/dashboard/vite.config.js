@@ -15,8 +15,6 @@ const COPY_REQUIRED_KEYS = [
   "landing.meta.description",
   "landing.meta.og_site_name",
   "landing.meta.og_type",
-  "landing.meta.og_image",
-  "landing.meta.og_url",
   "landing.meta.twitter_card",
   "landing.discovery.tracked_usage",
   "landing.discovery.limits_summary",
@@ -25,10 +23,33 @@ const COPY_REQUIRED_KEYS = [
   "share.meta.description",
   "share.meta.og_site_name",
   "share.meta.og_type",
-  "share.meta.og_image",
-  "share.meta.og_url",
   "share.meta.twitter_card",
 ];
+
+// Absolute links in the HTML shell (canonical, Open Graph, JSON-LD) have to
+// name the site the build is served from. A self-hosted instance sets
+// VITE_TOKENTRACKER_SITE_URL; without it the fork's hosted instance is assumed.
+const DEFAULT_SITE_ORIGIN = "https://token.lcean.com";
+// Origin of the upstream project. Nothing the fork ships should link here;
+// rewriting it at build time keeps a stray reference from sending a visitor to
+// the official site while leaving the upstream repository (a different host)
+// available for the "built on" credit.
+const OFFICIAL_SITE_ORIGIN = "https://www.tokentracker.cc";
+
+function resolveSiteOrigin(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return DEFAULT_SITE_ORIGIN;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error("VITE_TOKENTRACKER_SITE_URL must be an absolute http(s) URL (value not logged)");
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("VITE_TOKENTRACKER_SITE_URL must use http or https (value not logged)");
+  }
+  return parsed.origin;
+}
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const COPY_PATH = path.join(ROOT_DIR, "src", "content", "copy.csv");
@@ -146,7 +167,7 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;");
 }
 
-function buildMeta(prefix = "landing") {
+function buildMeta(prefix = "landing", siteOrigin = DEFAULT_SITE_ORIGIN) {
   const map = loadCopyRegistry();
   const read = (key) => map.get(`${prefix}.meta.${key}`) || "";
 
@@ -160,8 +181,10 @@ function buildMeta(prefix = "landing") {
     description: read("description"),
     ogSiteName: read("og_site_name"),
     ogType: read("og_type"),
-    ogImage: read("og_image"),
-    ogUrl: read("og_url"),
+    // Canonical URL and preview image are build constants, not copy: they must
+    // name the deployment being built and must not be translated.
+    ogImage: `${siteOrigin}/dashboard-dark.png`,
+    ogUrl: `${siteOrigin}${prefix === "share" ? "/share" : "/"}`,
     twitterCard: read("twitter_card"),
     discoveryTrackedUsage: map.get("landing.discovery.tracked_usage") || "",
     discoveryLimitsSummary: map.get("landing.discovery.limits_summary") || "",
@@ -175,9 +198,10 @@ function resolveMetaPrefix(ctx) {
   return "landing";
 }
 
-function injectRichMeta(html, prefix) {
-  const meta = buildMeta(prefix);
+function injectRichMeta(html, prefix, siteOrigin = DEFAULT_SITE_ORIGIN) {
+  const meta = buildMeta(prefix, siteOrigin);
   const replacements = {
+    __TOKENTRACKER_SITE_ORIGIN__: siteOrigin,
     __TOKENTRACKER_TITLE__: meta.title,
     __TOKENTRACKER_DESCRIPTION__: meta.description,
     __TOKENTRACKER_OG_SITE_NAME__: meta.ogSiteName,
@@ -204,14 +228,17 @@ function injectRichMeta(html, prefix) {
     "__TOKENTRACKER_DISCOVERY_TRACKED_USAGE__",
     JSON.stringify(meta.discoveryTrackedUsage).slice(1, -1).replaceAll("<", "\\u003c"),
   );
+  // Anything still naming the official site would send this deployment's
+  // visitors to another operator's product. Point it at the site being built.
+  output = output.replaceAll(OFFICIAL_SITE_ORIGIN, siteOrigin);
   return output;
 }
 
-function richLinkMetaPlugin() {
+function richLinkMetaPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
   return {
     name: "tokentracker-rich-link-meta",
     transformIndexHtml(html, ctx) {
-      return injectRichMeta(html, resolveMetaPrefix(ctx));
+      return injectRichMeta(html, resolveMetaPrefix(ctx), siteOrigin);
     },
   };
 }
@@ -376,7 +403,33 @@ const ROUTE_SEO_PAGES = [
   },
 ];
 
-function routeSeoPagesPlugin() {
+// Static files that Vite copies verbatim cannot take part in
+// transformIndexHtml, but their absolute URLs still have to name this
+// deployment. They are authored with __TOKENTRACKER_SITE_ORIGIN__ and resolved
+// here after the bundle is written.
+const INSTANCE_PUBLIC_FILES = ["sitemap.xml", "robots.txt", "llms.txt", "feed.xml"];
+
+function instancePublicFilesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
+  return {
+    name: "tokentracker-instance-public-files",
+    apply: "build",
+    closeBundle() {
+      for (const file of INSTANCE_PUBLIC_FILES) {
+        const target = path.join(ROOT_DIR, "dist", file);
+        let contents;
+        try {
+          contents = fs.readFileSync(target, "utf8");
+        } catch {
+          continue;
+        }
+        if (!contents.includes("__TOKENTRACKER_SITE_ORIGIN__")) continue;
+        fs.writeFileSync(target, contents.replaceAll("__TOKENTRACKER_SITE_ORIGIN__", siteOrigin), "utf8");
+      }
+    },
+  };
+}
+
+function routeSeoPagesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
   return {
     name: "tokentracker-route-seo-pages",
     apply: "build",
@@ -408,6 +461,9 @@ function routeSeoPagesPlugin() {
           const ldMarkup = `<script type="application/ld+json">\n${JSON.stringify(route.jsonld, null, 2)}\n    </script>`;
           html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => ldMarkup);
         }
+        // Route metadata above is authored against the official site; rewrite
+        // it to whichever instance this build is for.
+        html = html.replaceAll(OFFICIAL_SITE_ORIGIN, siteOrigin);
         fs.writeFileSync(path.join(distDir, route.file), html, "utf8");
         console.log(`[tokentracker] route SEO page emitted: dist/${route.file}`);
       }
@@ -1304,6 +1360,7 @@ function localDataApiPlugin() {
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, ROOT_DIR, "VITE_");
+  const siteOrigin = resolveSiteOrigin(env.VITE_TOKENTRACKER_SITE_URL || process.env.VITE_TOKENTRACKER_SITE_URL);
   const backendConfiguration = validateInsforgeBuildEnv(env);
   if (backendConfiguration.errorCode)
     throw new Error(`InsForge frontend configuration rejected: ${backendConfiguration.errorCode}. Values were not logged.`);
@@ -1349,8 +1406,9 @@ export default defineConfig(({ mode, command }) => {
         },
       },
       react(),
-      richLinkMetaPlugin(),
-      routeSeoPagesPlugin(),
+      richLinkMetaPlugin(siteOrigin),
+      routeSeoPagesPlugin(siteOrigin),
+      instancePublicFilesPlugin(siteOrigin),
       ...(command === "serve" ? [localDataApiPlugin()] : []),
     ],
     ...(Object.keys(define).length ? { define } : {}),

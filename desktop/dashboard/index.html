@@ -102,11 +102,10 @@
           {
             "@type": "Organization",
             "name": "Token Tracker",
-            "url": "https://www.tokentracker.cc/",
-            "logo": "https://www.tokentracker.cc/icon-512.png",
+            "url": "__TOKENTRACKER_SITE_ORIGIN__/",
+            "logo": "__TOKENTRACKER_SITE_ORIGIN__/icon-512.png",
             "sameAs": [
-              "https://github.com/xiufengsun/TokenTracker",
-              "https://www.npmjs.com/package/tokentracker-cli"
+              "https://github.com/LceAn/TokenTracker"
             ]
           },
           {
@@ -114,9 +113,9 @@
             "name": "Token Tracker",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS, Linux, Windows",
-            "url": "https://www.tokentracker.cc/",
-            "downloadUrl": "https://www.npmjs.com/package/tokentracker-cli",
-            "installUrl": "https://www.npmjs.com/package/tokentracker-cli",
+            "url": "__TOKENTRACKER_SITE_ORIGIN__/",
+            "downloadUrl": "https://github.com/LceAn/TokenTracker/releases/latest",
+            "installUrl": "https://github.com/LceAn/TokenTracker/releases/latest",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -127,13 +126,13 @@
           {
             "@type": "WebSite",
             "name": "Token Tracker",
-            "url": "https://www.tokentracker.cc/",
+            "url": "__TOKENTRACKER_SITE_ORIGIN__/",
             "description": "Track token usage across AI coding agent CLIs with auditable, privacy-respecting metrics."
           },
           {
             "@type": "WebPage",
             "name": "Token Tracker Homepage",
-            "url": "https://www.tokentracker.cc/",
+            "url": "__TOKENTRACKER_SITE_ORIGIN__/",
             "description": "Install Token Tracker in one command and monitor token usage across AI coding agent CLIs."
           },
           {
@@ -143,19 +142,19 @@
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Home",
-                "item": "https://www.tokentracker.cc/"
+                "item": "__TOKENTRACKER_SITE_ORIGIN__/"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "Leaderboard",
-                "item": "https://www.tokentracker.cc/leaderboard"
+                "item": "__TOKENTRACKER_SITE_ORIGIN__/leaderboard"
               },
               {
                 "@type": "ListItem",
                 "position": 3,
                 "name": "Claude IP Check",
-                "item": "https://www.tokentracker.cc/ip-check"
+                "item": "__TOKENTRACKER_SITE_ORIGIN__/ip-check"
               }
             ]
           },
@@ -221,7 +220,7 @@
                 "name": "How do I install Token Tracker?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Run npx tokentracker-cli in your terminal. The CLI auto-detects installed AI coding tools, installs hooks, and starts a local dashboard at http://localhost:7680."
+                  "text": "Download the installer for Windows, macOS or Linux from https://github.com/LceAn/TokenTracker/releases/latest. The app auto-detects installed AI coding tools, installs hooks, and starts a local dashboard at http://localhost:7680."
                 }
               },
               {
@@ -237,7 +236,7 @@
                 "name": "Is Token Tracker free and open source?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. Token Tracker is free and open source on GitHub at https://github.com/xiufengsun/TokenTracker and published on npm as tokentracker-cli. The macOS menu bar app is also available via Homebrew tap xiufengsun/tokentracker."
+                  "text": "Yes. This community fork is free and open source, MIT licensed, at https://github.com/LceAn/TokenTracker. It builds on the original Token Tracker project by xiufengsun. Installers for Windows, macOS and Linux are on the Releases page."
                 }
               },
               {
@@ -261,7 +260,7 @@
                 "name": "How do I monitor AI token usage and cost across tools?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Install Token Tracker with npx tokentracker-cli. It is an AI token usage and cost tracker that monitors token consumption and spend across all 48 supported tools in one dashboard, with per-model pricing across 2,200+ models so you can see cost by model, project, and time window without manual tracking."
+                  "text": "Install Token Tracker from https://github.com/LceAn/TokenTracker/releases/latest. It is an AI token usage and cost tracker that monitors token consumption and spend across all 48 supported tools in one dashboard, with per-model pricing across 2,200+ models so you can see cost by model, project, and time window without manual tracking."
                 }
               },
               {
@@ -282,6 +281,12 @@
     <main class="aeo-seed-content" aria-label="Token Tracker AI-readable summary">
       <h1>Token Tracker: monitor AI token usage and cost with a local dashboard and desktop companion</h1>
       <p>
+        <strong>This site is the community edition of Token Tracker.</strong> It is the community-maintained fork
+        of the original project: the same free, open-source, local-first tracker, built from
+        <a href="https://github.com/LceAn/TokenTracker">github.com/LceAn/TokenTracker</a>, with its own builds and
+        its own hosted cloud. There is no paid plan, and the cloud can be self-hosted.
+      </p>
+      <p>
         Token Tracker is a free, open-source, local-first dashboard that automatically tracks and monitors token usage
         and cost across 48 AI coding tools — including Claude Code, OpenAI Codex, AStudio, Cursor, Gemini CLI, LM Studio, and Unsloth Studio. A desktop pet
         reacts to real token activity, four desktop widgets
@@ -289,18 +294,21 @@
         sit on top of accurate cross-provider deduplication. Token counts only — never prompts or conversations.
       </p>
 
-      <h2>Install in one command</h2>
-      <p><code>npx tokentracker-cli</code></p>
+      <h2>Download and install</h2>
       <p>
-        On first run, the CLI auto-detects installed AI coding tools, installs the appropriate hooks
+        Get the installer for Windows, macOS or Linux from
+        <a href="https://github.com/LceAn/TokenTracker/releases/latest">Releases</a>.
+      </p>
+      <p>
+        On first run, the app auto-detects installed AI coding tools, installs the appropriate hooks
         (SessionEnd hooks, TOML notify arrays, plugins, or passive log readers depending on the tool), and
-        starts a local dashboard at <code>http://localhost:7680</code>. macOS users can also install the
-        native menu bar app via <code>brew install --cask xiufengsun/tokentracker/tokentracker</code>.
+        starts a local dashboard at <code>http://localhost:7680</code>. Signing in is optional; when you do,
+        the desktop app can sync usage to this instance with the address and public key from the README.
       </p>
 
       <h2>What you get after installing</h2>
       <p>
-        Token Tracker runs entirely on your machine. After <code>npx tokentracker-cli</code>, a local
+        Token Tracker runs entirely on your machine. After <a href="https://github.com/LceAn/TokenTracker/releases/latest">installing</a>, a local
         dashboard at <code>http://localhost:7680</code> exposes the following views — none of them require an
         account, and your data never leaves your device unless you opt into cloud sync.
       </p>
@@ -401,13 +409,13 @@
 
       <h2>Frequently asked questions</h2>
       <h3>How do I install Token Tracker?</h3>
-      <p>Run <code>npx tokentracker-cli</code>. The CLI auto-detects your AI coding tools, installs hooks, and opens the dashboard.</p>
+      <p>Download the Windows installer, macOS DMG or Linux package from <a href="https://github.com/LceAn/TokenTracker/releases/latest">Releases</a>. The app auto-detects your AI coding tools, installs hooks, and opens the dashboard.</p>
 
       <h3>Which AI coding tools does Token Tracker support?</h3>
       <p>Token Tracker supports 48 tools: Claude Code, Codex CLI, AStudio, Cursor, Gemini CLI, Antigravity, Kiro, OpenCode, OpenSquilla, OpenClaw, Every Code, Hermes Agent, GitHub Copilot, Kimi Code, CodeBuddy, WorkBuddy, WorkBuddy AI, Grok Build, oh-my-pi, OmO, pi, Dots, Prime Agent, Craft Agents, Reasonix, Muse Code, Kilo CLI, Kilo Code, Roo Code, Zed Agent, Goose, Droid, Mimo Code, DuMate, ZCode, Qoder, AnythingLLM Desktop, Claude Science, DeepSeek Harness, TRAE Work CN, LM Studio, Unsloth Studio, Devin CLI, Cline, MiniMax Code, Command Code, DeepAI Code, and TRAE.</p>
 
       <h3>Is Token Tracker free and open source?</h3>
-      <p>Yes. Source on GitHub at <a href="https://github.com/xiufengsun/TokenTracker">github.com/xiufengsun/TokenTracker</a>; npm package <code>tokentracker-cli</code>.</p>
+      <p>Yes. This community fork is free and open source (MIT) at <a href="https://github.com/LceAn/TokenTracker">github.com/LceAn/TokenTracker</a>, and it builds on the original Token Tracker project by xiufengsun. Installers for Windows, macOS and Linux are on the Releases page.</p>
 
       <h3>Does Token Tracker collect my prompts or conversations?</h3>
       <p>No. Only token counts, model names, timestamps, and project attribution are recorded. Prompts and completions are never read or uploaded.</p>
@@ -416,43 +424,20 @@
       <p>__TOKENTRACKER_DISCOVERY_FAQ_USAGE__</p>
 
       <h3>How do I monitor AI token usage and cost across tools?</h3>
-      <p>Token Tracker is an AI token usage and cost tracker: install it with <code>npx tokentracker-cli</code>, and it monitors token consumption and spend across all 48 tools in one dashboard, with per-model pricing across 2,200+ models so you can see cost by model, project, and time window without manual tracking.</p>
+      <p>Token Tracker is an AI token usage and cost tracker: install it from <a href="https://github.com/LceAn/TokenTracker/releases/latest">Releases</a>, and it monitors token consumption and spend across all 48 tools in one dashboard, with per-model pricing across 2,200+ models so you can see cost by model, project, and time window without manual tracking.</p>
 
       <h3>Does Token Tracker work offline?</h3>
       <p>Yes. Token Tracker is local-first. All parsing, aggregation, and dashboard rendering happen on your machine. Cloud sync is optional and powers only the public leaderboard.</p>
 
       <h2>Resources</h2>
       <ul>
-        <li><a href="https://www.tokentracker.cc/">Homepage and install instructions</a></li>
-        <li><a href="https://www.tokentracker.cc/leaderboard">AI coding token usage leaderboard — Claude, Codex, Cursor</a></li>
-        <li><a href="https://www.tokentracker.cc/ip-check">Claude IP check — exit IP reputation &amp; risk (纯净度) score</a></li>
-        <li><a href="https://www.npmjs.com/package/tokentracker-cli">npm: tokentracker-cli</a></li>
-        <li><a href="https://github.com/xiufengsun/TokenTracker">GitHub: xiufengsun/TokenTracker</a></li>
-        <li><a href="https://github.com/xiufengsun/TokenTracker/issues">Report an issue</a></li>
+        <li><a href="__TOKENTRACKER_SITE_ORIGIN__/">Homepage and install instructions</a></li>
+        <li><a href="__TOKENTRACKER_SITE_ORIGIN__/leaderboard">AI coding token usage leaderboard — Claude, Codex, Cursor</a></li>
+        <li><a href="__TOKENTRACKER_SITE_ORIGIN__/ip-check">Claude IP check — exit IP reputation &amp; risk (纯净度) score</a></li>
+        <li><a href="https://github.com/LceAn/TokenTracker/releases/latest">Releases: LceAn/TokenTracker</a></li>
+        <li><a href="https://github.com/LceAn/TokenTracker">GitHub: LceAn/TokenTracker</a></li>
+        <li><a href="https://github.com/LceAn/TokenTracker/issues">Report an issue</a></li>
       </ul>
-      <p class="directory-badges" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:1rem">
-        <a href="https://submitby.ai/projects/6e2fa70e-9eb2-4c97-a9a9-fed567a3d4a9" data-submitby="802575ab1a4adbfcbcfd03f0afcf7fb2dd8931c29766b584bd210e05edb8dfa2"><img src="https://submitby.ai/badges/chip-light.svg" alt="Listed on submitby.ai" width="128" height="28" /></a>
-        <a href="https://theaitoolsdir.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://theaitoolsdir.com/badge/tokentracker.svg" alt="Featured on TheAIToolsDir" width="160" height="44"></a>
-        <a href="https://indielineup.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://indielineup.com/badge/tokentracker.svg" alt="Featured on IndieLineup" width="160" height="44"></a>
-        <a href="https://saaslineup.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://saaslineup.com/badge/tokentracker.svg" alt="Featured on SaaSLineup" width="160" height="44"></a>
-        <a href="https://themicrosaasdir.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://themicrosaasdir.com/badge/tokentracker.svg" alt="Featured on TheMicroSaaSDir" width="160" height="44"></a>
-        <a href="https://thesaasdir.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://thesaasdir.com/badge/tokentracker.svg" alt="Featured on TheSaaSDir" width="160" height="44"></a>
-        <a href="https://thedevtoolsdir.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://thedevtoolsdir.com/badge/tokentracker.svg" alt="Featured on TheDevToolsDir" width="160" height="44"></a>
-        <a href="https://thedevtoolsindex.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://thedevtoolsindex.com/badge/tokentracker.svg" alt="Featured on TheDevToolsIndex" width="160" height="44"></a>
-        <a href="https://thedevtoolslist.com/product/tokentracker?ref=badge" rel="dofollow"><img src="https://thedevtoolslist.com/badge/tokentracker.svg" alt="Featured on TheDevToolsList" width="160" height="44"></a>
-        <a href="https://altern.ai/ai/token-tracker" target="_blank" rel="noopener"><img src="https://data.altern.ai/alternbadge.png" alt="Featured on Altern" width="200" height="43"></a>
-        <a href="https://listai.tools/token-tracker?utm_source=listaitools&utm_medium=badge" target="_blank" rel="noopener">
-          <img src="https://listai.tools/token-tracker/badge.svg?theme=light" alt="Featured on listai.tools" width="200" height="50" loading="lazy" />
-        </a>
-        <a href="https://dang.ai" target="_blank" rel="dofollow noopener"><img src="https://assets.dang.ai/badges/dang-verified-light.png" alt="Verified on DANG!" width="260" height="94" style="display:block;width:260px;max-width:100%;height:auto;border:0;" /></a>
-        <a href="https://shapelessai.com/ai-tools/token-tracker?utm_source=tokentracker.cc" target="_blank" rel="noopener noreferrer"><img src="https://shapelessai.com/ai-tools/badge/featured-dark.png" alt="Token Tracker - Featured on ShapelessAI" width="277" height="74" style="display:block"></a>
-        <a href="https://curlship.com"><img src="https://curlship.com/badge.svg" alt="Listed on CurlShip" width="120" height="20" /></a>
-        <a href="https://promoteindex.com/p/token-tracker"><img src="https://promoteindex.com/api/v1/projects/token-tracker/badge.svg" alt="Token Tracker on PromoteIndex" height="28"></a>
-        <a href="https://postmake.io" target="_blank" rel="noopener noreferrer"><img src="https://postmake.io/postmake_badge_dark.png" alt="Featured on the Postmake directory" width="200" height="54" style="display:block;opacity:0.9"></a>
-        <a href="https://tooldirs.com" target="_blank" rel="dofollow noopener"><img src="https://tooldirs.com/badge/badge_dark.svg" alt="Listed on ToolDirs" width="160" height="40"></a>
-        <a href="https://indiehunt.io/project/token-tracker" target="_blank" rel="noopener"><img src="https://indiehunt.io/badges/indiehunt-badge-dark.svg" alt="Featured on IndieHunt" width="265" height="58" style="display:block;opacity:.9"></a>
-        <a href="https://twelve.tools" target="_blank" rel="noopener">twelve.tools</a>
-      </p>
       <p>
         <strong>Note:</strong> The usage dashboard, rate-limit panel, project attribution, skills browser,
         and widget previews are part of the local app at <code>http://localhost:7680</code> after install —

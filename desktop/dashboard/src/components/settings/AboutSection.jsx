@@ -4,13 +4,11 @@ import { copy } from "../../lib/copy";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
+import { RELEASE_REPO, REPO_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
 
-const GITHUB_REPO = "LceAn/TokenTracker";
-const REPO_URL = `https://github.com/${GITHUB_REPO}`;
-const UPSTREAM_REPO = "xiufengsun/TokenTracker";
-const UPSTREAM_URL = `https://github.com/${UPSTREAM_REPO}`;
+const UPSTREAM_URL = UPSTREAM_REPO_URL;
 const PROJECT_URL = "https://token.lcean.com";
-const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${GITHUB_REPO}/contributors?per_page=100`;
+const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${RELEASE_REPO}/contributors?per_page=100`;
 // The list is a thank-you, not a directory. The fork's history carries every
 // upstream commit, so the full list is long and mostly the original project's.
 const MAX_CONTRIBUTORS = 15;

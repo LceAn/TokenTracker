@@ -1,8 +1,10 @@
-# Server: deploy your own cloud
+# Server: deploy the community edition's cloud
 
 [简体中文](README.md) · **English**
 
-This guide is about running a TokenTracker cloud of your own: accounts, device pairing, usage sync, and the web dashboard you use in a browser. **This fork's hosted instance, [token.lcean.com](https://token.lcean.com), is deployed the way described here.**
+This guide is about running a cloud for the TokenTracker community edition: accounts, device pairing, usage sync, and the web dashboard you use in a browser. **This fork's hosted instance, [token.lcean.com](https://token.lcean.com), is deployed the way described here.**
+
+The community edition's server has nothing to do with the original project's official cloud: no payments, no subscriptions, no official accounts, and no data sent to the official service. What you deploy is **your own** instance, and its accounts and data are yours.
 
 Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, except where a step says otherwise. That was done in Docker Desktop on Windows, not on a real Linux server; the two nginx configurations were checked for syntax and for what they forward, using throwaway certificates.
 
@@ -11,7 +13,7 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 14 backend functions |
+| TokenTracker's application part | installed into InsForge | Tables, permissions and 15 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
@@ -104,7 +106,7 @@ Back in the root of the repository on the build machine:
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-This gives you 14 bundled functions and a manifest, `functions.json`.
+This gives you 15 bundled functions and a manifest, `functions.json`.
 
 The function runtime needs to know one address: where the verification link that device pairing opens should lead. Put it in a small file, `tokentracker.env`:
 
@@ -128,21 +130,24 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-When it prints `14 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes, and the 14 functions fill one window; running it again right after a deploy is rate limited, and the script then waits as long as the instance asks and retries on its own.
+When it prints `15 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes, and the 15 functions fill one window; running it again right after a deploy is rate limited, and the script then waits as long as the instance asks and retries on its own.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
 ## Step 4: deploy the web dashboard (optional)
 
-In the root of the repository on the build machine, build with your API address and the public anon key:
+In the root of the repository on the build machine, build with your API address, the public anon key and your dashboard origin:
 
 ```bash
 npm --prefix desktop/dashboard ci
 cd desktop
 VITE_INSFORGE_BASE_URL=https://api.example.com \
 VITE_INSFORGE_ANON_KEY=anon_your-public-anon-key \
+VITE_TOKENTRACKER_SITE_URL=https://dashboard.example.com \
 npm --prefix dashboard run build
 ```
+
+`VITE_TOKENTRACKER_SITE_URL` decides every absolute URL the page emits: canonical, Open Graph, `sitemap.xml`, `robots.txt`, share links and the watermark on share cards. Without it the build falls back to this fork's hosted instance, so a self-hosted deployment must set its own origin — otherwise search engines treat your pages as a copy of somebody else's. It must be a full `https://` URL; only the origin is used.
 
 The output is in `desktop/dashboard/dist/`: about 270 files, 10 MB. The build checks the anon key. An admin key, a service-role key or a user credential makes it fail right away, and it does not print the value you typed in.
 
@@ -199,7 +204,7 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 14:
+2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 15:
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -221,12 +226,27 @@ Confirm each of these on the real HTTPS address:
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
 - **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
 
+## Making the instance yours
+
+The deployed dashboard already presents itself as the community edition: links point at this fork's repository and releases, and the footer says it is a free community fork. To make it entirely your own, these are the only places to change:
+
+| What you want to change | Where |
+| --- | --- |
+| Repository, download and issue links | `REPO_URL` and `ISSUES_URL` in `desktop/dashboard/src/lib/config.ts`, plus the downloads derived from `RELEASES_URL` |
+| Site name and SEO copy | `landing.meta.*` and `share.meta.*` in `desktop/dashboard/src/content/copy.csv`; per language in `src/content/i18n/<locale>/marketing.json` |
+| Pricing, terms, privacy | `desktop/dashboard/public/pricing.html`, `terms.html`, `privacy.html` |
+| Sitemap, robots, llms.txt, feed | The same names under `desktop/dashboard/public/`; their `__TOKENTRACKER_SITE_ORIGIN__` is replaced at build time with `VITE_TOKENTRACKER_SITE_URL` |
+
+**About analytics.** A web build ships no third-party product analytics by default: with no `VITE_POSTHOG_KEY` it sends no events and loads no analytics script. Pass your own key at build time to use your own project. The desktop app's built-in anonymous analytics is controlled separately by `TOKENTRACKER_NO_TELEMETRY=1`.
+
 ## Known problems
 
 These are real problems with self-hosting today. This fork documents them; none is fixed in code yet.
 
 - **The billing endpoint answers 503.** On a fresh instance, `/functions/tokentracker-billing` always answers `billing_operation_failed`. The function hides the underlying error, and we did not find the cause. What is certain is that sign-up, sign-in, device pairing and usage reads and writes do not go through it and are not affected. The part that should be affected is the one on the web page that shows subscriptions and prices; we did not check what it looks like on screen.
-- **There is no leaderboard.** Neither the 14 functions nor the schema scripts contain the public leaderboard; that exists only on the official cloud.
+- **The install set has no leaderboard.** Neither the 15 functions nor the schema scripts contain the public leaderboard; `tokentracker-leaderboard`, `tokentracker-leaderboard-profile` and friends exist only on the official cloud. The dashboard's leaderboard page has no data without that function. This fork's hosted instance additionally deploys the leaderboard functions, so it works there; an instance built from this guide will not have them.
+- **The empty-state install hint still names the official npm package.** With no data yet, the dashboard tells people to run `npx --yes tokentracker-cli init`. That package is published upstream and connects to the official cloud by default. This fork distributes desktop installers; the hint has not been changed, and following it installs the official CLI.
+- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 15 either, so it answers 404 on a self-built instance.
 - **Migrating data from the official cloud can overcount.** For each `(hour_start, source, model)` only the row with the highest `total_tokens` is kept, while the client's `queue.jsonl` is a running snapshot. Take the maximum per key when migrating; do not sum the queue line by line.
 
 The next few come from an earlier self-hosting record, on older code. We did not reproduce them on the current code; they may help when changing the database or the functions:
@@ -244,7 +264,7 @@ The next few come from an earlier self-hosting record, on older code. We did not
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |
 
-One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 46 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 14 that self-hosting needs from there.
+One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 47 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 15 that self-hosting needs from there.
 
 ## Where requests go: official cloud versus a self-hosted instance
 

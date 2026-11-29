@@ -5,10 +5,11 @@ import { useInsforgeAuth } from "../../../contexts/InsforgeAuthContext.jsx";
 import { ClawdAnimated } from "../../foundation/ClawdAnimated.jsx";
 import { useClawdState } from "../../../hooks/useClawdState.js";
 import { isNativeLinuxApp } from "../../../lib/native-bridge.js";
+import { LATEST_RELEASE_URL } from "../../../lib/release-repo";
 
 const DISMISS_KEY = "macAppBannerDismissed";
 const LOGIN_DISMISS_KEY = "leaderboardBannerDismissed";
-const RELEASE_URL = "https://github.com/xiufengsun/TokenTracker/releases/latest";
+const RELEASE_URL = LATEST_RELEASE_URL;
 
 /** True when loaded inside the native macOS app (WKWebView with ?app=1) */
 const NATIVE_APP_KEY = "tokentracker_native_app";

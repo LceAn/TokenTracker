@@ -34,6 +34,7 @@ vi.mock("../lib/cloud-sync", () => ({
 
 vi.mock("../lib/config", () => ({
   getLeaderboardBaseUrl: () => "https://edge.example",
+  REPO_URL: "https://github.com/LceAn/TokenTracker",
 }));
 
 vi.mock("../lib/mock-data", () => ({

@@ -68,7 +68,7 @@ describe("UpdatesProvider", () => {
     await settled(result);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/xiufengsun/TokenTracker/releases?per_page=10",
+      "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10",
       expect.anything(),
     );
   });

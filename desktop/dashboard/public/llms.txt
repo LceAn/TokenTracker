@@ -1,27 +1,35 @@
-# Token Tracker LLMs Index
+# Token Tracker Community — LLMs Index
 
-Token Tracker is a free, open-source, local-first AI coding usage and cost
-tracker for 48 tools. Its distinctive desktop experience includes a pixel pet
-powered by real token activity, four desktop widgets, and achievements. The
-same data powers a cross-platform CLI, a native macOS menu bar app, a native
-Windows system tray app, and a dashboard. It records token counts and
-timestamps, never prompts, responses, or source code.
+This site is the community edition of Token Tracker, the community-maintained
+fork of the original project. Token Tracker is a free, open-source, local-first
+AI coding usage and cost tracker for 48 tools. Its desktop experience includes a
+pixel pet powered by real token activity, four desktop widgets, and
+achievements. The same data powers a cross-platform CLI, a native macOS menu bar
+app, a native Windows system tray app, and this dashboard. It records token
+counts and timestamps, never prompts, responses, or source code.
+
+This deployment is not the official site. It is run by the fork's maintainer as
+an individual, it is free, and it has no paid plan. The original project lives
+at https://github.com/xiufengsun/TokenTracker.
 
 ## Canonical URL
-- [Homepage](https://www.tokentracker.cc/)
+- [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
 
 ## Priority URLs
-- [Homepage](https://www.tokentracker.cc/)
-- [GitHub repository](https://github.com/xiufengsun/TokenTracker)
-- [Leaderboard](https://www.tokentracker.cc/leaderboard)
-- [Claude IP check](https://www.tokentracker.cc/ip-check)
+- [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
+- [Source and releases](https://github.com/LceAn/TokenTracker)
+- [Leaderboard](__TOKENTRACKER_SITE_ORIGIN__/leaderboard)
+- [Claude IP check](__TOKENTRACKER_SITE_ORIGIN__/ip-check)
+- [Pricing](__TOKENTRACKER_SITE_ORIGIN__/pricing.html) — everything is free
 
 ## Product
-- Install command: `npx tokentracker-cli`
-- macOS app: `brew install --cask xiufengsun/tokentracker/tokentracker`
-- Windows app: `TokenTracker-Setup.exe` from the latest GitHub Release
-- [npm package](https://www.npmjs.com/package/tokentracker-cli)
-- [Latest release](https://github.com/xiufengsun/TokenTracker/releases/latest)
+- Downloads: `TokenTracker-Setup.exe` (Windows), `TokenTrackerBar.dmg` (macOS),
+  `.AppImage` / `.deb` / `.rpm` (Linux) from
+  [Releases](https://github.com/LceAn/TokenTracker/releases/latest)
+- [Latest release](https://github.com/LceAn/TokenTracker/releases/latest)
+- The npm package `tokentracker-cli` is the official upstream build and does not
+  include this fork's changes.
+- The cloud can be self-hosted; see the server guide in the repository.
 
 ## Supported AI coding tools (48)
 - Claude Code
@@ -82,17 +90,17 @@ timestamps, never prompts, responses, or source code.
 - Optional cross-device sync, public leaderboard, profiles, and README badges
 
 ## Post-install local views
-After running `npx tokentracker-cli`, the private dashboard is available at
+After installing, the private dashboard is available at
 http://localhost:7680 on the user's own machine. It includes usage, cost,
 limits, projects, heatmap, skills, achievements, widgets, and settings.
 
 ## Policy and discovery
-- [llms.txt](https://www.tokentracker.cc/llms.txt)
-- [sitemap.xml](https://www.tokentracker.cc/sitemap.xml)
-- [feed.xml](https://www.tokentracker.cc/feed.xml)
-- [robots.txt](https://www.tokentracker.cc/robots.txt)
+- [llms.txt](__TOKENTRACKER_SITE_ORIGIN__/llms.txt)
+- [sitemap.xml](__TOKENTRACKER_SITE_ORIGIN__/sitemap.xml)
+- [privacy](__TOKENTRACKER_SITE_ORIGIN__/privacy.html)
+- [terms](__TOKENTRACKER_SITE_ORIGIN__/terms.html)
 - Local-first by default; cloud sync is optional.
 - Token counts only; prompts and conversation content are never collected.
 
 ## Contact
-- [GitHub issues](https://github.com/xiufengsun/TokenTracker/issues)
+- [GitHub issues](https://github.com/LceAn/TokenTracker/issues)

@@ -3,11 +3,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { copy } from "../../../lib/copy.ts";
 import { canOfferTopBarExtension, isNativeLinuxApp } from "../../../lib/native-bridge.js";
+import { REPO_URL } from "../../../lib/release-repo";
 import { ClawdGlyph } from "./IslandOnboardingCard.jsx";
 
 const DISMISS_KEY = "linuxTopBarCardDismissed";
 const SETUP_URL =
-  "https://github.com/xiufengsun/TokenTracker/tree/main/TokenTrackerLinux/gnome-extension/tokentracker@tokentracker.cc#readme";
+  `${REPO_URL}/tree/main/desktop/TokenTrackerLinux/gnome-extension/tokentracker@tokentracker.cc#readme`;
 
 function readDismissed() {
   try {
