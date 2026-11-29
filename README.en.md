@@ -46,7 +46,10 @@ The instance is run by the maintainer as an individual; its address and whether 
 | Platform | How to get it |
 | --- | --- |
 | Windows | Download `TokenTracker-Setup.exe` from [Releases](https://github.com/LceAn/TokenTracker/releases). It does not need administrator rights. |
-| macOS, Linux | No installers yet. Build from source the same way as upstream; see [CONTRIBUTING.md](CONTRIBUTING.md). |
+| macOS | `TokenTrackerBar.dmg` from the same Release: universal (Apple silicon and Intel); drag it to Applications. |
+| Linux | `TokenTracker-linux-x86_64.AppImage` (`chmod +x` and run), `.deb` (Debian / Ubuntu) or `.rpm` (Fedora / RHEL), all from the same Release. |
+
+The macOS app is ad-hoc signed, the same as the official release: macOS blocks the first launch, and you open it from System Settings → Privacy & Security with "Open Anyway".
 
 The npm and Homebrew packages are the official release and do not include the additions above.
 
@@ -57,7 +60,9 @@ The Windows app has an **Update channel** row under Settings → App & Updates:
 - **Community fork** (the default): follows this fork's releases.
 - **Official release**: follows the upstream releases. The next update then replaces the fork with the official version, which removes the additions above. You are always asked to confirm first; it never switches on its own in the background.
 
-Once you are on the official release, the official app has no such option. To come back, run this fork's installer again. The macOS and Linux apps do not have the option and keep following the official releases.
+Once you are on the official release, the official app has no such option. To come back, run this fork's installer again.
+
+The macOS and Linux apps have no update channel: the macOS app's own update check still follows the upstream releases, and the Linux app does not check. Because the fork's number (2.0.0) is above upstream's current one, the macOS app will not be replaced by the official release. When a new version of this fork comes out for these two platforms, download the package by hand.
 
 ## Repository layout
 

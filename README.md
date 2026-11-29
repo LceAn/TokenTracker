@@ -46,7 +46,10 @@ Token Tracker 是一个本地优先的 AI 用量统计工具。它读取你电�
 | 平台 | 怎么获取 |
 | --- | --- |
 | Windows | 到 [Releases](https://github.com/LceAn/TokenTracker/releases) 下载 `TokenTracker-Setup.exe`，不需要管理员权限。 |
-| macOS、Linux | 暂无安装包。从源码构建的方法与上游相同，见 [CONTRIBUTING.md](CONTRIBUTING.md)。 |
+| macOS | 同一个 Release 里的 `TokenTrackerBar.dmg`，Apple 芯片和 Intel 通用，拖进「应用程序」。 |
+| Linux | 同一个 Release 里的 `TokenTracker-linux-x86_64.AppImage`（`chmod +x` 后直接运行）、`.deb`（Debian / Ubuntu）或 `.rpm`（Fedora / RHEL）。 |
+
+macOS 版是临时签名的，和官方版一样：第一次打开会被系统拦下，到「系统设置 → 隐私与安全性」里点「仍要打开」即可。
 
 通过 npm、Homebrew 安装的是官方版本，不包含上面的改动。
 
@@ -57,7 +60,9 @@ Windows 版可以在「设置 → App 与更新 → 更新渠道」里选择：
 - **社区分支**（默认）：跟随本分支的发布。
 - **官方版本**：跟随上游的发布。下一次更新会把本分支替换成官方版本，上表的功能会被移除。安装前一定会让你确认，不会在后台自己换掉。
 
-换成官方版本之后，官方客户端里没有这个选项；想换回来需要重新安装本分支的安装包。macOS 和 Linux 版没有这个选项，只跟随官方发布。
+换成官方版本之后，官方客户端里没有这个选项；想换回来需要重新安装本分支的安装包。
+
+macOS 和 Linux 版没有更新渠道这个选项：macOS 版自带的更新检查连的还是上游的发布，Linux 版不检查更新。因为本分支的版本号（2.0.0）高于上游当前的版本，macOS 版不会被替换成官方版；这两个平台有新版本时，需要手动下载安装包。
 
 ## 仓库结构
 
