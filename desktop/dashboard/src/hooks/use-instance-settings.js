@@ -3,6 +3,7 @@ import { isLocalDashboardHost } from "../lib/host-mode";
 
 const INSTANCE_CONFIG_PATH = "/functions/tokentracker-instance-config";
 const INSTANCE_TEST_PATH = "/functions/tokentracker-instance-test";
+const INSTANCE_SIGNUP_PATH = "/functions/tokentracker-instance-signup";
 
 const DEFAULT_CONFIG = {
   baseUrl: "",
@@ -166,5 +167,34 @@ export function useInstanceSettings() {
     return { reachable: data.reachable === true, status: data.status ?? null, error: data.error || null };
   }, []);
 
-  return { available, loading, config, save, test };
+  /**
+   * Open an email/password account on an instance, ahead of switching to it.
+   * The local server makes the request — this page's client belongs to the
+   * instance it is on — and answers with whether the account waits for an
+   * email verification, nothing else. The password is sent once and not kept.
+   * `target` is either `{ preset }` or `{ baseUrl, anonKey }`.
+   */
+  const createAccount = useCallback(async (target, { email, password, name }) => {
+    const payload = target.preset
+      ? { preset: target.preset }
+      : { baseUrl: target.baseUrl, anonKey: target.anonKey };
+    const res = await postWithAuthRefresh(INSTANCE_SIGNUP_PATH, {
+      ...payload,
+      email,
+      password,
+      ...(name ? { name } : {}),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || data.ok !== true) {
+      const error = new Error(
+        (data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`,
+      );
+      // The instance's own explanation, when it gave one.
+      error.detail = data && typeof data.message === "string" ? data.message : null;
+      throw error;
+    }
+    return { verification: data.verification === true };
+  }, []);
+
+  return { available, loading, config, save, test, createAccount };
 }

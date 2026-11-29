@@ -4114,6 +4114,135 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       return true;
     }
 
+    // --- account on the instance being switched to ---
+    // The switch wizard can open an account on the instance the user is moving
+    // to, with the email and name of the account they are leaving. The page
+    // cannot make that request itself: its SDK client is bound to the current
+    // instance, and another instance rarely allows the dashboard origin. So
+    // this server sends the one signup call, to the instance's own signup
+    // endpoint and with the same public key the page would use. Local-auth
+    // only; the target is validated like an instance-config save. The
+    // password exists for this request — it is not logged, stored or echoed —
+    // and neither is the session the target issues: the user signs in on the
+    // new instance through the ordinary login dialog after the reload.
+    if (p === "/functions/tokentracker-instance-signup") {
+      if (String(req.method || "GET").toUpperCase() !== "POST") {
+        json(res, { error: "Method Not Allowed" }, 405);
+        return true;
+      }
+      if (!isAuthorizedLocalMutation(req)) {
+        json(res, { ok: false, error: "Unauthorized" }, 401);
+        return true;
+      }
+      let body = {};
+      try {
+        body = JSON.parse((await readBodyLimited(req, 8 * 1024)).toString("utf8"));
+      } catch {
+        json(res, { ok: false, error: "invalid JSON" }, 400);
+        return true;
+      }
+      const {
+        DEFAULT_BASE_URL,
+        CLOUDFLARE_API_URL,
+        DEFAULT_ANON_KEY,
+        normalizeInstanceBaseUrl: normalizeInstance,
+        isPublicAnonKey,
+      } = require("./runtime-config");
+      const { findHostedInstanceById } = require("./hosted-instances");
+      // A preset goes by name and brings its own key; anything else is a
+      // self-hosted address that has to arrive with its public key, exactly
+      // like the save it precedes.
+      const preset = body?.preset !== undefined ? findHostedInstanceById(body.preset) : null;
+      if (body?.preset !== undefined && !preset) {
+        json(res, { ok: false, error: "unknown_instance_preset" }, 400);
+        return true;
+      }
+      const baseUrl = preset ? preset.baseUrl : normalizeInstance(String(body?.baseUrl ?? ""));
+      if (!baseUrl) {
+        json(res, { ok: false, error: "invalid_instance_url" }, 400);
+        return true;
+      }
+      // The official cloud is somebody else's service, with its own sign-up
+      // page, terms and mail. This fork opens accounts only on the instances
+      // it runs or the user does.
+      if ([DEFAULT_BASE_URL, CLOUDFLARE_API_URL].some((value) => normalizeInstance(value) === baseUrl)) {
+        json(res, { ok: false, error: "unsupported_signup_target" }, 400);
+        return true;
+      }
+      const anonKey = preset ? preset.anonKey : String(body?.anonKey ?? "").trim();
+      if (!preset && !anonKey) {
+        json(res, { ok: false, error: "instance_anon_key_required" }, 400);
+        return true;
+      }
+      // The official cloud's key is a public key too, but it belongs to the
+      // official cloud and has no business on anybody else's instance.
+      if (!preset && (!isPublicAnonKey(anonKey) || anonKey === DEFAULT_ANON_KEY)) {
+        json(res, { ok: false, error: "invalid_instance_anon_key" }, 400);
+        return true;
+      }
+      const email = String(body?.email ?? "").trim();
+      const password = typeof body?.password === "string" ? body.password : "";
+      const name = String(body?.name ?? "").trim().slice(0, 100);
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        json(res, { ok: false, error: "invalid_signup_email" }, 400);
+        return true;
+      }
+      // Instances enforce their own minimum (six by default); eight is the
+      // floor the wizard states, so a password is never sent that the wizard
+      // itself would not have accepted.
+      if (password.length < 8 || password.length > 256) {
+        json(res, { ok: false, error: "invalid_signup_password" }, 400);
+        return true;
+      }
+      let response;
+      let data = null;
+      try {
+        // Deliberate server-side fetch of a user-provided address on a
+        // loopback-only server, gated by isAuthorizedLocalMutation, with the
+        // target validated by normalizeInstanceBaseUrl (https on any host, or
+        // http on loopback only). Same posture as the reachability probe
+        // above: the CodeQL SSRF alert needs a maintainer dismissal rather
+        // than an inline comment. Redirects are not followed, so the body
+        // never travels to a second address.
+        response = await fetch(`${baseUrl}/api/auth/users`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${anonKey}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ email, password, ...(name ? { name } : {}) }),
+          redirect: "manual",
+          signal: AbortSignal.timeout(15000),
+        });
+        data = await response.json().catch(() => null);
+      } catch {
+        json(res, { ok: false, error: "instance_unreachable" }, 502);
+        return true;
+      }
+      // An instance that verifies email answers with the flag and may leave
+      // out the session, so either the user or the flag proves a signup.
+      if (response.ok && data && typeof data === "object" && (data.user || data.requireEmailVerification === true)) {
+        // Only the one fact the next screen needs: whether the account waits
+        // for a verification code before it can be used.
+        json(res, { ok: true, verification: data.requireEmailVerification === true });
+        return true;
+      }
+      // The target's own words, when it refused and gave any: they say which
+      // field failed a rule this server cannot know.
+      const message = response.status >= 400 && data && typeof data.message === "string"
+        ? data.message.trim().slice(0, 200)
+        : "";
+      if (response.status === 409 || data?.error === "AUTH_EMAIL_EXISTS") {
+        json(res, { ok: false, error: "email_taken" }, 409);
+      } else if (response.status === 429) {
+        json(res, { ok: false, error: "signup_rate_limited" }, 429);
+      } else {
+        json(res, { ok: false, error: "signup_rejected", ...(message ? { message } : {}) }, response.status >= 500 ? 502 : 400);
+      }
+      return true;
+    }
+
     // --- telemetry preference (anonymous analytics opt-out mirror) ---
     // The dashboard's analytics init on localhost / native-app surfaces asks
     // this before sending anything, so TOKENTRACKER_NO_TELEMETRY /

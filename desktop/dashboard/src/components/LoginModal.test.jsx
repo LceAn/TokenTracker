@@ -210,3 +210,17 @@ it.each([undefined, "//foreign.example/cloud", "https://foreign.example/cloud", 
     expect(sessionStorage.getItem("tt.cloud.return")).toBeNull();
   },
 );
+it("starts the email form with the address it was opened for", async () => {
+  // For a sign-in the page knows the account of, right after a server switch.
+  await open({ email: "  person@example.com  ", subtitle: "Sign in to the server you switched to." });
+  expect(screen.queryByRole("button", { name: "Continue with Email" })).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Email")).toHaveValue("person@example.com");
+  expect(screen.getByLabelText("Password")).toHaveValue("");
+  // The dialog carries the subtitle it was given.
+  expect(screen.getAllByText("Sign in to the server you switched to.").length).toBeGreaterThan(0);
+  // Without an address the email form waits behind its button, as before.
+  cleanup();
+  await open();
+  expect(screen.getByRole("button", { name: "Continue with Email" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+});

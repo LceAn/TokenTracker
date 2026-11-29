@@ -165,3 +165,15 @@ it("clears the pending Cloud action when a new ordinary login replaces it", () =
   expect(modal.request.nextPath).toBeNull();
   expect(screen.getByTestId("location")).toHaveTextContent(/^\/cloud$/);
 });
+it("carries a sign-in address to the dialog, trimmed, and only when one is given", () => {
+  show("/settings");
+  act(() => modal.openLoginModal({ email: "  person@example.com  " }));
+  expect(modal.request.email).toBe("person@example.com");
+  act(() => modal.openLoginModal({ email: "   " }));
+  expect(modal.request.email).toBeNull();
+  act(() => modal.openLoginModal());
+  expect(modal.request.email).toBeNull();
+  // A click event passed straight through is not a request for an address.
+  act(() => modal.openLoginModal(new MouseEvent("click", { bubbles: true })));
+  expect(modal.request.email).toBeNull();
+});

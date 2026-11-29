@@ -554,6 +554,33 @@ settings.instance.test.certificate,ui,SettingsPage,InstanceSectionCard,inst_test
 settings.instance.confirm.title,ui,SettingsPage,InstanceSectionCard,inst_confirm_title,"Switch server?",,active
 settings.instance.confirm.description,ui,SettingsPage,InstanceSectionCard,inst_confirm_description,"Switching servers signs you out: every server keeps its own accounts, so you'll sign in again on the new server.",,active
 settings.instance.confirm.confirm,ui,SettingsPage,InstanceSectionCard,inst_confirm_confirm,"Switch and reconnect",,active
+settings.instance.wizard.title,ui,SettingsPage,SwitchServerWizard,title,Switch to “{{target}}”,,active
+settings.instance.wizard.signOutNote,ui,SettingsPage,SwitchServerWizard,sign_out_note,"Switching signs you out of this account on {{current}}. Every server keeps its own accounts, so this one does not come along.",,active
+settings.instance.wizard.choiceLabel,ui,SettingsPage,SwitchServerWizard,choice_label,How do you want to continue?,,active
+settings.instance.wizard.create.title,ui,SettingsPage,SwitchServerWizard,create_title,Create a new account,,active
+settings.instance.wizard.create.body,ui,SettingsPage,SwitchServerWizard,create_body,"Opens an account on {{target}} with this account's email and name, under a new password.",,active
+settings.instance.wizard.create.password,ui,SettingsPage,SwitchServerWizard,create_password,New password,,active
+settings.instance.wizard.create.submit,ui,SettingsPage,SwitchServerWizard,create_submit,Create and switch,,active
+settings.instance.wizard.creating,ui,SettingsPage,SwitchServerWizard,creating,Creating…,,active
+settings.instance.wizard.existing.title,ui,SettingsPage,SwitchServerWizard,existing_title,I already have an account,,active
+settings.instance.wizard.existing.body,ui,SettingsPage,SwitchServerWizard,existing_body,"Switch now, then sign in to the account you already have on {{target}}.",,active
+settings.instance.wizard.submit,ui,SettingsPage,SwitchServerWizard,submit,Switch,,active
+settings.instance.wizard.switching,ui,SettingsPage,SwitchServerWizard,switching,Switching…,,active
+settings.instance.wizard.officialNote,ui,SettingsPage,SwitchServerWizard,official_note,"Without a subscription, the official cloud syncs from one device a day and covers the leaderboard, achievements and your public profile. Syncing across devices needs a paid plan.",,active
+settings.instance.wizard.syncNoteOn,ui,SettingsPage,SwitchServerWizard,sync_note_on,"Once you sign in there, this device's usage is uploaded to the new account, since “{{label}}” is on.",,active
+settings.instance.wizard.syncNoteOff,ui,SettingsPage,SwitchServerWizard,sync_note_off,"“{{label}}” is off, so nothing is uploaded after you sign in. Turn it on under Cloud settings to upload this device's usage.",,active
+settings.instance.wizard.error.emailTaken,ui,SettingsPage,SwitchServerWizard,error_email_taken,An account with this email already exists on {{target}}. Choose “I already have an account” to switch and sign in.,,active
+settings.instance.wizard.error.unreachable,ui,SettingsPage,SwitchServerWizard,error_unreachable,{{target}} could not be reached. Nothing has changed.,,active
+settings.instance.wizard.error.email,ui,SettingsPage,SwitchServerWizard,error_email,Enter a valid email address.,,active
+settings.instance.wizard.error.rateLimited,ui,SettingsPage,SwitchServerWizard,error_rate_limited,{{target}} is not taking new accounts right now. Try again in a few minutes.,,active
+settings.instance.wizard.error.rejectedWithMessage,ui,SettingsPage,SwitchServerWizard,error_rejected_message,{{target}} refused the request: {{message}},,active
+settings.instance.wizard.error.rejected,ui,SettingsPage,SwitchServerWizard,error_rejected,{{target}} refused the request. Nothing has changed.,,active
+settings.instance.switched.title,ui,SettingsPage,InstancePicker,switched_title,Switched to {{target}},,active
+settings.instance.switched.body,ui,SettingsPage,InstancePicker,switched_body,Sign in to the account you have there.,,active
+settings.instance.switched.created,ui,SettingsPage,InstancePicker,switched_created,The account {{email}} is ready. Sign in with the password you just set.,,active
+settings.instance.switched.verify,ui,SettingsPage,InstancePicker,switched_verify,"The account {{email}} is created. Verify the email first, then sign in.",,active
+settings.instance.switched.loginSubtitle,ui,SettingsPage,InstancePicker,switched_login_subtitle,Sign in to {{target}}.,,active
+settings.instance.switched.dismiss,ui,SettingsPage,InstancePicker,switched_dismiss,Not now,,active
 settings.instance.guide,ui,SettingsPage,InstanceSectionCard,inst_guide,"Self-hosting guide",,active
 settings.instance.health.ok,ui,SettingsPage,InstanceSectionCard,inst_health_ok,"Connected",,active
 settings.instance.health.unreachable,ui,SettingsPage,InstanceSectionCard,inst_health_down,"Server unreachable",,active

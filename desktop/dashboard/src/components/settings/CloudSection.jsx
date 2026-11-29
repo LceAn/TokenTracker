@@ -31,7 +31,12 @@ function CloudSettingsSection({ settings, active }) {
   // Built without JSX: the hardcode guard reads everything between a tag's
   // closing angle bracket and the next tag as page text.
   const instanceControl = instance.available
-    ? React.createElement(InstancePicker, { instance, signedIn: settings.signedIn })
+    ? React.createElement(InstancePicker, {
+        instance,
+        signedIn: settings.signedIn,
+        account: { email: settings.email, name: settings.name.customDisplayName || settings.name.displayName },
+        syncOn: Boolean(settings.cloudSyncOn),
+      })
     : instance.loading ? React.createElement(InstancePicker, { instance }) : null;
   return (
     <CloudMembershipCard showTitle={false} active={active} hosted={hosted} instanceControl={instanceControl}

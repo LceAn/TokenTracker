@@ -28,7 +28,7 @@ export function LoginModal() {
             {enabled ? (
               <LoginCard key={requestId} title={request?.nextPath ? copy("login.title") : undefined}
                 hideTitle subtitle={request?.subtitle} oauthReturnPath={request?.nextPath}
-                onSuccess={handleSuccess} className="p-6 bg-transparent" />
+                initialEmail={request?.email || ""} onSuccess={handleSuccess} className="p-6 bg-transparent" />
             ) : (
               <p role={configurationError ? "alert" : "status"} className="p-6 pt-14 text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
                 {copy(configurationError ? "instance.configuration.invalid" : "login.cloud_only")}

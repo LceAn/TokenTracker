@@ -1,8 +1,11 @@
 import React from "react";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InstancePicker } from "./InstancePicker.jsx";
+import { clearInstanceSwitch } from "../../lib/instance-switch-notice";
+import { LoginModalProvider, useLoginModal } from "../../contexts/LoginModalContext.jsx";
 
 const resetMock = vi.hoisted(() => vi.fn());
 
@@ -41,6 +44,7 @@ function makeInstance(overrides = {}) {
     },
     save: vi.fn().mockResolvedValue({ ok: true }),
     test: vi.fn().mockResolvedValue({ reachable: true, status: 200, error: null }),
+    createAccount: vi.fn().mockResolvedValue({ verification: false }),
     ...overrides,
   };
 }
@@ -76,14 +80,36 @@ async function savedAndReloaded() {
   await waitFor(() => expect(window.location.reload).toHaveBeenCalledTimes(1));
 }
 
+const NOTICE_KEY = "tokentracker_instance_switch_v1";
+const notice = () => JSON.parse(window.sessionStorage.getItem(NOTICE_KEY));
+const HOSTED_LABEL = "settings.instance.option.hosted";
+const WIZARD_TITLE = `settings.instance.wizard.title:{"target":"${HOSTED_LABEL}"}`;
+
+// Records what the note's sign-in button asks the login dialog for.
+function NoticeHarness() {
+  const modal = useLoginModal();
+  return (
+    <>
+      <InstancePicker instance={makeInstance()} />
+      <output data-testid="request">
+        {modal.request ? JSON.stringify({ email: modal.request.email, subtitle: modal.request.subtitle }) : ""}
+      </output>
+    </>
+  );
+}
+
 describe("InstancePicker", () => {
   beforeEach(() => {
     resetMock.mockReset();
     vi.stubGlobal("location", { ...window.location, reload: vi.fn() });
+    sessionStorage.clear();
+    clearInstanceSwitch();
   });
 
   afterEach(() => {
     cleanup();
+    sessionStorage.clear();
+    clearInstanceSwitch();
     vi.unstubAllGlobals();
   });
 
@@ -140,22 +166,33 @@ describe("InstancePicker", () => {
     await savedAndReloaded();
   });
 
-  it("asks a signed-in user to confirm before leaving their current server", async () => {
+  it("walks a signed-in user through leaving their current server", async () => {
     const user = userEvent.setup();
     const instance = makeInstance();
     render(<InstancePicker instance={instance} signedIn />);
 
     await act(async () => {
-      await user.click(tab("settings.instance.option.hosted"));
+      await user.click(tab(HOSTED_LABEL));
     });
+    // Nothing is saved until the wizard is answered.
     expect(instance.save).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog").textContent).toContain("settings.instance.confirm.title");
+    const dialog = screen.getByRole("dialog", { name: WIZARD_TITLE });
+    expect(dialog.textContent).toContain('settings.instance.wizard.signOutNote:{"current":"settings.instance.official"}');
+    // Opening an account is the first choice; having one there is the other.
+    expect(within(dialog).getByRole("radio", { name: /^settings\.instance\.wizard\.create\.title/ })).toBeChecked();
+    expect(within(dialog).getByRole("radio", { name: /^settings\.instance\.wizard\.existing\.title/ })).not.toBeChecked();
 
     await act(async () => {
-      await user.click(screen.getByRole("button", { name: "settings.instance.confirm.confirm" }));
+      await user.click(within(dialog).getByRole("radio", { name: /^settings\.instance\.wizard\.existing\.title/ }));
     });
+    await act(async () => {
+      await user.click(within(dialog).getByRole("button", { name: "settings.instance.wizard.submit" }));
+    });
+    expect(instance.createAccount).not.toHaveBeenCalled();
     expect(instance.save).toHaveBeenCalledWith({ preset: "lcean" });
     expect(resetMock).toHaveBeenCalledTimes(1);
+    // The page that comes back after the reload is told what happened.
+    expect(notice()).toMatchObject({ label: HOSTED_LABEL, kind: "hosted", email: null, created: false, verification: false });
     await savedAndReloaded();
   });
 
@@ -171,8 +208,10 @@ describe("InstancePicker", () => {
     await act(async () => {
       await user.click(screen.getByRole("button", { name: "shared.action.cancel" }));
     });
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(instance.save).not.toHaveBeenCalled();
     expect(resetMock).not.toHaveBeenCalled();
+    expect(notice()).toBeNull();
   });
 
   it("returns to the official cloud from a self-hosted server", async () => {
@@ -266,10 +305,10 @@ describe("InstancePicker", () => {
     expect(screen.getByRole("status").textContent).toBe("settings.instance.test.certificate");
   });
 
-  it("asks a signed-in user to confirm a switch to the server they typed", async () => {
+  it("opens an account on the server a signed-in user typed, then switches to it", async () => {
     const user = userEvent.setup();
     const instance = makeInstance();
-    render(<InstancePicker instance={instance} signedIn />);
+    render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
 
     await act(async () => {
       await user.click(tab("settings.instance.option.custom"));
@@ -281,12 +320,42 @@ describe("InstancePicker", () => {
     await act(async () => {
       await user.click(screen.getByRole("button", { name: "settings.instance.action.save" }));
     });
-    // No save yet — the switch drops the signed-in session, so confirm first.
+
+    // The wizard starts from the account being left: its email and name,
+    // with a password of the user's own choosing.
+    const dialog = screen.getByRole("dialog", { name: 'settings.instance.wizard.title:{"target":"insforge.self.example.com"}' });
+    expect(within(dialog).getByLabelText("login.field.email").value).toBe("ada@example.com");
+    expect(within(dialog).getByLabelText("login.field.name").value).toBe("Ada");
     expect(instance.save).not.toHaveBeenCalled();
+
+    // A short password is refused here, before any request is made.
     await act(async () => {
-      await user.click(screen.getByRole("button", { name: "settings.instance.confirm.confirm" }));
+      await user.type(within(dialog).getByLabelText("settings.instance.wizard.create.password"), "abc");
     });
+    await act(async () => {
+      await user.click(within(dialog).getByRole("button", { name: "settings.instance.wizard.create.submit" }));
+    });
+    expect(instance.createAccount).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe('login.password_hint:{"min":"8"}');
+
+    await act(async () => {
+      await user.type(within(dialog).getByLabelText("settings.instance.wizard.create.password"), "defghij");
+    });
+    await act(async () => {
+      await user.click(within(dialog).getByRole("button", { name: "settings.instance.wizard.create.submit" }));
+    });
+    // The account is opened at the typed address with the key typed beside it.
+    expect(instance.createAccount).toHaveBeenCalledWith(
+      { baseUrl: SELF_HOSTED, anonKey: ANON_KEY },
+      { email: "ada@example.com", password: "abcdefghij", name: "Ada" },
+    );
     expect(instance.save).toHaveBeenCalledWith({ baseUrl: SELF_HOSTED, anonKey: ANON_KEY });
+    expect(resetMock).toHaveBeenCalledTimes(1);
+    expect(notice()).toMatchObject({
+      label: "insforge.self.example.com", kind: "custom", email: "ada@example.com", created: true, verification: false,
+    });
+    // The password went to the server and nowhere else.
+    expect(window.sessionStorage.getItem(NOTICE_KEY)).not.toContain("abcdefghij");
     await savedAndReloaded();
   });
 
@@ -399,5 +468,168 @@ describe("InstancePicker", () => {
     render(<InstancePicker instance={instance} />);
     await act(async () => {});
     expect(screen.getByText("settings.instance.health.unreachable")).toBeTruthy();
+  });
+
+  it("keeps the client where it is when the server refuses the new account", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance();
+    instance.createAccount.mockRejectedValue(new Error("email_taken"));
+    render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
+
+    await act(async () => {
+      await user.click(tab(HOSTED_LABEL));
+    });
+    await act(async () => {
+      await user.type(screen.getByLabelText("settings.instance.wizard.create.password"), "abcdefghij");
+    });
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.wizard.create.submit" }));
+    });
+    // By name: the page never handles the hosted instance's key.
+    expect(instance.createAccount).toHaveBeenCalledWith(
+      { preset: "lcean" },
+      { email: "ada@example.com", password: "abcdefghij", name: "Ada" },
+    );
+    expect(screen.getByRole("alert").textContent).toBe(`settings.instance.wizard.error.emailTaken:{"target":"${HOSTED_LABEL}"}`);
+    expect(instance.save).not.toHaveBeenCalled();
+    expect(resetMock).not.toHaveBeenCalled();
+    expect(window.location.reload).not.toHaveBeenCalled();
+    expect(notice()).toBeNull();
+
+    // The other road is right there in the same wizard.
+    await act(async () => {
+      await user.click(screen.getByRole("radio", { name: /^settings\.instance\.wizard\.existing\.title/ }));
+    });
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.wizard.submit" }));
+    });
+    expect(instance.save).toHaveBeenCalledWith({ preset: "lcean" });
+    expect(notice()).toMatchObject({ created: false, email: null });
+    await savedAndReloaded();
+  });
+
+  it("leaves no note when the save fails after the account was opened", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance();
+    instance.save.mockRejectedValue(new Error("invalid_instance_url"));
+    render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
+
+    await act(async () => {
+      await user.click(tab(HOSTED_LABEL));
+    });
+    await act(async () => {
+      await user.type(screen.getByLabelText("settings.instance.wizard.create.password"), "abcdefghij");
+    });
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.wizard.create.submit" }));
+    });
+    // The account exists, but the client is still on the old server: saying
+    // otherwise after a reload would send the user to the wrong place.
+    expect(instance.createAccount).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("alert").textContent).toBe("settings.instance.error.url");
+    expect(window.location.reload).not.toHaveBeenCalled();
+    expect(notice()).toBeNull();
+  });
+
+  it("states the official cloud's limits instead of offering an account there", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance({ config: hostedConfig });
+    render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
+
+    await act(async () => {
+      await user.click(tab("settings.instance.official"));
+    });
+    const dialog = screen.getByRole("dialog", { name: 'settings.instance.wizard.title:{"target":"settings.instance.official"}' });
+    expect(dialog.textContent).toContain("settings.instance.wizard.officialNote");
+    expect(within(dialog).queryAllByRole("radio")).toHaveLength(0);
+    expect(within(dialog).queryByLabelText("login.field.email")).toBeNull();
+    expect(dialog.textContent).toContain('settings.instance.wizard.signOutNote:{"current":"settings.instance.option.hosted"}');
+
+    await act(async () => {
+      await user.click(within(dialog).getByRole("button", { name: "settings.instance.wizard.submit" }));
+    });
+    expect(instance.createAccount).not.toHaveBeenCalled();
+    expect(instance.save).toHaveBeenCalledWith({ baseUrl: OFFICIAL });
+    expect(notice()).toMatchObject({ label: "settings.instance.official", kind: "official", created: false });
+    await savedAndReloaded();
+  });
+
+  it("says what will happen to this device's usage, by the sync setting", async () => {
+    const user = userEvent.setup();
+    const on = render(<InstancePicker instance={makeInstance()} signedIn syncOn />);
+    await act(async () => {
+      await user.click(tab(HOSTED_LABEL));
+    });
+    expect(screen.getByRole("dialog").textContent)
+      .toContain('settings.instance.wizard.syncNoteOn:{"label":"settings.account.cloudSync"}');
+    on.unmount();
+
+    render(<InstancePicker instance={makeInstance()} signedIn syncOn={false} />);
+    await act(async () => {
+      await user.click(tab(HOSTED_LABEL));
+    });
+    expect(screen.getByRole("dialog").textContent)
+      .toContain('settings.instance.wizard.syncNoteOff:{"label":"settings.account.cloudSync"}');
+  });
+
+  it("shows the note left by a switch until it is dismissed or the user signs in", async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({
+      label: HOSTED_LABEL, kind: "hosted", email: "ada@example.com", created: true, verification: false, at: Date.now(),
+    }));
+
+    const view = render(
+      <MemoryRouter>
+        <LoginModalProvider>
+          <NoticeHarness />
+        </LoginModalProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(`settings.instance.switched.title:{"target":"${HOSTED_LABEL}"}`)).toBeTruthy();
+    expect(screen.getByText('settings.instance.switched.created:{"email":"ada@example.com"}')).toBeTruthy();
+
+    // Sign in starts the dialog with the address of the new account.
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.account.signIn" }));
+    });
+    expect(JSON.parse(screen.getByTestId("request").textContent)).toEqual({
+      email: "ada@example.com",
+      subtitle: `settings.instance.switched.loginSubtitle:{"target":"${HOSTED_LABEL}"}`,
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.switched.dismiss" }));
+    });
+    expect(screen.queryByText(/settings\.instance\.switched\.title/)).toBeNull();
+    expect(notice()).toBeNull();
+    view.unmount();
+
+    // A note that waited for a verification, and one for an untouched switch.
+    for (const [seed, text] of [
+      [{ created: true, verification: true }, 'settings.instance.switched.verify:{"email":"ada@example.com"}'],
+      [{ created: false }, 'settings.instance.switched.body:{"email":"ada@example.com"}'],
+    ]) {
+      sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ label: HOSTED_LABEL, kind: "hosted", email: "ada@example.com", at: Date.now(), ...seed }));
+      const each = render(<InstancePicker instance={makeInstance()} />);
+      expect(screen.getByText(text)).toBeTruthy();
+      each.unmount();
+    }
+
+    // The old session is still active until the reload. It hides the note —
+    // the picker is saying that it is reloading — but leaves it in place.
+    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ label: HOSTED_LABEL, kind: "hosted", created: false, at: Date.now() }));
+    render(<InstancePicker instance={makeInstance()} signedIn />);
+    expect(screen.queryByText(/settings\.instance\.switched\.title/)).toBeNull();
+    expect(notice()).toMatchObject({ created: false });
+  });
+
+  it("drops a note left by the page before once the user is signed in", () => {
+    // After the reload the note is older than the page. Being signed in then
+    // is what it asked for, so it goes — the card remounts signed in rather
+    // than switching, which a "was signed out, now is not" rule would miss.
+    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ label: HOSTED_LABEL, kind: "hosted", created: true, at: Date.now() - 60_000 }));
+    render(<InstancePicker instance={makeInstance()} signedIn />);
+    expect(screen.queryByText(/settings\.instance\.switched/)).toBeNull();
+    expect(notice()).toBeNull();
   });
 });

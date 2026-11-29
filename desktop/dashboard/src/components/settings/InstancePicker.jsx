@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { BookOpen, Loader2, Server } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { resetInsforgeClientForInstanceChange } from "../../lib/insforge-config";
+import { rememberInstanceSwitch } from "../../lib/instance-switch-notice";
 import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
 import { SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
+import { InstanceSwitchNotice } from "./InstanceSwitchNotice.jsx";
+import { SwitchServerWizard } from "./SwitchServerWizard.jsx";
 
 const OFFICIAL = "official";
 const CUSTOM = "custom";
@@ -49,6 +52,36 @@ function hostOf(url) {
   }
 }
 
+// Trailing-slash-equivalent addresses are the same server server-side
+// (normalizeInstanceBaseUrl strips them), so compare normalized values.
+function sameServer(a, b) {
+  return String(a || "").trim().replace(/\/+$/, "") === String(b || "").trim().replace(/\/+$/, "");
+}
+
+// How the switch wizard names a server and what it needs to open an account
+// there. A hosted instance goes by its preset's name; a self-hosted address
+// carries the key typed beside it.
+function targetOf(payload, config) {
+  if (payload.preset) {
+    return { kind: "hosted", label: copy("settings.instance.option.hosted"), preset: payload.preset };
+  }
+  if (sameServer(payload.baseUrl, config.officialUrl)) {
+    return { kind: "official", label: copy("settings.instance.official") };
+  }
+  return {
+    kind: "custom",
+    label: hostOf(payload.baseUrl),
+    baseUrl: payload.baseUrl,
+    anonKey: payload.anonKey || "",
+  };
+}
+
+function serverLabel(selection, config) {
+  if (selection === OFFICIAL) return copy("settings.instance.official");
+  if (selection !== CUSTOM) return copy("settings.instance.option.hosted");
+  return hostOf(config.baseUrl);
+}
+
 // Which of the choices the current server is: the official cloud, one of the
 // instances this fork runs, or somebody's own deployment. A preset the page
 // was not told about counts as the last one, so it still gets a tab.
@@ -67,9 +100,17 @@ const SELF_HOSTED_BADGE_CLASS =
  * cloud the client talks to. Three choices — the official cloud, an instance
  * this fork runs, or a self-hosted deployment whose address the user enters.
  * `instance` is the value of useInstanceSettings(), shared with the card.
+ * `account` is { email, name } of the signed-in account, which the switch
+ * wizard offers to carry to the next server; `syncOn` is whether usage is
+ * being uploaded, which decides what the wizard promises about the data.
  */
-export function InstancePicker({ instance, signedIn = false }) {
-  const { available, loading, config, save, test } = instance;
+export function InstancePicker({
+  instance,
+  signedIn = false,
+  account = { email: "", name: "" },
+  syncOn = false,
+}) {
+  const { available, loading, config, save, test, createAccount } = instance;
   const [baseUrl, setBaseUrl] = useState("");
   const [anonKey, setAnonKey] = useState("");
   const [editing, setEditing] = useState(false);
@@ -78,7 +119,10 @@ export function InstancePicker({ instance, signedIn = false }) {
   const [applied, setApplied] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
+  // A switch to another server, waiting on the wizard, and a new key for the
+  // current server, waiting on a plain confirmation.
   const [pendingSwitch, setPendingSwitch] = useState(null);
+  const [pendingRekey, setPendingRekey] = useState(null);
   const [health, setHealth] = useState(null);
   // Live mirror of the effective probe target (field value or official URL):
   // async completions compare against this instead of the render-time closure.
@@ -126,12 +170,15 @@ export function InstancePicker({ instance, signedIn = false }) {
   }
   if (!available) return null;
 
-  const persist = async (payload) => {
+  const persist = async (payload, notice) => {
     setBusy(true);
     setError(null);
     setTestResult(null);
     try {
       await save(payload);
+      // Only now, with the new server saved, is there a switch to tell the
+      // page about after the reload.
+      if (notice) rememberInstanceSwitch(notice);
       setApplied(true);
       // Drop the SDK session for the old instance, then reload so the
       // freshly injected runtime config (new baseUrl + anon key) takes over.
@@ -143,24 +190,49 @@ export function InstancePicker({ instance, signedIn = false }) {
     }
   };
 
-  // Trailing-slash-equivalent addresses are the same server server-side
-  // (normalizeInstanceBaseUrl strips them), so compare normalized values.
-  const sameServer = (a, b) =>
-    String(a || "").trim().replace(/\/+$/, "") === String(b || "").trim().replace(/\/+$/, "");
-
   // Switching servers — or changing the anon key on the current one — drops
   // the signed-in session: every server keeps its own accounts, and a new key
-  // invalidates the session material. Confirm before either save; anything
-  // else applies immediately.
+  // invalidates the session material. A signed-in user therefore goes through
+  // the wizard for another server, and a confirmation for a new key here;
+  // anything else applies immediately.
   const request = (payload) => {
-    if (
-      signedIn &&
-      (!sameServer(payload.baseUrl, config.baseUrl) || payload.anonKey)
-    ) {
-      setPendingSwitch(payload);
+    if (!signedIn) {
+      persist(payload);
+      return;
+    }
+    if (!sameServer(payload.baseUrl, config.baseUrl)) {
+      setPendingSwitch({ payload, target: targetOf(payload, config) });
+      return;
+    }
+    if (payload.anonKey) {
+      setPendingRekey(payload);
       return;
     }
     persist(payload);
+  };
+
+  const switchPending = (outcome) => {
+    const current = pendingSwitch;
+    if (!current) return;
+    setPendingSwitch(null);
+    persist(current.payload, {
+      label: current.target.label,
+      kind: current.target.kind,
+      email: outcome?.created ? outcome.email : null,
+      created: Boolean(outcome?.created),
+      verification: Boolean(outcome?.verification),
+    });
+  };
+
+  // The account is opened on the server being switched to: by preset name,
+  // or at the typed address with the key typed beside it.
+  const createOnTarget = (fields) => {
+    const current = pendingSwitch;
+    if (!current) return Promise.reject(new Error("settings.instance.error.generic"));
+    const target = current.target.kind === "hosted"
+      ? { preset: current.target.preset }
+      : { baseUrl: current.target.baseUrl, anonKey: current.target.anonKey };
+    return createAccount(target, fields);
   };
 
   const choose = (id) => {
@@ -209,6 +281,7 @@ export function InstancePicker({ instance, signedIn = false }) {
 
   return (
     <div className="pb-3">
+      <InstanceSwitchNotice signedIn={signedIn} />
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <span className="text-sm font-medium text-oai-gray-700 dark:text-oai-gray-300">
           {copy("settings.instance.title")}
@@ -391,13 +464,13 @@ export function InstancePicker({ instance, signedIn = false }) {
           {copy("settings.instance.applied")}
         </p>
       ) : null}
-      {error ? (
+      {error && !pendingSwitch ? (
         <p role="alert" className="pt-3 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : null}
       <ConfirmModal
-        open={pendingSwitch !== null}
+        open={pendingRekey !== null}
         title={copy("settings.instance.confirm.title")}
         description={copy("settings.instance.confirm.description")}
         destructive
@@ -405,10 +478,21 @@ export function InstancePicker({ instance, signedIn = false }) {
         confirmLabel={copy("settings.instance.confirm.confirm")}
         cancelLabel={copy("shared.action.cancel")}
         onConfirm={() => {
-          const payload = pendingSwitch;
-          setPendingSwitch(null);
+          const payload = pendingRekey;
+          setPendingRekey(null);
           persist(payload);
         }}
+        onCancel={() => setPendingRekey(null)}
+      />
+      <SwitchServerWizard
+        open={pendingSwitch !== null}
+        target={pendingSwitch ? pendingSwitch.target : null}
+        account={{ label: serverLabel(selection, config), email: account.email || "", name: account.name || "" }}
+        syncOn={syncOn}
+        busy={busy}
+        error={error}
+        onCreate={createOnTarget}
+        onSwitch={switchPending}
         onCancel={() => setPendingSwitch(null)}
       />
     </div>

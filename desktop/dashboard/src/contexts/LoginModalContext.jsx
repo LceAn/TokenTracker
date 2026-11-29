@@ -38,12 +38,16 @@ export function LoginModalProvider({ children }) {
     clearModalReturn(pending.current);
     // Existing callers pass this callback directly to onClick. A MouseEvent
     // has none of these explicit options and opens the ordinary login dialog.
+    const email = typeof options?.email === "string" ? options.email.trim().slice(0, 254) : "";
     const next = {
       id: ++requestSequence.current,
       locationKey: locationKey.current,
       nextPath: cloudLoginNextPath(options?.nextPath),
       subtitle: typeof options?.subtitle === "string" ? options.subtitle : undefined,
       closePath: options?.closePath === "/cloud" ? "/cloud" : null,
+      // Starts the dialog with this address filled in — for a sign-in the
+      // page already knows the account of, right after a server switch.
+      email: email || null,
     };
     pending.current = next;
     setRequest(next);

@@ -23,12 +23,22 @@ afterEach(cleanup);
 it("passes the server picker to the Cloud card when the local instance API is available", () => {
   const config = { baseUrl: "https://token-api.lcean.com", custom: true, preset: "lcean", presets: [] };
   state.instance = { available: true, loading: false, config, save: vi.fn(), test: vi.fn() };
-  const settings = { enabled: false, signedIn: true, showLocalCloudSync: false };
+  const settings = {
+    enabled: false, signedIn: true, showLocalCloudSync: false, email: "person@example.com",
+    name: { displayName: "GitHub name", customDisplayName: "Ada" }, cloudSyncOn: true,
+  };
   render(<MemoryRouter><CloudSection settings={settings} active /></MemoryRouter>);
   const picker = state.membershipProps.instanceControl;
   expect(picker.type.name).toBe("InstancePicker");
-  // The picker gets the shared instance state and whether the user is signed in.
-  expect(picker.props).toMatchObject({ signedIn: true, instance: state.instance });
+  // The picker gets the shared instance state, whether the user is signed in,
+  // the account a switch may carry over, and whether usage is being uploaded
+  // — the cloud name over the provider's when there is one.
+  expect(picker.props).toMatchObject({
+    signedIn: true,
+    instance: state.instance,
+    account: { email: "person@example.com", name: "Ada" },
+    syncOn: true,
+  });
   expect(state.membershipProps.hosted).toBe(true);
 
   // Without the API (a public deploy) there is no picker and no claim about the server.

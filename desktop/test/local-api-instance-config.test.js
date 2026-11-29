@@ -416,3 +416,210 @@ test("an unknown preset is refused and nothing is written", async () => {
   assert.equal(res.json().error, "unknown_instance_preset");
   assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf-8")).baseUrl, undefined);
 });
+
+// --- account on the instance being switched to ---
+
+const SIGNUP = "/functions/tokentracker-instance-signup";
+
+// Stands in for the instance being switched to. `reply` decides the answer.
+function stubTarget(t, reply) {
+  const realFetch = global.fetch;
+  const calls = [];
+  t.after(() => { global.fetch = realFetch; });
+  global.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return reply(url, init);
+  };
+  return calls;
+}
+
+const jsonResponse = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+const SESSION_TOKEN = "eyJ-signup-session-token";
+
+async function signup(handler, token, payload) {
+  return call(handler, {
+    method: "POST",
+    endpoint: SIGNUP,
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify(payload),
+  });
+}
+
+const FIELDS = { email: "a@example.com", password: "password-123" };
+const SELF_HOSTED = { baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY };
+
+test("POST instance-signup requires local auth and refuses other methods", async () => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const denied = await call(handler, {
+    method: "POST",
+    endpoint: SIGNUP,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...SELF_HOSTED, ...FIELDS }),
+  });
+  assert.equal(denied.statusCode, 401);
+
+  const token = await authToken(handler);
+  const wrongMethod = await call(handler, { endpoint: SIGNUP, headers: { "x-tokentracker-local-auth": token } });
+  assert.equal(wrongMethod.statusCode, 405);
+});
+
+test("POST instance-signup validates the target like a save and never signs up on the official cloud", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const calls = stubTarget(t, () => { throw new Error("the instance must not be contacted"); });
+  const { DEFAULT_ANON_KEY, DEFAULT_BASE_URL, CLOUDFLARE_API_URL } = require("../src/lib/runtime-config");
+
+  const refused = [
+    [{ preset: "nobody" }, "unknown_instance_preset"],
+    [{ baseUrl: "ftp://example.com", anonKey: ANON_KEY }, "invalid_instance_url"],
+    [{ baseUrl: SELF_HOSTED_URL }, "instance_anon_key_required"],
+    [{ baseUrl: SELF_HOSTED_URL, anonKey: "ik_full_access_key" }, "invalid_instance_anon_key"],
+    [{ baseUrl: SELF_HOSTED_URL, anonKey: DEFAULT_ANON_KEY }, "invalid_instance_anon_key"],
+    // The official cloud, on either of its addresses and with or without a key.
+    [{ baseUrl: DEFAULT_BASE_URL }, "unsupported_signup_target"],
+    [{ baseUrl: `${DEFAULT_BASE_URL}/`, anonKey: DEFAULT_ANON_KEY }, "unsupported_signup_target"],
+    [{ baseUrl: CLOUDFLARE_API_URL, anonKey: ANON_KEY }, "unsupported_signup_target"],
+  ];
+  for (const [target, error] of refused) {
+    const res = await signup(handler, token, { ...target, ...FIELDS });
+    assert.equal(res.statusCode, 400, JSON.stringify(target));
+    assert.equal(res.json().error, error, JSON.stringify(target));
+  }
+  assert.equal(calls.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf8")).baseUrl, undefined);
+});
+
+test("POST instance-signup checks the fields before it contacts the instance", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const calls = stubTarget(t, () => jsonResponse(200, { user: { id: "u" } }));
+
+  const badEmail = await signup(handler, token, { ...SELF_HOSTED, email: "not-an-email", password: "password-123" });
+  assert.equal(badEmail.statusCode, 400);
+  assert.equal(badEmail.json().error, "invalid_signup_email");
+
+  const shortPassword = await signup(handler, token, { ...SELF_HOSTED, email: "a@example.com", password: "abc123" });
+  assert.equal(shortPassword.statusCode, 400);
+  assert.equal(shortPassword.json().error, "invalid_signup_password");
+
+  const oversized = await signup(handler, token, { ...SELF_HOSTED, email: "a@example.com", password: "p".repeat(300) });
+  assert.equal(oversized.statusCode, 400);
+  assert.equal(oversized.json().error, "invalid_signup_password");
+
+  const malformed = await call(handler, {
+    method: "POST", endpoint: SIGNUP,
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token }, body: "{not json",
+  });
+  assert.equal(malformed.statusCode, 400);
+
+  assert.equal(calls.length, 0);
+});
+
+test("POST instance-signup opens the account on a hosted instance by name and returns no session", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const { HOSTED_INSTANCES } = require("../src/lib/hosted-instances");
+  const hosted = HOSTED_INSTANCES[0];
+  const calls = stubTarget(t, () => jsonResponse(200, {
+    user: { id: "new-user", email: "a@example.com" },
+    accessToken: SESSION_TOKEN,
+    refreshToken: "refresh-token",
+    csrfToken: "csrf-token",
+    requireEmailVerification: false,
+  }));
+
+  const res = await signup(handler, token, {
+    preset: hosted.id, email: " a@example.com ", password: "password-123", name: " Ada ",
+  });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { ok: true, verification: false });
+  // The session the instance issued is not the client's to hand around: the
+  // user signs in through the ordinary dialog after the switch.
+  assert.ok(!res.body().includes(SESSION_TOKEN));
+  assert.ok(!res.body().includes("password-123"));
+  assert.ok(!res.body().includes(hosted.anonKey));
+
+  assert.equal(calls.length, 1);
+  const { url, init } = calls[0];
+  assert.equal(url, `${hosted.baseUrl}/api/auth/users`);
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Authorization, `Bearer ${hosted.anonKey}`);
+  assert.equal(init.headers["Content-Type"], "application/json");
+  assert.equal(init.redirect, "manual");
+  assert.ok(init.signal, "the request to the instance carries a timeout");
+  assert.deepEqual(JSON.parse(init.body), { email: "a@example.com", password: "password-123", name: "Ada" });
+});
+
+test("POST instance-signup calls a self-hosted instance with the key the page is about to save", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  const calls = stubTarget(t, () => jsonResponse(200, { user: { id: "new-user" }, requireEmailVerification: true }));
+
+  const res = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { ok: true, verification: true });
+  assert.equal(calls[0].url, `${SELF_HOSTED_URL}/api/auth/users`);
+  assert.equal(calls[0].init.headers.Authorization, `Bearer ${ANON_KEY}`);
+  // No name given: the field is left out rather than sent empty.
+  assert.deepEqual(JSON.parse(calls[0].init.body), FIELDS);
+
+  // A name is cut to the length the instance's profile keeps.
+  await signup(handler, token, { ...SELF_HOSTED, ...FIELDS, name: "n".repeat(150) });
+  assert.equal(JSON.parse(calls[1].init.body).name.length, 100);
+});
+
+test("POST instance-signup tells an address already in use from other refusals", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  let next = jsonResponse(409, { error: "AUTH_EMAIL_EXISTS", message: "User already exists", statusCode: 409 });
+  stubTarget(t, () => next);
+
+  const taken = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(taken.statusCode, 409);
+  assert.deepEqual(taken.json(), { ok: false, error: "email_taken" });
+
+  // The instance's own words say which rule the request broke.
+  next = jsonResponse(400, { error: "INVALID_INPUT", message: "Password must contain at least 6 characters long", statusCode: 400 });
+  const rejected = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(rejected.statusCode, 400);
+  assert.deepEqual(rejected.json(), { ok: false, error: "signup_rejected", message: "Password must contain at least 6 characters long" });
+
+  next = jsonResponse(403, { error: "AUTH_SIGNUP_DISABLED", message: "Signup is disabled", statusCode: 403 });
+  const disabled = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.deepEqual(disabled.json(), { ok: false, error: "signup_rejected", message: "Signup is disabled" });
+
+  // A success status without an account is not a signup.
+  next = jsonResponse(200, { message: "ok" });
+  const odd = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(odd.statusCode, 400);
+  assert.deepEqual(odd.json(), { ok: false, error: "signup_rejected" });
+
+  next = jsonResponse(429, { message: "Too many requests" });
+  const limited = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(limited.statusCode, 429);
+  assert.deepEqual(limited.json(), { ok: false, error: "signup_rate_limited" });
+
+  next = jsonResponse(503, { message: "upstream unavailable" });
+  const failing = await signup(handler, token, { ...SELF_HOSTED, ...FIELDS });
+  assert.equal(failing.statusCode, 502);
+  assert.deepEqual(failing.json(), { ok: false, error: "signup_rejected", message: "upstream unavailable" });
+});
+
+test("POST instance-signup reports an instance that cannot be reached", async (t) => {
+  const queuePath = setupQueue();
+  const handler = freshHandler(queuePath);
+  const token = await authToken(handler);
+  stubTarget(t, () => { throw new Error("getaddrinfo ENOTFOUND instance.unreachable.invalid"); });
+
+  const res = await signup(handler, token, { baseUrl: "https://instance.unreachable.invalid", anonKey: ANON_KEY, ...FIELDS });
+  assert.equal(res.statusCode, 502);
+  assert.deepEqual(res.json(), { ok: false, error: "instance_unreachable" });
+  // The config is untouched: a failed signup is not a switch.
+  assert.equal(JSON.parse(fs.readFileSync(configPath(), "utf8")).baseUrl, undefined);
+});

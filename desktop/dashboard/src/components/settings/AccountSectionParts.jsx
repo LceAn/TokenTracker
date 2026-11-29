@@ -2,6 +2,7 @@ import React from "react";
 import { Pencil } from "lucide-react";
 import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
 import { copy } from "../../lib/copy";
+import { InstanceSwitchNotice } from "./InstanceSwitchNotice.jsx";
 import { SectionCard, SETTINGS_INPUT_CLASS, ToggleSwitch } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 
@@ -252,6 +253,7 @@ export function SignedOutAccountSection() {
   const { openLoginModal } = useLoginModal();
   return (
     <SectionCard title={copy("settings.section.account")}>
+      <InstanceSwitchNotice />
       <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
           {copy("settings.account.signedOutHint")}

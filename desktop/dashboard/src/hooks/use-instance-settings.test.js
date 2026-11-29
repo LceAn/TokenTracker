@@ -211,4 +211,79 @@ describe("useInstanceSettings", () => {
     });
     expect(bodies[1]).toEqual({ baseUrl: SELF_HOSTED, anonKey: "anon_key", dashboardUrl: "https://dash.self.example.com" });
   });
+
+  it("opens an account on a hosted instance by name and reports only whether it waits for a verification", async () => {
+    setHostname("localhost");
+    const bodies = [];
+    let signups = 0;
+    const fetchMock = vi.fn(async (url, init) => {
+      if (init?.method === "POST" && url === "/functions/tokentracker-instance-signup") {
+        bodies.push(JSON.parse(init.body));
+        // The first instance mails a verification code; the second does not.
+        signups += 1;
+        return jsonResponse(200, { ok: true, verification: signups === 1, accessToken: "not-for-the-page" });
+      }
+      return jsonResponse(200, GET_BODY);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useInstanceSettings());
+    await waitFor(() => expect(result.current.available).toBe(true));
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.createAccount({ preset: "lcean" }, { email: "ada@example.com", password: "a-password-8", name: "Ada" });
+    });
+    expect(bodies).toEqual([{ preset: "lcean", email: "ada@example.com", password: "a-password-8", name: "Ada" }]);
+    // No session comes back: the user signs in on the new instance afterwards.
+    expect(outcome).toEqual({ verification: true });
+
+    // A self-hosted target is named by its address and carries the key typed
+    // beside it; an empty name is left out rather than sent.
+    await act(async () => {
+      outcome = await result.current.createAccount(
+        { baseUrl: SELF_HOSTED, anonKey: "anon_key" },
+        { email: "ada@example.com", password: "a-password-8", name: "" },
+      );
+    });
+    expect(bodies[1]).toEqual({ baseUrl: SELF_HOSTED, anonKey: "anon_key", email: "ada@example.com", password: "a-password-8" });
+    expect(outcome).toEqual({ verification: false });
+  });
+
+  it("carries the server's reason when the account cannot be opened", async () => {
+    setHostname("localhost");
+    const fetchMock = vi.fn(async (url, init) => (init?.method === "POST" && url === "/functions/tokentracker-instance-signup"
+      ? jsonResponse(400, { ok: false, error: "signup_rejected", message: "Password must contain at least 6 characters long" })
+      : jsonResponse(200, GET_BODY)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useInstanceSettings());
+    await waitFor(() => expect(result.current.available).toBe(true));
+    const target = { baseUrl: SELF_HOSTED, anonKey: "anon_key" };
+    const fields = { email: "ada@example.com", password: "a-password-8" };
+    const attempt = () => (async () => {
+      try {
+        await result.current.createAccount(target, fields);
+        return null;
+      } catch (error) {
+        return error;
+      }
+    })();
+
+    let failure;
+    await act(async () => { failure = await attempt(); });
+    expect(failure.message).toBe("signup_rejected");
+    expect(failure.detail).toBe("Password must contain at least 6 characters long");
+
+    // Without words from the server there is no detail to show.
+    fetchMock.mockResolvedValue(jsonResponse(502, { ok: false, error: "instance_unreachable" }));
+    await act(async () => { failure = await attempt(); });
+    expect(failure.message).toBe("instance_unreachable");
+    expect(failure.detail).toBeNull();
+
+    // A non-JSON answer still fails, with the status as the only reason.
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => { throw new Error("not json"); } });
+    await act(async () => { failure = await attempt(); });
+    expect(failure.message).toBe("HTTP 500");
+  });
 });
