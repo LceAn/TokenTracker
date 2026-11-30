@@ -73,6 +73,13 @@ export function LoginCard({
     resetPassword,
   } = useInsforgeAuth();
 
+  // In the desktop app and the local dashboard the server can be changed under
+  // Settings → Cloud, so the official cloud says that it is the official cloud:
+  // an account from another server, the fork's hosted instance included, only
+  // gets "Invalid credentials" here.
+  const officialNote = !connectionHost && typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
@@ -354,6 +361,11 @@ export function LoginCard({
       {connectionHost ? (
         <p className="mb-4 text-center text-sm leading-6 text-oai-gray-600 dark:text-oai-gray-300">
           {copy("instance.connection.destination", { host: connectionHost })}
+        </p>
+      ) : null}
+      {officialNote ? (
+        <p className="mb-4 text-center text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+          {copy("instance.connection.official")}
         </p>
       ) : null}
       {banner && (!isResetMode || complete) && (
