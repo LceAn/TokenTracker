@@ -135,6 +135,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 之后的步骤：推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，上传三个文件，核对远端的摘要和本地一致后再发布。发布说明里写清楚基于上游哪个版本。
 
+发布说明的格式是固定的，因为仪表盘会读它：中英双语，中文在前，单独一行 `---` 分隔，英文在后；开头的引用块写明两种语言的位置。设置里的「更新内容」弹窗按界面语言只显示对应的一半，能渲染标题、段落、列表、表格、代码块和链接；别的内容按文字原样显示。
+
 ### 发布 macOS 和 Linux 版
 
 这两个平台需要 macOS/Xcode 和 Linux 的工具链，本机没有，所以在 GitHub 上构建：`.github/workflows/fork-build-mac-linux.yml` 从**已有的发布标签**取源码（标签处的 `desktop/FORK_VERSION` 必须和标签一致），不改任何源码。构建时把分支的版本号传进去（macOS 用 `MARKETING_VERSION`，Linux 用合并进 Tauri 的配置），并让网页面板指向本分支的发布。上游的版本号文件原样保留。
@@ -152,7 +154,7 @@ curl -sS -X POST \
 
 流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
 
-已知限制：这两个平台的程序没有本分支的更新渠道。macOS 版自带的更新检查连的是上游的发布，所以分支的版本号要一直高于上游的，否则会被静默替换成官方版。
+已知限制：这两个平台的程序没有本分支的更新渠道。macOS 版自带的更新检查连的是上游的发布，所以分支的版本号要一直高于上游的，否则会被静默替换成官方版。不过三个平台的仪表盘都会显示本分支的新版本：侧边栏的更新按钮带红点，点开是更新说明，用户从这里下载。
 
 ---
 
@@ -289,6 +291,8 @@ The script runs the tests and validators, builds the dashboard, bundles the Node
 
 Then: push `main` and the tag `v<version>`, create the GitHub Release, upload the three files, and publish only after the remote digests match the local ones. The release notes name the upstream version the build is based on.
 
+The release notes have a fixed shape, because the dashboard reads them: Chinese first, a line holding only `---`, then English, with a quotation at the top saying which language is where. The What's new dialog in Settings shows each reader the half in their interface language, and renders headings, paragraphs, lists, tables, code blocks and links; anything else shows as the text it is.
+
 ### Releasing the macOS and Linux builds
 
 These two platforms need toolchains this machine does not have (macOS with Xcode, and Linux), so they are built on GitHub: `.github/workflows/fork-build-mac-linux.yml` checks out **an existing release tag** (`desktop/FORK_VERSION` at the tag must match it) and changes no source. The build passes the fork's version in (through `MARKETING_VERSION` on macOS and the merged Tauri config on Linux) and points the dashboard at the fork's releases. Upstream's version files stay as they are.
@@ -306,4 +310,4 @@ curl -sS -X POST \
 
 The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
 
-Known limit: these two apps have no update channel for this fork. The macOS app's own update check follows the upstream releases, so the fork's version number has to stay above upstream's; otherwise the app is silently replaced by the official release.
+Known limit: these two apps have no update channel for this fork. The macOS app's own update check follows the upstream releases, so the fork's version number has to stay above upstream's; otherwise the app is silently replaced by the official release. The dashboard on all three platforms does show this fork's new releases, though: the sidebar's update button gets a red dot and opens the notes, and users download from there.

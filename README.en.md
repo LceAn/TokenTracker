@@ -22,23 +22,26 @@ When the official cloud became a paid subscription, users who wanted cloud sync 
 
 | Addition | What it does |
 | --- | --- |
-| **Switch the cloud backend in Settings** | A Server card under Settings → Cloud switches between the official cloud and a self-hosted instance (address + anon key), and restores the official cloud at any time. |
+| **Switch the cloud backend in Settings** | At the top of the card under Settings → Cloud: the official cloud, this fork's hosted instance, or a self-hosted server (address + anon key), and back again at any time. New installs start on the hosted instance. |
 | **Test the connection before saving** | The local server probes the target for reachability, and tells certificate errors apart from address errors. |
-| **Confirm before switching** | Switching servers signs you out, so the card asks first; the form links to the deployment guide. |
+| **A guided switch** | Switching servers signs you out, so it says so first; while signed in you can create an account on the new server right there (name and email filled in), or say you already have one. The account page then asks you to sign in again. |
 | **Show the active server's status** | Opening Settings checks the backend and shows Connected or Server unreachable; an address without a scheme gets `https://` added. |
-| **Choice of update channel** (Windows only) | Settings picks whether the app follows this fork's releases or the official ones. See below. |
-| **About page** | Settings → App → About: project introduction, version, license and contributors. |
+| **Account page, redone** | Your account, your public profile and your official cloud account on one page. |
+| **Link an official cloud account** | On a self-hosted server, the account page can link an official cloud account: the password goes to the official sign-in API only, and your server stores just the official user ID. Today the link is all it keeps; "sync to the official cloud" has not shipped. |
+| **Choice of update channel** (Windows only) | Follow this fork, the official release, or a GitHub repository you name. See below. |
+| **What's new dialog** | The sidebar's update button (a red dot when there is a newer release) opens a dialog: the version running, whether a newer one exists, and the notes of the latest releases (the Chinese or the English half, by interface language). About and App & Updates have entries too. |
+| **About page and feature guide** | Settings → App → About: project introduction, version, license and contributors. Its Features page lists the original project's features, what this fork adds, and the pull requests proposed upstream with their state. |
 | **Server deployment guide** | A new [`server/README.md`](server/README.md) (English: [`server/README.en.md`](server/README.en.md)): how to deploy your own cloud (the hosted instance is deployed this way), and how to point a client at it. |
 | **Hosted instance** | This fork runs an instance of its own: [token.lcean.com](https://token.lcean.com). If you would rather not run a server, use it as it is; see Hosted instance below. |
 
-The first four and the About page were submitted upstream as PRs ([#1082](https://github.com/xiufengsun/TokenTracker/pull/1082), [#1084](https://github.com/xiufengsun/TokenTracker/pull/1084), [#1085](https://github.com/xiufengsun/TokenTracker/pull/1085), [#1086](https://github.com/xiufengsun/TokenTracker/pull/1086), [#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)). They pass their tests and were reworked after review; as of 2026-11-28 none had been merged. Check the PR pages for the current state.
+Switching the backend, the connection test, the confirmation before switching and the server status, and the About page were submitted upstream as PRs ([#1082](https://github.com/xiufengsun/TokenTracker/pull/1082), [#1084](https://github.com/xiufengsun/TokenTracker/pull/1084), [#1085](https://github.com/xiufengsun/TokenTracker/pull/1085), [#1086](https://github.com/xiufengsun/TokenTracker/pull/1086), [#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)); so were three fixes: T3 Code's own `T3CODE_HOME` ([#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)), a message when Cursor's usage export cannot be read ([#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)), and pi sessions billed by backend ([#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)). As of 2026-11-30 none had been merged; the one for the Cloud card's title size ([#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)) was closed without a merge. The feature guide and the PR pages have the current state.
 
 ## Hosted instance
 
 This fork runs an instance of its own, ready to use: **[token.lcean.com](https://token.lcean.com)**. It is deployed the way [server/README.en.md](server/README.en.md) describes: the InsForge platform, this repository's application part and a web dashboard, operated by this fork. If you would rather not run a server, use it as it is.
 
 - **In a browser.** Open the address above, sign up and sign in. The web page shows the usage that has been synced to this instance, so sign in to the same account from the command line or the desktop app first.
-- **Point the desktop app at it.** Under Settings → Cloud → Server, choose **Use self-hosted server**. For **Server address** enter `https://token-api.lcean.com`, and for **Anon key** `anon_79c2466a4c5e1056782103762bd223554bf33be1`. Click **Test connection** first, then save. Saving signs you out; sign in again on the new server. The anon key is the instance's public access credential. It is part of the public web page anyway, not a secret.
+- **Point the desktop app at it.** At the top of the card under Settings → Cloud, choose **This fork's hosted instance**; the address and anon key are filled in for you. Saving signs you out; sign in again on the new server, or create the account in the guide that comes with the switch. The command line has no such choice and uses environment variables: `TOKENTRACKER_INSFORGE_BASE_URL=https://token-api.lcean.com` and `TOKENTRACKER_INSFORGE_ANON_KEY=anon_79c2466a4c5e1056782103762bd223554bf33be1`. The anon key is the instance's public access credential. It is part of the public web page anyway, not a secret.
 - **Where the data is.** Usage records are still parsed on your own computer. Only usage data (token counts, timestamps, models, cost) is synced to the instance after you sign in, never the conversation.
 
 The instance is run by the maintainer as an individual; its address and whether sign-up is open may change. To deploy your own, follow [server/README.en.md](server/README.en.md) from the top; those steps were walked through from a clean environment, and the client is filled in the same way.
@@ -61,10 +64,13 @@ The Windows app has an **Update channel** row under Settings → App & Updates:
 
 - **Community fork** (the default): follows this fork's releases.
 - **Official release**: follows the upstream releases. The next update then replaces the fork with the official version, which removes the additions above. You are always asked to confirm first; it never switches on its own in the background.
+- **Custom…**: follows the releases of a GitHub repository you name. An update is offered only when its version is higher; the download must live under that repository's Releases and come with a `SHA256SUMS` file. Like the other two, it never installs on its own.
 
 Once you are on the official release, the official app has no such option. To come back, run this fork's installer again.
 
 The macOS and Linux apps have no update channel: the macOS app's own update check still follows the upstream releases, and the Linux app does not check. Because the fork's number (2.0.0) is above upstream's current one, the macOS app will not be replaced by the official release. When a new version of this fork comes out for these two platforms, download the package by hand.
+
+The dashboard on all three platforms shows this fork's new releases: the update button at the bottom of the sidebar gets a red dot when there is one, and opens the What's new dialog. On macOS and Linux, download the new version from [Releases](https://github.com/LceAn/TokenTracker/releases).
 
 ## Repository layout
 
@@ -73,7 +79,7 @@ desktop/   the desktop app: local collection, the local server, the dashboard, a
 server/    the server: the cloud you can deploy yourself (installer, database schema, Cloudflare Worker)
 ```
 
-A self-hosted instance in Settings can be one that already exists, like the hosted instance above, or one you deploy yourself with [server/README.en.md](server/README.en.md).
+Under Settings → Cloud you can pick the official cloud, an instance that already exists like the hosted one above, or one you deploy yourself with [server/README.en.md](server/README.en.md): give its address and anon key.
 
 ## How it is maintained
 

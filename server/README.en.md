@@ -82,9 +82,9 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`.
+The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 18 steps, each recorded in the installation ledger; the last two are this fork's own: `15-cloud-order-columns`, which the billing function reads, and `16-official-account-links`, the table for linked official cloud accounts (see step 5).
 
-Check the installation ledger, which should have 16 rows:
+Check the installation ledger, which should have 18 rows:
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d insforge \
@@ -193,11 +193,13 @@ InsForge allows cross-origin requests from any origin with credentials by defaul
 
 ## Step 5: connect clients
 
-**This fork's desktop app.** Under Settings → Cloud, in the Server card, choose **Use self-hosted server**. Fill in the server address `https://api.example.com` and the anon key, click **Test connection**, then save. Switching signs you out; sign in again on the new server. To go back, choose the official cloud again.
+**This fork's desktop app.** Under Settings → Cloud, pick at the top of the card: **Official cloud**, **This fork's hosted instance**, or **Self-hosted**, where you fill in the server address `https://api.example.com` and the anon key. Click **Test connection**, then save. Saving signs you out, and the app says so first; it offers to create an account on the new server with your name and email filled in, or to sign in to one you already have. To go back, pick the official cloud again.
 
 **The command line, or the official release of the app.** Use the environment variables `TOKENTRACKER_INSFORGE_BASE_URL` and `TOKENTRACKER_INSFORGE_ANON_KEY`.
 
 Never put the admin key, a service-role key or a signing secret into the web dashboard or a client.
+
+**Linking an official cloud account (optional).** On any server other than the official cloud — yours, or this fork's hosted instance — the app's Account page has an **Official cloud account** card. A user who enters official-cloud credentials there has them sent to the official sign-in API, `https://api.tokentracker.cc`, by the desktop app's local server, which hands the short-lived access token it gets back to your instance's `tokentracker-official-link` function. That function verifies the token with the official API and stores the official user ID beside the local account, in `tokentracker_official_account_links` (installer step 16). The password never reaches your instance, and nothing else about the official account does either. Unlinking deletes the row. The function allows five attempts per account in ten minutes, counted in the database so it holds across requests. For now the link is all there is: the "sync to the official cloud" entry on that card is marked as not available yet and does nothing.
 
 ## Step 6: check that it works
 
@@ -223,6 +225,7 @@ Confirm each of these on the real HTTPS address:
 
 - **Backups.** Keep a database dump, `.env` and the file storage together in one backup, stored away from the server, and actually rehearse a restore. The PostgreSQL tools inside the image may not match the database version; use a `pg_dump` and `pg_restore` of the same version for both.
 - **Upgrades.** Back up first and note the repository commit and the InsForge version you are on. Then generate and run the install file again (steps whose content is unchanged are skipped; a step that was changed after it was installed stops with an error instead of being overwritten), rebuild and redeploy the functions, and rebuild the web page last.
+- **Upgrading an instance from before 2.1.0.** It has 16 steps and 14 functions. All three parts of the upgrade above are needed: the installer adds steps `15-cloud-order-columns`, which the billing function reads, and `16-official-account-links`; the deploy brings the fifteenth function, `tokentracker-official-link`, which serves the account card; and the rebuilt dashboard carries the Account page that uses it. Until an instance has had all three, linking an official cloud account there fails with an error and nothing else is affected. This fork's own hosted instance has to take this upgrade before the card works on it.
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
 - **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
 
@@ -269,6 +272,8 @@ One part of the server code lives outside this directory: the **backend function
 ## Where requests go: official cloud versus a self-hosted instance
 
 The client decides by the address it is given. On the **official address**, reads and uploads go to `https://api.tokentracker.cc` (upstream moved to Cloudflare in v1.5.31). On a **self-hosted instance's address**, reads and uploads go to the instance's own address and anon key, and never touch the official backend.
+
+Linking an official cloud account adds one more kind of request, and only when a user asks for it: the desktop app's local server signs in at `https://api.tokentracker.cc` once, and the instance's `tokentracker-official-link` function calls the official API to verify the token it was handed. Usage data does not travel either way.
 
 ## Related documents
 
