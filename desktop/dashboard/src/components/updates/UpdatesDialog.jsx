@@ -144,7 +144,7 @@ export function UpdatesDialog({ updates: provided = null }) {
   const native = useNativeSettings();
   const inline = isNativeWindowsApp();
   const titleId = useId();
-  const open = Boolean(provided) ? provided.open : updates.open;
+  const open = provided ? provided.open : updates.open;
   const { loading, failed, checkedAt, releases, update, currentVersion } = updates;
   const locale = getCopyLocale();
   const canUpdateInApp = native.available && typeof native.runAction === "function";

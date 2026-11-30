@@ -57,7 +57,9 @@ function parseInlineSpan(source, bold = false, italic = false) {
       rest = rest.slice(link[0].length);
       continue;
     }
-    const bare = /^(https?:\/\/[^\s<>()\[\]"']+)/.exec(rest);
+    // An address runs until whitespace or a bracket (\x5b and \x5d are [ and ],
+    // written so because an unescaped [ right before ] would end the class).
+    const bare = /^(https?:\/\/[^\s<>()\x5b\x5d"']+)/.exec(rest);
     if (bare) {
       // The sentence's own punctuation is not part of the address.
       const href = bare[1].replace(/[.,;:!?]+$/, "");
