@@ -34,7 +34,7 @@ Token Tracker 是一个本地优先的 AI 用量统计工具。它读取你电�
 | **服务端部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端（在线版就是按它部署的），以及客户端怎样连上去。 |
 | **在线实例** | 本分支自己部署了一个实例：[token.lcean.com](https://token.lcean.com)。不想自己搭服务器的可以直接用，见下文「在线版」。 |
 
-切换云端后端、测试连接、切换前确认和服务器状态，以及「关于」页面，已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）；另有三处修复也提了上去：T3 Code 自己的 `T3CODE_HOME`（[#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)）、Cursor 的用量导出读不了时给出提示（[#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)）、Pi 会话按后端计费（[#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)）。截至 2026-11-30 这些都还没有合并；云服务卡片标题字号的那一个（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）已关闭、未合并。是否已合并以「功能介绍」页或上游页面为准。
+切换云端后端、测试连接、切换前确认和服务器状态，以及「关于」页面，已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）；另有三处修复也提了上去：T3 Code 自己的 `T3CODE_HOME`（[#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)）、Cursor 的用量导出读不了时给出提示（[#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)）、Pi 会话按后端计费（[#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)）。2026-11-30，T3CODE_HOME 那一个（#1195）已被上游合并，其余还在等待；云服务卡片标题字号的那一个（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）已关闭、未合并。是否已合并以「功能介绍」页或上游页面为准。
 
 ## 在线版
 

@@ -41,7 +41,7 @@ export const FORK_FEATURES = [
   feature("account", EVERYWHERE),
   feature("whatsNew", EVERYWHERE),
   feature("community", EVERYWHERE),
-  fix("fixT3", 1195, "open"),
+  fix("fixT3", 1195, "merged"),
   fix("fixCursor", 1196, "open"),
   fix("fixPi", 1197, "open"),
 ];

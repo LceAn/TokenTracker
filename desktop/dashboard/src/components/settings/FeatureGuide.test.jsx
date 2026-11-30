@@ -126,6 +126,9 @@ describe("FeatureGuide", () => {
     const own = rowOf("settings.features.fork.hosted.title");
     expect(within(own).getByText("settings.features.pulls.none")).toBeInTheDocument();
     expect(within(own).getByText("settings.features.prState.fork")).toBeInTheDocument();
+
+    // Merged upstream on 2026-11-30: the list says so when GitHub cannot be asked.
+    expect(within(rowOf("settings.features.fork.fixT3.title")).getByText("settings.features.prState.merged")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("settings.features.pulls.loading");
   });
 
@@ -143,8 +146,8 @@ describe("FeatureGuide", () => {
     expect(within(rowOf("settings.features.fork.about.title")).getByText("settings.features.prState.closed")).toBeInTheDocument();
 
     // Not among the answers: the recorded state, and no link.
-    const unanswered = rowOf("settings.features.fork.fixT3.title");
-    expect(within(unanswered).getByText("#1195")).toBeInTheDocument();
+    const unanswered = rowOf("settings.features.fork.fixCursor.title");
+    expect(within(unanswered).getByText("#1196")).toBeInTheDocument();
     expect(within(unanswered).queryByRole("link")).toBeNull();
     expect(within(unanswered).getByText("settings.features.prState.open")).toBeInTheDocument();
 
