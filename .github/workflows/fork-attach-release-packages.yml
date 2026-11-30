@@ -1,0 +1,108 @@
+name: fork attach packages (draft release)
+
+# Copies the packages a "fork build (macOS + Linux)" run produced onto the
+# fork's DRAFT release for that tag, through the API, from GitHub's own
+# network: the packages never have to cross the maintainer's uplink.
+#
+# Publishing stays a separate, manual step. This refuses a release that is
+# already public, changes nothing but the four package assets, and replaces
+# one only when its bytes differ from the build's record.
+#
+# The fork's own file; the weekly upstream sync does not touch it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Fork release tag (e.g. v2.1.0). Its release must be a draft."
+        required: true
+        type: string
+      run_id:
+        description: "The 'fork build (macOS + Linux)' run whose packages to attach"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_ACCEPT: application/vnd.github+json
+
+jobs:
+  attach:
+    name: Attach macOS and Linux packages to the draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the packages the build run produced
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          pattern: fork-${{ inputs.tag }}-*
+          path: packages
+
+      - name: Check them against the build's own record
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          ls -la fork-${{ inputs.tag }}-macos fork-${{ inputs.tag }}-linux
+          ( cd "fork-${{ inputs.tag }}-macos" && grep '  TokenTrackerBar.dmg$' BUILD-INFO.txt | sha256sum -c - )
+          ( cd "fork-${{ inputs.tag }}-linux" && grep -E '  TokenTracker-linux-x86_64\.(AppImage|deb|rpm)$' BUILD-INFO.txt | sha256sum -c - )
+
+      - name: Find the draft release for the tag
+        id: release
+        run: |
+          set -euo pipefail
+          list="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" \
+            "https://api.github.com/repos/${{ github.repository }}/releases?per_page=100")"
+          id="$(jq -r --arg tag '${{ inputs.tag }}' '.[] | select(.tag_name == $tag) | .id' <<<"$list" | head -n 1)"
+          if [ -z "$id" ]; then echo "::error::no release for ${{ inputs.tag }}"; exit 1; fi
+          release="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/$id")"
+          if [ "$(jq -r .draft <<<"$release")" != "true" ]; then
+            echo "::error::the release for ${{ inputs.tag }} is not a draft; this only attaches to a draft"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "draft release id $id"
+
+      - name: Attach the four packages
+        run: |
+          set -euo pipefail
+          id="${{ steps.release.outputs.id }}"
+          base="https://api.github.com/repos/${{ github.repository }}"
+          for file in "packages/fork-${{ inputs.tag }}-macos/TokenTrackerBar.dmg" \
+                      "packages/fork-${{ inputs.tag }}-linux/TokenTracker-linux-x86_64.AppImage" \
+                      "packages/fork-${{ inputs.tag }}-linux/TokenTracker-linux-x86_64.deb" \
+                      "packages/fork-${{ inputs.tag }}-linux/TokenTracker-linux-x86_64.rpm"; do
+            name="$(basename "$file")"
+            sha="$(sha256sum "$file" | cut -d' ' -f1)"
+            size="$(stat -c %s "$file")"
+            assets="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" "$base/releases/$id/assets?per_page=100")"
+            existing="$(jq -r --arg name "$name" '.[] | select(.name == $name) | "\(.id) \(.size) \(.digest // "")"' <<<"$assets")"
+            if [ -n "$existing" ]; then
+              read -r eid esize edigest <<<"$existing"
+              if [ "$esize" = "$size" ] && [ "$edigest" = "sha256:$sha" ]; then
+                echo "$name: already on the release, unchanged"; continue
+              fi
+              echo "$name: replacing what is there ($esize bytes, $edigest)"
+              curl -sS -o /dev/null -X DELETE -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" "$base/releases/assets/$eid"
+              sleep 3
+            fi
+            echo "$name: uploading ($size bytes)"
+            saved="$(curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" \
+              -H "Content-Type: application/octet-stream" --data-binary @"$file" --retry 3 --retry-all-errors \
+              "https://uploads.github.com/repos/${{ github.repository }}/releases/$id/assets?name=$name")"
+            echo "$saved" | jq '{name, state, size, digest}'
+            [ "$(jq -r .state <<<"$saved")" = "uploaded" ] || { echo "::error::$name was not stored"; exit 1; }
+            [ "$(jq -r .size <<<"$saved")" = "$size" ] || { echo "::error::$name: GitHub stored another size"; exit 1; }
+            [ "$(jq -r .digest <<<"$saved")" = "sha256:$sha" ] || { echo "::error::$name: GitHub computed another digest"; exit 1; }
+          done
+
+      - name: What the release holds now
+        run: |
+          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/${{ steps.release.outputs.id }}/assets?per_page=100" \
+            | jq -r '.[] | "\(.name)  \(.size)  \(.state)  \(.digest // "")"'
