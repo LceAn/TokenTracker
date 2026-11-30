@@ -386,9 +386,15 @@ async function runSetup({
       : {};
   const previousRuntime = resolveRuntimeConfig({ config: existingPlainConfig, env: {} });
   // A fresh install of this fork starts on the instance the fork runs itself.
-  // An address named on the command line, saved in an existing config or set
-  // in the environment still wins, so nothing changes for anybody who chose.
-  const hostedDefault = runtime.sources.baseUrl === "default" ? defaultHostedInstance() : null;
+  // An install that already exists stays where it is, whatever that is — the
+  // official cloud by default, a legacy address that sync still has to
+  // repair, or a server of its own — device identity included, so running
+  // init again never moves anybody. An address named on the command line or
+  // set in the environment still wins over both.
+  const priorInstall = Boolean(existingPlainConfig.installedAt || existingPlainConfig.baseUrl ||
+    existingPlainConfig.deviceToken || existingPlainConfig.deviceTokenBaseUrl ||
+    existingPlainConfig.anonKey || existingPlainConfig.dashboardUrl);
+  const hostedDefault = !priorInstall && runtime.sources.baseUrl === "default" ? defaultHostedInstance() : null;
   const selected = hostedDefault
     ? { baseUrl: hostedDefault.baseUrl, anonKey: hostedDefault.anonKey, dashboardUrl: hostedDefault.dashboardUrl }
     : runtime;

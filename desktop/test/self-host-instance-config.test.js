@@ -244,6 +244,50 @@ test("a fresh install of the fork starts on its hosted instance unless a server 
   assert.deepEqual(kept, official);
 });
 
+test("init run again on an existing install keeps the backend and the device identity it had", async t => {
+  // The hosted default is for a fresh install. An install that already exists
+  // is on something — the official cloud by default, a legacy address that
+  // sync still has to repair, or a server of its own — and a second init
+  // must leave it there, identity included. It used to move the first two to
+  // the hosted instance and clear their identity.
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "tt-hosted-existing-"));
+  t.after(() => fs.rm(home, { recursive: true, force: true }));
+  const tracker = path.join(home, ".tokentracker", "tracker"); await fs.mkdir(tracker, { recursive: true });
+  const configPath = path.join(tracker, "config.json");
+  const hosted = defaultHostedInstance();
+  const env = { PATH: process.env.PATH, HOME: home, USERPROFILE: home,
+    CODEX_HOME: path.join(home, ".codex"), OPENCODE_CONFIG_DIR: path.join(home, ".config", "opencode"),
+    TOKENTRACKER_SKIP_LOCAL_RUNTIME_COPY: "1", TOKENTRACKER_SKIP_FIRST_SYNC: "1", TOKENTRACKER_SKIP_OPENCLAW_CLI: "1" };
+  for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "TMPDIR", "TEMP", "TMP"]) if (process.env[key]) env[key] = process.env[key];
+  const run = () => promisify(execFile)(process.execPath,
+    [path.join(__dirname, "..", "bin", "tracker.js"), "init", "--yes", "--no-auth", "--no-open"],
+    { env, cwd: home, timeout: 15000 });
+  const saved = async () => JSON.parse(await fs.readFile(configPath, "utf8"));
+
+  // On the official cloud by default: no address is saved, only the identity.
+  const officialDefault = { installedAt: "2026-03-23T08:16:55.409Z", machineId: "machine-1",
+    deviceToken: "official-token", deviceId: "official-device" };
+  // A pre-0.5.67 install whose legacy address waits for sync to repair it.
+  const legacy = { ...officialDefault, baseUrl: "https://b46ug8xu.us-east.insforge.app",
+    deviceToken: "legacy-token", deviceId: "legacy-device" };
+  // A server of its own.
+  const own = { ...officialDefault, baseUrl: "https://c.example.test", anonKey: opaque(64),
+    dashboardUrl: "https://c.example.test/dash", deviceToken: "own-token", deviceId: "own-device", deviceTokenBaseUrl: "https://c.example.test" };
+
+  for (const existing of [officialDefault, legacy, own]) {
+    await fs.writeFile(configPath, JSON.stringify(existing));
+    await run();
+    const { installedAt, ...after } = await saved();
+    assert.ok(installedAt, "init stamps installedAt on every run");
+    // init has always saved the default address when none was saved; that is
+    // the official cloud, not a move.
+    const expected = existing.baseUrl ? existing : { baseUrl: DEFAULT_BASE_URL, ...existing };
+    assert.deepEqual({ ...after, installedAt: existing.installedAt }, expected);
+    assert.notEqual(after.baseUrl, hosted.baseUrl);
+    assert.notEqual(after.anonKey, hosted.anonKey);
+  }
+});
+
 test("device login rejects another dashboard before publishing any credentials", async t => {
   const b = await instance(t, "B", { verificationBase: "https://wrong.example.test" });
   const home = await fs.mkdtemp(path.join(os.tmpdir(), "tt-device-wrong-dashboard-"));
