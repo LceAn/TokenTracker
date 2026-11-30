@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ExternalLink, Globe, Scale, Sparkles } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
+import { FeatureGuide } from "./FeatureGuide.jsx";
 import { Button } from "../../ui/components/Button.jsx";
+import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
 import { RELEASE_REPO, REPO_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
 
 const UPSTREAM_URL = UPSTREAM_REPO_URL;
@@ -13,88 +16,123 @@ const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${RELEASE_REPO}/cont
 // upstream commit, so the full list is long and mostly the original project's.
 const MAX_CONTRIBUTORS = 15;
 
+// About has two pages; the second, the feature guide, is reached directly
+// with `view=features` in the address.
+const ABOUT_VIEW = "about";
+const FEATURES_VIEW = "features";
+const VIEW_OPTIONS = [
+  { id: ABOUT_VIEW, label: "settings.about.view.about" },
+  { id: FEATURES_VIEW, label: "settings.about.view.features" },
+];
+
 const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-600 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-400 dark:hover:text-white";
 
 /**
- * About this fork: what it is, the original project it builds on, and the
- * people who build it. Static information only — the contributors fall back
- * to a plain GitHub link. Sections stay mounted while hidden, so the GitHub
- * request is gated on `active` to keep other Settings pages from firing it.
+ * About this fork, in two pages chosen at the top: what it is, the original
+ * project it builds on and the people who build it; and the feature guide.
+ * Static information only — the contributors fall back to a plain GitHub
+ * link. Sections stay mounted while hidden, so the GitHub requests are gated
+ * on `active` to keep other Settings pages from firing them.
  */
 export function AboutSection({ active = true } = {}) {
   const version = import.meta.env.VITE_APP_VERSION;
   // The number the original project is on, which this fork carries inside it.
   const upstreamVersion = import.meta.env.VITE_UPSTREAM_VERSION;
   const updates = useUpdates();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") === FEATURES_VIEW ? FEATURES_VIEW : ABOUT_VIEW;
+  const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: copy(option.label) }));
+  const selectView = (next) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === FEATURES_VIEW) {
+      params.set("view", FEATURES_VIEW);
+    } else {
+      params.delete("view");
+    }
+    setSearchParams(params, { replace: true });
+  };
+  const showAbout = view === ABOUT_VIEW;
+  const showFeatures = view === FEATURES_VIEW;
   return (
     <div className="space-y-4">
-      <SectionCard title={copy("settings.section.about")}>
-        <div className="py-3">
-          <p className="text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
-            {copy("settings.about.intro.body")}
-          </p>
-        </div>
-        <SettingsRow
-          label={copy("settings.about.intro.version")}
-          control={
-            <span className="flex flex-col items-end gap-0.5">
-              <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
-                {version}
-              </span>
-              {upstreamVersion && upstreamVersion !== version ? (
-                <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
-                  {copy("settings.about.intro.upstreamVersion", { version: upstreamVersion })}
+      <SegmentedControl
+        ariaLabel={copy("settings.about.view.label")}
+        options={viewOptions}
+        value={view}
+        onChange={selectView}
+      />
+      {showAbout && (
+        <>
+          <SectionCard title={copy("settings.section.about")}>
+            <div className="py-3">
+              <p className="text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
+                {copy("settings.about.intro.body")}
+              </p>
+            </div>
+            <SettingsRow
+              label={copy("settings.about.intro.version")}
+              control={
+                <span className="flex flex-col items-end gap-0.5">
+                  <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
+                    {version}
+                  </span>
+                  {upstreamVersion && upstreamVersion !== version ? (
+                    <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                      {copy("settings.about.intro.upstreamVersion", { version: upstreamVersion })}
+                    </span>
+                  ) : null}
                 </span>
-              ) : null}
-            </span>
-          }
-        />
-        <SettingsRow
-          label={copy("updates.title")}
-          hint={updates.update ? copy("updates.available", { version: updates.update.tag }) : copy("updates.about.hint")}
-          control={
-            <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => updates.openUpdates()}>
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {copy("updates.open")}
-            </Button>
-          }
-        />
-        <SettingsRow
-          label={copy("settings.about.intro.license")}
-          control={
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-700 dark:text-oai-gray-300">
-              <Scale className="h-3.5 w-3.5 text-oai-gray-400" aria-hidden />
-              {copy("settings.about.intro.licenseMit")}
-            </span>
-          }
-        />
-        <SettingsRow
-          label={copy("settings.about.intro.links")}
-          control={
-            <span className="flex items-center gap-4">
-              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-                <GithubMark />
-                {copy("settings.about.intro.github")}
-              </a>
-              <a href={PROJECT_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-                <Globe className="h-3.5 w-3.5 text-oai-gray-400" aria-hidden />
-                {copy("settings.about.intro.website")}
-              </a>
-            </span>
-          }
-        />
-        <SettingsRow
-          label={copy("settings.about.intro.upstream")}
-          control={
-            <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-              <GithubMark />
-              {copy("settings.about.intro.upstreamLink")}
-            </a>
-          }
-        />
-      </SectionCard>
-      <ContributorsCard active={active} />
+              }
+            />
+            <SettingsRow
+              label={copy("updates.title")}
+              hint={updates.update ? copy("updates.available", { version: updates.update.tag }) : copy("updates.about.hint")}
+              control={
+                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => updates.openUpdates()}>
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                  {copy("updates.open")}
+                </Button>
+              }
+            />
+            <SettingsRow
+              label={copy("settings.about.intro.license")}
+              control={
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-700 dark:text-oai-gray-300">
+                  <Scale className="h-3.5 w-3.5 text-oai-gray-400" aria-hidden />
+                  {copy("settings.about.intro.licenseMit")}
+                </span>
+              }
+            />
+            <SettingsRow
+              label={copy("settings.about.intro.links")}
+              control={
+                <span className="flex items-center gap-4">
+                  <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                    <GithubMark />
+                    {copy("settings.about.intro.github")}
+                  </a>
+                  <a href={PROJECT_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                    <Globe className="h-3.5 w-3.5 text-oai-gray-400" aria-hidden />
+                    {copy("settings.about.intro.website")}
+                  </a>
+                </span>
+              }
+            />
+            <SettingsRow
+              label={copy("settings.about.intro.upstream")}
+              control={
+                <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                  <GithubMark />
+                  {copy("settings.about.intro.upstreamLink")}
+                </a>
+              }
+            />
+          </SectionCard>
+          <ContributorsCard active={active} />
+        </>
+      )}
+      {showFeatures && <FeatureGuide active={active} />}
     </div>
   );
 }

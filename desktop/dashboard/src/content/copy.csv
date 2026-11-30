@@ -1448,6 +1448,88 @@ updates.lastChecked,ui,Updates,UpdatesDialog,last_checked,Last checked {{time}},
 updates.neverChecked,ui,Updates,UpdatesDialog,never_checked,Not checked yet,,active
 updates.checkAgain,ui,Updates,UpdatesDialog,check_again,Check again,,active
 updates.allReleases,ui,Updates,UpdatesDialog,all_releases,All releases,,active
+settings.about.view.label,ui,SettingsPage,AboutSection,view_label,About pages,,active
+settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
+settings.about.view.features,ui,SettingsPage,AboutSection,view_features,Features,,active
+settings.features.intro,ui,SettingsPage,FeatureGuide,intro,"What this fork can do: the original project's features, what the fork adds, and where each addition stands with the original project.",,active
+settings.features.upstream.title,ui,SettingsPage,FeatureGuide,upstream_title,The original project's features,,active
+settings.features.upstream.subtitle,ui,SettingsPage,FeatureGuide,upstream_subtitle,Built by TokenTracker's contributors. The fork carries all of it.,,active
+settings.features.fork.title,ui,SettingsPage,FeatureGuide,fork_title,Added by this fork,,active
+settings.features.fork.subtitle,ui,SettingsPage,FeatureGuide,fork_subtitle,In the order they were built.,,active
+settings.features.pulls.title,ui,SettingsPage,FeatureGuide,pulls_title,Proposed to the original project,,active
+settings.features.pulls.subtitle,ui,SettingsPage,FeatureGuide,pulls_subtitle,"Each addition's pull request on the original repository, and its state.",,active
+settings.features.pulls.loading,ui,SettingsPage,FeatureGuide,pulls_loading,Asking GitHub for the current state…,,active
+settings.features.pulls.live,ui,SettingsPage,FeatureGuide,pulls_live,State as of GitHub just now.,,active
+settings.features.pulls.cached,ui,SettingsPage,FeatureGuide,pulls_cached,State as GitHub reported it at {{time}}.,,active
+settings.features.pulls.offline,ui,SettingsPage,FeatureGuide,pulls_offline,GitHub could not be reached; this is the state recorded in this build.,,active
+settings.features.pulls.feature,ui,SettingsPage,FeatureGuide,pulls_feature,Addition,,active
+settings.features.pulls.request,ui,SettingsPage,FeatureGuide,pulls_request,Pull request,,active
+settings.features.pulls.state,ui,SettingsPage,FeatureGuide,pulls_state,State,,active
+settings.features.pulls.none,ui,SettingsPage,FeatureGuide,pulls_none,Not proposed,,active
+settings.features.prState.merged,ui,SettingsPage,FeatureGuide,state_merged,Merged,,active
+settings.features.prState.open,ui,SettingsPage,FeatureGuide,state_open,Open,,active
+settings.features.prState.closed,ui,SettingsPage,FeatureGuide,state_closed,Closed unmerged,,active
+settings.features.prState.planned,ui,SettingsPage,FeatureGuide,state_planned,Planned,,active
+settings.features.prState.fork,ui,SettingsPage,FeatureGuide,state_fork,This fork only,,active
+settings.features.platform.windows,ui,SettingsPage,FeatureGuide,platform_windows,Windows,,active
+settings.features.platform.macos,ui,SettingsPage,FeatureGuide,platform_macos,macOS,,active
+settings.features.platform.linux,ui,SettingsPage,FeatureGuide,platform_linux,Linux,,active
+settings.features.platform.web,ui,SettingsPage,FeatureGuide,platform_web,Web,,active
+settings.features.kind.fix,ui,SettingsPage,FeatureGuide,kind_fix,Fix,,active
+settings.features.upstream.dashboard.title,ui,SettingsPage,FeatureGuide,upstream_dashboard_title,Usage dashboard,,active
+settings.features.upstream.dashboard.description,ui,SettingsPage,FeatureGuide,upstream_dashboard_description,"Input, output, cached and cache-creation tokens per model, project and time window, across {{tools}} AI coding tools; a project view, an activity heatmap with trend charts, a service-status page and a Claude IP check.",,active
+settings.features.upstream.cost.title,ui,SettingsPage,FeatureGuide,upstream_cost_title,Cost analysis,,active
+settings.features.upstream.cost.description,ui,SettingsPage,FeatureGuide,upstream_cost_description,"What each model costs at its own rate, from an offline price snapshot of {{models}} models; usage that has no rate is marked, not guessed.",,active
+settings.features.upstream.limits.title,ui,SettingsPage,FeatureGuide,upstream_limits_title,Usage limits,,active
+settings.features.upstream.limits.description,ui,SettingsPage,FeatureGuide,upstream_limits_description,"Live quota and subscription status for {{providers}} providers, keeping the last good reading when one cannot be reached.",,active
+settings.features.upstream.sessions.title,ui,SettingsPage,FeatureGuide,upstream_sessions_title,Sessions,,active
+settings.features.upstream.sessions.description,ui,SettingsPage,FeatureGuide,upstream_sessions_description,"Tokens, cost and speed per session, with the model and the backend each turn went through.",,active
+settings.features.upstream.skills.title,ui,SettingsPage,FeatureGuide,upstream_skills_title,Skills,,active
+settings.features.upstream.skills.description,ui,SettingsPage,FeatureGuide,upstream_skills_description,Browse agent skills and install the ones you want.,,active
+settings.features.upstream.cloud.title,ui,SettingsPage,FeatureGuide,upstream_cloud_title,Cloud sync,,active
+settings.features.upstream.cloud.description,ui,SettingsPage,FeatureGuide,upstream_cloud_description,"An optional account pairs your devices and uploads usage so several machines show in one dashboard. In this fork the cloud can be the original project's, this fork's hosted instance, or a server you run.",,active
+settings.features.upstream.community.title,ui,SettingsPage,FeatureGuide,upstream_community_title,Leaderboard and achievements,,active
+settings.features.upstream.community.description,ui,SettingsPage,FeatureGuide,upstream_community_description,"A public leaderboard with profiles and share images, a yearly wrap-up, and achievements for milestones.",,active
+settings.features.upstream.apps.title,ui,SettingsPage,FeatureGuide,upstream_apps_title,Desktop apps,,active
+settings.features.upstream.apps.description,ui,SettingsPage,FeatureGuide,upstream_apps_description,"A macOS menu bar app, a Windows system tray app and a Linux app, each with the dashboard built in.",,active
+settings.features.upstream.widgets.title,ui,SettingsPage,FeatureGuide,upstream_widgets_title,Desktop widgets,,active
+settings.features.upstream.widgets.description,ui,SettingsPage,FeatureGuide,upstream_widgets_description,"{{widgets}} widgets: usage, activity heatmap, top models and limits.",,active
+settings.features.upstream.pet.title,ui,SettingsPage,FeatureGuide,upstream_pet_title,Desktop pet,,active
+settings.features.upstream.pet.description,ui,SettingsPage,FeatureGuide,upstream_pet_description,"A pixel companion on the desktop that reacts to token burn, streaks and rest.",,active
+settings.features.upstream.cli.title,ui,SettingsPage,FeatureGuide,upstream_cli_title,Command line,,active
+settings.features.upstream.cli.description,ui,SettingsPage,FeatureGuide,upstream_cli_description,"One command installs it; from then on sync, status, doctor and session listing run from the terminal.",,active
+settings.features.upstream.export.title,ui,SettingsPage,FeatureGuide,upstream_export_title,Export and privacy,,active
+settings.features.upstream.export.description,ui,SettingsPage,FeatureGuide,upstream_export_description,"Usage can be exported, and data stays on the device unless you sign in: token counts and metadata are read, not the content of your prompts.",,active
+settings.features.fork.selfHost.title,ui,SettingsPage,FeatureGuide,fork_selfHost_title,A cloud of your own,,active
+settings.features.fork.selfHost.description,ui,SettingsPage,FeatureGuide,fork_selfHost_description,"Accounts, device pairing, usage sync and the web dashboard on a server you run: an installer, {{functions}} functions deployed with one command, and a guide.",,active
+settings.features.fork.connectTest.title,ui,SettingsPage,FeatureGuide,fork_connectTest_title,Test before switching,,active
+settings.features.fork.connectTest.description,ui,SettingsPage,FeatureGuide,fork_connectTest_description,Try a server's address and key before the dashboard moves to it.,,active
+settings.features.fork.switchConfirm.title,ui,SettingsPage,FeatureGuide,fork_switchConfirm_title,A guided switch,,active
+settings.features.fork.switchConfirm.description,ui,SettingsPage,FeatureGuide,fork_switchConfirm_description,"Switching servers says so when it signs you out, and offers to create an account on the new server with your name and email filled in.",,active
+settings.features.fork.serverPicker.title,ui,SettingsPage,FeatureGuide,fork_serverPicker_title,Server picker and health,,active
+settings.features.fork.serverPicker.description,ui,SettingsPage,FeatureGuide,fork_serverPicker_description,"Pick the cloud at the top of the Cloud card — the original project's, this fork's hosted instance, or your own — and see whether the active server answers.",,active
+settings.features.fork.cloudTitle.title,ui,SettingsPage,FeatureGuide,fork_cloudTitle_title,Cloud card title,,active
+settings.features.fork.cloudTitle.description,ui,SettingsPage,FeatureGuide,fork_cloudTitle_description,"The Cloud settings card's title keeps the page's type scale, so it matches the page title.",,active
+settings.features.fork.about.title,ui,SettingsPage,FeatureGuide,fork_about_title,About page,,active
+settings.features.fork.about.description,ui,SettingsPage,FeatureGuide,fork_about_description,"What this fork is, its version, the original project it builds on, and its contributors.",,active
+settings.features.fork.updateChannel.title,ui,SettingsPage,FeatureGuide,fork_updateChannel_title,Update channel on Windows,,active
+settings.features.fork.updateChannel.description,ui,SettingsPage,FeatureGuide,fork_updateChannel_description,"Follow this fork, the official release, or a GitHub repository of your choice. An update is offered only when its version is higher, it never installs on its own, and it must carry a checksum file.",,active
+settings.features.fork.releases.title,ui,SettingsPage,FeatureGuide,fork_releases_title,Own builds for three platforms,,active
+settings.features.fork.releases.description,ui,SettingsPage,FeatureGuide,fork_releases_description,"Windows, macOS and Linux packages built from one tag and numbered by the fork, with SHA-256 sums for every file.",,active
+settings.features.fork.hosted.title,ui,SettingsPage,FeatureGuide,fork_hosted_title,The fork's hosted instance,,active
+settings.features.fork.hosted.description,ui,SettingsPage,FeatureGuide,fork_hosted_description,"token.lcean.com: free, with no paid plan. New installs start there.",,active
+settings.features.fork.account.title,ui,SettingsPage,FeatureGuide,fork_account_title,Account page,,active
+settings.features.fork.account.description,ui,SettingsPage,FeatureGuide,fork_account_description,"Your account and your public profile on one page and, on a server you run, a link to an official cloud account.",,active
+settings.features.fork.whatsNew.title,ui,SettingsPage,FeatureGuide,fork_whatsNew_title,What's new,,active
+settings.features.fork.whatsNew.description,ui,SettingsPage,FeatureGuide,fork_whatsNew_description,"A dialog with the latest releases and their notes in your language, an update button in the sidebar, and a check that runs quietly in the background.",,active
+settings.features.fork.community.title,ui,SettingsPage,FeatureGuide,fork_community_title,The community edition's own site,,active
+settings.features.fork.community.description,ui,SettingsPage,FeatureGuide,fork_community_description,"Every link leads to this fork. Its hosted instance has its own privacy and terms pages, and sends no analytics unless it is given its own key.",,active
+settings.features.fork.fixT3.title,ui,SettingsPage,FeatureGuide,fork_fixT3_title,T3 Code's own home directory,,active
+settings.features.fork.fixT3.description,ui,SettingsPage,FeatureGuide,fork_fixT3_description,Antigravity profiles kept under T3 Code's T3CODE_HOME are found without a second setting.,,active
+settings.features.fork.fixCursor.title,ui,SettingsPage,FeatureGuide,fork_fixCursor_title,Cursor says when it cannot be read,,active
+settings.features.fork.fixCursor.description,ui,SettingsPage,FeatureGuide,fork_fixCursor_description,"When Cursor's usage export cannot be read, sync names the missing columns instead of showing nothing.",,active
+settings.features.fork.fixPi.title,ui,SettingsPage,FeatureGuide,fork_fixPi_title,Pi sessions billed by backend,,active
+settings.features.fork.fixPi.description,ui,SettingsPage,FeatureGuide,fork_fixPi_description,A pi session that reaches a model through several backends is billed by each backend's own rate.,,active
 settings.menubar.updates.footerCore,ui,SettingsPage,NativeAppFooter,updates_footer_core,"TokenTracker v{{version}}",,active
 settings.menubar.updates.footerCombined,ui,SettingsPage,NativeAppFooter,updates_footer_combined,"TokenTrackerBar v{{barVersion}} (Core v{{coreVersion}})",,active
 nav.pet,shared,*,Sidebar,nav_pet,"Pet",,active
