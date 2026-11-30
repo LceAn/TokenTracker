@@ -220,6 +220,7 @@ Confirm each of these on the real HTTPS address:
 4. **On the web page, you can sign up and sign in, and you are still signed in after a reload.**
 5. **The desktop app's Test connection says the server is reachable.**
 6. **Two accounts cannot see each other's data.**
+7. **The billing endpoint answers.** Sent with a signed-in user's token, `GET /functions/tokentracker-billing` answers 200 with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
 
 ## Day-to-day maintenance
 
@@ -244,9 +245,9 @@ The deployed dashboard already presents itself as the community edition: links p
 
 ## Known problems
 
-These are real problems with self-hosting today. This fork documents them; none is fixed in code yet.
+These are real problems with self-hosting today. This fork documents them; the first is settled by upgrading to the 2.1.0 installer, the others are not fixed in code yet.
 
-- **The billing endpoint answers 503.** On a fresh instance, `/functions/tokentracker-billing` always answers `billing_operation_failed`. The function hides the underlying error, and we did not find the cause. What is certain is that sign-up, sign-in, device pairing and usage reads and writes do not go through it and are not affected. The part that should be affected is the one on the web page that shows subscriptions and prices; we did not check what it looks like on screen.
+- **The billing endpoint on an instance from before 2.1.0.** With the 16-step installer, `/functions/tokentracker-billing` answered every account read with 503 `billing_operation_failed`: it lists a user's orders with four columns of `tokentracker_cloud_orders` that the installer did not create, so the dashboard could not show the free membership. The 2.1.0 installer adds them (`15-cloud-order-columns`). Checked on 2026-12-01 on a local InsForge v2.3.3: installed from scratch from the 2.1.0 server bundle, and upgraded from the v2.0.0 tag's 16-step schema with the 2.1.0 install file and functions. The endpoint answered 503 before the upgrade and 200 after it, with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
 - **The install set has no leaderboard.** Neither the 15 functions nor the schema scripts contain the public leaderboard; `tokentracker-leaderboard`, `tokentracker-leaderboard-profile` and friends exist only on the official cloud. The dashboard's leaderboard page has no data without that function. This fork's hosted instance additionally deploys the leaderboard functions, so it works there; an instance built from this guide will not have them.
 - **The empty-state install hint still names the official npm package.** With no data yet, the dashboard tells people to run `npx --yes tokentracker-cli init`. That package is published upstream and connects to the official cloud by default. This fork distributes desktop installers; the hint has not been changed, and following it installs the official CLI.
 - **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 15 either, so it answers 404 on a self-built instance.
