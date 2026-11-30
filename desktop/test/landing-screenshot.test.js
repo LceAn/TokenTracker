@@ -88,20 +88,22 @@ test("copy registry includes landing/share meta keys", () => {
     "landing.meta.description",
     "landing.meta.og_site_name",
     "landing.meta.og_type",
-    "landing.meta.og_image",
-    "landing.meta.og_url",
     "landing.meta.twitter_card",
     "share.meta.title",
     "share.meta.description",
     "share.meta.og_site_name",
     "share.meta.og_type",
-    "share.meta.og_image",
-    "share.meta.og_url",
     "share.meta.twitter_card",
   ];
 
   for (const key of keys) {
     assert.ok(map.has(key), `expected meta key: ${key}`);
     assert.ok(map.get(key), `expected meta value for: ${key}`);
+  }
+
+  // The canonical address and the preview image name the deployment a build is
+  // for, so they are build constants now (vite.config.js), not copy.
+  for (const key of ["landing.meta.og_image", "landing.meta.og_url", "share.meta.og_image", "share.meta.og_url"]) {
+    assert.ok(!map.has(key), `${key} is a build constant, not copy`);
   }
 });

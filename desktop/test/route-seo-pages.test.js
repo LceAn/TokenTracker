@@ -20,6 +20,13 @@ const ROUTE_PAGES = [
   { route: "/leaderboard", file: "/leaderboard.html", canonical: "https://www.tokentracker.cc/leaderboard" },
 ];
 
+// The route pages and the files Vite copies verbatim are authored against the
+// original site's origin. At build time they are rewritten to the origin of
+// the deployment being built (VITE_TOKENTRACKER_SITE_URL), so no build sends
+// its visitors to another operator's site; without the variable the build
+// names this fork's hosted instance.
+const SITE_ORIGIN_PLACEHOLDER = "__TOKENTRACKER_SITE_ORIGIN__";
+
 test("vercel.json rewrites map route SEO pages before the SPA catch-all", () => {
   const config = JSON.parse(read("dashboard/vercel.json"));
   const rewrites = (config.routes || config.rewrites || []).map((route) => ({
@@ -38,18 +45,22 @@ test("vercel.json rewrites map route SEO pages before the SPA catch-all", () => 
 
 test("vite.config.js registers the route SEO plugin and defines each route page", () => {
   const config = read("dashboard/vite.config.js");
-  assert.ok(config.includes("routeSeoPagesPlugin()"), "route SEO plugin should be registered in plugins array");
+  assert.ok(config.includes("routeSeoPagesPlugin(siteOrigin)"), "route SEO plugin should be registered with the build's site origin");
   assert.ok(config.includes("ROUTE_SEO_PAGES"), "ROUTE_SEO_PAGES config should exist");
 
   for (const { file, canonical } of ROUTE_PAGES) {
     assert.ok(config.includes(`"${file.replace(/^\//, "")}"`), `ROUTE_SEO_PAGES should define ${file}`);
     assert.ok(config.includes(`"${canonical}"`), `ROUTE_SEO_PAGES should set canonical ${canonical}`);
   }
+  // The files Vite copies as they are cannot go through the HTML transform,
+  // so they get a plugin of their own for the same rewrite.
+  assert.ok(config.includes("instancePublicFilesPlugin(siteOrigin)"), "the copied public files should be rewritten to the site origin too");
 });
 
 test("sitemap.xml lists the indexable route pages", () => {
   const sitemap = read("dashboard/public/sitemap.xml");
-  for (const { canonical } of ROUTE_PAGES) {
-    assert.ok(sitemap.includes(canonical), `sitemap should include ${canonical}`);
+  for (const { route } of ROUTE_PAGES) {
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN_PLACEHOLDER}${route}</loc>`), `sitemap should include ${route}`);
   }
+  assert.ok(!sitemap.includes("tokentracker.cc"), "the sitemap should not name the original site");
 });
