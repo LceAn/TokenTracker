@@ -27,14 +27,15 @@ Token Tracker 是一个本地优先的 AI 用量统计工具。它读取你电�
 | **有引导的切换** | 切换服务器会退出登录，所以先说明；已登录时可以直接在新服务器上创建账号（昵称和邮箱已填好），或选择「我已有账号」。切换后账号页会提示重新登录。 |
 | **显示当前服务器状态** | 打开设置时自动检查，显示「已连接」或「服务器不可达」；地址没写协议时自动补上 `https://`。 |
 | **账号页面重做** | 当前账号、公开资料和官方云账号放在同一页。 |
+| **界面整理** | 设置页分成「通用 / 账号 / 其他」三组，云服务归在账号下面；侧边栏的入口按用途重排，技能移到用量旁边。侧边栏可以在「设置 → 外观」里隐藏，页面因此更宽，左下角的按钮随时能调回来。打开排行榜不再自动弹出登录窗口。 |
 | **绑定官方云账号** | 连着自部署实例时，可以在账号页绑定官方云账号：密码只发给官方的登录接口，实例只保存官方的用户 ID。目前只记录关联；「同步到官方云」还没有推出。 |
 | **更新渠道可选**（仅 Windows） | 跟随本分支、官方版本，或你指定的 GitHub 仓库，见下文。 |
-| **更新内容弹窗** | 侧边栏的「更新」按钮（有新版本时带红点）打开弹窗：当前版本、有没有新版本、最近几个版本的更新说明（按界面语言显示中文或英文那一半）。「关于」和「App 与更新」里也有入口。 |
-| **「关于」页面和功能介绍** | 「设置 → 应用 → 关于」：项目介绍、版本、许可证和贡献者；「功能介绍」一页列出原项目的功能、本分支新增的内容，以及提交给上游的 PR 和它们的状态。 |
+| **更新内容弹窗** | 有新版本时，侧边栏底部出现带版本号的「更新」按钮。它打开的弹窗先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面，按界面语言显示中文或英文那一半。没有新版本时，「关于」和「App 与更新」里也有入口。 |
+| **「关于」页面** | 「设置 → 其他 → 关于」有三页：项目介绍、版本、许可证和贡献者；「对比」把本地程序、社区云和官方云逐项并排比较；「提交记录」列出本分支向上游提过的每一个 PR 和它的状态，从 GitHub 读取，读不到时用程序内置的清单。 |
 | **服务端部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端（在线版就是按它部署的），以及客户端怎样连上去。 |
 | **在线实例** | 本分支自己部署了一个实例：[token.lcean.com](https://token.lcean.com)。不想自己搭服务器的可以直接用，见下文「在线版」。 |
 
-切换云端后端、测试连接、切换前确认和服务器状态，以及「关于」页面，已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）；另有三处修复也提了上去：T3 Code 自己的 `T3CODE_HOME`（[#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)）、Cursor 的用量导出读不了时给出提示（[#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)）、Pi 会话按后端计费（[#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)）。2026-11-30，T3CODE_HOME 那一个（#1195）已被上游合并，其余还在等待；云服务卡片标题字号的那一个（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）已关闭、未合并。是否已合并以「功能介绍」页或上游页面为准。
+切换云端后端、测试连接、切换前确认和服务器状态，以及「关于」页面，已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）；另有三处修复也提了上去：T3 Code 自己的 `T3CODE_HOME`（[#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)）、Cursor 的用量导出读不了时给出提示（[#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)）、Pi 会话按后端计费（[#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)）。2026-11-30，T3CODE_HOME 那一个（#1195）已被上游合并，其余还在等待；云服务卡片标题字号的那一个（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）已关闭、未合并。是否已合并以「关于 → 提交记录」页或上游页面为准。
 
 ## 在线版
 
@@ -68,9 +69,9 @@ Windows 版可以在「设置 → App 与更新 → 更新渠道」里选择：
 
 换成官方版本之后，官方客户端里没有这个选项；想换回来需要重新安装本分支的安装包。
 
-macOS 和 Linux 版没有更新渠道这个选项：macOS 版自带的更新检查连的还是上游的发布，Linux 版不检查更新。因为本分支的版本号（2.1.0）高于上游当前的版本，macOS 版不会被替换成官方版；这两个平台有新版本时，需要手动下载安装包。
+macOS 和 Linux 版没有更新渠道这个选项：macOS 版自带的更新检查连的还是上游的发布，Linux 版不检查更新。因为本分支的版本号（2.1.1）高于上游当前的版本，macOS 版不会被替换成官方版；这两个平台有新版本时，需要手动下载安装包。
 
-三个平台的仪表盘都会显示本分支的更新内容：侧边栏底部的「更新」按钮在有新版本时带一个红点，点开是「更新内容」弹窗。macOS 和 Linux 版看到新版本后，到这里面的 [Releases](https://github.com/LceAn/TokenTracker/releases) 下载。
+三个平台的仪表盘都会提示本分支的新版本：有新版本时，侧边栏底部出现带版本号的「更新」按钮，点开是更新弹窗。macOS 和 Linux 版看到新版本后，到这里面的 [Releases](https://github.com/LceAn/TokenTracker/releases) 下载。
 
 ## 仓库结构
 

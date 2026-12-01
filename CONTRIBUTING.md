@@ -137,6 +137,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 发布说明的格式是固定的，因为仪表盘会读它：中英双语，中文在前，单独一行 `---` 分隔，英文在后；开头的引用块写明两种语言的位置。设置里的「更新内容」弹窗按界面语言只显示对应的一半，能渲染标题、段落、列表、表格、代码块和链接；别的内容按文字原样显示。
 
+弹窗会先给说明做摘要，所以变化要集中在一节里：中文放在「## 这一版有什么」下面，英文放在「## Changes in this release」下面，各用 `### 新增`、`### 改进`、`### 修复`（英文 `### Added`、`### Improved`、`### Fixed`）分组，弹窗就照这三组归纳，每组最多十条。没有这些小标题时，弹窗只取这一节里的条目，按字面意思粗略归类。
+
 ### 发布 macOS 和 Linux 版
 
 这两个平台需要 macOS/Xcode 和 Linux 的工具链，本机没有，所以在 GitHub 上构建：`.github/workflows/fork-build-mac-linux.yml` 从**已有的发布标签**取源码（标签处的 `desktop/FORK_VERSION` 必须和标签一致），不改任何源码。构建时把分支的版本号传进去（macOS 用 `MARKETING_VERSION`，Linux 用合并进 Tauri 的配置），并让网页面板指向本分支的发布。上游的版本号文件原样保留。
@@ -292,6 +294,8 @@ The script runs the tests and validators, builds the dashboard, bundles the Node
 Then: push `main` and the tag `v<version>`, create the GitHub Release, upload the three files, and publish only after the remote digests match the local ones. The release notes name the upstream version the build is based on.
 
 The release notes have a fixed shape, because the dashboard reads them: Chinese first, a line holding only `---`, then English, with a quotation at the top saying which language is where. The What's new dialog in Settings shows each reader the half in their interface language, and renders headings, paragraphs, lists, tables, code blocks and links; anything else shows as the text it is.
+
+The dialog summarizes the notes first, so keep the changes in one section: under `## 这一版有什么` in Chinese and `## Changes in this release` in English, grouped by `### 新增`, `### 改进` and `### 修复` (`### Added`, `### Improved`, `### Fixed`). The dialog then follows those three groups, ten items each at most. Without those headings it takes that section's bullets and sorts them roughly by their wording.
 
 ### Releasing the macOS and Linux builds
 
