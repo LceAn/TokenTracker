@@ -20,6 +20,9 @@ const LABELS = {
   "nav.ip_check": "IP check",
   "nav.service_status": "Service status",
   "nav.settings": "Settings",
+  "nav.account": "Account page",
+  "nav.show_sidebar": "Show sidebar",
+  "cloud.nav": "Cloud",
   "nav.expand": "Expand sidebar",
   "nav.collapse": "Collapse sidebar",
   "nav.menu": "Open navigation menu",
@@ -90,6 +93,49 @@ describe("AppLayout sidebar controls", () => {
       removeListener: (_listener) => {},
       dispatchEvent: vi.fn(),
     }));
+  });
+
+  it("orders the sidebar by what each page is for", () => {
+    desktopMatches = true;
+    renderLayout();
+
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const order = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent.trim());
+
+    expect(order).toEqual([
+      // General: the numbers you look at, and the tool integration you keep on.
+      "Usage",
+      "Sessions",
+      "Limits",
+      "Leaderboard",
+      "Skills",
+      // Tools: what runs beside the dashboard.
+      "Widgets",
+      "Desktop pet",
+      "IP check",
+      "Service status",
+      // Account: the pages about you, then the two hubs.
+      "Account page",
+      "Achievements",
+      "Settings",
+    ]);
+  });
+
+  it("hides the sidebar from a stored preference and offers a way back", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem("tt.sidebarVisible", "0");
+    desktopMatches = true;
+    renderLayout();
+
+    expect(screen.queryByRole("complementary", { name: "Main navigation" })).toBeNull();
+
+    const restore = screen.getByRole("button", { name: "Show sidebar" });
+    await act(async () => user.click(restore));
+
+    expect(screen.getByRole("complementary", { name: "Main navigation" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("tt.sidebarVisible")).toBe("1");
   });
 
   it("collapses and expands the desktop sidebar and persists the preference", async () => {
@@ -193,9 +239,10 @@ describe("AppLayout sidebar controls", () => {
   });
 });
 
-// The utilities row's What's new button, beside the GitHub star pill. It is
-// the one entry into the update dialog that is on every page.
-describe("AppLayout What's new button", () => {
+// The utilities row's update button. It exists only while there is something
+// to install: a permanent changelog entry said nothing and made the footer
+// look busy. The release notes stay reachable from About.
+describe("AppLayout update button", () => {
   const LABEL = "updates.sidebar.label";
   const AVAILABLE = 'updates.sidebar.available:{"version":"v2.1.0"}';
 
@@ -204,37 +251,39 @@ describe("AppLayout What's new button", () => {
     updatesMock.openUpdates.mockReset();
   });
 
-  it("opens the What's new dialog, and has no dot while the version running is the latest", async () => {
-    const user = userEvent.setup();
+  it("is not in the sidebar while the version running is the latest", () => {
     desktopMatches = true;
     renderLayout();
 
-    const button = screen.getByRole("button", { name: LABEL });
-    expect(button).toHaveTextContent(LABEL);
-    expect(button.querySelector(".bg-red-500")).toBeNull();
+    expect(screen.queryByRole("button", { name: LABEL })).toBeNull();
     expect(screen.queryByRole("button", { name: AVAILABLE })).toBeNull();
-
-    await act(async () => user.click(button));
-
-    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
   });
 
-  it("is marked and says which version is available when there is a newer release", async () => {
+  it("appears with the version name when a newer release exists", async () => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
     desktopMatches = true;
     renderLayout();
 
     const button = screen.getByRole("button", { name: AVAILABLE });
-    expect(button.querySelector(".bg-red-500")).not.toBeNull();
+    expect(button).toHaveTextContent("v2.1.0");
     expect(screen.queryByRole("button", { name: LABEL })).toBeNull();
 
-    // Collapsed, only the icon shows; the mark and the name stay.
+    await act(async () => user.click(button));
+
+    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the icon, and drops the version name, in the collapsed sidebar", async () => {
+    const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
+    desktopMatches = true;
+    renderLayout();
+
     await act(async () => user.click(screen.getByRole("button", { name: "Collapse sidebar" })));
 
     const collapsed = screen.getByRole("button", { name: AVAILABLE });
-    expect(collapsed).not.toHaveTextContent(LABEL);
-    expect(collapsed.querySelector(".bg-red-500")).not.toBeNull();
+    expect(collapsed).not.toHaveTextContent("v2.1.0");
 
     await act(async () => user.click(collapsed));
 
@@ -243,12 +292,13 @@ describe("AppLayout What's new button", () => {
 
   it("is there in the mobile drawer too", async () => {
     const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
     desktopMatches = false;
     renderLayout();
 
     await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
 
     const drawer = screen.getByRole("dialog", { name: "Main navigation" });
-    expect(within(drawer).getByRole("button", { name: LABEL })).toBeInTheDocument();
+    expect(within(drawer).getByRole("button", { name: AVAILABLE })).toBeInTheDocument();
   });
 });

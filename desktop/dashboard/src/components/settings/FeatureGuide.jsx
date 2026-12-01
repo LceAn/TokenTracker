@@ -1,220 +1,122 @@
 import React from "react";
-import {
-  AppWindow,
-  Cat,
-  Cloud,
-  Coins,
-  ExternalLink,
-  Gauge,
-  LayoutDashboard,
-  MessagesSquare,
-  Monitor,
-  Puzzle,
-  ShieldCheck,
-  Terminal,
-  Trophy,
-} from "lucide-react";
-import { copy, getCopyLocale } from "../../lib/copy";
-import { FEATURE_FACTS } from "../../lib/feature-facts";
-import { FORK_FEATURES, UPSTREAM_PULL_NUMBERS, UPSTREAM_PULLS_REPO } from "../../lib/fork-features";
-import { UPSTREAM_FEATURES, UPSTREAM_FEATURE_FACTS } from "../../lib/upstream-features";
-import { useUpstreamPullRequests } from "../../hooks/use-upstream-pull-requests.js";
-import { Badge } from "../../ui/components/Badge.jsx";
+import { Check, CircleDashed, Minus } from "lucide-react";
+import { copy } from "../../lib/copy";
+import { PLAN_COLUMNS, PLAN_GROUPS, PLAN_VALUES } from "../../lib/plan-comparison";
 import { SectionCard } from "./Controls.jsx";
 
-// The feature guide, the second page of About: what the original project does,
-// what this fork adds, and where each addition stands with the original
-// project. Everything it shows comes from three lists — upstream-features.js,
-// fork-features.js and feature-facts.js — and the pull requests' state from
-// GitHub when it can be reached.
-const GROUP_ICONS = {
-  LayoutDashboard,
-  Coins,
-  Gauge,
-  MessagesSquare,
-  Puzzle,
-  Cloud,
-  Trophy,
-  Monitor,
-  AppWindow,
-  Cat,
-  Terminal,
-  ShieldCheck,
+// The feature guide, the second page of About: the three ways to run Token
+// Tracker side by side, one row per capability. It reads like a plan
+// comparison on purpose — the question it answers is "does this one have it",
+// and a check, a half mark or a dash answers that faster than a paragraph.
+//
+// Data lives in lib/plan-comparison.js; the words come from the copy registry
+// in the reader's language. Pull requests moved to their own page.
+
+const CELL = "px-3 py-2 text-center align-middle";
+const ROW_LABEL = "px-3 py-2 text-left align-middle text-xs text-oai-gray-700 dark:text-oai-gray-300";
+const HEAD = "px-3 pb-2 pt-3 text-center align-bottom";
+
+const MARK = {
+  yes: { Icon: Check, label: "settings.plans.value.yes", className: "text-emerald-600 dark:text-emerald-400" },
+  partial: { Icon: CircleDashed, label: "settings.plans.value.partial", className: "text-sky-600 dark:text-sky-400" },
+  no: { Icon: Minus, label: "settings.plans.value.no", className: "text-oai-gray-300 dark:text-oai-gray-600" },
 };
 
-const TITLE_CLASS = "text-sm font-semibold text-oai-gray-800 dark:text-oai-gray-200";
-const TEXT_CLASS = "mt-0.5 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400";
-const MUTED_CLASS = "text-oai-gray-500 dark:text-oai-gray-400";
-const LINK_CLASS =
-  "inline-flex items-center gap-1 font-medium text-oai-gray-700 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-300 dark:hover:text-white";
-const CELL_CLASS = "px-3 py-2 align-middle text-xs text-oai-gray-700 dark:text-oai-gray-300";
-const HEAD_CELL_CLASS = "px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-oai-gray-500 dark:text-oai-gray-400";
-
-// The badge colour of each state; the words come from the copy registry.
-const STATE_VARIANT = {
-  merged: "success",
-  open: "warning",
-  closed: "secondary",
-  planned: "info",
-  fork: "info",
-};
-
-function formatTime(ms, locale) {
-  return ms ? new Date(ms).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) : "";
-}
-
-// What the state column shows: GitHub's answer, else the state recorded with
-// the addition; "fork" for one that was never proposed.
-function stateOf(item, pull) {
-  if (typeof item.upstream !== "number") return item.upstream === "planned" ? "planned" : "fork";
-  return pull?.state || item.upstreamState || "open";
-}
-
-function UpstreamGroup({ group }) {
-  const Icon = GROUP_ICONS[group.icon];
-  const facts = (UPSTREAM_FEATURE_FACTS[group.id] || (() => ({})))(FEATURE_FACTS);
+function Mark({ value }) {
+  const mark = MARK[value] || MARK.no;
   return (
-    <li className="flex gap-3 rounded-lg border border-oai-gray-200 p-3 dark:border-oai-gray-800">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-oai-gray-400" aria-hidden />
-      <div className="min-w-0">
-        <h3 className={TITLE_CLASS}>{copy(`settings.features.upstream.${group.id}.title`)}</h3>
-        <p className={TEXT_CLASS}>{copy(`settings.features.upstream.${group.id}.description`, facts)}</p>
-      </div>
-    </li>
-  );
-}
-
-function ForkItem({ item, number }) {
-  return (
-    <li className="flex gap-3 py-3">
-      <span
-        aria-hidden
-        className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-oai-gray-100 text-xs font-semibold tabular-nums text-oai-gray-600 dark:bg-oai-gray-800 dark:text-oai-gray-300"
-      >
-        {number}
-      </span>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className={TITLE_CLASS}>{copy(item.title)}</h3>
-          {item.kind === "fix" && (
-            <Badge variant="secondary" size="sm">{copy("settings.features.kind.fix")}</Badge>
-          )}
-          <span className="flex flex-wrap gap-1">
-            {item.platforms.map((platform) => (
-              <Badge key={platform} variant="info" size="sm">{copy(`settings.features.platform.${platform}`)}</Badge>
-            ))}
-          </span>
-        </div>
-        <p className={TEXT_CLASS}>{copy(item.description, FEATURE_FACTS)}</p>
-      </div>
-    </li>
-  );
-}
-
-function PullRequestCell({ item, pull }) {
-  const number = typeof item.upstream === "number" ? item.upstream : null;
-  const hasPage = Boolean(pull && pull.url);
-  return (
-    <span className="inline-flex items-center gap-1 tabular-nums">
-      {hasPage && (
-        <a href={pull.url} target="_blank" rel="noopener noreferrer" className={LINK_CLASS} title={pull.title || undefined}>
-          #{number}
-          <ExternalLink className="h-3 w-3" aria-hidden />
-        </a>
-      )}
-      {!hasPage && number !== null && <span>#{number}</span>}
-      {number === null && <span className={MUTED_CLASS}>{copy("settings.features.pulls.none")}</span>}
+    <span className="inline-flex items-center justify-center" title={copy(mark.label)}>
+      <mark.Icon className={`h-4 w-4 ${mark.className}`} aria-hidden />
+      <span className="sr-only">{copy(mark.label)}</span>
     </span>
   );
 }
 
-function StateCell({ state }) {
+function PlanHeader({ column, first }) {
   return (
-    <Badge variant={STATE_VARIANT[state] || "info"} size="sm">
-      {copy(`settings.features.prState.${state}`)}
-    </Badge>
+    <th scope="col" className={HEAD}>
+      <div className={`mx-auto max-w-[11rem] rounded-lg px-2 py-2 ${first ? "bg-oai-gray-50 dark:bg-oai-gray-900/60" : ""}`}>
+        <div className="text-xs font-semibold text-oai-gray-800 dark:text-oai-gray-200">
+          {copy(column.label)}
+        </div>
+        <div className="mt-0.5 text-[11px] leading-4 text-oai-gray-500 dark:text-oai-gray-400">
+          {copy(column.hint)}
+        </div>
+      </div>
+    </th>
   );
 }
 
-function PullRow({ item, pull }) {
-  return (
-    <tr className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/70">
-      <td className={CELL_CLASS}>{copy(item.title)}</td>
-      <td className={CELL_CLASS}>
-        <PullRequestCell item={item} pull={pull} />
-      </td>
-      <td className={CELL_CLASS}>
-        <StateCell state={stateOf(item, pull)} />
-      </td>
-    </tr>
-  );
-}
-
-function PullStateNote({ active, status, source, checkedAt, locale }) {
-  if (!active) return null;
-  let key = "settings.features.pulls.live";
-  if (status === "idle" || status === "loading") key = "settings.features.pulls.loading";
-  if (status === "error") key = "settings.features.pulls.offline";
-  if (status === "ready" && source === "cache") key = "settings.features.pulls.cached";
-  return (
-    <p role="status" className={`px-3 pb-3 text-xs ${MUTED_CLASS}`}>
-      {copy(key, { time: formatTime(checkedAt, locale) })}
-    </p>
-  );
-}
-
-/**
- * The feature guide. `active` false — another Settings page is showing — keeps
- * it from asking GitHub; the answer already in storage still shows.
- */
-export function FeatureGuide({ active = true } = {}) {
-  const pulls = useUpstreamPullRequests({ repo: UPSTREAM_PULLS_REPO, numbers: UPSTREAM_PULL_NUMBERS, enabled: active });
-  const locale = getCopyLocale();
+export function FeatureGuide() {
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">{copy("settings.features.intro")}</p>
+      <p className="text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
+        {copy("settings.plans.intro")}
+      </p>
 
-      <SectionCard title={copy("settings.features.upstream.title")} subtitle={copy("settings.features.upstream.subtitle")}>
-        <ul className="grid gap-3 py-3 sm:grid-cols-2">
-          {UPSTREAM_FEATURES.map((group) => (
-            <UpstreamGroup key={group.id} group={group} />
-          ))}
-        </ul>
-      </SectionCard>
-
-      <SectionCard title={copy("settings.features.fork.title")} subtitle={copy("settings.features.fork.subtitle")}>
-        <ol className="divide-y divide-oai-gray-200/70 px-3 dark:divide-oai-gray-800/70">
-          {FORK_FEATURES.map((item, index) => (
-            <ForkItem key={item.id} item={item} number={index + 1} />
-          ))}
-        </ol>
-      </SectionCard>
-
-      <SectionCard title={copy("settings.features.pulls.title")} subtitle={copy("settings.features.pulls.subtitle")}>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+      <SectionCard title={copy("settings.plans.title")} subtitle={copy("settings.plans.subtitle")}>
+        <div className="overflow-x-auto px-1 py-3">
+          <table className="w-full min-w-[34rem] border-collapse">
             <thead>
               <tr>
-                <th scope="col" className={HEAD_CELL_CLASS}>{copy("settings.features.pulls.feature")}</th>
-                <th scope="col" className={HEAD_CELL_CLASS}>{copy("settings.features.pulls.request")}</th>
-                <th scope="col" className={HEAD_CELL_CLASS}>{copy("settings.features.pulls.state")}</th>
+                <th scope="col" className="w-[38%] px-3 pb-2 pt-3 text-left align-bottom">
+                  <span className="text-[11px] font-medium uppercase tracking-wide text-oai-gray-500 dark:text-oai-gray-400">
+                    {copy("settings.plans.capability")}
+                  </span>
+                </th>
+                {PLAN_COLUMNS.map((column, index) => (
+                  <PlanHeader key={column.id} column={column} first={index === 0} />
+                ))}
               </tr>
             </thead>
-            <tbody>
-              {FORK_FEATURES.map((item) => (
-                <PullRow key={item.id} item={item} pull={pulls.byNumber.get(item.upstream)} />
-              ))}
-            </tbody>
+            {PLAN_GROUPS.map((group) => (
+              <tbody key={group.id}>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colSpan={PLAN_COLUMNS.length + 1}
+                    className="border-t border-oai-gray-200 px-3 pb-1 pt-4 text-left dark:border-oai-gray-800"
+                  >
+                    <span className="text-xs font-semibold text-oai-gray-800 dark:text-oai-gray-200">
+                      {copy(group.title)}
+                    </span>
+                    <p className="mt-0.5 text-[11px] leading-4 text-oai-gray-500 dark:text-oai-gray-400">
+                      {copy(group.description)}
+                    </p>
+                  </th>
+                </tr>
+                {group.items.map((item) => (
+                  <tr key={item.id} className="border-t border-oai-gray-100 dark:border-oai-gray-800/60">
+                    <th scope="row" className={`${ROW_LABEL} font-normal`}>
+                      {copy(item.title)}
+                    </th>
+                    {PLAN_COLUMNS.map((column) => (
+                      <td key={column.id} className={CELL}>
+                        <Mark value={item.values[column.id]} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
-        <PullStateNote
-          active={active}
-          status={pulls.status}
-          source={pulls.source}
-          checkedAt={pulls.checkedAt}
-          locale={locale}
-        />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-oai-gray-200 px-3 py-2 text-[11px] text-oai-gray-500 dark:border-oai-gray-800 dark:text-oai-gray-400">
+          {PLAN_VALUES.map((value) => {
+            const mark = MARK[value];
+            return (
+              <span key={value} className="inline-flex items-center gap-1">
+                <mark.Icon className={`h-3.5 w-3.5 ${mark.className}`} aria-hidden />
+                {copy(mark.label)}
+              </span>
+            );
+          })}
+        </div>
       </SectionCard>
+
+      <p className="text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+        {copy("settings.plans.footnote")}
+      </p>
     </div>
   );
 }

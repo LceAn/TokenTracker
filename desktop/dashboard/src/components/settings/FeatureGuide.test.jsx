@@ -1,168 +1,82 @@
 import React from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { FeatureGuide } from "./FeatureGuide.jsx";
-import { FORK_FEATURES, UPSTREAM_PULL_NUMBERS, UPSTREAM_PULLS_REPO } from "../../lib/fork-features";
-import { UPSTREAM_FEATURES } from "../../lib/upstream-features";
-
-// The guide is given GitHub's answer; getting it is the hook's story.
-const hook = vi.hoisted(() => ({
-  calls: [],
-  result: { status: "idle", source: "none", checkedAt: null, pulls: [], byNumber: new Map() },
-}));
-
-vi.mock("../../hooks/use-upstream-pull-requests.js", () => ({
-  useUpstreamPullRequests: (options) => {
-    hook.calls.push(options);
-    return hook.result;
-  },
-}));
+import { PLAN_COLUMNS, PLAN_GROUPS } from "../../lib/plan-comparison";
 
 vi.mock("../../lib/copy", () => ({
-  copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
-  getCopyLocale: () => "en",
+  copy: (key) => key,
 }));
 
-const pull = (number, state) => ({
-  number,
-  state,
-  url: `https://github.com/xiufengsun/TokenTracker/pull/${number}`,
-  title: `Pull request ${number}`,
-});
-
-// A ready answer, the way the hook shapes it.
-function answer(pulls, source = "live") {
-  return {
-    status: "ready",
-    source,
-    checkedAt: new Date(2026, 10, 30, 9, 5).getTime(),
-    pulls,
-    byNumber: new Map(pulls.map((entry) => [entry.number, entry])),
-  };
+// The guide is a table with no data fetching of its own: what it shows comes
+// from lib/plan-comparison.js. The tests hold the shape — one column per plan,
+// one row per capability, a mark in every cell — rather than the wording.
+function renderGuide() {
+  return render(<FeatureGuide />);
 }
 
-function renderGuide(active = true) {
-  return render(
-    <FeatureGuide active={active} />,
-  );
+function rowFor(itemId) {
+  const label = screen.getByRole("rowheader", { name: `settings.plans.item.${itemId}` });
+  return label.closest("tr");
 }
-
-// The table row of one addition, found by its title.
-function rowOf(titleKey) {
-  const cell = screen.getByRole("cell", { name: titleKey });
-  return cell.closest("tr");
-}
-
-beforeEach(() => {
-  hook.calls.length = 0;
-  hook.result = { status: "idle", source: "none", checkedAt: null, pulls: [], byNumber: new Map() };
-});
-
-afterEach(cleanup);
 
 describe("FeatureGuide", () => {
-  it("asks about exactly the fork's pull requests, and only while it is showing", () => {
-    const { unmount } = renderGuide();
-    expect(hook.calls).toEqual([{ repo: UPSTREAM_PULLS_REPO, numbers: UPSTREAM_PULL_NUMBERS, enabled: true }]);
-    unmount();
-
-    renderGuide(false);
-    expect(hook.calls.at(-1)).toEqual({ repo: UPSTREAM_PULLS_REPO, numbers: UPSTREAM_PULL_NUMBERS, enabled: false });
-    expect(screen.queryByRole("status")).toBeNull();
-  });
-
-  it("shows the original project's features in twelve groups, with their numbers", () => {
-    const { container } = renderGuide();
-
-    const groups = [...container.querySelectorAll("ul > li")];
-    expect(groups).toHaveLength(UPSTREAM_FEATURES.length);
-    expect(UPSTREAM_FEATURES.length).toBe(12);
-    expect(groups.map((group) => group.querySelector("h3").textContent)).toEqual(
-      UPSTREAM_FEATURES.map((group) => `settings.features.upstream.${group.id}.title`),
-    );
-    expect(screen.getByText('settings.features.upstream.dashboard.description:{"tools":48}')).toBeInTheDocument();
-    expect(screen.getByText('settings.features.upstream.cost.description:{"models":"2,200+"}')).toBeInTheDocument();
-    expect(screen.getByText('settings.features.upstream.limits.description:{"providers":20}')).toBeInTheDocument();
-    expect(screen.getByText('settings.features.upstream.widgets.description:{"widgets":4}')).toBeInTheDocument();
-  });
-
-  it("numbers the fork's additions in order, tags the fixes, and names their platforms", () => {
-    const { container } = renderGuide();
-
-    const items = [...container.querySelectorAll("ol > li")];
-    expect(items).toHaveLength(FORK_FEATURES.length);
-    const first = items[0];
-    expect(first.querySelector("span[aria-hidden]").textContent).toBe("1");
-    expect(within(first).getByRole("heading", { level: 3 }).textContent).toBe("settings.features.fork.selfHost.title");
-    expect(within(first).getByText('settings.features.fork.selfHost.description:{"tools":48,"models":"2,200+","quotaProviders":20,"widgets":4,"functions":15}')).toBeInTheDocument();
-    expect(within(first).getByText("settings.features.platform.web")).toBeInTheDocument();
-    expect(within(first).queryByText("settings.features.kind.fix")).toBeNull();
-
-    const windowsOnly = items.find((item) => item.textContent.includes("settings.features.fork.updateChannel.title"));
-    expect(within(windowsOnly).getByText("settings.features.platform.windows")).toBeInTheDocument();
-    expect(within(windowsOnly).queryByText("settings.features.platform.macos")).toBeNull();
-
-    const fix = items.find((item) => item.textContent.includes("settings.features.fork.fixPi.title"));
-    expect(within(fix).getByText("settings.features.kind.fix")).toBeInTheDocument();
-  });
-
-  it("lists every addition with the state recorded in the list while GitHub has not answered", () => {
+  it("offers the three ways to run it as columns", () => {
     renderGuide();
-
-    const rows = screen.getAllByRole("row");
-    expect(rows).toHaveLength(FORK_FEATURES.length + 1);
-    expect(within(rows[0]).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
-      "settings.features.pulls.feature",
-      "settings.features.pulls.request",
-      "settings.features.pulls.state",
-    ]);
-
-    const proposed = rowOf("settings.features.fork.selfHost.title");
-    expect(within(proposed).getByText("#1082")).toBeInTheDocument();
-    expect(within(proposed).queryByRole("link")).toBeNull();
-    expect(within(proposed).getByText("settings.features.prState.open")).toBeInTheDocument();
-
-    expect(within(rowOf("settings.features.fork.cloudTitle.title")).getByText("settings.features.prState.closed")).toBeInTheDocument();
-    const own = rowOf("settings.features.fork.hosted.title");
-    expect(within(own).getByText("settings.features.pulls.none")).toBeInTheDocument();
-    expect(within(own).getByText("settings.features.prState.fork")).toBeInTheDocument();
-
-    // Merged upstream on 2026-11-30: the list says so when GitHub cannot be asked.
-    expect(within(rowOf("settings.features.fork.fixT3.title")).getByText("settings.features.prState.merged")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.features.pulls.loading");
+    for (const column of PLAN_COLUMNS) {
+      expect(screen.getByRole("columnheader", { name: new RegExp(column.label) })).toBeInTheDocument();
+      expect(screen.getByText(column.hint)).toBeInTheDocument();
+    }
   });
 
-  it("goes by GitHub where it answered, links those requests, and keeps the recorded state elsewhere", () => {
-    hook.result = answer([pull(1082, "merged"), pull(1081, "closed")]);
+  it("lists every capability once, grouped", () => {
     renderGuide();
-
-    const merged = rowOf("settings.features.fork.selfHost.title");
-    const link = within(merged).getByRole("link", { name: "#1082" });
-    expect(link).toHaveAttribute("href", "https://github.com/xiufengsun/TokenTracker/pull/1082");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(within(merged).getByText("settings.features.prState.merged")).toBeInTheDocument();
-
-    // Recorded as open; GitHub says it was closed without a merge.
-    expect(within(rowOf("settings.features.fork.about.title")).getByText("settings.features.prState.closed")).toBeInTheDocument();
-
-    // Not among the answers: the recorded state, and no link.
-    const unanswered = rowOf("settings.features.fork.fixCursor.title");
-    expect(within(unanswered).getByText("#1196")).toBeInTheDocument();
-    expect(within(unanswered).queryByRole("link")).toBeNull();
-    expect(within(unanswered).getByText("settings.features.prState.open")).toBeInTheDocument();
-
-    expect(screen.getByRole("status")).toHaveTextContent("settings.features.pulls.live");
+    for (const group of PLAN_GROUPS) {
+      expect(screen.getByText(group.title)).toBeInTheDocument();
+      for (const item of group.items) {
+        expect(screen.getByRole("rowheader", { name: item.title })).toBeInTheDocument();
+      }
+    }
   });
 
-  it("says when the answer is an earlier one, and when GitHub could not be reached", () => {
-    hook.result = answer([], "cache");
-    const cached = renderGuide();
-    expect(screen.getByRole("status")).toHaveTextContent('settings.features.pulls.cached:{"time":"9:05 AM"}');
-    cached.unmount();
-
-    hook.result = { status: "error", source: "none", checkedAt: null, pulls: [], byNumber: new Map() };
+  it("marks each capability in every column, and says what the mark means", () => {
     renderGuide();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.features.pulls.offline");
-    expect(within(rowOf("settings.features.fork.connectTest.title")).getByText("settings.features.prState.open")).toBeInTheDocument();
+    const cells = within(rowFor("leaderboard")).getAllByRole("cell");
+    expect(cells).toHaveLength(PLAN_COLUMNS.length);
+    // Both clouds have the leaderboard; the apps on their own do not.
+    expect(within(cells[0]).getByText("settings.plans.value.no")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+  });
+
+  it("gives a half mark where only part of a capability is there", () => {
+    renderGuide();
+    const cells = within(rowFor("share")).getAllByRole("cell");
+    // A share card is made on this machine or on either site; a public link
+    // needs the official cloud's profile page.
+    expect(within(cells[0]).getByText("settings.plans.value.partial")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.partial")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+  });
+
+  it("keeps a capability of the fork's apps away from the official column", () => {
+    renderGuide();
+    const cells = within(rowFor("switch")).getAllByRole("cell");
+    expect(within(cells[0]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.no")).toBeInTheDocument();
+  });
+
+  it("explains the marks in a legend", () => {
+    renderGuide();
+    // The legend is the strip that names all three marks; a row of the table
+    // names its own marks only.
+    const marks = ["settings.plans.value.yes", "settings.plans.value.partial", "settings.plans.value.no"];
+    const legend = screen.getAllByText(marks[1])
+      .map((node) => node.closest(".border-t"))
+      .find((strip) => strip && marks.every((mark) => strip.textContent.includes(mark)));
+    expect(legend).not.toBeNull();
+    expect(within(legend).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(legend).getByText("settings.plans.value.no")).toBeInTheDocument();
   });
 });

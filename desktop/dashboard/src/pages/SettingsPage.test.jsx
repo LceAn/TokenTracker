@@ -26,9 +26,10 @@ const profileSettingsMock = vi.hoisted(() => ({
 const LABELS = {
   "settings.page.title": "Settings",
   "settings.page.subtitle": "Manage your preferences",
-  "settings.nav.group.personal": "Personal",
-  "settings.nav.group.app": "App",
-  "settings.nav.group.developer": "Developer",
+  "settings.nav.group.general": "General",
+  "settings.nav.group.account": "Account",
+  "settings.nav.group.other": "Other",
+  "settings.section.account.profile": "Profile",
   "settings.section.appearance": "Appearance",
   "settings.section.appearance.description": "Theme and display preferences",
   "settings.section.menubar": "App & Updates",
@@ -197,14 +198,14 @@ describe("SettingsPage category navigation", () => {
     const { container } = renderSettings();
 
     const appearanceButton = screen.getByRole("button", { name: "Appearance" });
-    const accountButton = screen.getByRole("button", { name: "Account" });
+    const accountButton = screen.getByRole("button", { name: "Profile" });
     const appearancePanel = container.querySelector('[data-settings-panel="appearance"]');
     const accountPanel = container.querySelector('[data-settings-panel="account"]');
 
     expect(screen.getByText("Manage your preferences")).toBeInTheDocument();
-    expect(screen.getByText("Personal")).toBeInTheDocument();
-    expect(screen.getByText("App")).toBeInTheDocument();
-    expect(screen.getByText("Developer")).toBeInTheDocument();
+    expect(screen.getByText("General")).toBeInTheDocument();
+    expect(screen.getByText("Account")).toBeInTheDocument();
+    expect(screen.getByText("Other")).toBeInTheDocument();
     expect(appearanceButton).toHaveAttribute("aria-current", "page");
     expect(appearancePanel).not.toHaveAttribute("hidden");
     expect(accountPanel).toHaveAttribute("hidden");
@@ -224,7 +225,7 @@ describe("SettingsPage category navigation", () => {
   it("opens the dedicated Personal Cloud panel from its deep link with one shared account state", async () => {
     const { container } = renderSettings("/settings?section=cloud&source=trial");
     const cloudButton = screen.getByRole("button", { name: "Cloud", exact: true });
-    const accountButton = screen.getByRole("button", { name: "Account", exact: true });
+    const accountButton = screen.getByRole("button", { name: "Profile", exact: true });
     const cloudPanel = container.querySelector('[data-settings-panel="cloud"]');
     const accountPanel = container.querySelector('[data-settings-panel="account"]');
     expect(profileSettingsMock.hook).toHaveBeenCalledTimes(1);
@@ -238,7 +239,7 @@ describe("SettingsPage category navigation", () => {
     expect(container.firstChild).not.toHaveClass("tt-cloud-settings");
     expect(screen.queryByText("Cloud membership, billing and sync")).not.toBeInTheDocument();
     expect(accountPanel).toHaveAttribute("hidden");
-    expect(cloudButton.closest("nav").textContent).toContain("Personal");
+    expect(cloudButton.closest("nav").textContent).toContain("Account");
     await act(async () => { await userEvent.click(accountButton); });
     expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&source=trial");
     expect(accountButton).toHaveFocus();
@@ -316,7 +317,7 @@ describe("SettingsPage category navigation", () => {
 
     const aboutButton = screen.getByRole("button", { name: "About" });
     expect(aboutButton).toHaveAttribute("aria-current", "page");
-    expect(aboutButton.closest("nav").textContent).toContain("App");
+    expect(aboutButton.closest("nav").textContent).toContain("Other");
     expect(container.querySelector('[data-settings-panel="about"]')).not.toHaveAttribute("hidden");
     expect(container.querySelector('[data-settings-panel="appearance"]')).toHaveAttribute("hidden");
     expect(screen.getByTestId("about-content")).toBeInTheDocument();

@@ -579,13 +579,10 @@ export function LeaderboardPage({
     navigate(`${location?.pathname || "/leaderboard"}?${params.toString()}`, { replace: true });
   };
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (mockEnabled) return;
-    if (!cloudSignedIn) {
-      openLoginModal();
-    }
-  }, [cloudSignedIn, authLoading, mockEnabled, openLoginModal]);
+  // Opening the leaderboard used to throw the sign-in dialog in the reader's
+  // face, whose backdrop blocked the whole app — the sidebar included. The
+  // page already says "sign in to appear here" and has its own button, so
+  // nothing opens by itself.
 
   useEffect(() => {
     setListPage(1);

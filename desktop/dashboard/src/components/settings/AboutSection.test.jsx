@@ -10,7 +10,11 @@ vi.mock("../../lib/copy", () => ({
 }));
 
 vi.mock("./FeatureGuide.jsx", () => ({
-  FeatureGuide: ({ active }) => <div data-testid="feature-guide" data-active={String(active)} />,
+  FeatureGuide: () => <div data-testid="feature-guide" />,
+}));
+
+vi.mock("./PullRequestsPage.jsx", () => ({
+  PullRequestsPage: ({ active }) => <div data-testid="pull-requests" data-active={String(active)} />,
 }));
 
 const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
@@ -159,7 +163,7 @@ describe("AboutSection", () => {
     expect(updatesMock.openUpdates).not.toHaveBeenCalled();
   });
 
-  it("opens on About, with the two pages to choose from", () => {
+  it("opens on About, with the three pages to choose from", () => {
     render(
       <AtAbout>
         <AboutSection />
@@ -169,8 +173,10 @@ describe("AboutSection", () => {
     const pages = screen.getByRole("tablist", { name: "settings.about.view.label" });
     expect(within(pages).getByRole("tab", { name: "settings.about.view.about" })).toHaveAttribute("aria-selected", "true");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.features" })).toHaveAttribute("aria-selected", "false");
+    expect(within(pages).getByRole("tab", { name: "settings.about.view.pulls" })).toHaveAttribute("aria-selected", "false");
     expect(screen.getByText("settings.about.intro.body")).toBeInTheDocument();
     expect(screen.queryByTestId("feature-guide")).toBeNull();
+    expect(screen.queryByTestId("pull-requests")).toBeNull();
   });
 
   it("switches to the feature guide and back, writing the page into the address", async () => {
@@ -185,7 +191,7 @@ describe("AboutSection", () => {
       await user.click(screen.getByRole("tab", { name: "settings.about.view.features" }));
     });
 
-    expect(screen.getByTestId("feature-guide")).toHaveAttribute("data-active", "true");
+    expect(screen.getByTestId("feature-guide")).toBeInTheDocument();
     expect(screen.queryByText("settings.about.intro.body")).toBeNull();
     expect(screen.getByTestId("address")).toHaveTextContent("/settings?section=about&view=features");
 
@@ -198,6 +204,18 @@ describe("AboutSection", () => {
     expect(screen.getByTestId("address")).toHaveTextContent("/settings?section=about");
   });
 
+  it("opens straight onto the pull request page from its address", () => {
+    render(
+      <AtAbout entry="/settings?section=about&view=pulls">
+        <AboutSection />
+      </AtAbout>,
+    );
+
+    expect(screen.getByTestId("pull-requests")).toHaveAttribute("data-active", "true");
+    expect(screen.getByRole("tab", { name: "settings.about.view.pulls" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByTestId("feature-guide")).toBeNull();
+  });
+
   it("opens straight onto the feature guide from its address", () => {
     render(
       <AtAbout entry="/settings?section=about&view=features">
@@ -205,7 +223,7 @@ describe("AboutSection", () => {
       </AtAbout>,
     );
 
-    expect(screen.getByTestId("feature-guide")).toHaveAttribute("data-active", "true");
+    expect(screen.getByTestId("feature-guide")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "settings.about.view.features" })).toHaveAttribute("aria-selected", "true");
   });
 

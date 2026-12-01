@@ -4,11 +4,12 @@ import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
+import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { DE_LOCALE, EN_LOCALE, JA_LOCALE, KO_LOCALE, SYSTEM_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "../../lib/locale";
 import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
 import { Select } from "../../ui/components";
-import { SectionCard, SegmentedControl, SettingsRow } from "./Controls.jsx";
+import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -118,6 +119,7 @@ export function AppearanceSection() {
     grouping: tokenGrouping,
     setGrouping: setTokenGrouping,
   } = useTokenFormat();
+  const sidebar = useSidebarVisible();
 
   return (
     <SectionCard title={copy("settings.section.appearance")}>
@@ -125,6 +127,17 @@ export function AppearanceSection() {
         label={copy("settings.appearance.theme.label")}
         hint={copy("settings.appearance.theme.hint")}
         control={<SegmentedControl options={buildThemeOptions()} value={theme} onChange={setTheme} />}
+      />
+      <SettingsRow
+        label={copy("settings.appearance.sidebar.label")}
+        hint={copy("settings.appearance.sidebar.hint")}
+        control={
+          <ToggleSwitch
+            checked={sidebar.visible}
+            onChange={sidebar.setVisible}
+            ariaLabel={copy("settings.appearance.sidebar.label")}
+          />
+        }
       />
       <SettingsRow
         label={copy("settings.appearance.language.label")}

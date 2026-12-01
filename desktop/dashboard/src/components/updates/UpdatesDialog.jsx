@@ -1,14 +1,16 @@
-import React, { useEffect, useId } from "react";
+import React, { useEffect, useId, useMemo } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowUpCircle, Download, ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { RELEASES_URL } from "../../lib/release-repo";
 import { splitReleaseNotes } from "../../lib/release-notes";
+import { summarizeRelease } from "../../lib/release-summary";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { ReleaseNotes } from "./ReleaseNotes.jsx";
+import { ReleaseSummary, ReleaseSummaryChips } from "./ReleaseSummary.jsx";
 
 // How many releases get an entry. The rest are a click away on GitHub.
 const SHOWN_RELEASES = 5;
@@ -99,17 +101,34 @@ function ReleaseEntry({ release, open, locale }) {
   const published = formatDate(release.publishedAt, locale);
   // Bilingual notes carry one language per half; show the reader's.
   const notes = splitReleaseNotes(release.body, locale);
+  const summary = useMemo(
+    () => {
+      return notes ? summarizeRelease(notes) : null;
+    },
+    [notes],
+  );
   return (
-    <details open={open} className="py-2">
-      <summary className={`flex cursor-pointer list-none items-center gap-2 text-sm font-medium ${TEXT_CLASS} [&::-webkit-details-marker]:hidden`}>
+    <details open={open} data-release={release.tag} className="py-2">
+      <summary className={`flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium ${TEXT_CLASS} [&::-webkit-details-marker]:hidden`}>
         <ChevronMarker />
         <span className="tabular-nums">{release.tag}</span>
         {published && <span className={`text-xs font-normal ${MUTED_CLASS}`}>{published}</span>}
+        <ReleaseSummaryChips summary={summary} />
       </summary>
-      {notes && (
-        <div className="mt-2">
-          <ReleaseNotes markdown={notes} />
+      {summary?.hasSummary && (
+        <div className="mt-2 rounded-lg border border-oai-gray-200 bg-oai-gray-50 p-3 dark:border-oai-gray-800 dark:bg-oai-gray-900/40">
+          <ReleaseSummary summary={summary} />
         </div>
+      )}
+      {notes && (
+        <details className="mt-2">
+          <summary className={`cursor-pointer list-none text-xs font-medium ${MUTED_CLASS} [&::-webkit-details-marker]:hidden`}>
+            {copy("updates.summary.full")}
+          </summary>
+          <div className="mt-2 border-l-2 border-oai-gray-200 pl-3 dark:border-oai-gray-800">
+            <ReleaseNotes markdown={notes} />
+          </div>
+        </details>
       )}
       {!notes && <p className={`mt-2 text-sm ${MUTED_CLASS}`}>{copy("updates.noNotes")}</p>}
     </details>

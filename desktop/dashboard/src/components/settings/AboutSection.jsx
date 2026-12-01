@@ -5,6 +5,7 @@ import { copy } from "../../lib/copy";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
 import { FeatureGuide } from "./FeatureGuide.jsx";
+import { PullRequestsPage } from "./PullRequestsPage.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
 import { RELEASE_REPO, REPO_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
@@ -16,13 +17,15 @@ const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${RELEASE_REPO}/cont
 // upstream commit, so the full list is long and mostly the original project's.
 const MAX_CONTRIBUTORS = 15;
 
-// About has two pages; the second, the feature guide, is reached directly
-// with `view=features` in the address.
+// About has three pages, each reachable by its own `view=` value: what this
+// is, how the three ways to run it compare, and what was proposed upstream.
 const ABOUT_VIEW = "about";
 const FEATURES_VIEW = "features";
+const PULLS_VIEW = "pulls";
 const VIEW_OPTIONS = [
   { id: ABOUT_VIEW, label: "settings.about.view.about" },
   { id: FEATURES_VIEW, label: "settings.about.view.features" },
+  { id: PULLS_VIEW, label: "settings.about.view.pulls" },
 ];
 
 const LINK_CLASS =
@@ -41,19 +44,21 @@ export function AboutSection({ active = true } = {}) {
   const upstreamVersion = import.meta.env.VITE_UPSTREAM_VERSION;
   const updates = useUpdates();
   const [searchParams, setSearchParams] = useSearchParams();
-  const view = searchParams.get("view") === FEATURES_VIEW ? FEATURES_VIEW : ABOUT_VIEW;
+  const requested = searchParams.get("view");
+  const view = requested === FEATURES_VIEW || requested === PULLS_VIEW ? requested : ABOUT_VIEW;
   const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: copy(option.label) }));
   const selectView = (next) => {
     const params = new URLSearchParams(searchParams);
-    if (next === FEATURES_VIEW) {
-      params.set("view", FEATURES_VIEW);
-    } else {
+    if (next === ABOUT_VIEW) {
       params.delete("view");
+    } else {
+      params.set("view", next);
     }
     setSearchParams(params, { replace: true });
   };
   const showAbout = view === ABOUT_VIEW;
   const showFeatures = view === FEATURES_VIEW;
+  const showPulls = view === PULLS_VIEW;
   return (
     <div className="space-y-4">
       <SegmentedControl
@@ -132,7 +137,8 @@ export function AboutSection({ active = true } = {}) {
           <ContributorsCard active={active} />
         </>
       )}
-      {showFeatures && <FeatureGuide active={active} />}
+      {showFeatures && <FeatureGuide />}
+      {showPulls && <PullRequestsPage active={active} />}
     </div>
   );
 }

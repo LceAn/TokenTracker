@@ -38,10 +38,12 @@ const SETTINGS_SECTION_IDS = {
   LABS: "labs",
 };
 
+// Three groups, in the order a person meets them: how the app looks and
+// behaves, who they are on the cloud, and what this build is.
 const SETTINGS_GROUP_IDS = {
-  PERSONAL: "personal",
-  APP: "app",
-  DEVELOPER: "developer",
+  GENERAL: "general",
+  ACCOUNT: "account",
+  ABOUT: "about",
 };
 
 function LimitsDisplayModeControl({ prefs }) {
@@ -98,7 +100,7 @@ export function SettingsPage() {
       id: SETTINGS_SECTION_IDS.APPEARANCE,
       label: copy("settings.section.appearance"),
       description: copy("settings.section.appearance.description"),
-      group: SETTINGS_GROUP_IDS.PERSONAL,
+      group: SETTINGS_GROUP_IDS.GENERAL,
       Icon: Palette,
       content: <AppearanceSection />,
     },
@@ -107,7 +109,7 @@ export function SettingsPage() {
           id: SETTINGS_SECTION_IDS.NATIVE_APP,
           label: copy("settings.section.menubar"),
           description: copy("settings.section.menubar.description"),
-          group: SETTINGS_GROUP_IDS.APP,
+          group: SETTINGS_GROUP_IDS.GENERAL,
           Icon: Monitor,
           content: <MenuBarSection />,
         }]
@@ -117,16 +119,16 @@ export function SettingsPage() {
           id: SETTINGS_SECTION_IDS.NETWORK,
           label: copy("settings.section.network"),
           description: copy("settings.section.network.description"),
-          group: SETTINGS_GROUP_IDS.APP,
+          group: SETTINGS_GROUP_IDS.GENERAL,
           Icon: Globe,
           content: <NetworkSection proxySettings={proxySettings} />,
         }]
       : []),
     {
       id: SETTINGS_SECTION_IDS.ACCOUNT,
-      label: copy("settings.section.account"),
+      label: copy("settings.section.account.profile"),
       description: copy("settings.section.account.description"),
-      group: SETTINGS_GROUP_IDS.PERSONAL,
+      group: SETTINGS_GROUP_IDS.ACCOUNT,
       Icon: UserRound,
       content: <AccountSection settings={accountSettings} />,
     },
@@ -134,7 +136,8 @@ export function SettingsPage() {
       id: SETTINGS_SECTION_IDS.CLOUD,
       label: copy("settings.section.cloud"),
       description: copy("settings.section.cloud.description"),
-      group: SETTINGS_GROUP_IDS.PERSONAL,
+      group: SETTINGS_GROUP_IDS.ACCOUNT,
+      nested: true,
       Icon: Cloud,
       content: <CloudSection settings={accountSettings} active={activeSection === SETTINGS_SECTION_IDS.CLOUD} />,
     },
@@ -142,7 +145,7 @@ export function SettingsPage() {
       id: SETTINGS_SECTION_IDS.LIMITS,
       label: copy("settings.section.limits"),
       description: copy("settings.section.limits.description"),
-      group: SETTINGS_GROUP_IDS.APP,
+      group: SETTINGS_GROUP_IDS.GENERAL,
       Icon: Gauge,
       content: (
         <div className="space-y-4">
@@ -212,7 +215,7 @@ export function SettingsPage() {
     ...(isLocalDashboardHost() ? [{
       id: SETTINGS_SECTION_IDS.LOCAL_DATA,
       label: copy("settings.local_data.title"),
-      group: SETTINGS_GROUP_IDS.APP,
+      group: SETTINGS_GROUP_IDS.GENERAL,
       Icon: Monitor,
       content: <LocalDataSection active={activeSection === SETTINGS_SECTION_IDS.LOCAL_DATA} />,
     }] : []),
@@ -220,7 +223,7 @@ export function SettingsPage() {
       id: SETTINGS_SECTION_IDS.ABOUT,
       label: copy("settings.section.about"),
       description: copy("settings.section.about.description"),
-      group: SETTINGS_GROUP_IDS.APP,
+      group: SETTINGS_GROUP_IDS.ABOUT,
       Icon: Info,
       content: <AboutSection active={activeSection === SETTINGS_SECTION_IDS.ABOUT} />,
     },
@@ -228,7 +231,7 @@ export function SettingsPage() {
       id: SETTINGS_SECTION_IDS.LABS,
       label: copy("settings.section.labs"),
       description: copy("settings.section.labs.description"),
-      group: SETTINGS_GROUP_IDS.DEVELOPER,
+      group: SETTINGS_GROUP_IDS.ABOUT,
       Icon: FlaskConical,
       content: <LabsSection />,
     },
@@ -236,16 +239,16 @@ export function SettingsPage() {
 
   const sectionGroups = [
     {
-      id: SETTINGS_GROUP_IDS.PERSONAL,
-      label: copy("settings.nav.group.personal"),
+      id: SETTINGS_GROUP_IDS.GENERAL,
+      label: copy("settings.nav.group.general"),
     },
     {
-      id: SETTINGS_GROUP_IDS.APP,
-      label: copy("settings.nav.group.app"),
+      id: SETTINGS_GROUP_IDS.ACCOUNT,
+      label: copy("settings.nav.group.account"),
     },
     {
-      id: SETTINGS_GROUP_IDS.DEVELOPER,
-      label: copy("settings.nav.group.developer"),
+      id: SETTINGS_GROUP_IDS.ABOUT,
+      label: copy("settings.nav.group.other"),
     },
   ]
     .map((group) => ({
@@ -283,7 +286,7 @@ export function SettingsPage() {
                       {groupLabel}
                     </div>
                     <div className="flex gap-1 md:flex-col">
-                      {groupSections.map(({ id, label, Icon }) => {
+                      {groupSections.map(({ id, label, Icon, nested }) => {
                         const active = activeSection === id;
                         return (
                           <button
@@ -295,6 +298,9 @@ export function SettingsPage() {
                             onClick={() => selectSection(id)}
                             className={cn(
                               "inline-flex min-h-10 min-w-max shrink-0 items-center gap-1.5 rounded-md px-2 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oai-brand-500 md:w-full md:min-w-0 md:gap-2 md:px-3",
+                              // A page that lives under another one sits indented,
+                              // with a line joining it to its parent.
+                              nested && "md:ml-3 md:w-[calc(100%-0.75rem)] md:border-l md:border-oai-gray-200 md:pl-6 md:dark:border-oai-gray-800",
                               active
                                 ? "bg-oai-gray-100 text-oai-black dark:bg-oai-gray-800 dark:text-white"
                                 : "text-oai-gray-500 hover:bg-oai-gray-50 hover:text-oai-gray-900 dark:text-oai-gray-400 dark:hover:bg-oai-gray-900 dark:hover:text-oai-gray-200",

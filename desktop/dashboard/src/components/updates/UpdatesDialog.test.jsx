@@ -124,7 +124,9 @@ describe("UpdatesDialog", () => {
   it("shows the notes of the five latest releases, the newest open", () => {
     const releases = ["v2.4.0", "v2.3.0", "v2.2.0", "v2.1.0", "v2.0.0", "v1.9.0"].map((tag) => release(tag));
     renderDialog({ releases, update: releases[0] });
-    const entries = within(dialog()).getAllByRole("group");
+    // Each release is one entry; the full-notes block inside it is another
+    // disclosure, so the entries are found by the attribute they carry.
+    const entries = [...dialog().querySelectorAll("[data-release]")];
     expect(names(entries)).toEqual(["v2.4.0", "v2.3.0", "v2.2.0", "v2.1.0", "v2.0.0"].map((tag) => expect.stringContaining(tag)));
     expect(entries[0]).toHaveAttribute("open");
     expect(entries.slice(1).some((entry) => entry.hasAttribute("open"))).toBe(false);

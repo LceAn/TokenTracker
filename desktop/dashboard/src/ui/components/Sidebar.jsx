@@ -19,8 +19,9 @@ import {
   Sun,
   Moon,
   Monitor,
-  Cloud,
-  Sparkles,
+  ArrowUpCircle,
+  PanelLeftOpen,
+  UserRound,
 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
@@ -29,6 +30,7 @@ import { useLocale } from "../../hooks/useLocale.js";
 import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-stars.js";
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
+import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { isNativeApp, isNativeEmbed, isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
 
@@ -46,7 +48,7 @@ export function getNavGroups() {
         { id: "sessions", to: "/sessions", icon: History, label: copy("nav.sessions") },
         { id: "limits", to: "/limits", icon: Gauge, label: copy("nav.limits") },
         { id: "leaderboard", to: "/leaderboard", icon: Trophy, label: copy("nav.leaderboard") },
-        { id: "achievements", to: "/achievements", icon: Award, label: copy("nav.achievements") },
+        { id: "skills", to: "/skills", icon: Puzzle, label: copy("nav.skills") },
       ],
     },
     {
@@ -55,7 +57,6 @@ export function getNavGroups() {
       items: [
         { id: "widgets", to: "/widgets", icon: LayoutGrid, label: copy("nav.widgets") },
         { id: "pet", to: "/pet-settings", icon: PawPrint, label: copy("nav.pet") },
-        { id: "skills", to: "/skills", icon: Puzzle, label: copy("nav.skills") },
         { id: "ip-check", to: "/ip-check", icon: Globe, label: copy("nav.ip_check") },
         { id: "service-status", to: "/service-status", icon: Activity, label: copy("nav.service_status") },
       ],
@@ -64,8 +65,11 @@ export function getNavGroups() {
       id: "account",
       label: copy("nav.group.account"),
       items: [
-        { id: "cloud", to: "/cloud", icon: Cloud, label: copy("cloud.nav") },
-        { id: "settings", to: "/settings", icon: SettingsIcon, label: copy("nav.settings") },
+        // The cloud is a page under the account now, not a sibling of it:
+        // /cloud remains the plan and billing page, reached from its card.
+        { id: "account", to: "/settings?section=account", icon: UserRound, label: copy("nav.account"), sectionAlso: ["cloud"] },
+        { id: "achievements", to: "/achievements", icon: Award, label: copy("nav.achievements") },
+        { id: "settings", to: "/settings", icon: SettingsIcon, label: copy("nav.settings"), sectionExcludes: ["account", "cloud"] },
       ],
     },
   ];
@@ -109,16 +113,21 @@ function useSidebarCollapsed() {
   return { collapsed, toggle };
 }
 
-function isActive(pathname, to) {
+// A link may name a settings section. It is active only while that section
+// shows, and the plain settings link steps aside for the ones that do.
+function isActive(pathname, search, item) {
   if (!pathname) return false;
+  const [toPath, toQuery] = String(item.to).split("?");
   const normalized = pathname.replace(/\/+$/, "") || "/";
-  if (to === "/dashboard") {
-    return normalized === "/dashboard" || normalized === "/";
+  const section = new URLSearchParams(search || "").get("section");
+  const wanted = new URLSearchParams(toQuery || "").get("section");
+  if (wanted) {
+    return normalized === toPath && (section === wanted || item.sectionAlso?.includes(section));
   }
-  if (to === "/leaderboard") {
-    return normalized === "/leaderboard" || normalized.startsWith("/leaderboard/");
-  }
-  return normalized === to;
+  if (item.sectionExcludes?.includes(section)) return false;
+  if (toPath === "/dashboard") return normalized === "/dashboard" || normalized === "/";
+  if (toPath === "/leaderboard") return normalized === "/leaderboard" || normalized.startsWith("/leaderboard/");
+  return normalized === toPath;
 }
 
 function NavGroupLabel({ label, collapsed, first }) {
@@ -239,13 +248,13 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
   );
 }
 
-// Opens the What's new dialog. A dot marks a release newer than this one, so
-// it is visible in the collapsed sidebar too, where only the icon shows.
+// Only there when there is something to install: a permanent changelog entry
+// made the footer look busy and said nothing. Without an update the release
+// notes are still reachable from About.
 function UpdatesPill({ collapsed, glassChrome = false }) {
   const { update, openUpdates } = useUpdates();
-  const label = update
-    ? copy("updates.sidebar.available", { version: update.tag })
-    : copy("updates.sidebar.label");
+  if (!update) return null;
+  const label = copy("updates.sidebar.available", { version: update.tag });
   return (
     <button
       type="button"
@@ -253,19 +262,17 @@ function UpdatesPill({ collapsed, glassChrome = false }) {
       title={label}
       aria-label={label}
       className={cn(
-        "tt-sidebar-updates relative inline-flex shrink-0 items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500",
+        "tt-sidebar-updates inline-flex shrink-0 items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500",
         utilityPillClass(glassChrome),
         collapsed && "justify-center px-2 py-1.5",
       )}
     >
-      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      {collapsed ? null : copy("updates.sidebar.label")}
-      {update ? (
-        <span
-          className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-oai-gray-950"
-          aria-hidden
-        />
-      ) : null}
+      <ArrowUpCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+      {collapsed ? null : (
+        <span className="font-medium text-oai-gray-700 dark:text-oai-gray-300">
+          {update.tag || copy("updates.sidebar.label")}
+        </span>
+      )}
     </button>
   );
 }
@@ -435,7 +442,7 @@ function SidebarBody({
                     key={item.id}
                     item={item}
                     collapsed={collapsed}
-                    active={isActive(pathname, item.to)}
+                    active={isActive(pathname, location?.search, item)}
                     onClick={onItemClick}
                   />
                 ))}
@@ -621,8 +628,27 @@ function MobileTopBar({ open, onOpenDrawer, menuButtonRef }) {
  * Mobile (< lg): full-width content card with a top bar (hamburger + brand);
  *                tapping hamburger opens a slide-in drawer with the same nav.
  */
+// Shown in place of the sidebar once it is hidden: the way back, without
+// having to find the setting again. Bottom left, out of the way of the page.
+export function SidebarRestoreButton() {
+  const { setVisible } = useSidebarVisible();
+  return (
+    <button
+      type="button"
+      onClick={() => setVisible(true)}
+      title={copy("nav.show_sidebar")}
+      aria-label={copy("nav.show_sidebar")}
+      className="fixed bottom-3 left-3 z-30 hidden items-center gap-1.5 rounded-full border border-oai-gray-200 bg-oai-white/95 px-2.5 py-1.5 text-xs text-oai-gray-500 shadow-sm backdrop-blur transition-colors hover:text-oai-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 dark:border-oai-gray-800 dark:bg-oai-gray-900/95 dark:text-oai-gray-400 dark:hover:text-white lg:inline-flex"
+    >
+      <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden />
+      {copy("nav.show_sidebar")}
+    </button>
+  );
+}
+
 export function AppLayout({ children }) {
   const { collapsed, toggle } = useSidebarCollapsed();
+  const sidebar = useSidebarVisible();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const mainContentRef = useRef(null);
@@ -665,7 +691,11 @@ export function AppLayout({ children }) {
         />
       )}
       <div className="flex-1 min-h-0 flex">
-        <Sidebar collapsed={collapsed} onToggleCollapsed={toggle} />
+        {sidebar.visible ? (
+          <Sidebar collapsed={collapsed} onToggleCollapsed={toggle} />
+        ) : (
+          <SidebarRestoreButton />
+        )}
         <MobileDrawer
           open={drawerOpen}
           onClose={closeDrawer}
@@ -673,7 +703,12 @@ export function AppLayout({ children }) {
         />
         {/* lg：与侧栏内容区对齐 — 侧栏底部按钮区为 px-2 py-3；主卡右侧/底侧用 pr-3 pb-3 与 py-3 视觉一致，避免仅靠 p-2 显得贴边 */}
         {/* Mac App：`lg:pr-3 lg:pb-3` (12pt) 须与 Swift `DashboardChromeMetrics.mainGutterPoints` 一致，主卡圆角由 `--tt-main-card-radius` 注入 */}
-        <div className="flex-1 min-w-0 min-h-0 p-2 lg:pl-0 lg:pr-3 lg:pb-3 flex flex-col">
+        <div
+          className={cn(
+            "flex-1 min-w-0 min-h-0 p-2 lg:pr-3 lg:pb-3 flex flex-col",
+            sidebar.visible ? "lg:pl-0" : "lg:pl-3",
+          )}
+        >
           <div
             className={cn(
               "flex-1 min-h-0 flex flex-col bg-oai-white dark:bg-oai-gray-900 border border-oai-gray-200 dark:border-oai-gray-800 overflow-hidden",
