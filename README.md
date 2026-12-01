@@ -82,6 +82,10 @@ server/    服务端：可以自己部署的云端（安装器、数据库结构
 
 在「设置 → 云服务」里可以选官方云、上面在线版这样的现成实例，或者自己部署的一份（方法见 [server/README.md](server/README.md)），填上地址和 anon key 即可。
 
+## 接下来做什么
+
+接下来要做什么、哪些在等外部条件，见 [ROADMAP.md](ROADMAP.md)；每个版本改了什么，见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 怎么维护
 
 - **以上游为基线。** `main` 分支 = 上游 `main` + 上表的改动。
@@ -93,7 +97,7 @@ server/    服务端：可以自己部署的云端（安装器、数据库结构
 
 ## 反馈
 
-本分支为什么存在、现在能做什么、接下来做什么，见仓库 Issues 里的置顶公告。
+本分支为什么存在、现在能做什么，见仓库 Issues 里的置顶公告；接下来做什么，以 [ROADMAP.md](ROADMAP.md) 为准。
 
 使用问题、部署问题和改进建议，欢迎在本仓库提 [Issue](https://github.com/LceAn/TokenTracker/issues)。请不要在 issue 里贴 token、密钥或 anon key；在线版公开的那个 anon key 除外，它本来就是公开的。
 

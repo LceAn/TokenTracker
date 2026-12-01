@@ -1,0 +1,335 @@
+# 更新日志 · Changelog
+
+每个版本一节，新的在上。节内中英双语：中文在前，单独一行 `---`，英文在后。发版时用 `node desktop/scripts/ops/changelog.cjs release-body <版本>` 把一节输出成 GitHub Release 的正文；仪表盘的「更新内容」页读的也是这个文件，所以一个版本的变化要写在「这一版有什么」下面，按「新增 / 改进 / 修复」分组。维护规则见 [CONTRIBUTING.md](CONTRIBUTING.md)，接下来要做什么见 [ROADMAP.md](ROADMAP.md)。
+
+One section per release, newest first. A section is bilingual: Chinese first, a line holding only `---`, then English. `node desktop/scripts/ops/changelog.cjs release-body <version>` prints a section as the GitHub Release body, and the dashboard's What's new page reads this file too, so a version's changes go under "这一版有什么" / "Changes in this release", grouped as 新增 / 改进 / 修复 (Added / Improved / Fixed). How to maintain it is in [CONTRIBUTING.md](CONTRIBUTING.md); what comes next is in [ROADMAP.md](ROADMAP.md).
+
+本分支基于 [TokenTracker](https://github.com/xiufengsun/TokenTracker) by [@xiufengsun](https://github.com/xiufengsun)，MIT License，上游的版权声明完整保留。
+
+This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker) by [@xiufengsun](https://github.com/xiufengsun). MIT License, with the upstream copyright notice preserved in full.
+
+## [未发布]
+
+### 这一版有什么
+
+#### 新增
+
+- 「关于」多了「对比」一页：本地程序、社区云、官方云逐项比较，一眼看出每种用法有什么。
+- 「关于」多了「提交记录」一页：本分支向上游提过的每一个 PR 和它的状态，从 GitHub 读取；连不上 GitHub 时用程序内置的清单。
+- 侧边栏可以隐藏：「设置 → 外观」里关掉后页面更宽，左下角的按钮随时把它调回来。
+- 更新弹窗先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面。
+
+#### 改进
+
+- 设置页分成「通用 / 账号 / 其他」三组，云服务归在账号下面；原来的「账号」一栏改叫「资料」。
+- 侧边栏的入口按用途重排：技能移到用量旁边，成就归到账号一组，「账号」入口代替了原来的「云服务」入口。
+- 侧边栏的「更新」按钮只在有新版本时出现，并且带上版本号；没有新版本时，入口在「关于」和「App 与更新」里。
+
+#### 修复
+
+- 打开排行榜不再自动弹出登录窗口；页面里本来就有登录按钮。
+
+### 升级
+
+- **Windows**：右键托盘图标，点「检查更新」；或者点侧边栏的「更新」。
+- **macOS 和 Linux**：到发布页下载新的安装包。
+- 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- About has a Compare page: the local apps, the community cloud and the official cloud side by side, one row per capability.
+- About has a Pull requests page: every pull request this fork has proposed upstream and its state, read from GitHub, or from the list built into the app when GitHub cannot be reached.
+- The sidebar can be hidden: turn it off under Settings → Appearance for a wider page; the button at the bottom left brings it back.
+- The What's new dialog first sums a release up as New, Improved and Fixed, with the full notes folded below.
+
+#### Improved
+
+- Settings is grouped as General, Account and Other, with Cloud under Account; the old Account section is called Profile.
+- The sidebar's entries are ordered by what each page is for: Skills sits with the usage pages, Achievements with the account ones, and an Account entry replaces the Cloud link.
+- The sidebar's update button is there only while a newer release exists, and then names it; without one, the entry is under About and App & Updates.
+
+#### Fixed
+
+- Opening the leaderboard no longer opens the sign-in window by itself; the page has its own button.
+
+### Upgrading
+
+- **Windows**: right-click the tray icon and choose "Check for updates", or click Update in the sidebar.
+- **macOS and Linux**: download the new package from the release page.
+- The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
+
+## [2.1.0] — 2026-11-30 · 上游 v1.5.34
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.0
+
+### 这一版有什么
+
+#### 新增
+
+- 「设置 → 云服务」卡片顶部可以直接选：官方云、本分支的在线版，或自部署（填地址和 anon key）。选在线版不用手填任何东西。
+- 切换服务器有引导：先说明会退出登录，并可以直接在新服务器上创建账号（昵称和邮箱已填好），或者选择「我已有账号」。切换后账号页会提示重新登录。
+- 账号页面：当前账号、公开资料和官方云账号放在同一页。
+- 登录窗口写明登录的是哪台服务器：连着官方云时有一行说明，免得把别的服务器上的账号输进去；连着别的服务器时显示它的地址。
+- 绑定官方云账号：连着自部署实例或在线版时，密码只发给官方的登录接口，实例只保存官方的用户 ID。目前只记录关联；「同步到官方云」还没有推出。
+- Windows 版的更新渠道多了「自定义…」：跟随你指定的 GitHub 仓库。只有对方的版本更高时才提示，下载必须在该仓库的 Releases 下并带 `SHA256SUMS` 校验文件，而且从不自动安装。
+- 三个平台的仪表盘都有「更新内容」弹窗：显示当前版本、有没有新版本、最近几个版本的更新说明，按界面语言显示中文或英文那一半。
+- 「关于」多了一页功能介绍：原项目的功能、本分支新增的内容，以及提交给上游的 PR 和它们在 GitHub 上的状态。
+- 在线版（token.lcean.com）有了社区版自己的站点：链接都指向本分支，有自己的隐私政策和条款页；没有配置自己的统计密钥时，不发送任何统计数据。
+
+#### 改进
+
+- 新安装默认连在线版；从旧版本升级的保持原来的后端不变。
+
+#### 修复
+
+- Pi 会话通过几个后端使用同一个模型时，每个后端按自己的价格计费，按小时计价的模型按每一分钟各自的时间计价；按日期范围查看时结果一致，费用不完整时会标出来，后端费率不同的模型不再显示单一价卡。升级后重新扫描时如果遇到读不了的记录，会先保留原来的会话，直到扫描成功。
+- Cursor 的用量导出读不了时（缺列、取不到，或者返回的是登录页/错误页），同步会说明原因，而不是什么都不显示；桌面程序的自动同步也会把这条记进日志。
+- 安装在 T3 Code 自己的 `T3CODE_HOME` 下的 Antigravity 配置，不用额外设置也能找到。这一项已被上游合并。
+- 自托管的实例补上了账单接口列出订单时要读的四列；2.1.0 之前，这个接口在这类实例上一律返回 503。
+
+### 升级
+
+- **Windows**：右键托盘图标，点「检查更新」；或者点侧边栏的「更新」。跟随本分支或官方版本的都可以直接升。
+- **macOS 和 Linux**：到发布页下载新的安装包。
+- 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+
+### 给自己部署实例的人
+
+- 安装器从 16 步增加到 18 步，后端函数从 14 个增加到 15 个。2.1.0 之前部署的实例要重新执行安装文件、重新部署函数、重新构建网页，绑定官方云账号的卡片才能用；步骤见部署指南的「日常维护」。
+- 本分支的在线版如果还没完成这次升级，在那里绑定会报错，其他功能不受影响。
+- 发布页里的 `TokenTracker-server-2.1.0.zip` 是现成的服务端安装包：建库脚本、15 个后端函数和部署脚本，不用克隆仓库也能升级。
+- 这个安装包在 2026-12-01 在本机的 InsForge v2.3.3 上实测过两种情形：从零安装；以及先用 v2.0.0 标签的建库脚本建库（16 步），再用它升级。两种情形下建库、15 个函数、注册登录都通过。升级只新增两步，原有的 16 步不变，账号保留；账单接口升级前返回 503，升级后返回 200（不带令牌返回 401）。
+
+### 已知限制
+
+- 「同步到官方云」只有入口，还没有推出。
+- 和 2.0.0 一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过；托盘的更新菜单只做了单元测试。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- At the top of the card under Settings → Cloud: the official cloud, this fork's hosted instance, or a self-hosted server (address and anon key). The hosted instance needs nothing typed in.
+- Switching servers is guided: it says first that it signs you out, and offers to create an account on the new server with your name and email filled in, or to use one you already have. The account page then asks you to sign in again.
+- Account page: your account, your public profile and your official cloud account on one page.
+- The login window says which server it signs in to: on the official cloud a line says so, so that an account from another server is not typed into it; on another server it shows that server's address.
+- Link an official cloud account: on a self-hosted server or the hosted instance, the password goes to the official sign-in API only, and the server stores just the official user ID. Today the link is all it keeps; "sync to the official cloud" has not shipped.
+- The Windows app's update channel has a third choice, "Custom…": follow a GitHub repository you name. An update is offered only at a higher version, the download must live under that repository's Releases with a `SHA256SUMS` file, and it never installs on its own.
+- The dashboard on all three platforms has a What's new dialog: the version running, whether a newer one exists, and the notes of the latest releases, the Chinese or the English half by interface language.
+- About has a Features page: the original project's features, what this fork adds, and the pull requests proposed upstream with their state on GitHub.
+- The hosted instance (token.lcean.com) has a site of the community edition's own: its links all lead to this fork, it has its own privacy and terms pages, and with no analytics key of its own configured it sends no analytics at all.
+
+#### Improved
+
+- New installs start on the hosted instance, and an install upgraded from an earlier version stays on the backend it had.
+
+#### Fixed
+
+- A pi session that reaches a model through several backends is billed by each backend's own rate, and a model priced by the hour is billed by the hour of each minute; a date range gives the same answer, an incomplete cost is marked as one, and a model whose backends have different rates shows no single rate card. Should the rescan after this version find a transcript it cannot read, the sessions from before are kept until it succeeds.
+- When Cursor's usage export cannot be read (a column missing, the request failing, or a sign-in or error page coming back), sync says why instead of showing nothing; the desktop apps' automatic sync logs it too.
+- Antigravity profiles kept under T3 Code's own `T3CODE_HOME` are found without a second setting. Merged upstream.
+- A self-hosted instance gets the four columns the billing endpoint reads when it lists orders; before 2.1.0 the endpoint answered 503 on such an instance every time.
+
+### Upgrading
+
+- **Windows**: right-click the tray icon and choose "Check for updates", or click Update in the sidebar. Followers of this fork and of the official release can both update directly.
+- **macOS and Linux**: download the new package from the release page.
+- The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
+
+### If you run your own instance
+
+- The installer went from 16 steps to 18, and the backend functions from 14 to 15. An instance deployed before 2.1.0 has to run the install file again, redeploy the functions and rebuild the web page before the official cloud account card works on it; see "Day-to-day maintenance" in the deployment guide.
+- Until this fork's hosted instance has had that upgrade, linking an account there fails with an error; nothing else is affected.
+- `TokenTracker-server-2.1.0.zip` on the release page is the server side ready made: the schema installer, the 15 backend functions and the deploy script, so an upgrade needs no clone of the repository.
+- On 2026-12-01 that bundle was tried on a local InsForge v2.3.3 in two ways: installed from scratch, and used to upgrade an instance whose schema came from the v2.0.0 tag's installer (16 steps). In both, schema, 15 functions, sign-up and sign-in passed. The upgrade adds two steps and leaves the 16 earlier ones and the accounts as they were; the billing endpoint answered 503 before it and 200 after it (401 without a token).
+
+### Known limits
+
+- "Sync to the official cloud" is an entry only; it has not shipped.
+- As with 2.0.0: the macOS and Linux packages were built on GitHub's build machines and have not been run by hand on a real Mac or Linux desktop, and the tray's update menu is unit-tested only.
+
+## [2.0.0] — 2026-11-28 · 上游 v1.5.34
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0
+
+本分支第一个自己编号的版本，内容是上游 v1.5.34 加上本分支的功能。上一个版本是 [v1.5.29-fork.1](https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1)。
+
+### 为什么是 2.0.0
+
+从这个版本起，本分支自己编版本号，不再跟着上游的号走（之前的写法是「上游版本 + `-fork.N`」）。每次发布说明里写明基于上游哪个版本。
+
+### 这一版有什么
+
+#### 新增
+
+- macOS 和 Linux 有了安装包（dmg、AppImage、deb、rpm），和 Windows 版出自同一份源码。
+- 服务端部署指南：怎样部署自己的云端，客户端怎样连上去。
+
+#### 改进
+
+上游从 v1.5.30 到 v1.5.34 的更新：
+
+- Windows：最大化时仪表盘不再被任务栏挡住。
+- 升级时保留 Codex 的历史用量计数。
+- Antigravity 配额：面板里 5 小时窗口排在 7 天窗口前面。
+- 账号视图把尚未上传的用量也计入总量。
+- 用量趋势可以关联到对应的会话；新增 T3 Code 的配额。
+
+上游从 v1.5.31 起把官方账号的后端换成了 Cloudflare。这只影响使用官方地址的客户端：在设置里选了自部署服务器之后，读取和上传仍然走你自己的实例。
+
+#### 修复
+
+来自上游 v1.5.30 → v1.5.34：
+
+- Claude 用量去重、Windows 上的钩子、Antigravity 凭据等问题。
+- Codex 归档无法读取时，会话缓存不再丢失。
+
+### 下载与安装
+
+- 三个平台用的是同一份源码（本标签），都带着本分支的改动，包括在「设置 → 云服务」里切换云端后端。
+- macOS 版是临时签名的，和官方版的做法一样。第一次打开会被系统拦下：先试着打开一次，然后到「系统设置 → 隐私与安全性」里往下翻，点「仍要打开」。旧系统可以右键点程序 → 「打开」。如果提示「已损坏」，在终端执行 `xattr -cr /Applications/TokenTracker.app` 后再打开。
+- macOS 和 Linux 没有本分支的更新渠道：macOS 版自带的更新检查仍然连着上游的发布，Linux 版不检查更新。本分支的版本号高于上游当前的版本，所以 macOS 版不会被替换成官方版；有新版本时请手动下载安装包。
+
+### 升级
+
+- **从 v1.5.29-fork.1 升级**：右键托盘图标，点「检查更新」，会提示「更新到 2.0.0」。也可以直接下载安装包运行。
+- **和官方版的关系**：安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+- **想换回官方版本**：在「设置 → App 与更新 → 更新渠道」里选「官方版本」，之后托盘会出现「切换到官方版本」。换回去之后想再回到本分支，需要重新运行本分支的安装包。
+
+### 已知限制
+
+- macOS 和 Linux 的包是在 GitHub 的构建机器上打出来的。机器上跑了两套测试（Node 包和网页面板），解包核对过版本、签名和内容，并从打好的包里启动过内置服务。程序本身还没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- 自托管服务端目前是技术预览，说明见部署指南。
+- 这个安装包由自动化流程构建和验证：单元测试、界面测试、完整的打包流程，以及用包里的更新代码对 GitHub 做的实测。托盘里的更新菜单和确认弹窗只做了代码走查和单元测试，没有在真实桌面上手动点过。遇到问题请[提 issue](https://github.com/LceAn/TokenTracker/issues)。
+
+---
+
+The first release this fork numbers itself. It carries upstream v1.5.34 plus the fork's additions. The previous release was [v1.5.29-fork.1](https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1).
+
+### Why 2.0.0
+
+From this release on the fork numbers its own releases instead of following upstream's number (it used to be "upstream version + `-fork.N`"). Each set of release notes names the upstream version it is based on.
+
+### Changes in this release
+
+#### Added
+
+- macOS and Linux packages (dmg, AppImage, deb, rpm), built from the same source as the Windows app.
+- A server deployment guide: how to deploy your own cloud, and how to point a client at it.
+
+#### Improved
+
+Upstream's changes from v1.5.30 to v1.5.34:
+
+- Windows: a maximized dashboard no longer hides behind the taskbar.
+- Codex usage counts from earlier versions are preserved on upgrade.
+- Antigravity quotas: the 5-hour window is listed above the 7-day one.
+- The account view includes usage that has not been uploaded yet.
+- Usage trends link to the sessions behind them, and T3 Code quotas were added.
+
+From v1.5.31 upstream moved the backend of official accounts to Cloudflare. That only affects clients on the official address: after picking a self-hosted server in Settings, reads and uploads still go to your own instance.
+
+#### Fixed
+
+From upstream v1.5.30 → v1.5.34:
+
+- Claude usage deduplication, the hooks on Windows, Antigravity credentials and the like.
+- Session caches no longer disappear when a Codex archive cannot be read.
+
+### Download and install
+
+- All three platforms are built from the same source (this tag) and carry the fork's additions, including switching the cloud backend under Settings → Cloud.
+- The macOS app is ad-hoc signed, the same as the official release. macOS blocks the first launch. Try to open it once, then scroll down in System Settings → Privacy & Security and click Open Anyway. On older systems, right-click the app → Open instead. If macOS says the app is damaged, run `xattr -cr /Applications/TokenTracker.app` in Terminal and open it again.
+- These two apps have no update channel for this fork: the macOS app's own update check still follows the upstream releases, and the Linux app does not check. Because the fork's number is above upstream's current one, the macOS app will not be replaced by the official release; download the new package by hand when one comes out.
+
+### Upgrading
+
+- **From v1.5.29-fork.1**: right-click the tray icon and choose "Check for updates"; it offers "Update to 2.0.0". You can also download the installer and run it.
+- **Next to the official app**: the installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
+- **Going back to the official release**: under Settings → App & Updates → Update channel, pick the official release. The tray then offers to switch. Once you are on the official release, coming back to this fork means running this fork's installer again.
+
+### Known limits
+
+- The macOS and Linux packages were built on GitHub's build machines. There the test suites ran (the Node package and the dashboard), each package was unpacked to check its version, signature and contents, and the bundled server was started from the finished package. The apps themselves have not been run by hand on a real Mac or Linux desktop.
+- The self-hosted server is a technical preview; see the deployment guide.
+- This build was made and verified by automation: unit tests, dashboard tests, the complete packaging pipeline, and a live check against GitHub with the updater code from the package itself. The tray's update menu and confirmation dialogs were only desk-checked and unit-tested, never clicked through on a real desktop. If something goes wrong, please [open an issue](https://github.com/LceAn/TokenTracker/issues).
+
+## [1.5.29-fork.1] — 2026-11-27 · 上游 v1.5.29
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1
+
+社区分支的第一个版本，不是官方发布。基于上游 v1.5.29（MIT 协议），包含上游 v1.5.29 的全部内容。
+
+### 这一版有什么
+
+#### 新增
+
+- 更新渠道可选：「设置 → App 与更新 → 更新渠道」里可以选「社区分支」或「官方版本」。
+- 在设置里切换云端后端：「设置 → 云服务」新增服务器卡片，可以在官方云和自部署实例之间切换，也可以随时恢复官方云（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)）。
+- 保存前测试连接：由本地服务探测目标地址是否可达，并区分证书错误和地址错误（[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)）。
+- 切换前确认：已登录时切换服务器或更换 anon key 会退出登录，所以先弹窗确认（[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)）。
+- 当前服务器状态：打开设置时自动检查当前后端，显示「已连接」或「服务器不可达」（[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)）。
+- 「关于」页面：「设置 → 应用 → 关于」，项目介绍和贡献者列表（[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）。
+
+#### 修复
+
+- 云服务子页面的「设置」标题比其他子页面小，已修正（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）。
+
+### 更新渠道
+
+- **社区分支**（默认）：跟随本仓库的发布，会自动下载并安装新版本。
+- **官方版本**：跟随上游的官方发布。选中后，下一次更新会把社区分支版本替换成官方版本，社区分支独有的功能会被移除。安装前一定会让你确认，不会在后台自己换掉。
+
+换到官方版本之后，官方客户端不认识本分支，想换回来需要重新下载本页的安装包安装。
+
+### 安装说明
+
+- 和官方版用同一个安装位置和产品标识，可以直接覆盖安装，不会动你的数据目录。
+- 安装包没有数字签名（官方的 Windows 安装包同样没有），首次运行时 Windows 可能会弹出 SmartScreen 提示。
+- 通过 npm、Homebrew 等方式安装的是官方版本，不包含上面的改动。
+
+### 换回官方版本
+
+两种方式：在「设置 → App 与更新 → 更新渠道」里选「官方版本」再检查更新；或者直接去[上游 Releases](https://github.com/xiufengsun/TokenTracker/releases/latest) 下载官方安装包覆盖安装。
+
+---
+
+The community fork's first release, not an official one. Based on upstream v1.5.29 (MIT license) and including everything in upstream v1.5.29.
+
+### Changes in this release
+
+#### Added
+
+- Choice of update channel: Settings → App & Updates → Update channel lets you follow the community fork or the official releases.
+- Switch the cloud backend in Settings: a Server card under Settings → Cloud switches between the official cloud and a self-hosted instance, and restores the official cloud at any time ([#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)).
+- Test the connection before saving: the local server probes the target and tells certificate errors apart from address errors ([#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)).
+- Confirm before switching: switching servers or changing the anon key signs you out, so the card asks first ([#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)).
+- Current server status: opening Settings checks the active backend and shows Connected or Server unreachable ([#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)).
+- About page: Settings → App → About, with the project introduction and contributors ([#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)).
+
+#### Fixed
+
+- The Settings title on the Cloud sub-page was smaller than on other sub-pages ([#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)).
+
+### Update channel
+
+- **Community fork** (the default): follows this repository's releases and installs new versions automatically.
+- **Official release**: follows the upstream releases. The next update replaces the fork build with the official version, which removes the fork-only features. You are always asked to confirm first; it never switches on its own in the background.
+
+Once you are on the official release, the official app does not know about this fork. To come back, download the installer from this page and run it again.
+
+### Installing
+
+- It shares the official app's install location and product identity, so it installs over it in place and leaves your data directory alone.
+- The installer is not code-signed (neither is the official Windows installer), so Windows may show a SmartScreen prompt the first time you run it.
+- Installing through npm, Homebrew and the like gives you the official release, without the changes above.
+
+### Going back to the official release
+
+Either pick **Official release** under Settings → App & Updates → Update channel and check for updates, or download the official installer from [upstream Releases](https://github.com/xiufengsun/TokenTracker/releases/latest) and install it over this one.

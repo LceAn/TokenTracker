@@ -51,6 +51,7 @@ npm run validate:locale                    # 多语言覆盖率
 npm run validate:ui-hardcode               # 界面里没有写死的文案
 npm run validate:guardrails                # 架构约束
 npm run validate:versions                  # 各处版本号是否一致
+node scripts/ops/changelog.cjs check        # 更新日志的结构（路线图的结构由 test/roadmap.test.js 检查）
 npm --prefix dashboard run test            # 界面测试
 npm --prefix dashboard run build           # 构建界面到 dashboard/dist/
 npm run dashboard:dev                      # 界面开发服务器
@@ -107,7 +108,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 遇到冲突时：
 
-1. `README.md`、`README.en.md`、`CONTRIBUTING.md`、`FORK.md`、`server/README*.md`、`desktop/README.md` 是本分支自己的文档，保留本分支的版本。上游对 README 的修改不需要带过来。
+1. `README.md`、`README.en.md`、`CONTRIBUTING.md`、`FORK.md`、`ROADMAP.md`、`CHANGELOG.md`、`server/README*.md`、`desktop/README.md` 是本分支自己的文档，保留本分支的版本。上游对 README 的修改不需要带过来。
 2. 下面这些文件里，本分支只改过路径。保留本分支的路径写法，同时带上游的其它改动：
    - `desktop/test/` 下读取 `.github/workflows/` 的 8 个测试；
    - `desktop/test/`、`desktop/scripts/` 下读取 `server/migrations/` 的约 28 个文件；
@@ -119,9 +120,18 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 重组之后的第一次同步是 2026-11-28 的 v1.5.29 → v1.5.34：上游的 98 处改动全部自动落位，13 个新增文件进了 `desktop/`，唯一的冲突是 `server/self-host/manifest.cjs`。
 
+### 路线图和更新日志
+
+发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 里；[ROADMAP.md](../ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
+
+- **开始做一项之前**，在 `ROADMAP.md`「下一个版本」的表里记一行，状态写「进行中」；做完改成「已完成，等发布」。中文和英文两半都要改，状态只用这三种词。
+- **合入 `main` 的每一条用户看得见的改动**，都在 `CHANGELOG.md` 的「未发布」一节里记一笔，放在「新增 / 改进 / 修复」对应的组下面，中文一半和英文一半各一条。仪表盘的更新内容页按这三组归纳，没有分组的小标题时它只能按字面猜。
+- **发版时**，把「未发布」的标题改成 `## [版本号] — 日期 · 上游 vX.Y.Z`，在标题下面加一行 `发布页 / Release page: <地址>`；删掉 `ROADMAP.md` 里「已完成，等发布」的行，把「现在的版本」改成新版本号。
+- **检查和生成**：`node scripts/ops/changelog.cjs check` 检查结构，`npm test` 会跑这个检查；`node scripts/ops/changelog.cjs release-body <版本号>` 输出这一版的 Release 正文，下载表里的大小由上传脚本填。不要再手写发布说明。
+
 ### 发布 Windows 版
 
-版本号由本分支自己编，写在 `desktop/FORK_VERSION`（`x.y.z`），从 `2.0.0` 起：修复升末位，加功能升中位，有不兼容的改动升首位。它和上游的版本号没有对应关系。上游的版本号文件原样保留，所以同步时不会在版本号上冲突；每次同步的提交标题和发布说明里写明基于上游哪个版本。
+版本号由本分支自己编，写在 `desktop/FORK_VERSION`（`x.y.z`），从 `2.0.0` 起：修复和小步的功能升末位，有一批需要单独介绍的大功能时升中位，有不兼容的改动升首位。它和上游的版本号没有对应关系。上游的版本号文件原样保留，所以同步时不会在版本号上冲突；每次同步的提交标题和更新日志的标题里写明基于上游哪个版本。
 
 分支的第一个版本 `1.5.29-fork.1` 用的是「上游版本 + `-fork.N`」的写法。更新器仍然认得它，并且把它之后的任何发布都视为更新。所以新的版本号必须保持在 `2.0.0` 或以上，发布脚本会检查这一点。
 
@@ -133,11 +143,11 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 脚本会跑测试和校验、构建界面、打包 Node 运行时和 CLI、发布、确认打出来的程序版本正确且带着分支的标识、生成压缩包、安装包和校验文件，放在 `TokenTrackerWin\installer\Output\<版本号>\`。它只负责构建，不打标签也不发布。需要本机装有 .NET 8 SDK 和 Inno Setup 6。
 
-之后的步骤：推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，上传三个文件，核对远端的摘要和本地一致后再发布。发布说明里写清楚基于上游哪个版本。
+之后的步骤：推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，正文用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成，上传三个文件，核对远端的摘要和本地一致后再发布。
 
-发布说明的格式是固定的，因为仪表盘会读它：中英双语，中文在前，单独一行 `---` 分隔，英文在后；开头的引用块写明两种语言的位置。设置里的「更新内容」弹窗按界面语言只显示对应的一半，能渲染标题、段落、列表、表格、代码块和链接；别的内容按文字原样显示。
+发布说明的格式是固定的，因为仪表盘会读它：中英双语，中文在前，单独一行 `---` 分隔，英文在后；开头的引用块写明两种语言的位置。设置里的「更新内容」弹窗按界面语言只显示对应的一半，能渲染标题、段落、列表、表格、代码块和链接；别的内容按文字原样显示。这个格式由 `CHANGELOG.md` 的结构和 `release-body` 保证，手工写的内容只要进了更新日志，就自动符合。
 
-弹窗会先给说明做摘要，所以变化要集中在一节里：中文放在「## 这一版有什么」下面，英文放在「## Changes in this release」下面，各用 `### 新增`、`### 改进`、`### 修复`（英文 `### Added`、`### Improved`、`### Fixed`）分组，弹窗就照这三组归纳，每组最多十条。没有这些小标题时，弹窗只取这一节里的条目，按字面意思粗略归类。
+弹窗会先给说明做摘要：一个版本的变化写在「这一版有什么」一节里，用「新增 / 改进 / 修复」三个小标题分组（英文是 Added / Improved / Fixed），弹窗就照这三组归纳，每组最多十条。没有这些小标题时，弹窗只取这一节里的条目，按字面意思粗略归类。
 
 ### 发布 macOS 和 Linux 版
 
@@ -156,7 +166,7 @@ curl -sS -X POST \
 
 流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
 
-已知限制：这两个平台的程序没有本分支的更新渠道。macOS 版自带的更新检查连的是上游的发布，所以分支的版本号要一直高于上游的，否则会被静默替换成官方版。不过三个平台的仪表盘都会显示本分支的新版本：侧边栏的更新按钮带红点，点开是更新说明，用户从这里下载。
+已知限制：这两个平台的程序没有本分支的更新渠道。macOS 版自带的更新检查连的是上游的发布，所以分支的版本号要一直高于上游的，否则会被静默替换成官方版。不过三个平台的仪表盘都会提示本分支的新版本：有新版本时，侧边栏出现带版本号的「更新」按钮，点开是更新内容，用户从这里下载。
 
 ---
 
@@ -209,6 +219,7 @@ npm run validate:locale                    # locale coverage
 npm run validate:ui-hardcode               # no hardcoded UI strings
 npm run validate:guardrails                # architecture guardrails
 npm run validate:versions                  # version files agree
+node scripts/ops/changelog.cjs check        # the changelog's structure (the roadmap's is checked by test/roadmap.test.js)
 npm --prefix dashboard run test            # dashboard tests
 npm --prefix dashboard run build           # build the dashboard to dashboard/dist/
 npm run dashboard:dev                      # dashboard dev server
@@ -265,7 +276,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 When there are conflicts:
 
-1. `README.md`, `README.en.md`, `CONTRIBUTING.md`, `FORK.md`, `server/README*.md` and `desktop/README.md` are this fork's own documents. Keep the fork's version; upstream's README changes do not need to come across.
+1. `README.md`, `README.en.md`, `CONTRIBUTING.md`, `FORK.md`, `ROADMAP.md`, `CHANGELOG.md`, `server/README*.md` and `desktop/README.md` are this fork's own documents. Keep the fork's version; upstream's README changes do not need to come across.
 2. In the files below, this fork changed only paths. Keep the fork's path spelling and take upstream's other changes:
    - the 8 tests under `desktop/test/` that read `.github/workflows/`;
    - the 28 or so files under `desktop/test/` and `desktop/scripts/` that read `server/migrations/`;
@@ -277,9 +288,18 @@ When there are conflicts:
 
 The first sync after the restructure was v1.5.29 → v1.5.34 on 2026-11-28. All 98 of upstream's changes landed by themselves, its 13 new files went into `desktop/`, and the only conflict was `server/self-host/manifest.cjs`.
 
+### Roadmap and changelog
+
+The release notes are written once, in [CHANGELOG.md](../CHANGELOG.md) at the repository root; [ROADMAP.md](../ROADMAP.md) says what comes next. Both ship inside the app, and its What's new page and its About page read them.
+
+- **Before starting an item**, add a row to the "Next version" table in `ROADMAP.md` with the state In progress; when it is done, change it to Done, waiting for release. Change both halves, and use only those three states.
+- **Every change a user can see that lands on `main`** gets a line under Unreleased in `CHANGELOG.md`, in the group it belongs to (Added, Improved or Fixed), one in the Chinese half and one in the English half. The dashboard's What's new page summarizes by these three groups; without the group headings it can only guess from the wording.
+- **When releasing**, turn the Unreleased heading into `## [version] — date · 上游 vX.Y.Z` and add a `发布页 / Release page: <address>` line under it; drop the rows marked Done, waiting for release from `ROADMAP.md`, and set its current version to the new one.
+- **Check and generate**: `node scripts/ops/changelog.cjs check` checks the structure, and `npm test` runs that check; `node scripts/ops/changelog.cjs release-body <version>` prints a version's Release body, leaving the download table's sizes for whatever uploads the files. Do not write release notes by hand.
+
 ### Releasing the Windows build
 
-The fork numbers its releases itself. The version lives in `desktop/FORK_VERSION` (`x.y.z`) and starts at `2.0.0`: bump the last part for a fix, the middle part for a feature, and the first part for a change that is not backwards compatible. The numbers do not correspond to upstream's. Upstream's version files stay identical to upstream, so a sync never conflicts on a version number; the sync commit's title and the release notes name the upstream version a build carries.
+The fork numbers its releases itself. The version lives in `desktop/FORK_VERSION` (`x.y.z`) and starts at `2.0.0`: bump the last part for a fix or a small feature, the middle part when a batch of features deserves an introduction of its own, and the first part for a change that is not backwards compatible. The numbers do not correspond to upstream's. Upstream's version files stay identical to upstream, so a sync never conflicts on a version number; the sync commit's title and the changelog's headings name the upstream version a build carries.
 
 The fork's first release, `1.5.29-fork.1`, was numbered after upstream. The updater still recognises it and treats every release published since as an update. New versions therefore have to stay at `2.0.0` or above; the release script checks this.
 
@@ -291,11 +311,11 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 The script runs the tests and validators, builds the dashboard, bundles the Node runtime and the CLI, publishes, confirms that the built app reports the right version and carries the fork's marker, and writes the zip, the installer and the checksums to `TokenTrackerWin\installer\Output\<version>\`. It only builds: it does not tag or publish. It needs the .NET 8 SDK and Inno Setup 6.
 
-Then: push `main` and the tag `v<version>`, create the GitHub Release, upload the three files, and publish only after the remote digests match the local ones. The release notes name the upstream version the build is based on.
+Then: push `main` and the tag `v<version>`, create the GitHub Release with the body `node scripts/ops/changelog.cjs release-body <version>` prints, upload the three files, and publish only after the remote digests match the local ones.
 
-The release notes have a fixed shape, because the dashboard reads them: Chinese first, a line holding only `---`, then English, with a quotation at the top saying which language is where. The What's new dialog in Settings shows each reader the half in their interface language, and renders headings, paragraphs, lists, tables, code blocks and links; anything else shows as the text it is.
+The release notes have a fixed shape, because the dashboard reads them: Chinese first, a line holding only `---`, then English, with a quotation at the top saying which language is where. The What's new dialog in Settings shows each reader the half in their interface language, and renders headings, paragraphs, lists, tables, code blocks and links; anything else shows as the text it is. The structure of `CHANGELOG.md` and `release-body` guarantee that shape: whatever is written into the changelog already fits.
 
-The dialog summarizes the notes first, so keep the changes in one section: under `## 这一版有什么` in Chinese and `## Changes in this release` in English, grouped by `### 新增`, `### 改进` and `### 修复` (`### Added`, `### Improved`, `### Fixed`). The dialog then follows those three groups, ten items each at most. Without those headings it takes that section's bullets and sorts them roughly by their wording.
+The dialog summarizes the notes first: a version's changes go in one section, grouped under 新增 / 改进 / 修复 (Added / Improved / Fixed), and the dialog follows those three groups, ten items each at most. Without those headings it takes that section's bullets and sorts them roughly by their wording.
 
 ### Releasing the macOS and Linux builds
 
@@ -314,4 +334,4 @@ curl -sS -X POST \
 
 The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
 
-Known limit: these two apps have no update channel for this fork. The macOS app's own update check follows the upstream releases, so the fork's version number has to stay above upstream's; otherwise the app is silently replaced by the official release. The dashboard on all three platforms does show this fork's new releases, though: the sidebar's update button gets a red dot and opens the notes, and users download from there.
+Known limit: these two apps have no update channel for this fork. The macOS app's own update check follows the upstream releases, so the fork's version number has to stay above upstream's; otherwise the app is silently replaced by the official release. The dashboard on all three platforms does show this fork's new releases, though: when there is one, an update button with its version name appears in the sidebar and opens the notes, and users download from there.

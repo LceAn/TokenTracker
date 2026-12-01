@@ -98,6 +98,11 @@ try {
         foreach ($validator in 'validate:versions', 'validate:copy', 'validate:locale', 'validate:ui-hardcode', 'validate:guardrails') {
             Run npm @('run', '-s', $validator)
         }
+        # The release notes are generated from CHANGELOG.md and shipped inside
+        # the dashboard, so the file has to be in order, and the version being
+        # built has to be a dated section of it by now.
+        Run node @('scripts/ops/changelog.cjs', 'check')
+        Run node @('scripts/ops/changelog.cjs', 'released', $forkVersion)
         Step 'Windows app unit tests'
         Run dotnet @('test', 'TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj', '-nologo', '-v', 'q')
         Step 'Dashboard tests'

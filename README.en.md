@@ -82,6 +82,10 @@ server/    the server: the cloud you can deploy yourself (installer, database sc
 
 Under Settings → Cloud you can pick the official cloud, an instance that already exists like the hosted one above, or one you deploy yourself with [server/README.en.md](server/README.en.md): give its address and anon key.
 
+## What comes next
+
+What is planned next and what is waiting on something else is in [ROADMAP.md](ROADMAP.md); what each version changed is in [CHANGELOG.md](CHANGELOG.md).
+
 ## How it is maintained
 
 - **Upstream is the baseline.** `main` = upstream `main` + the additions above.
@@ -93,7 +97,7 @@ Step by step: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Feedback
 
-Why this fork exists, what it can do now and what comes next: see the pinned announcement among the repository's issues.
+Why this fork exists and what it can do now: see the pinned announcement among the repository's issues. What comes next: [ROADMAP.md](ROADMAP.md) is the record.
 
 Usage questions, deployment problems and suggestions are welcome as [issues](https://github.com/LceAn/TokenTracker/issues) in this repository. Please never paste tokens, secrets or anon keys into an issue, except for the hosted instance's public anon key, which is public anyway.
 

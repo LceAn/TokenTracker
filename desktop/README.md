@@ -19,6 +19,7 @@
 | `docs/` | 上游的内部文档 |
 | `FORK_VERSION` | 本分支自己的版本号（`2.0.0` 起），Windows 版的程序版本和安装包版本都取自它 |
 | `LICENSE`、`THIRD_PARTY_NOTICES.md` | npm 包的许可文件，打包脚本会读取。`LICENSE` 与仓库根目录的那份内容相同 |
+| `../ROADMAP.md`、`../CHANGELOG.md` | 仓库根目录的路线图和更新日志，本分支自己的文档；怎么维护见 [CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 这些目录在仓库里的位置变了，但每个目录内部的布局和上游完全相同，所以上游的构建说明、各目录下的 README 和 `CLAUDE.md` 里的命令都照常适用，只是要先进入 `desktop/`：
 
@@ -50,6 +51,7 @@ This is everything that runs on the user's machine: local collection, the local 
 | `docs/` | upstream's internal documents |
 | `FORK_VERSION` | the fork's own version (from `2.0.0`); both the Windows app's version and the installer's come from it |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md` | the npm package's license files, which the build scripts read. `LICENSE` is identical to the copy at the repository root |
+| `../ROADMAP.md`, `../CHANGELOG.md` | The roadmap and the changelog at the repository root, this fork's own documents; see [CONTRIBUTING.md](../CONTRIBUTING.md) for how they are kept |
 
 These directories moved, but the layout inside each one is exactly upstream's. Upstream's build instructions, the README in each directory, and the commands in `CLAUDE.md` all still apply; you just start from `desktop/`:
 
