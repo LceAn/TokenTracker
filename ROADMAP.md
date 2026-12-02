@@ -19,11 +19,11 @@
 | 界面整理 | 设置页分成「通用 / 账号 / 其他」，云服务归在账号下面；侧边栏的入口按用途重排，可以隐藏；打开排行榜不再弹登录框 | 中 | 已完成，等发布 | — |
 | 「关于」多了对比和提交记录 | 「对比」把本地程序、社区云、官方云逐项比较；「提交记录」列出向上游提过的全部 PR 和它们的状态 | 中 | 已完成，等发布 | — |
 | 更新弹窗的摘要 | 先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面 | 小 | 已完成，等发布 | — |
-| 路线图和更新日志 | 仓库里有 `ROADMAP.md` 和 `CHANGELOG.md`；发布说明由更新日志生成，不再写两遍 | 小 | 进行中 | [CHANGELOG.md](CHANGELOG.md) |
-| 更新内容说明页 | 发现新版本先提示；点开列出从当前版本到新版本之间每一版的内容；升级后第一次启动时再展示一次这一版的变化 | 中 | 计划中 | — |
-| Windows 的更新方式 | 安装包在后台下好，点「重启以更新」或下次启动时才安装，不再打断正在用的程序 | 中 | 计划中 | — |
-| 应用里的路线图 | 「关于」里能看到下一版的计划，离线可看 | 小 | 计划中 | — |
-| 安装向导 | 写明是社区版和它的来历；认出已经装着的版本（官方版或社区版）并说明会原地升级；程序在运行时先请它正常退出 | 中 | 计划中 | — |
+| 路线图和更新日志 | 仓库里有 `ROADMAP.md` 和 `CHANGELOG.md`；发布说明由更新日志生成，不再写两遍 | 小 | 已完成，等发布 | [CHANGELOG.md](CHANGELOG.md) |
+| 更新内容说明页 | 发现新版本先提示；点开列出从当前版本到新版本之间每一版的内容；升级后第一次启动时再展示一次这一版的变化 | 中 | 已完成，等发布 | — |
+| Windows 的更新方式 | 安装包在后台下好，点「重启以更新」或下次启动时才安装，不再打断正在用的程序 | 中 | 已完成，等发布 | — |
+| 应用里的路线图 | 「关于」里能看到下一版的计划，离线可看 | 小 | 已完成，等发布 | — |
+| 安装向导 | 写明是社区版和它的来历；认出已经装着的版本（官方版或社区版）并说明会原地升级；程序在运行时先请它正常退出 | 中 | 已完成，等发布 | — |
 | 在线版后端升级 | 在线版升到 2.1.0 的服务端（18 步、15 个函数），绑定官方云账号的卡片才能用 | 小 | 计划中 | [部署指南](server/README.md) |
 
 #### 等外部条件
@@ -66,11 +66,11 @@ This version tidies the interface and joins "what is planned → what changed �
 | A tidier interface | Settings is grouped as General, Account and Other, with Cloud under Account; the sidebar's entries are ordered by what they are for and the sidebar can be hidden; opening the leaderboard no longer opens the sign-in window | M | Done, waiting for release | — |
 | Compare and Pull requests under About | Compare sets the local apps, the community cloud and the official cloud side by side; Pull requests lists every PR proposed upstream with its state | M | Done, waiting for release | — |
 | A summary in the update dialog | Each release is summed up as New, Improved and Fixed first, with the full notes folded below | S | Done, waiting for release | — |
-| Roadmap and changelog | `ROADMAP.md` and `CHANGELOG.md` in the repository; release notes are generated from the changelog instead of being written twice | S | In progress | [CHANGELOG.md](CHANGELOG.md) |
-| The What's new page | A notice when a newer release exists; on click, the changes of every version between yours and the newest; after an update, the first launch shows this version's changes once more | M | Planned | — |
-| How Windows updates | The package is downloaded in the background and installed on "Restart to update" or at the next launch, never interrupting the app in use | M | Planned | — |
-| The roadmap in the app | The next version's plans under About, readable offline | S | Planned | — |
-| The setup wizard | Says it is the community edition and where it comes from; recognises the version that is installed (official or community) and says it upgrades in place; when the app is running, asks it to quit first | M | Planned | — |
+| Roadmap and changelog | `ROADMAP.md` and `CHANGELOG.md` in the repository; release notes are generated from the changelog instead of being written twice | S | Done, waiting for release | [CHANGELOG.md](CHANGELOG.md) |
+| The What's new page | A notice when a newer release exists; on click, the changes of every version between yours and the newest; after an update, the first launch shows this version's changes once more | M | Done, waiting for release | — |
+| How Windows updates | The package is downloaded in the background and installed on "Restart to update" or at the next launch, never interrupting the app in use | M | Done, waiting for release | — |
+| The roadmap in the app | The next version's plans under About, readable offline | S | Done, waiting for release | — |
+| The setup wizard | Says it is the community edition and where it comes from; recognises the version that is installed (official or community) and says it upgrades in place; when the app is running, asks it to quit first | M | Done, waiting for release | — |
 | Hosted instance backend | The hosted instance moves to the 2.1.0 server side (18 steps, 15 functions), so the official cloud account card works there | S | Planned | [Deployment guide](server/README.en.md) |
 
 #### Waiting on something else

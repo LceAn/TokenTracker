@@ -14,13 +14,19 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### 新增
 
+- 「更新内容」页重做：有新版本时，从你现在的版本到它之间每一版的变化都在这一页，先按「新增 / 改进 / 修复」归纳，完整说明折叠在下面。Windows 上点「下载并更新」，下好后变成「重启以更新」。
+- 更新后第一次启动，会自动展示一次这一版的变化；每个版本只出现一次。
+- 更新说明离线可看：更新日志随安装包内置，连不上 GitHub 时也读得到。
+- 「关于」多了「路线图」一页：下一版的计划和之后的想法，随安装包内置，离线可看。
 - 「关于」多了「对比」一页：本地程序、社区云、官方云逐项比较，一眼看出每种用法有什么。
 - 「关于」多了「提交记录」一页：本分支向上游提过的每一个 PR 和它的状态，从 GitHub 读取；连不上 GitHub 时用程序内置的清单。
 - 侧边栏可以隐藏：「设置 → 外观」里关掉后页面更宽，左下角的按钮随时把它调回来。
-- 更新弹窗先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面。
+- 仓库里有了[路线图](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md)和[更新日志](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md)：接下来要做什么、每一版改了什么，都写在仓库里。发布页的说明由更新日志生成，和「更新内容」页是同一份。
 
 #### 改进
 
+- Windows 的更新不再打断正在用的程序：发现新版本时，托盘提示「发现新版本 X，点击查看更新了什么」。开着「自动更新」时，跟随本分支的安装包在后台下好并校验，托盘菜单变成「重启以更新到 X」；点它，或者下次启动时，才安装。换到别的渠道的版本，仍然是确认后马上安装。
+- Windows 的安装向导重做：开头说明这是社区版、基于哪个上游版本；认出这台电脑上已经装着的版本（官方版或社区版），说明会原地升级、重新安装还是降级；程序在运行时，先请它正常退出，退不掉才强制结束。
 - 设置页分成「通用 / 账号 / 其他」三组，云服务归在账号下面；原来的「账号」一栏改叫「资料」。
 - 侧边栏的入口按用途重排：技能移到用量旁边，成就归到账号一组，「账号」入口代替了原来的「云服务」入口。
 - 侧边栏的「更新」按钮只在有新版本时出现，并且带上版本号；没有新版本时，入口在「关于」和「App 与更新」里。
@@ -31,7 +37,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 升级
 
-- **Windows**：右键托盘图标，点「检查更新」；或者点侧边栏的「更新」。
+- **Windows**：发现新版本后，开着「自动更新」时安装包会在后台下好，点「重启以更新」完成更新；也可以右键托盘图标点「检查更新」。跟随本分支或官方版本的都可以直接升。
 - **macOS 和 Linux**：到发布页下载新的安装包。
 - 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
 
@@ -41,13 +47,19 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Added
 
+- The What's new page is rebuilt: with a newer release, it shows the changes of every version between yours and that one, summed up as New, Improved and Fixed first, with the full notes folded below. On Windows the button is "Download and update", and "Restart to update" once the package is in.
+- After an update, the first launch shows this version's changes once; each version does so only once.
+- The notes are there offline: the changelog ships inside the app, so they can be read without reaching GitHub.
+- About has a Roadmap page: the next version's plans and the ideas after it, read from the copy shipped in the app, so it works offline.
 - About has a Compare page: the local apps, the community cloud and the official cloud side by side, one row per capability.
 - About has a Pull requests page: every pull request this fork has proposed upstream and its state, read from GitHub, or from the list built into the app when GitHub cannot be reached.
 - The sidebar can be hidden: turn it off under Settings → Appearance for a wider page; the button at the bottom left brings it back.
-- The What's new dialog first sums a release up as New, Improved and Fixed, with the full notes folded below.
+- The repository has a [roadmap](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md) and a [changelog](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md): what comes next and what each release changed are written there. The notes on the release page are generated from the changelog, so they are the same text the What's new page shows.
 
 #### Improved
 
+- Windows updates no longer interrupt the app in use: when a newer release is found, the tray says "Version X is available. Click to see what's new." With automatic updates on, a release this fork builds is downloaded and verified in the background, and the tray menu becomes "Restart to update to X"; it is installed on that click, or at the next launch. A release from another channel is still installed right after you confirm.
+- The Windows setup wizard is rebuilt: it opens by saying this is the community edition and which upstream version it is built on; it recognises the release already installed on the computer, official or community, and says whether it will upgrade in place, install again or go back a version; when the app is running, it asks it to quit first and ends it by force only if it does not.
 - Settings is grouped as General, Account and Other, with Cloud under Account; the old Account section is called Profile.
 - The sidebar's entries are ordered by what each page is for: Skills sits with the usage pages, Achievements with the account ones, and an Account entry replaces the Cloud link.
 - The sidebar's update button is there only while a newer release exists, and then names it; without one, the entry is under About and App & Updates.
@@ -58,7 +70,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### Upgrading
 
-- **Windows**: right-click the tray icon and choose "Check for updates", or click Update in the sidebar.
+- **Windows**: once a newer release is found, the package is downloaded in the background while automatic updates are on; click "Restart to update" to finish. You can also right-click the tray icon and choose "Check for updates". A build following this fork or the official releases can update directly.
 - **macOS and Linux**: download the new package from the release page.
 - The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
 
