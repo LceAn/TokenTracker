@@ -8,9 +8,17 @@ namespace TokenTrackerWin;
 /// </summary>
 internal static class Diag
 {
-    private static readonly string LogPath = Path.Combine(
+    // The installed app's log. The test project compiles this file too, and the
+    // lines its code writes — "update available", "silent installer spawned" —
+    // would sit among the user's own and push them into rotation; that project
+    // builds with TOKENTRACKER_TESTS and writes under the temp folder instead.
+#if TOKENTRACKER_TESTS
+    internal static readonly string LogPath = Path.Combine(Path.GetTempPath(), "TokenTrackerWin.Tests", "windows-host.log");
+#else
+    internal static readonly string LogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "TokenTracker", "windows-host.log");
+#endif
 
     // Serializes the per-line writers (node stdout/stderr arrive on pipe-drain
     // pool threads) so the rotation below can't move the file mid-append.

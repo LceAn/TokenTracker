@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The linked Diag.cs writes under the temp folder instead of the installed app's log. -->
+    <DefineConstants>$(DefineConstants);TOKENTRACKER_TESTS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
