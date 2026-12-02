@@ -6,8 +6,8 @@
 # Mirrors .github/workflows/release-windows.yml, on the machine instead of CI,
 # and adds the fork's identity. The fork numbers its own releases: the version
 # is FORK_VERSION in the package root ("2.0.0"), independent of the upstream
-# version in package.json. The upstream version is only reported, so a build
-# can be traced to the upstream code it carries.
+# version in package.json. The upstream version goes to the installer's page about this
+# edition, so a build can be traced to the upstream code it carries.
 #
 # Output, in TokenTrackerWin\installer\Output\<fork version>\:
 #   TokenTracker-Setup.exe    the per-user installer
@@ -186,8 +186,10 @@ try {
     if (-not $iscc) { throw 'ISCC.exe (Inno Setup 6) was not found. Install Inno Setup or set INNO_SETUP_DIR.' }
     Push-Location $WinProjDir
     try {
-        # Windows shows this version for the installation, and it names the installer.
-        Run $iscc @("/DMyAppVersion=$forkVersion", 'installer\TokenTracker.iss')
+        # Windows shows this version for the installation, and it names the
+        # installer. The upstream version goes to the installer's page about
+        # this edition, which says what it is built on.
+        Run $iscc @("/DMyAppVersion=$forkVersion", "/DMyAppUpstreamVersion=v$upstreamVersion", 'installer\TokenTracker.iss')
     } finally {
         Pop-Location
     }

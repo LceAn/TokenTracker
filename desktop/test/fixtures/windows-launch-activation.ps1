@@ -19,9 +19,11 @@ public static class ActivationRegression
         using var delivered = new SemaphoreSlim(0);
         var deepLinks = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var activations = 0;
+        var quits = 0;
         SingleInstance.StartListener(
             () => { Interlocked.Increment(ref activations); delivered.Release(); },
             payload => { deepLinks.Enqueue(payload); delivered.Release(); },
+            () => { Interlocked.Increment(ref quits); delivered.Release(); },
             cts.Token);
         try
         {
@@ -37,6 +39,12 @@ public static class ActivationRegression
             if (activations != 1 || !deepLinks.IsEmpty)
                 throw new Exception("Manual activation must not invoke deep-link handling.");
 
+            // The installer's request is its own message: it quits, and is not
+            // mistaken for a deep link.
+            await SendAsync(SingleInstance.QuitMessage);
+            if (quits != 1 || activations != 1 || !deepLinks.IsEmpty)
+                throw new Exception("The quit request was routed as activation or as a deep link.");
+
             var oauth = "tokentracker://auth?code=activation-regression";
             await SendAsync(oauth);
             if (activations != 1 || !deepLinks.TryDequeue(out var received) || received != oauth)
@@ -51,7 +59,7 @@ public static class ActivationRegression
                 throw new Exception("Could not send a blank test payload.");
             await SendAsync(SingleInstance.ActivateMessage);
             await SendAsync(SingleInstance.ActivateMessage);
-            if (activations != 3 || !deepLinks.IsEmpty || delivered.CurrentCount != 0)
+            if (activations != 3 || quits != 1 || !deepLinks.IsEmpty || delivered.CurrentCount != 0)
                 throw new Exception("Blank messages or repeated activation were routed incorrectly.");
             return "PASS: activation and deep links remain distinct";
         }

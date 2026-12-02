@@ -34,8 +34,8 @@ test("Windows entrypoint queues forwarded work before tray initialization", () =
     "the tray context must be assigned before queued UI work can run");
   assert.match(
     source.slice(listener, initializeTray),
-    /SingleInstance\.StartListener\(\s*\(\) => wpfApp\.Dispatcher\.BeginInvoke\(new Action\(\(\) => trayContext!\.ActivateDashboard\(\)\)\),\s*payload => wpfApp\.Dispatcher\.BeginInvoke\(new Action\(\(\) => trayContext!\.HandleDeepLink\(payload\)\)\),\s*listenerCts\.Token\s*\);/,
-    "forwarded activation and deep links must reach their matching handlers through the UI dispatcher",
+    /SingleInstance\.StartListener\(\s*\(\) => wpfApp\.Dispatcher\.BeginInvoke\(new Action\(\(\) => trayContext!\.ActivateDashboard\(\)\)\),\s*payload => wpfApp\.Dispatcher\.BeginInvoke\(new Action\(\(\) => trayContext!\.HandleDeepLink\(payload\)\)\),\s*\(\) => wpfApp\.Dispatcher\.BeginInvoke\(new Action\(\(\) => trayContext!\.RequestQuit\(\)\)\),\s*listenerCts\.Token\s*\);/,
+    "forwarded activation, deep links and the installer's quit request must reach their matching handlers through the UI dispatcher",
   );
 });
 
@@ -57,9 +57,23 @@ test("Windows entrypoint forwards a secondary manual launch and keeps startup qu
 
   assert.match(
     secondary,
-    /if\s*\(deepLink is not null\)\s*\{[\s\S]*?SingleInstance\.TryForwardToPrimary\(deepLink\);[\s\S]*?\}\s*else if\s*\(!launchedAtStartup\)\s*\{[\s\S]*?SingleInstance\.TryForwardToPrimary\(SingleInstance\.ActivateMessage\);[\s\S]*?\}\s*return;/,
+    /if\s*\(deepLink is not null\)\s*\{[\s\S]*?SingleInstance\.TryForwardToPrimary\(deepLink\);[\s\S]*?\}\s*else if\s*\(quitRequested\)\s*\{[\s\S]*?SingleInstance\.TryForwardToPrimary\(SingleInstance\.QuitMessage\);[\s\S]*?\}\s*else if\s*\(!launchedAtStartup\)\s*\{[\s\S]*?SingleInstance\.TryForwardToPrimary\(SingleInstance\.ActivateMessage\);[\s\S]*?\}\s*return;/,
     "secondary manual launches must forward activation, startup must stay quiet, and deep links must keep their payload before the process exits",
   );
+  // The installer's request comes before the manual-launch branch: --quit is
+  // launched without --startup, and must not open the dashboard. With nothing
+  // running there is nothing to quit, and no app to start.
+  assert.match(secondary, /\}\s*(?:\/\/[^\n]*\n\s*)?if \(quitRequested\) return;/);
+});
+
+test("the installer can ask a running app to quit over the single-instance pipe", () => {
+  const single = read("SingleInstance.cs");
+  assert.match(single, /public const string QuitArgument = "--quit";/);
+  assert.match(single, /public const string QuitMessage = "quit";/);
+  // Before the deep-link branch, which takes anything that is not blank.
+  assert.match(single, /if \(line == ActivateMessage\) onActivate\(\);\s*else if \(line == QuitMessage\) onQuit\(\);\s*else if \(!string\.IsNullOrWhiteSpace\(line\)\) onDeepLink\(line\);/);
+  const tray = read("TrayApplicationContext.cs");
+  assert.match(tray, /public void RequestQuit\(\) => PostToUi\(Quit\);/);
 });
 
 test("Windows relaunch activation and deep links use distinct named-pipe handlers", {

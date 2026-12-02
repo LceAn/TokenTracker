@@ -15,18 +15,29 @@ internal static class Program
         var deepLink = NativeReturnUri.FindArgument(args);
         var launchedAtStartup = args.Any(a =>
             string.Equals(a, LaunchAtStartup.StartupArgument, StringComparison.OrdinalIgnoreCase));
-        Diag.Log("program", $"Main argc={args.Length} deepLinkPresent={deepLink is not null} deepLinkLen={deepLink?.Length ?? 0} startup={launchedAtStartup}");
+        // The installer launches the exe with --quit to ask the live instance to
+        // leave before it replaces the files (installer\TokenTracker.iss).
+        var quitRequested = args.Any(a =>
+            string.Equals(a, SingleInstance.QuitArgument, StringComparison.OrdinalIgnoreCase));
+        Diag.Log("program", $"Main argc={args.Length} deepLinkPresent={deepLink is not null} deepLinkLen={deepLink?.Length ?? 0} startup={launchedAtStartup} quit={quitRequested}");
 
         using var mutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var isNew);
         Diag.Log("program", $"mutex isNew={isNew}");
         if (!isNew)
         {
             // Forward deep links or an explicit manual launch to the live instance.
-            // A redundant Windows startup launch must stay quiet.
+            // A request to quit comes first: the installer launches without
+            // --startup, and must not have the dashboard opened on it. A
+            // redundant Windows startup launch must stay quiet.
             if (deepLink is not null)
             {
                 var ok = SingleInstance.TryForwardToPrimary(deepLink);
                 Diag.Log("program", $"forwarded deepLink to primary: {ok}");
+            }
+            else if (quitRequested)
+            {
+                var ok = SingleInstance.TryForwardToPrimary(SingleInstance.QuitMessage);
+                Diag.Log("program", $"forwarded quit to primary: {ok}");
             }
             else if (!launchedAtStartup)
             {
@@ -35,6 +46,9 @@ internal static class Program
             }
             return;
         }
+
+        // Asked to quit with nothing running: nothing to do, and no app to start.
+        if (quitRequested) return;
 
         // Primary instance: make tokentracker:// point at this exe so the OAuth callback
         // (in the system browser) can deep-link the code back to us.
@@ -84,6 +98,7 @@ internal static class Program
         SingleInstance.StartListener(
             () => wpfApp.Dispatcher.BeginInvoke(new Action(() => trayContext!.ActivateDashboard())),
             payload => wpfApp.Dispatcher.BeginInvoke(new Action(() => trayContext!.HandleDeepLink(payload))),
+            () => wpfApp.Dispatcher.BeginInvoke(new Action(() => trayContext!.RequestQuit())),
             listenerCts.Token);
 
         // Show the desktop pet on a normal launch (manual run or post-install), but stay

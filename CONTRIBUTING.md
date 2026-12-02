@@ -117,6 +117,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
    - `server/cloudflare/worker/` 下指向 `desktop/` 的十来个文件；
    - `server/docs/`、`desktop/docs/` 里跨目录的链接；
    - `.gitignore`、`.github/dependabot.yml`。
+3. `desktop/TokenTrackerWin/installer/` 下的 `TokenTracker.iss`、`make-wizard-images.ps1`、`wizard-community*.png` 是本分支自己的安装向导（社区版介绍、识别已装版本、请运行中的程序退出）。保留本分支的版本；上游对安装脚本的功能性改动手动带过来。
 
 重组之后的第一次同步是 2026-11-28 的 v1.5.29 → v1.5.34：上游的 98 处改动全部自动落位，13 个新增文件进了 `desktop/`，唯一的冲突是 `server/self-host/manifest.cjs`。
 
@@ -134,6 +135,8 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 版本号由本分支自己编，写在 `desktop/FORK_VERSION`（`x.y.z`），从 `2.0.0` 起：修复和小步的功能升末位，有一批需要单独介绍的大功能时升中位，有不兼容的改动升首位。它和上游的版本号没有对应关系。上游的版本号文件原样保留，所以同步时不会在版本号上冲突；每次同步的提交标题和更新日志的标题里写明基于上游哪个版本。
 
 分支的第一个版本 `1.5.29-fork.1` 用的是「上游版本 + `-fork.N`」的写法。更新器仍然认得它，并且把它之后的任何发布都视为更新。所以新的版本号必须保持在 `2.0.0` 或以上，发布脚本会检查这一点。
+
+从 `2.0.0` 起也是安装向导区分社区版和官方版的依据：它读已装版本的号码，不低于 `2.0.0` 的就算社区版。官方版目前还在 `1.x`；如果哪天官方版的号码越过了 `2.0.0`，`TokenTracker.iss` 里的 `FirstCommunityVersion` 要跟着改。
 
 先提交所有改动，改好 `FORK_VERSION`，然后在 `desktop/` 下运行：
 
@@ -285,6 +288,7 @@ When there are conflicts:
    - the dozen or so files under `server/cloudflare/worker/` that import from `desktop/`;
    - the cross-folder links in `server/docs/` and `desktop/docs/`;
    - `.gitignore` and `.github/dependabot.yml`.
+3. `TokenTracker.iss`, `make-wizard-images.ps1` and `wizard-community*.png` under `desktop/TokenTrackerWin/installer/` are this fork's own setup wizard (it introduces the community edition, recognises the installed version, and asks a running app to quit). Keep the fork's version; carry upstream's functional changes to the installer across by hand.
 
 The first sync after the restructure was v1.5.29 → v1.5.34 on 2026-11-28. All 98 of upstream's changes landed by themselves, its 13 new files went into `desktop/`, and the only conflict was `server/self-host/manifest.cjs`.
 
@@ -302,6 +306,8 @@ The release notes are written once, in [CHANGELOG.md](../CHANGELOG.md) at the re
 The fork numbers its releases itself. The version lives in `desktop/FORK_VERSION` (`x.y.z`) and starts at `2.0.0`: bump the last part for a fix or a small feature, the middle part when a batch of features deserves an introduction of its own, and the first part for a change that is not backwards compatible. The numbers do not correspond to upstream's. Upstream's version files stay identical to upstream, so a sync never conflicts on a version number; the sync commit's title and the changelog's headings name the upstream version a build carries.
 
 The fork's first release, `1.5.29-fork.1`, was numbered after upstream. The updater still recognises it and treats every release published since as an update. New versions therefore have to stay at `2.0.0` or above; the release script checks this.
+
+From `2.0.0` on, the number is also how the setup wizard tells the community edition from the official release: it reads the installed version's number, and anything at or above `2.0.0` is the community edition. The official release is still on `1.x`; should its number ever cross `2.0.0`, `FirstCommunityVersion` in `TokenTracker.iss` has to move with it.
 
 Commit everything, set `FORK_VERSION`, then run from `desktop/`:
 
