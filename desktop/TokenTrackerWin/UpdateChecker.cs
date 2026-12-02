@@ -8,12 +8,15 @@ namespace TokenTrackerWin;
 /// <summary>
 /// Windows counterpart of <c>TokenTrackerBar/Services/UpdateChecker.swift</c>.
 ///
-/// Checks the GitHub "latest release" for a newer version, downloads the
-/// <c>TokenTracker-Setup.exe</c> asset, and runs it fully silently. Because a
-/// silent Inno install does not relaunch the app (its <c>[Run]</c> postinstall is
-/// <c>skipifsilent</c>), we drive the close → install → relaunch sequence
-/// ourselves: a small detached <c>cmd</c> runs the installer and then restarts
-/// this exe once the upgrade finishes (see <see cref="DownloadAndInstallAsync"/>).
+/// Checks the GitHub "latest release" for a newer version and downloads the
+/// <c>TokenTracker-Setup.exe</c> asset. The reader decides when it is
+/// installed: the package is fetched and verified in the background, the
+/// dashboard's What's new page offers "Restart to update", and the next
+/// launch installs a package an earlier run left ready. A silent Inno install
+/// does not relaunch the app (its <c>[Run]</c> postinstall is
+/// <c>skipifsilent</c>), so we drive the close → install → relaunch sequence
+/// ourselves: a small detached <c>cmd /c</c> runs the installer and then
+/// restarts this exe once the upgrade finishes (see <see cref="InstallAsync"/>).
 ///
 /// This type does NO UI — it only manages state and raises <see cref="Changed"/>;
 /// the tray context owns every dialog/balloon (mirrors how <see cref="UsagePoller"/>
@@ -24,7 +27,7 @@ namespace TokenTrackerWin;
 /// </summary>
 internal sealed class UpdateChecker
 {
-    public enum UpdateState { Idle, Checking, UpdateAvailable, Downloading, Installing }
+    public enum UpdateState { Idle, Checking, UpdateAvailable, Downloading, ReadyToInstall, Installing }
     public enum CheckOutcome { UpToDate, UpdateAvailable, Failed, Skipped }
 
     // The release uploads a stable, version-less "TokenTracker-Setup.exe"
@@ -81,6 +84,8 @@ internal sealed class UpdateChecker
     private long _setupSize;
     private string? _checksumsUrl;
     private UpdateChannel? _pendingChannel;
+    // The installer fetched and verified, waiting for the restart that installs it.
+    private string? _stagedSetupPath;
 
     /// <summary>
     /// The version this build is compared against releases with: the fork's own
@@ -127,11 +132,12 @@ internal sealed class UpdateChecker
     // ── Public API ─────────────────────────────────────────────────────
 
     /// <summary>
-    /// Check GitHub for a newer release. <paramref name="silent"/> launch checks are
-    /// skipped for dev builds (no embedded server next to the exe) so a developer run
-    /// is never nudged to "update" to an official release. Installed builds perform
-    /// the download/install hand-off automatically when the preference is enabled;
-    /// manual checks remain available regardless of the preference.
+    /// Check GitHub for a newer version. <paramref name="silent"/> launch checks
+    /// are skipped for dev builds (no embedded server next to the exe) so a developer run
+    /// is never nudged to "update" to an official release. An installed build fetches a
+    /// release of its own channel in the background when the preference is enabled;
+    /// installing it waits for the reader (or for the next launch). Manual checks
+    /// remain available regardless of the preference.
     /// </summary>
     public async Task<CheckOutcome> CheckAsync(bool silent)
     {
@@ -154,11 +160,17 @@ internal sealed class UpdateChecker
             return CheckOutcome.Skipped;
         }
 
+        // The launch-time check is also the moment an update an earlier run
+        // fetched gets installed: nothing interrupts a running app, and a
+        // start is the reader coming back.
+        if (silent && await InstallStagedAsync().ConfigureAwait(false))
+            return CheckOutcome.UpdateAvailable;
+
         // Admission and its busy state must be one atomic transition: checks
         // and downloads now run on worker threads, not a serialized UI context.
         lock (_operationLock)
         {
-            if (State is UpdateState.Checking or UpdateState.Downloading or UpdateState.Installing)
+            if (State is UpdateState.Checking or UpdateState.Downloading or UpdateState.ReadyToInstall or UpdateState.Installing)
                 return CheckOutcome.Skipped;
             SetState(UpdateState.Checking);
         }
@@ -176,16 +188,16 @@ internal sealed class UpdateChecker
                 _pendingChannel = release.Channel;
                 SetState(UpdateState.UpdateAvailable);
                 Diag.Log("update", $"update available current={DisplayVersion} latest={latest} channel={release.Channel.Id}");
-                // The launch-time check is the unattended path. Start the same
-                // resumable installer flow used by the tray action; it asks the
-                // tray to quit only after the download is complete. A release from
-                // another channel is never installed this way: it stays pending in
-                // the tray until the user confirms it. That goes doubly for a
-                // custom channel, which is never this build's own, whoever
-                // publishes it.
+                // The launch-time check is the unattended path, and it goes as
+                // far as fetching: the same resumable installer flow the tray
+                // action starts, stopping once the package is verified. A
+                // release from another channel is never fetched this way: it
+                // stays pending in the tray until the user confirms it. That
+                // goes doubly for a custom channel, which is never this
+                // build's own, whoever publishes it.
                 if (silent && AutoUpdatePolicy.IsEnabled() && release.Channel == _installed.Channel && !release.Channel.IsCustom)
                 {
-                    _ = DownloadAndInstallAsync();
+                    _ = DownloadAsync();
                 }
                 return CheckOutcome.UpdateAvailable;
             }
@@ -203,21 +215,25 @@ internal sealed class UpdateChecker
     }
 
     /// <summary>
-    /// Forget a pending release so the next check starts over, for instance after
-    /// the channel changed. Returns false, changing nothing, while a check,
-    /// download or installation is in flight.
+    /// Forget a pending release so the next check starts over, for instance after the
+    /// channel changed: a package that was fetched for the old channel is discarded with
+    /// it. Returns false, changing nothing, while a check, download or installation is
+    /// in flight.
     /// </summary>
     public bool Reset()
     {
         lock (_operationLock)
         {
             if (State is UpdateState.Checking or UpdateState.Downloading or UpdateState.Installing) return false;
+            var staged = _stagedSetupPath;
             LatestVersion = null;
             _setupUrl = null;
             _setupSize = 0;
             _checksumsUrl = null;
             _pendingChannel = null;
+            _stagedSetupPath = null;
             SetState(UpdateState.Idle);
+            if (staged is not null) UpdateStaging.Discard(staged);
             return true;
         }
     }
@@ -230,15 +246,17 @@ internal sealed class UpdateChecker
     }
 
     /// <summary>
-    /// Download the prepared setup asset and launch it silently, then ask the tray to
-    /// quit so the installer can overwrite the running files and relaunch us. Must be
-    /// called only after a check left <see cref="State"/> == <see cref="UpdateState.UpdateAvailable"/>.
-    /// Returns false (and surfaces nothing) if there is no pending asset or the download fails.
+    /// Fetch the prepared setup asset and verify it, then hold it: nothing is
+    /// replaced until the reader restarts into it (<see cref="InstallAsync"/>) or
+    /// the next launch finds it (<see cref="InstallStagedAsync"/>). Must be called
+    /// only after a check left <see cref="State"/> == UpdateAvailable.
+    /// Returns false (and surfaces nothing) if there is no pending asset or the
+    /// download fails.
     /// </summary>
-    public async Task<bool> DownloadAndInstallAsync()
+    public async Task<bool> DownloadAsync()
     {
         if (SynchronizationContext.Current is not null)
-            return await Task.Run(() => DownloadAndInstallAsync()).ConfigureAwait(false);
+            return await Task.Run(() => DownloadAsync()).ConfigureAwait(false);
 
         lock (_operationLock)
         {
@@ -260,23 +278,50 @@ internal sealed class UpdateChecker
             return false;
         }
 
-        // Verify BEFORE Process.Start: the size check inside ResumableDownloader
+        // Verify BEFORE anyone runs it: the size check inside ResumableDownloader
         // cannot catch a mis-stitched resume (the length is correct by construction).
-        if (!await VerifySetupIntegrityAsync(setupPath).ConfigureAwait(false))
+        var digest = await VerifySetupIntegrityAsync(setupPath).ConfigureAwait(false);
+        if (digest is null)
         {
             SetState(UpdateState.UpdateAvailable);   // the discarded file is re-downloaded on retry
             return false;
         }
 
-        SetState(UpdateState.Installing);
+        // Remember what was verified, so the next launch can tell this package
+        // is the one that was checked, and not a file that changed since.
+        UpdateStaging.Write(setupPath, LatestVersion ?? "unknown", digest, _pendingChannel ?? _installed.Channel);
+        _stagedSetupPath = setupPath;
+        Diag.Log("update", $"update fetched and verified: {setupPath}");
+        SetState(UpdateState.ReadyToInstall);
+        return true;
+    }
+
+    /// <summary>
+    /// Run the staged installer silently, then ask the tray to quit so the
+    /// installer can overwrite the running files and relaunch us. Only after
+    /// <see cref="DownloadAsync"/> left <see cref="State"/> == ReadyToInstall, or
+    /// <see cref="InstallStagedAsync"/> found a package from an earlier run.
+    /// Returns false (and surfaces nothing) when nothing is staged or the installer
+    /// cannot be started.
+    /// </summary>
+    public async Task<bool> InstallAsync()
+    {
+        if (SynchronizationContext.Current is not null)
+            return await Task.Run(() => InstallAsync()).ConfigureAwait(false);
+
+        lock (_operationLock)
+        {
+            if (State != UpdateState.ReadyToInstall || _stagedSetupPath is null) return false;
+            SetState(UpdateState.Installing);
+        }
         try
         {
-            LaunchSilentInstaller(setupPath);
+            LaunchSilentInstaller(_stagedSetupPath);
         }
         catch (Exception ex)
         {
             Diag.Log("update", $"installer launch failed: {ex.Message}");
-            SetState(UpdateState.UpdateAvailable);
+            SetState(UpdateState.ReadyToInstall);
             return false;
         }
 
@@ -295,13 +340,85 @@ internal sealed class UpdateChecker
         return true;
     }
 
+    /// <summary>
+    /// Fetch the prepared setup asset, verify it, install it and ask the tray to
+    /// quit so the installer can overwrite the running files and relaunch us. For a
+    /// release the reader has just said yes to and does not need to read about
+    /// first: one from another channel, which the tray asks about before this runs.
+    /// Must be called only after a check left <see cref="State"/> == UpdateAvailable.
+    /// Returns false (and surfaces nothing) if there is no pending asset or the download fails.
+    /// </summary>
+    public async Task<bool> DownloadAndInstallAsync()
+    {
+        if (SynchronizationContext.Current is not null)
+            return await Task.Run(() => DownloadAndInstallAsync()).ConfigureAwait(false);
+
+        return await DownloadAsync().ConfigureAwait(false) && await InstallAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// An installer an earlier run fetched and verified, for a version newer than
+    /// this one and from this build's own channel while that is still the selected
+    /// one: the next launch is the other moment an update gets installed, as the
+    /// launch-time check used to install right away. The file is hashed again
+    /// against what the download verified before anything runs it.
+    /// </summary>
+    public async Task<bool> InstallStagedAsync()
+    {
+        if (SynchronizationContext.Current is not null)
+            return await Task.Run(() => InstallStagedAsync()).ConfigureAwait(false);
+
+        if (!AutoUpdatePolicy.IsEnabled() || !IsInstalledBuild()) return false;
+        // The reader picked another channel in Settings: a package fetched for
+        // this one is not what they asked for any more.
+        if (_channel(_installed) != _installed.Channel) return false;
+        lock (_operationLock)
+        {
+            if (State != UpdateState.Idle) return false;
+        }
+        try
+        {
+            var staged = UpdateStaging.Find(UpdatesDirectory(), _installed.Channel);
+            if (staged is null || CompareVersions(staged.Version, _installed.Version) <= 0)
+            {
+                if (staged is not null) UpdateStaging.Discard(staged.Path);
+                return false;
+            }
+            lock (_operationLock) SetState(UpdateState.Checking);
+            var actual = await UpdateIntegrity.ComputeSha256Async(staged.Path).ConfigureAwait(false);
+            if (!UpdateIntegrity.Matches(staged.Digest, actual))
+            {
+                Diag.Log("update", $"staged setup changed since it was verified — discarding {staged.Path}");
+                UpdateStaging.Discard(staged.Path);
+                SetState(UpdateState.Idle);
+                return false;
+            }
+            LatestVersion = staged.Version;
+            _pendingChannel = _installed.Channel;
+            _stagedSetupPath = staged.Path;
+            Diag.Log("update", $"installing the package an earlier run fetched: {staged.Version}");
+            SetState(UpdateState.ReadyToInstall);
+            return await InstallAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Diag.Log("update", $"staged install failed: {ex.Message}");
+            SetState(UpdateState.Idle);
+            return false;
+        }
+    }
+
     // ── Download ───────────────────────────────────────────────────────
+
+    /// <summary>Where fetched installers wait: %LOCALAPPDATA%\TokenTracker\updates.</summary>
+    internal static string UpdatesDirectory()
+        => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TokenTracker", "updates");
 
     private async Task<string> DownloadSetupAsync(string url, long expectedSize, string version)
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TokenTracker", "updates");
+        var dir = UpdatesDirectory();
         Directory.CreateDirectory(dir);
         var safeVersion = string.Concat(version.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' ? c : '_'));
         var dest = Path.Combine(dir, $"TokenTracker-Setup-{safeVersion}.exe");
@@ -312,6 +429,8 @@ internal sealed class UpdateChecker
                 || string.Equals(stalePath, dest + ".part", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(stalePath, dest + ".resume.json", StringComparison.OrdinalIgnoreCase))
                 continue;
+            // Everything else goes, an earlier run's verified package and its
+            // record with it: a new download supersedes whatever was staged.
             try { File.Delete(stalePath); } catch { }
         }
         var lastPct = -1;
@@ -354,9 +473,13 @@ internal sealed class UpdateChecker
     /// the file is there but unreadable/unparsable we fail rather than fall back,
     /// because that path is retryable and strands nobody. Once no supported release
     /// predates the asset, the missing-asset branch can be tightened to fail closed.
+    ///
+    /// Returns the file's digest once it passed (for the record the next launch
+    /// checks the package against), or null when the file was refused and discarded.
     /// </summary>
-    private async Task<bool> VerifySetupIntegrityAsync(string setupPath)
+    private async Task<string?> VerifySetupIntegrityAsync(string setupPath)
     {
+        string? expected = null;
         if (_checksumsUrl is null)
         {
             // A custom channel's release is already refused at lookup when it
@@ -368,35 +491,35 @@ internal sealed class UpdateChecker
                 Diag.Log("update", "a release from a custom channel without a checksums asset is never installed");
                 DiscardDownload(setupPath);
                 IntegrityCheckFailed?.Invoke();
-                return false;
+                return null;
             }
 
             Diag.Log("update", $"no {UpdateIntegrity.ChecksumsAssetName} asset on this release — installing unverified (legacy release)");
-            return true;
         }
+        else
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var body = await Http.GetStringAsync(_checksumsUrl, cts.Token).ConfigureAwait(false);
+                expected = UpdateIntegrity.FindDigest(body, SetupAssetName);
+            }
+            catch (Exception ex)
+            {
+                Diag.Log("update", $"{UpdateIntegrity.ChecksumsAssetName} fetch failed: {ex.Message}");
+                expected = null;
+            }
 
-        string? expected;
-        try
-        {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            var body = await Http.GetStringAsync(_checksumsUrl, cts.Token).ConfigureAwait(false);
-            expected = UpdateIntegrity.FindDigest(body, SetupAssetName);
-        }
-        catch (Exception ex)
-        {
-            Diag.Log("update", $"{UpdateIntegrity.ChecksumsAssetName} fetch failed: {ex.Message}");
-            expected = null;
-        }
-
-        if (expected is null)
-        {
-            // The release advertises checksums but we could not obtain the installer's
-            // line: transient network failure, or a publishing bug. Either way, don't
-            // run an unverified installer when the release says one is verifiable.
-            Diag.Log("update", $"no usable {UpdateIntegrity.ChecksumsAssetName} entry for {SetupAssetName} — refusing to install");
-            DiscardDownload(setupPath);
-            IntegrityCheckFailed?.Invoke();
-            return false;
+            if (expected is null)
+            {
+                // The release advertises checksums but we could not obtain the installer's
+                // line: transient network failure, or a publishing bug. Either way, don't
+                // run an unverified installer when the release says one is verifiable.
+                Diag.Log("update", $"no usable {UpdateIntegrity.ChecksumsAssetName} entry for {SetupAssetName} — refusing to install");
+                DiscardDownload(setupPath);
+                IntegrityCheckFailed?.Invoke();
+                return null;
+            }
         }
 
         string actual;
@@ -409,19 +532,19 @@ internal sealed class UpdateChecker
             Diag.Log("update", $"sha256 computation failed: {ex.Message}");
             DiscardDownload(setupPath);
             IntegrityCheckFailed?.Invoke();
-            return false;
+            return null;
         }
 
-        if (UpdateIntegrity.Matches(expected, actual))
+        if (expected is null || UpdateIntegrity.Matches(expected, actual))
         {
             Diag.Log("update", $"sha256 verified {actual}");
-            return true;
+            return actual;
         }
 
         Diag.Log("update", $"sha256 MISMATCH expected={expected} actual={actual} — discarding download");
         DiscardDownload(setupPath);
         IntegrityCheckFailed?.Invoke();
-        return false;
+        return null;
     }
 
     /// <summary>
@@ -430,13 +553,7 @@ internal sealed class UpdateChecker
     /// lying in the updates folder).
     /// </summary>
     private static void DiscardDownload(string setupPath)
-    {
-        foreach (var path in new[] { setupPath, setupPath + ".part", setupPath + ".resume.json" })
-        {
-            try { File.Delete(path); }
-            catch (Exception ex) { Diag.Log("update", $"could not delete {path}: {ex.Message}"); }
-        }
-    }
+        => UpdateStaging.Discard(setupPath);
 
     // ── Install + relaunch ─────────────────────────────────────────────
 

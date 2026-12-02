@@ -6,6 +6,7 @@ import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
 import { FeatureGuide } from "./FeatureGuide.jsx";
 import { PullRequestsPage } from "./PullRequestsPage.jsx";
+import { RoadmapPage } from "./RoadmapPage.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
 import { RELEASE_REPO, REPO_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
@@ -17,15 +18,18 @@ const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${RELEASE_REPO}/cont
 // upstream commit, so the full list is long and mostly the original project's.
 const MAX_CONTRIBUTORS = 15;
 
-// About has three pages, each reachable by its own `view=` value: what this
-// is, how the three ways to run it compare, and what was proposed upstream.
+// About has four pages, each reachable by its own `view=` value: what this
+// is, how the three ways to run it compare, what was proposed upstream, and
+// what the next version will hold.
 const ABOUT_VIEW = "about";
 const FEATURES_VIEW = "features";
 const PULLS_VIEW = "pulls";
+const ROADMAP_VIEW = "roadmap";
 const VIEW_OPTIONS = [
   { id: ABOUT_VIEW, label: "settings.about.view.about" },
   { id: FEATURES_VIEW, label: "settings.about.view.features" },
   { id: PULLS_VIEW, label: "settings.about.view.pulls" },
+  { id: ROADMAP_VIEW, label: "settings.about.view.roadmap" },
 ];
 
 const LINK_CLASS =
@@ -45,7 +49,7 @@ export function AboutSection({ active = true } = {}) {
   const updates = useUpdates();
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("view");
-  const view = requested === FEATURES_VIEW || requested === PULLS_VIEW ? requested : ABOUT_VIEW;
+  const view = [FEATURES_VIEW, PULLS_VIEW, ROADMAP_VIEW].includes(requested) ? requested : ABOUT_VIEW;
   const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: copy(option.label) }));
   const selectView = (next) => {
     const params = new URLSearchParams(searchParams);
@@ -59,6 +63,7 @@ export function AboutSection({ active = true } = {}) {
   const showAbout = view === ABOUT_VIEW;
   const showFeatures = view === FEATURES_VIEW;
   const showPulls = view === PULLS_VIEW;
+  const showRoadmap = view === ROADMAP_VIEW;
   return (
     <div className="space-y-4">
       <SegmentedControl
@@ -139,6 +144,7 @@ export function AboutSection({ active = true } = {}) {
       )}
       {showFeatures && <FeatureGuide />}
       {showPulls && <PullRequestsPage active={active} />}
+      {showRoadmap && <RoadmapPage />}
     </div>
   );
 }

@@ -12,7 +12,8 @@ import { Button } from "../../ui/components/Button.jsx";
 import { ReleaseNotes } from "./ReleaseNotes.jsx";
 import { ReleaseSummary, ReleaseSummaryChips } from "./ReleaseSummary.jsx";
 
-// How many releases get an entry. The rest are a click away on GitHub.
+// How many releases the history lists when there is nothing to install. The
+// rest are a click away on GitHub.
 const SHOWN_RELEASES = 5;
 
 const CLOSE_CLASS =
@@ -33,24 +34,75 @@ function formatTime(ms, locale) {
   return ms ? new Date(ms).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) : "";
 }
 
-// The current version, then the state of the check: in flight, failed, or
-// answered with a newer release or with none.
-function CheckStatus({ loading, failed, update, hasReleases, stale, onUpdateInApp, locale }) {
-  let action = null;
-  if (onUpdateInApp) {
-    action = (
-      <Button size="sm" onClick={onUpdateInApp}>
+// The state of the Windows app's own download, as its tray reports it.
+function DownloadProgress({ percent }) {
+  return (
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={copy("updates.downloadingPercent", { percent })} className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-oai-gray-200 dark:bg-oai-gray-800">
+      <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-300" style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
+
+// What there is to do about the update on this platform.
+function UpdateAction({ update, native, close }) {
+  if (native.available && typeof native.runAction === "function") {
+    const settings = native.settings || {};
+    const stage = typeof settings.updateStage === "string" ? settings.updateStage : "";
+    // A Windows tray that reports its stages: download in the background,
+    // then restart into the installer when the reader says so.
+    if (isNativeWindowsApp() && stage) {
+      if (stage === "downloading") {
+        return (
+          <div className="mt-1">
+            <p role="status" className={`text-sm ${MUTED_CLASS}`}>
+              {copy("updates.downloadingPercent", { percent: Number(settings.updateProgress) || 0 })}
+            </p>
+            <DownloadProgress percent={Number(settings.updateProgress) || 0} />
+          </div>
+        );
+      }
+      if (stage === "ready") {
+        return (
+          <Button size="sm" onClick={() => native.runAction("installUpdate")}>
+            {copy("updates.restartToUpdate")}
+          </Button>
+        );
+      }
+      if (stage === "installing") {
+        return (
+          <p role="status" className={`text-sm ${MUTED_CLASS}`}>
+            {copy("updates.installingNow")}
+          </p>
+        );
+      }
+      return (
+        <Button size="sm" onClick={() => native.runAction("downloadUpdate")}>
+          {copy("updates.downloadUpdate")}
+        </Button>
+      );
+    }
+    // Another native host, or a tray that does not report stages: the app's
+    // own update flow takes over from here.
+    return (
+      <Button size="sm" onClick={() => { native.runAction("checkForUpdates"); close(); }}>
         {copy("updates.updateInApp")}
       </Button>
     );
-  } else if (update && update.htmlUrl) {
-    action = (
+  }
+  if (update?.htmlUrl) {
+    return (
       <Button as="a" href={update.htmlUrl} target="_blank" rel="noopener noreferrer" size="sm" className="gap-1.5 no-underline">
         <Download className="h-3.5 w-3.5" aria-hidden />
         {copy("updates.download")}
       </Button>
     );
   }
+  return null;
+}
+
+// The current version, then the state of the check: in flight, failed, or
+// answered with a newer release or with none.
+function CheckStatus({ loading, failed, update, hasReleases, stale }) {
   return (
     <>
       {loading && (
@@ -64,18 +116,18 @@ function CheckStatus({ loading, failed, update, hasReleases, stale, onUpdateInAp
           {stale ? copy("updates.failedCached") : copy("updates.failed")}
         </p>
       )}
-      {!loading && update && (
+      {!loading && !failed && update && (
         <div role="status" className={CARD_CLASS}>
           <div className="flex items-start gap-3">
             <ArrowUpCircle size={18} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className={`text-sm font-semibold ${TEXT_CLASS}`}>
                 {copy("updates.available", { version: update.tag })}
               </p>
               <p className={`mt-0.5 text-xs ${MUTED_CLASS}`}>{copy("updates.availableHint")}</p>
+              {action && <div>{action}</div>}
             </div>
           </div>
-          {action && <div>{action}</div>}
         </div>
       )}
       {!loading && !failed && !update && hasReleases && (
@@ -86,11 +138,6 @@ function CheckStatus({ loading, failed, update, hasReleases, stale, onUpdateInAp
       {!loading && !failed && !hasReleases && (
         <p role="status" className={`mt-3 text-sm ${MUTED_CLASS}`}>
           {copy("updates.noReleases")}
-        </p>
-      )}
-      {update && formatDate(update.publishedAt, locale) && (
-        <p className={`mt-1 text-xs ${MUTED_CLASS}`}>
-          {formatDate(update.publishedAt, locale)}
         </p>
       )}
     </>
@@ -148,14 +195,16 @@ function ChevronMarker() {
 }
 
 /**
- * What is new: the version running, whether a newer release exists and what
- * to do about it, and the notes of the latest releases in the reader's
- * language. The data comes from `updates` (the value of useAppUpdates).
+ * What is new, in three shapes. With an update to install it is the sheet
+ * that decides it: "Update to vX" over the changes of every version between
+ * the one running and the newest, and the action for this platform. Right
+ * after an update it shows the new version's changes once. Otherwise it is
+ * the history: the latest releases in the reader's language.
  *
- * In an app with a native updater the action hands over to it: the tray runs
- * its own check and prompts from there. Elsewhere the action opens the
- * release page. Windows renders the dialog inline rather than portaled, since
- * overlays on the page root do not present there (see BadgeDetailModal).
+ * The data comes from `updates` (the value of useAppUpdates). In an app with
+ * a native updater the action hands over to it. Windows renders the dialog
+ * inline rather than portaled, since overlays on the page root do not present
+ * there (see BadgeDetailModal).
  */
 export function UpdatesDialog({ updates: provided = null }) {
   const context = useUpdates();
@@ -164,9 +213,8 @@ export function UpdatesDialog({ updates: provided = null }) {
   const inline = isNativeWindowsApp();
   const titleId = useId();
   const open = provided ? provided.open : updates.open;
-  const { loading, failed, checkedAt, releases, update, currentVersion } = updates;
+  const { loading, failed, checkedAt, releases, update, since, currentVersion, fresh } = updates;
   const locale = getCopyLocale();
-  const canUpdateInApp = native.available && typeof native.runAction === "function";
 
   useEffect(() => {
     if (!inline || !open) {
@@ -189,19 +237,40 @@ export function UpdatesDialog({ updates: provided = null }) {
   const close = () => {
     updates.closeUpdates?.();
   };
-  const checkInApp = () => {
-    native.runAction("checkForUpdates");
-    close();
-  };
-  const shown = releases.slice(0, SHOWN_RELEASES);
+  const mode = fresh ? "fresh" : update ? "update" : "history";
+  // The update sheet lists each version the reader would cross; when the
+  // list of them has not arrived, at least the newest.
+  const shown = mode === "update"
+    ? (since.length ? since : [update])
+    : mode === "fresh"
+      ? [fresh.release]
+      : releases.slice(0, SHOWN_RELEASES);
   const hasReleases = releases.length !== 0;
   const Title = inline ? "h2" : Dialog.Title;
+
+  const title = mode === "update"
+    ? copy("updates.updateTo", { version: update.tag })
+    : mode === "fresh"
+      ? copy("updates.updatedTo", { version: currentVersion || copy("updates.unknownVersion") })
+      : copy("updates.title");
+  const subtitle = mode === "update"
+    ? copy("updates.youAreOn", { version: currentVersion || copy("updates.unknownVersion") })
+    : mode === "fresh"
+      ? copy("updates.updatedFrom", { version: fresh.from })
+      : copy("updates.current", { version: currentVersion || copy("updates.unknownVersion") });
+  // Named only when more than one version is crossed: with one, the entry
+  // below already says which.
+  const listLabel = mode === "update"
+    ? (shown.length > 1 ? copy("updates.changesSince", { from: currentVersion || copy("updates.unknownVersion"), to: update.tag }) : "")
+    : mode === "fresh"
+      ? ""
+      : copy("updates.recent");
 
   const body = (
     <div data-settings-panel="cloud" className="min-w-0">
       <div className="mb-3 flex min-h-11 items-center justify-between gap-4">
         <Title id={titleId} className="min-w-0 text-lg font-semibold text-oai-black dark:text-oai-white">
-          {copy("updates.title")}
+          {title}
         </Title>
         {inline && (
           <button type="button" onClick={close} aria-label={copy("shared.dialog.close")} className={CLOSE_CLASS}>
@@ -215,55 +284,67 @@ export function UpdatesDialog({ updates: provided = null }) {
         )}
       </div>
 
-      <p className={`text-xs ${MUTED_CLASS}`}>
-        {copy("updates.current", { version: currentVersion || copy("updates.unknownVersion") })}
-      </p>
+      <p className={`text-xs ${MUTED_CLASS}`}>{subtitle}</p>
 
-      <CheckStatus
-        loading={loading}
-        failed={failed}
-        update={update}
-        hasReleases={hasReleases}
-        stale={hasReleases}
-        onUpdateInApp={canUpdateInApp && update ? checkInApp : null}
-        locale={locale}
-      />
+      {mode === "fresh" && (
+        <Button size="sm" className="mt-3" onClick={close}>
+          {copy("updates.gotIt")}
+        </Button>
+      )}
+      {mode === "update" && (
+        <div className={CARD_CLASS}>
+          <UpdateAction update={update} native={native} close={close} />
+        </div>
+      )}
+      {mode === "history" && (
+        <CheckStatus
+          loading={loading}
+          failed={failed}
+          update={update}
+          hasReleases={hasReleases}
+          stale={hasReleases}
+        />
+      )}
 
-      {hasReleases && (
+      {shown.length ? (
         <div className="mt-4">
-          <h3 className={`mb-2 text-xs font-medium uppercase tracking-wide ${MUTED_CLASS}`}>
-            {copy("updates.recent")}
-          </h3>
+          {listLabel && (
+            <h3 className={`mb-2 text-xs font-medium uppercase tracking-wide ${MUTED_CLASS}`}>
+              {listLabel}
+            </h3>
+          )}
           <div className="divide-y divide-oai-gray-200/70 dark:divide-oai-gray-800/70">
             {shown.map((release, index) => (
               <ReleaseEntry key={release.tag} release={release} open={index === 0 || undefined} locale={locale} />
             ))}
           </div>
         </div>
-      )}
+      ) : null}
 
-      <div className={`mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-oai-gray-200 pt-3 text-xs dark:border-oai-gray-800 ${MUTED_CLASS}`}>
-        <span>
-          {checkedAt
-            ? copy("updates.lastChecked", { time: formatTime(checkedAt, locale) })
-            : copy("updates.neverChecked")}
-        </span>
-        <span className="flex items-center gap-1">
-          <Button size="sm" variant="ghost" className="gap-1.5" disabled={loading} onClick={() => updates.refresh?.()}>
-            <RefreshCw className={loading ? "h-3.5 w-3.5 motion-safe:animate-spin" : "h-3.5 w-3.5"} aria-hidden />
-            {copy("updates.checkAgain")}
-          </Button>
-          <a
-            href={RELEASES_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:hover:text-white"
-          >
-            {copy("updates.allReleases")}
-            <ExternalLink className="h-3 w-3" aria-hidden />
-          </a>
-        </span>
-      </div>
+      {mode !== "fresh" && (
+        <div className={`mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-oai-gray-200 pt-3 text-xs dark:border-oai-gray-800 ${MUTED_CLASS}`}>
+          <span>
+            {checkedAt
+              ? copy("updates.lastChecked", { time: formatTime(checkedAt, locale) })
+              : copy("updates.neverChecked")}
+          </span>
+          <span className="flex items-center gap-1">
+            <Button size="sm" variant="ghost" className="gap-1.5" disabled={loading} onClick={() => updates.refresh?.()}>
+              <RefreshCw className={loading ? "h-3.5 w-3.5 motion-safe:animate-spin" : "h-3.5 w-3.5"} aria-hidden />
+              {copy("updates.checkAgain")}
+            </Button>
+            <a
+              href={RELEASES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:hover:text-white"
+            >
+              {copy("updates.allReleases")}
+              <ExternalLink className="h-3 w-3" aria-hidden />
+            </a>
+          </span>
+        </div>
+      )}
     </div>
   );
 

@@ -1450,6 +1450,16 @@ updates.lastChecked,ui,Updates,UpdatesDialog,last_checked,Last checked {{time}},
 updates.neverChecked,ui,Updates,UpdatesDialog,never_checked,Not checked yet,,active
 updates.checkAgain,ui,Updates,UpdatesDialog,check_again,Check again,,active
 updates.allReleases,ui,Updates,UpdatesDialog,all_releases,All releases,,active
+updates.updateTo,ui,Updates,UpdatesDialog,update_to,Update to {{version}},,active
+updates.youAreOn,ui,Updates,UpdatesDialog,you_are_on,You are on {{version}},,active
+updates.updatedTo,ui,Updates,UpdatesDialog,updated_to,Updated to {{version}},,active
+updates.updatedFrom,ui,Updates,UpdatesDialog,updated_from,You were on {{version}}. Here is what changed:,,active
+updates.gotIt,ui,Updates,UpdatesDialog,got_it,Got it,,active
+updates.changesSince,ui,Updates,UpdatesDialog,changes_since,Changes from {{from}} to {{to}},,active
+updates.downloadUpdate,ui,Updates,UpdatesDialog,download_update,Download and update,,active
+updates.downloadingPercent,ui,Updates,UpdatesDialog,downloading_percent,Downloading {{percent}}%,,active
+updates.restartToUpdate,ui,Updates,UpdatesDialog,restart_to_update,Restart to update,,active
+updates.installingNow,ui,Updates,UpdatesDialog,installing_now,Installing the update…,,active
 settings.about.view.label,ui,SettingsPage,AboutSection,view_label,About pages,,active
 settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
 settings.about.view.features,ui,SettingsPage,AboutSection,view_features,Compare,,active
@@ -2416,6 +2426,11 @@ settings.plans.item.channel,ui,SettingsPage,FeatureGuide,channel,Choose the upda
 settings.plans.item.deploy,ui,SettingsPage,FeatureGuide,deploy,Self-host package and deploy tooling,,active
 settings.plans.item.achievements,ui,SettingsPage,FeatureGuide,item_achievements,Achievements and badges,,active
 settings.about.view.pulls,ui,SettingsPage,PullRequestsPage,pulls,Pull requests,,active
+settings.about.view.roadmap,ui,SettingsPage,AboutSection,view_roadmap,Roadmap,,active
+settings.roadmap.next,ui,SettingsPage,RoadmapPage,next,Next version: {{version}},,active
+settings.roadmap.later,ui,SettingsPage,RoadmapPage,later,Later,,active
+settings.roadmap.link,ui,SettingsPage,RoadmapPage,link,Roadmap on GitHub,,active
+settings.roadmap.unavailable,ui,SettingsPage,RoadmapPage,unavailable,The roadmap could not be read.,,active
 settings.pulls.intro,ui,SettingsPage,PullRequestsPage,intro,"Every change this fork has proposed to {{repo}}, newest first.",,active
 settings.pulls.title,ui,SettingsPage,PullRequestsPage,title,Proposed to the original project,,active
 settings.pulls.subtitle,ui,SettingsPage,PullRequestsPage,subtitle,"Merged, open and closed, by number.",,active

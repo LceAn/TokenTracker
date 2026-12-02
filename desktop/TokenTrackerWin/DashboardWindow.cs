@@ -48,6 +48,9 @@ internal sealed class DashboardWindow : Window
     private WebView2CompositionControl _webView = CreateWebViewControl();
     private readonly ServerManager _server;
     private bool _coreReady;
+    // Whether the dashboard page finished loading, so a request meant for the
+    // page itself (opening its What's new page) is not sent into a navigation.
+    private bool _pageLoaded;
     private WebViewActivity? _activity;
     private bool _backdropEnabled;
     private bool _exiting;
@@ -452,6 +455,7 @@ internal sealed class DashboardWindow : Window
 
         core.NavigationCompleted += async (_, _) =>
         {
+            _pageLoaded = true;
             try
             {
                 Log($"nav completed uriPresent={!string.IsNullOrEmpty(_webView.CoreWebView2.Source)} uriLen={_webView.CoreWebView2.Source?.Length ?? 0}");
@@ -703,6 +707,7 @@ internal sealed class DashboardWindow : Window
         _activity?.Dispose();
         _activity = null;
         _coreReady = false;
+        _pageLoaded = false;
         var old = _webView;
         Content = null;
         try { old.Dispose(); } catch { }
@@ -760,6 +765,7 @@ internal sealed class DashboardWindow : Window
     {
         _pendingPathAndQuery = pathAndQuery;
         if (!_coreReady || _server.Status != ServerManager.ServerStatus.Running) return;
+        _pageLoaded = false;
         _webView.CoreWebView2.Navigate(_server.BaseUrl + pathAndQuery);
     }
 
@@ -1056,6 +1062,28 @@ internal sealed class DashboardWindow : Window
     {
         ShowDashboard();
         NavigateWhenServerReady("/settings?app=1");
+    }
+
+    /// <summary>
+    /// Show the dashboard with its What's new page open: the tray's balloon or
+    /// menu item was clicked, and a release's notes live in the page. A page
+    /// that is already up hears an event; one still loading, or not there yet,
+    /// is loaded with the request in its address.
+    /// </summary>
+    public void ShowUpdates()
+    {
+        ShowDashboard();
+        if (_coreReady && _pageLoaded)
+        {
+            try
+            {
+                _ = _webView.CoreWebView2.ExecuteScriptAsync(
+                    "window.dispatchEvent(new CustomEvent('native:openUpdates'));");
+                return;
+            }
+            catch { /* the page went away between the check and the call */ }
+        }
+        NavigateWhenServerReady("/?app=1&whatsnew=1");
     }
 
     /// <summary>

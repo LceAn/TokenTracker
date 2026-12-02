@@ -1,6 +1,7 @@
 import React from "react";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 const native = vi.hoisted(() => ({ available: false, settings: {} }));
 
@@ -15,7 +16,16 @@ const release = (tag) => ({
 });
 const ok = (releases) => ({ ok: true, json: async () => releases });
 
+// Shows the address the router is on.
+function Probe() {
+  const location = useLocation();
+  return <output data-testid="address">{`${location.pathname}${location.search}`}</output>;
+}
+
 let fetchMock;
+// Where the dashboard of each test starts: the native app opens one with its
+// request in the address.
+let address = "/";
 
 // Loads the provider and the hook afresh, so the build's environment — the
 // repository, the version — is read again.
@@ -29,6 +39,7 @@ async function settled(result) {
 }
 
 beforeEach(() => {
+  address = "/";
   fetchMock = vi.fn().mockResolvedValue(ok([release("v2.1.0"), release("v2.0.0")]));
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("VITE_APP_VERSION", "1.2.3");
@@ -47,7 +58,13 @@ describe("UpdatesProvider", () => {
     // A build numbered above every release has nothing to offer…
     vi.stubEnv("VITE_APP_VERSION", "3.0.0");
     const { UpdatesProvider, useUpdates } = await loadFresh();
-    const { result, rerender } = renderHook(() => useUpdates(), { wrapper: UpdatesProvider });
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result, rerender } = renderHook(() => useUpdates(), { wrapper: Wrapper });
     await settled(result);
     expect(result.current.currentVersion).toBe("3.0.0");
     expect(result.current.update).toBeNull();
@@ -64,7 +81,13 @@ describe("UpdatesProvider", () => {
 
   it("asks the repository the build comes from", async () => {
     const { UpdatesProvider, useUpdates } = await loadFresh();
-    const { result } = renderHook(() => useUpdates(), { wrapper: UpdatesProvider });
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
     await settled(result);
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -76,19 +99,131 @@ describe("UpdatesProvider", () => {
   it("asks the fork's repository when the build says so", async () => {
     vi.stubEnv("VITE_RELEASE_REPO", "LceAn/TokenTracker");
     const { UpdatesProvider, useUpdates } = await loadFresh();
-    const { result } = renderHook(() => useUpdates(), { wrapper: UpdatesProvider });
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
     await settled(result);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10",
       expect.anything(),
     );
-    expect(result.current.releases.map((entry) => entry.tag)).toEqual(["v2.1.0", "v2.0.0"]);
+    // GitHub's answer, over the changelog the build carries: the fork's
+    // first release is in the build even though the answer did not list it.
+    expect(result.current.releases.map((entry) => entry.tag)).toEqual(["v2.1.0", "v2.0.0", "v1.5.29-fork.1"]);
+    // The build of this test is numbered 1.2.3, older than all three.
+    expect(result.current.since.map((entry) => entry.tag)).toEqual(["v2.1.0", "v2.0.0", "v1.5.29-fork.1"]);
+  });
+
+  it("opens when the native app asks, and asks GitHub again first", async () => {
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    await settled(result);
+    expect(result.current.open).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    act(() => { window.dispatchEvent(new Event("native:openUpdates")); });
+
+    expect(result.current.open).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await settled(result);
+  });
+
+  it("opens when the dashboard was loaded with the request in its address, then drops it from the address", async () => {
+    address = "/?app=1&whatsnew=1";
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+        <Probe />
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    await settled(result);
+
+    expect(result.current.open).toBe(true);
+    expect(screen.getByTestId("address")).toHaveTextContent("/?app=1");
+  });
+
+  it("shows a new version's notes once, on the first start that runs it", async () => {
+    window.localStorage.setItem("tokentracker_whatsnew_seen", "1.2.2");
+    // The build is 1.2.3. The changelog of this test's build does not know
+    // it, so the page waits for GitHub's answer that does.
+    fetchMock.mockResolvedValue(ok([release("v1.2.3"), release("v1.2.2")]));
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    expect(result.current.open).toBe(false);
+    await settled(result);
+
+    expect(result.current.open).toBe(true);
+    expect(result.current.fresh).toMatchObject({ from: "1.2.2", release: { tag: "v1.2.3" } });
+    expect(window.localStorage.getItem("tokentracker_whatsnew_seen")).toBe("1.2.3");
+
+    act(() => result.current.closeUpdates());
+    expect(result.current.open).toBe(false);
+    expect(result.current.fresh).toBeNull();
+  });
+
+  it("opens nothing on the first run ever, but remembers the version it ran", async () => {
+    fetchMock.mockResolvedValue(ok([release("v1.2.3")]));
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    await settled(result);
+
+    expect(result.current.open).toBe(false);
+    expect(result.current.fresh).toBeNull();
+    expect(window.localStorage.getItem("tokentracker_whatsnew_seen")).toBe("1.2.3");
+  });
+
+  it("opens nothing for the version it already ran", async () => {
+    window.localStorage.setItem("tokentracker_whatsnew_seen", "1.2.3");
+    fetchMock.mockResolvedValue(ok([release("v1.2.3")]));
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    await settled(result);
+
+    expect(result.current.open).toBe(false);
+    expect(result.current.fresh).toBeNull();
   });
 
   it("opens the dialog, and asks GitHub again first when told to", async () => {
     const { UpdatesProvider, useUpdates } = await loadFresh();
-    const { result } = renderHook(() => useUpdates(), { wrapper: UpdatesProvider });
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
     await settled(result);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.current.open).toBe(false);

@@ -81,6 +81,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private UpdateStrings _updateStrings = UpdateStrings.For(NativeLocalization.CurrentResolvedLocale);
     private UpdateChannelStrings _updateChannelStrings = UpdateChannelStrings.For(NativeLocalization.CurrentResolvedLocale);
     private bool _updateBalloonShown;
+    private bool _updateReadyBalloonShown;
+    // Whether the balloon on screen is about an update: clicking it then opens
+    // the What's new page. Other balloons (errors, the dashboard's notices) do nothing.
+    private bool _lastBalloonAboutUpdate;
 
     // Theme and tray state refresh independently of WebView script execution.
     private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 2000 };
@@ -246,7 +250,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         // Click-to-update: keep the menu item in sync with the checker, quit when it's
         // ready to hand off to the installer, and run one quiet check on launch. The
-        // checker self-skips dev builds; installed builds auto-install when enabled.
+        // checker self-skips dev builds; installed builds fetch a new release in the
+        // background and leave installing it to the reader (or to the next launch).
         _updateChecker.Changed += () => PostToUi(() =>
         {
             RefreshUpdateMenuItem();
@@ -256,8 +261,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
         // A failed checksum is not transient noise — the download was discarded and
         // nothing was installed, so say so instead of silently reverting the menu item.
         _updateChecker.IntegrityCheckFailed += () => PostToUi(() =>
-            _trayIcon.ShowBalloonTip(8000, _updateStrings.IntegrityErrorTitle,
-                _updateStrings.IntegrityErrorMessage, ToolTipIcon.Warning));
+            ShowBalloon(8000, _updateStrings.IntegrityErrorTitle, _updateStrings.IntegrityErrorMessage, ToolTipIcon.Warning));
+        // The notes of a release are in the dashboard, not in the tray: the
+        // balloon is the way there.
+        _trayIcon.BalloonTipClicked += (_, _) => PostToUi(() =>
+        {
+            if (_lastBalloonAboutUpdate && _updateChecker.State is UpdateChecker.UpdateState.UpdateAvailable
+                    or UpdateChecker.UpdateState.Downloading or UpdateChecker.UpdateState.ReadyToInstall)
+                OpenWhatsNew();
+        });
         _ = Task.Run(() => _updateChecker.CheckAsync(silent: true));
         _updateCheckTimer.Tick += (_, _) => _ = Task.Run(() => _updateChecker.CheckAsync(silent: true));
         _updateCheckTimer.Start();
@@ -467,10 +479,31 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     public void ActivateDashboard() => PostToUi(OpenDashboard);
 
+    /// <summary>
+    /// Leave, the way the tray's own Quit does: the installer asks this over the
+    /// single-instance pipe (--quit) so it can replace the files, and the app
+    /// comes back when the installer relaunches it.
+    /// </summary>
+    public void RequestQuit() => PostToUi(Quit);
+
     private void OpenDashboard()
     {
         EnsureDashboard();
         _dashboard!.ShowDashboard();
+    }
+
+    /// <summary>The dashboard with its What's new page open: where a release's notes are.</summary>
+    private void OpenWhatsNew()
+    {
+        EnsureDashboard();
+        _dashboard!.ShowUpdates();
+    }
+
+    /// <summary>A balloon from the tray. `aboutUpdate` makes clicking it open the What's new page.</summary>
+    private void ShowBalloon(int timeout, string title, string text, ToolTipIcon icon, bool aboutUpdate = false)
+    {
+        _lastBalloonAboutUpdate = aboutUpdate;
+        _trayIcon.ShowBalloonTip(timeout, title, text, icon);
     }
 
     private void ToggleDashboard()
@@ -681,7 +714,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _dashboard.NativeSettingChanged += (key, value) => PostToUi(() => ApplyDashboardNativeSetting(key, value));
         _dashboard.NativeActionRequested += name => PostToUi(() => RunDashboardNativeAction(name));
         _dashboard.NotificationRequested += (title, body) => PostToUi(() =>
-            _trayIcon.ShowBalloonTip(7000, title, body, ToolTipIcon.Warning));
+            ShowBalloon(7000, title, body, ToolTipIcon.Warning));
     }
 
     /// <summary>
@@ -761,6 +794,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 : string.Format(_updateStrings.UpdateNow, _updateChecker.LatestVersion ?? ""),
             UpdateChecker.UpdateState.Downloading => string.Format(
                 _updateStrings.Downloading, _updateChecker.ProgressPercent),
+            UpdateChecker.UpdateState.ReadyToInstall => string.Format(
+                _updateStrings.RestartToUpdate, _updateChecker.LatestVersion ?? ""),
             UpdateChecker.UpdateState.Installing => _updateStrings.Installing,
             _ => null,
         };
@@ -781,6 +816,19 @@ internal sealed class TrayApplicationContext : ApplicationContext
             // macOS-specific settings row out of the Windows page.
             launchAtLoginSupported = false,
             updateStatus,
+            // The state of the update in the tray's own words, for the What's
+            // new page: whether to offer fetching the package or restarting
+            // into it, and how far a fetch is.
+            updateStage = _updateChecker.State switch
+            {
+                UpdateChecker.UpdateState.UpdateAvailable => "available",
+                UpdateChecker.UpdateState.Downloading => "downloading",
+                UpdateChecker.UpdateState.ReadyToInstall => "ready",
+                UpdateChecker.UpdateState.Installing => "installing",
+                _ => null,
+            },
+            updateProgress = _updateChecker.ProgressPercent,
+            updateVersion = _updateChecker.LatestVersion,
             updateBusy = _updateChecker.State is UpdateChecker.UpdateState.Checking
                 or UpdateChecker.UpdateState.Downloading
                 or UpdateChecker.UpdateState.Installing,
@@ -845,6 +893,19 @@ internal sealed class TrayApplicationContext : ApplicationContext
             case "checkForUpdates":
                 OnCheckUpdatesClicked();
                 break;
+            case "downloadUpdate":
+                // The What's new page's button: fetch the package of a release
+                // pending for this build's own channel. Another channel's is
+                // asked about in the tray first, as everywhere.
+                if (_updateChecker.State == UpdateChecker.UpdateState.UpdateAvailable
+                    && !_updateChecker.PendingReleaseCrossesChannels)
+                    _ = Task.Run(() => _updateChecker.DownloadAsync());
+                break;
+            case "installUpdate":
+                // "Restart to update": the package is fetched and verified.
+                if (_updateChecker.State == UpdateChecker.UpdateState.ReadyToInstall)
+                    _ = Task.Run(() => _updateChecker.InstallAsync());
+                break;
             case "openAbout":
                 OpenInBrowser(Constants.GitHubUrl);
                 break;
@@ -893,19 +954,31 @@ internal sealed class TrayApplicationContext : ApplicationContext
     }
 
     /// <summary>
-    /// Tray "Check for Updates" / "Update to vX". When a prior (silent) check already
-    /// found a version, the item IS the update action — go straight to download+install.
+    /// Tray "Check for Updates" / "Update to vX" / "Restart to update". When a prior
+    /// check found a version, the item leads to the dashboard's What's new page: the
+    /// notes are there, and so is the button that fetches the package. Once the
+    /// package is fetched and verified, the item is the restart that installs it.
     /// A release from another channel is the exception: it replaces this build
-    /// family, so it still asks first. Otherwise run a manual check and report the
-    /// outcome via a dialog.
+    /// family, so the tray asks first and installs right after. Otherwise run a
+    /// manual check and report the outcome through a dialog.
     /// </summary>
     private void OnCheckUpdatesClicked()
     {
         switch (_updateChecker.State)
         {
             case UpdateChecker.UpdateState.UpdateAvailable:
-                if (!_updateChecker.PendingReleaseCrossesChannels || ConfirmCrossChannelInstall())
-                    _ = Task.Run(() => _updateChecker.DownloadAndInstallAsync());
+                if (_updateChecker.PendingReleaseCrossesChannels)
+                {
+                    if (ConfirmCrossChannelInstall())
+                        _ = Task.Run(() => _updateChecker.DownloadAndInstallAsync());
+                }
+                else
+                {
+                    OpenWhatsNew();
+                }
+                break;
+            case UpdateChecker.UpdateState.ReadyToInstall:
+                _ = Task.Run(() => _updateChecker.InstallAsync());
                 break;
             case UpdateChecker.UpdateState.Idle:
                 _ = RunManualCheckAsync();
@@ -950,13 +1023,19 @@ internal sealed class TrayApplicationContext : ApplicationContext
         switch (outcome)
         {
             case UpdateChecker.CheckOutcome.UpdateAvailable:
-                var confirmed = _updateChecker.PendingReleaseCrossesChannels
-                    ? ConfirmCrossChannelInstall()
-                    : MessageBox.Show(
-                        string.Format(_updateStrings.UpdateFoundPrompt, _updateChecker.LatestVersion, _updateChecker.DisplayVersion),
-                        _updateStrings.UpdateFoundTitle,
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes;
-                if (confirmed) _ = Task.Run(() => _updateChecker.DownloadAndInstallAsync());
+                // A release of this build's own channel is read about first: the
+                // What's new page shows what changed and fetches the package.
+                // One from another channel replaces this build family, so the
+                // tray asks before anything is downloaded.
+                if (_updateChecker.PendingReleaseCrossesChannels)
+                {
+                    if (ConfirmCrossChannelInstall())
+                        _ = Task.Run(() => _updateChecker.DownloadAndInstallAsync());
+                }
+                else
+                {
+                    OpenWhatsNew();
+                }
                 break;
             case UpdateChecker.CheckOutcome.UpToDate:
                 MessageBox.Show(
@@ -981,7 +1060,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     }
 
     /// <summary>Reflect the checker's state in the menu item label + enabled state, and
-    /// fire a one-time balloon when a background check surfaces a new version.</summary>
+    /// fire a one-time balloon when a background check surfaces a new version, and
+    /// another when the package is fetched and waiting for a restart.</summary>
     private void RefreshUpdateMenuItem()
     {
         switch (_updateChecker.State)
@@ -996,28 +1076,32 @@ internal sealed class TrayApplicationContext : ApplicationContext
                     ? CrossChannelActionText()
                     : string.Format(_updateStrings.UpdateNow, _updateChecker.LatestVersion);
                 _checkUpdatesItem.Enabled = true;
-                if (!crossesChannels && _updateChecker.AutoUpdateEnabled)
-                {
-                    // An enabled automatic check will immediately start the
-                    // background installer, so a "click the tray to update"
-                    // balloon would be both noisy and misleading. A release from
-                    // another channel is never installed unattended, so that
-                    // one always gets the balloon.
-                    break;
-                }
-                if (!_updateBalloonShown)
-                {
-                    _updateBalloonShown = true;
-                    _trayIcon.ShowBalloonTip(5000, Constants.AppDisplayName,
-                        crossesChannels
-                            ? CrossChannelBalloonText()
-                            : string.Format(_updateStrings.NewVersionBalloon, _updateChecker.LatestVersion),
-                        ToolTipIcon.Info);
-                }
+                if (_updateBalloonShown) break;
+                // One balloon a run: the release is news, whatever the tray will
+                // do about it in the background, and clicking the balloon is the
+                // way to read what changed. A release from another channel waits
+                // for the user, so its balloon says so.
+                _updateBalloonShown = true;
+                ShowBalloon(5000, Constants.AppDisplayName,
+                    crossesChannels
+                        ? CrossChannelBalloonText()
+                        : string.Format(_updateStrings.NewVersionBalloon, _updateChecker.LatestVersion),
+                    ToolTipIcon.Info, aboutUpdate: !crossesChannels);
                 break;
             case UpdateChecker.UpdateState.Downloading:
                 _checkUpdatesItem.Text = string.Format(_updateStrings.Downloading, _updateChecker.ProgressPercent);
                 _checkUpdatesItem.Enabled = false;
+                break;
+            case UpdateChecker.UpdateState.ReadyToInstall:
+                _checkUpdatesItem.Text = string.Format(_updateStrings.RestartToUpdate, _updateChecker.LatestVersion);
+                _checkUpdatesItem.Enabled = true;
+                if (!_updateReadyBalloonShown)
+                {
+                    _updateReadyBalloonShown = true;
+                    ShowBalloon(5000, Constants.AppDisplayName,
+                        string.Format(_updateStrings.DownloadedBalloon, _updateChecker.LatestVersion),
+                        ToolTipIcon.Info, aboutUpdate: true);
+                }
                 break;
             case UpdateChecker.UpdateState.Installing:
                 _checkUpdatesItem.Text = _updateStrings.Installing;
@@ -1047,7 +1131,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             {
                 _syncTimer.Stop();
                 var message = _server.LastError ?? "The local server stopped responding.";
-                _trayIcon.ShowBalloonTip(5000, Constants.AppDisplayName, message, ToolTipIcon.Warning);
+                ShowBalloon(5000, Constants.AppDisplayName, message, ToolTipIcon.Warning);
             }
         });
     }

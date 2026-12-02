@@ -64,8 +64,8 @@ test("a release from a custom update channel is offered only when higher, never 
   );
 
   const checker = read("TokenTrackerWin", "UpdateChecker.cs");
-  // Never unattended: the launch-time check installs on its own only for this
-  // build's own channel.
+  // Never unattended: the launch-time check fetches on its own only for this
+  // build's own channel, and installs nothing until the reader says so.
   assert.match(
     checker,
     /if \(silent && AutoUpdatePolicy\.IsEnabled\(\) && release\.Channel == _installed\.Channel && !release\.Channel\.IsCustom\)/,
@@ -73,10 +73,10 @@ test("a release from a custom update channel is offered only when higher, never 
   // Never unverified: a custom release without checksums is refused even at
   // the last gate, where an old release of the built-in channels still passes.
   const verify = checker.slice(
-    checker.indexOf("private async Task<bool> VerifySetupIntegrityAsync"),
+    checker.indexOf("private async Task<string?> VerifySetupIntegrityAsync"),
     checker.indexOf("private static void DiscardDownload"),
   );
-  assert.match(verify, /if \(_pendingChannel is \{ IsCustom: true \}\)[\s\S]*?IntegrityCheckFailed\?\.Invoke\(\);\s*return false;/);
+  assert.match(verify, /if \(_pendingChannel is \{ IsCustom: true \}\)[\s\S]*?IntegrityCheckFailed\?\.Invoke\(\);\s*return null;/);
 
   const client = read("TokenTrackerWin", "UpdateReleaseClient.cs");
   // Every address the release yields has to be a download of that repository,
@@ -88,4 +88,48 @@ test("a release from a custom update channel is offered only when higher, never 
   assert.match(client, /uri\.Scheme != Uri\.UriSchemeHttps \|\| !uri\.IsDefaultPort/);
   assert.match(client, /!uri\.Host\.Equals\("github\.com", StringComparison\.OrdinalIgnoreCase\)/);
   assert.match(client, /!uri\.AbsolutePath\.Equals\(expectedPath, StringComparison\.OrdinalIgnoreCase\)/);
+});
+
+// An update is read about before it is installed. The tray fetches a package
+// in the background and leaves the restart to the reader, on the What's new
+// page or from its menu; the next launch installs what an earlier run fetched,
+// after hashing it again. Each rule lives on lines this pins.
+test("a fetched update waits for the reader: nothing is installed until a restart is asked for", () => {
+  const checker = read("TokenTrackerWin", "UpdateChecker.cs");
+  // The unattended path goes as far as fetching and verifying.
+  assert.match(
+    checker,
+    /if \(silent && AutoUpdatePolicy\.IsEnabled\(\) && release\.Channel == _installed\.Channel && !release\.Channel\.IsCustom\)\s*\{\s*_ = DownloadAsync\(\);\s*\}/,
+  );
+  // Fetching ends in a state that installs nothing by itself, with the
+  // package's digest recorded beside it for the next launch.
+  assert.match(checker, /UpdateStaging\.Write\(setupPath, LatestVersion \?\? "unknown", digest, _pendingChannel \?\? _installed\.Channel\);\s*_stagedSetupPath = setupPath;[\s\S]*?SetState\(UpdateState\.ReadyToInstall\);/);
+  // The next launch trusts that record only after hashing the file again, and
+  // never for a channel the reader has left.
+  assert.match(checker, /if \(silent && await InstallStagedAsync\(\)\.ConfigureAwait\(false\)\)/);
+  assert.match(checker, /if \(_channel\(_installed\) != _installed\.Channel\) return false;/);
+  assert.match(checker, /if \(!UpdateIntegrity\.Matches\(staged\.Digest, actual\)\)[\s\S]*?UpdateStaging\.Discard\(staged\.Path\);/);
+
+  const tray = read("TokenTrackerWin", "TrayApplicationContext.cs");
+  // From the tray, a release of this build's channel leads to the notes; one
+  // from another channel is the only thing installed straight from a menu.
+  assert.match(
+    tray,
+    /case UpdateChecker\.UpdateState\.UpdateAvailable:\s*if \(_updateChecker\.PendingReleaseCrossesChannels\)\s*\{\s*if \(ConfirmCrossChannelInstall\(\)\)\s*_ = Task\.Run\(\(\) => _updateChecker\.DownloadAndInstallAsync\(\)\);\s*\}\s*else\s*\{\s*OpenWhatsNew\(\);/,
+  );
+  assert.match(tray, /case "downloadUpdate":\s*\/\/[\s\S]*?if \(_updateChecker\.State == UpdateChecker\.UpdateState\.UpdateAvailable\s*&& !_updateChecker\.PendingReleaseCrossesChannels\)\s*_ = Task\.Run\(\(\) => _updateChecker\.DownloadAsync\(\)\);/);
+  assert.match(tray, /case "installUpdate":\s*\/\/[\s\S]*?if \(_updateChecker\.State == UpdateChecker\.UpdateState\.ReadyToInstall\)\s*_ = Task\.Run\(\(\) => _updateChecker\.InstallAsync\(\)\);/);
+  // The page learns the state in words it can act on.
+  assert.match(tray, /updateStage = _updateChecker\.State switch/);
+  assert.match(tray, /updateProgress = _updateChecker\.ProgressPercent,/);
+
+  // The tray reaches the page by one event name, spelled the same on both sides.
+  const window = read("TokenTrackerWin", "DashboardWindow.cs");
+  const bridge = read("dashboard", "src", "lib", "native-bridge.js");
+  assert.match(window, /new CustomEvent\('native:openUpdates'\)/);
+  assert.match(window, /NavigateWhenServerReady\("\/\?app=1&whatsnew=1"\)/);
+  assert.match(bridge, /addEventListener\("native:openUpdates"/);
+  const context = read("dashboard", "src", "contexts", "UpdatesContext.jsx");
+  assert.match(context, /onNativeOpenUpdates\(\(\) => \{/);
+  assert.match(context, /searchParams\.get\("whatsnew"\) === "1"/);
 });

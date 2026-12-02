@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { changelogReleases, mergeReleases, releasesSince } from "../lib/changelog";
 import { hasUpdate } from "../lib/release-version";
 
 // The releases of the repository this build comes from, and whether one of
-// them is newer than the version running. GitHub lets an anonymous client
-// sixty requests an hour, so the answer is kept for six hours in storage and
+// them is newer than the version running. Two sources, read as one list: the
+// changelog that came with the build (every release, offline) and GitHub's
+// live list (what is new since the build). GitHub lets an anonymous client
+// sixty requests an hour, so its answer is kept for six hours in storage and
 // a failed check falls back to it without a word.
 const CACHE_KEY = "tokentracker_app_updates_v1";
 export const UPDATES_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -37,6 +40,11 @@ export function findUpdate(releases, currentVersion) {
   return (releases || []).find((release) => !release.draft && !release.prerelease && hasUpdate(currentVersion, release.tag)) || null;
 }
 
+// One list out of what GitHub said and what the build carries.
+export function combineReleases(liveReleases) {
+  return mergeReleases(changelogReleases(), liveReleases || []);
+}
+
 export function readUpdatesCache(storage, now = Date.now()) {
   try {
     const cached = JSON.parse(storage.getItem(CACHE_KEY));
@@ -68,7 +76,8 @@ export async function fetchReleases({ repo, fetchImpl = fetch, signal }) {
   return data.map(normalizeRelease).filter(Boolean);
 }
 
-const IDLE = { loading: false, failed: false, checkedAt: null, releases: [], update: null };
+// With nothing from GitHub yet, the changelog is the list.
+const IDLE = { loading: false, failed: false, checkedAt: null, releases: combineReleases([]), update: null, since: [] };
 
 /**
  * The releases of `repo` and the first one newer than `currentVersion`.
@@ -78,6 +87,10 @@ const IDLE = { loading: false, failed: false, checkedAt: null, releases: [], upd
  * stored; while it runs `loading` is true, and if it fails `failed` is true
  * and the previous answer stays. `enabled` false keeps the hook quiet, for a
  * build that has no repository to ask.
+ *
+ * `releases` merges GitHub's answer with the changelog the build carries,
+ * so it holds every release even offline; `since` is the part of it newer
+ * than the version running, newest first.
  */
 export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
   const [state, setState] = useState(IDLE);
@@ -92,13 +105,16 @@ export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
   const load = useCallback(async (force) => {
     const storage = typeof window !== "undefined" ? window.localStorage : null;
     const cached = storage ? readUpdatesCache(storage) : null;
-    const fromCache = (fetchedAt, releases) => ({ loading: false, failed: false, checkedAt: fetchedAt, releases, update: findUpdate(releases, version.current) });
+    const fromLive = (fetchedAt, liveReleases) => {
+      const releases = combineReleases(liveReleases);
+      return { loading: false, failed: false, checkedAt: fetchedAt, releases, update: findUpdate(releases, version.current), since: releasesSince(releases, version.current) };
+    };
     if (cached && !force) {
-      setState(fromCache(cached.fetchedAt, cached.releases));
+      setState(fromLive(cached.fetchedAt, cached.releases));
       return;
     }
     if (!enabled || !repo) {
-      if (cached) setState(fromCache(cached.fetchedAt, cached.releases));
+      if (cached) setState(fromLive(cached.fetchedAt, cached.releases));
       return;
     }
     if (inflight.current) return inflight.current;
@@ -107,7 +123,7 @@ export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
       try {
         const releases = await fetchReleases({ repo });
         if (storage) writeUpdatesCache({ fetchedAt: Date.now(), releases }, storage);
-        if (alive.current) setState(fromCache(Date.now(), releases));
+        if (alive.current) setState(fromLive(Date.now(), releases));
       } catch {
         // Quietly: a dashboard that could not check for updates is not news.
         if (alive.current) setState((previous) => ({ ...previous, loading: false, failed: true }));

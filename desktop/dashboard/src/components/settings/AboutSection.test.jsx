@@ -17,6 +17,10 @@ vi.mock("./PullRequestsPage.jsx", () => ({
   PullRequestsPage: ({ active }) => <div data-testid="pull-requests" data-active={String(active)} />,
 }));
 
+vi.mock("./RoadmapPage.jsx", () => ({
+  RoadmapPage: () => <div data-testid="roadmap" />,
+}));
+
 const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
 vi.mock("../../contexts/UpdatesContext.jsx", () => ({
   useUpdates: () => updatesMock,
@@ -163,7 +167,7 @@ describe("AboutSection", () => {
     expect(updatesMock.openUpdates).not.toHaveBeenCalled();
   });
 
-  it("opens on About, with the three pages to choose from", () => {
+  it("opens on About, with the four pages to choose from", () => {
     render(
       <AtAbout>
         <AboutSection />
@@ -174,9 +178,11 @@ describe("AboutSection", () => {
     expect(within(pages).getByRole("tab", { name: "settings.about.view.about" })).toHaveAttribute("aria-selected", "true");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.features" })).toHaveAttribute("aria-selected", "false");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.pulls" })).toHaveAttribute("aria-selected", "false");
+    expect(within(pages).getByRole("tab", { name: "settings.about.view.roadmap" })).toHaveAttribute("aria-selected", "false");
     expect(screen.getByText("settings.about.intro.body")).toBeInTheDocument();
     expect(screen.queryByTestId("feature-guide")).toBeNull();
     expect(screen.queryByTestId("pull-requests")).toBeNull();
+    expect(screen.queryByTestId("roadmap")).toBeNull();
   });
 
   it("switches to the feature guide and back, writing the page into the address", async () => {
@@ -214,6 +220,18 @@ describe("AboutSection", () => {
     expect(screen.getByTestId("pull-requests")).toHaveAttribute("data-active", "true");
     expect(screen.getByRole("tab", { name: "settings.about.view.pulls" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByTestId("feature-guide")).toBeNull();
+  });
+
+  it("opens straight onto the roadmap from its address", () => {
+    render(
+      <AtAbout entry="/settings?section=about&view=roadmap">
+        <AboutSection />
+      </AtAbout>,
+    );
+
+    expect(screen.getByTestId("roadmap")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "settings.about.view.roadmap" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByTestId("pull-requests")).toBeNull();
   });
 
   it("opens straight onto the feature guide from its address", () => {

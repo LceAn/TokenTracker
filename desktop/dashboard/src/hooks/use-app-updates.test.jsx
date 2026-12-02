@@ -10,6 +10,14 @@ import {
   writeUpdatesCache,
 } from "./use-app-updates.js";
 
+// The changelog the build carries is merged into the list; with an empty
+// one the hook's own behaviour is what is left to see. lib/changelog.test.js
+// covers the merging.
+vi.mock("../lib/changelog", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, changelogReleases: () => [], mergeReleases: (changelog, live) => [...(live || [])] };
+});
+
 const REPO = "LceAn/TokenTracker";
 const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
 
@@ -289,5 +297,14 @@ describe("useAppUpdates", () => {
 
     expect(result.current.update).toBeNull();
     expect(tags(result.current.releases)).toEqual(["v3.0.0-beta", "nightly", "v2.0.0"]);
+  });
+
+  it("lists every version between the one running and the newest, newest first", async () => {
+    fetchMock.mockResolvedValue(ok([release("v2.1.0"), release("v2.0.2"), release("v2.0.1"), release("v2.0.0"), release("v1.5.29-fork.1")]));
+    const { result } = renderHook(() => useAppUpdates({ repo: REPO, currentVersion: "2.0.0" }));
+    await settled(result);
+
+    expect(tags(result.current.since)).toEqual(["v2.1.0", "v2.0.2", "v2.0.1"]);
+    expect(result.current.update?.tag).toBe("v2.1.0");
   });
 });

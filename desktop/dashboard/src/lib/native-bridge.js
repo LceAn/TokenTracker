@@ -288,6 +288,18 @@ export function onNativeSettings(handler) {
   return () => window.removeEventListener("native:settings", listener);
 }
 
+/**
+ * The native app asks the dashboard to show its What's new page: the tray's
+ * balloon or menu item was clicked, and the notes live here, not in the tray.
+ * Returns an unsubscribe function.
+ */
+export function onNativeOpenUpdates(handler) {
+  if (typeof window === "undefined") return () => {};
+  const listener = () => handler();
+  window.addEventListener("native:openUpdates", listener);
+  return () => window.removeEventListener("native:openUpdates", listener);
+}
+
 /** Desktop-pet settings are supported by the macOS, Windows and Linux native hosts. */
 export function isPetBridgeAvailable() {
   if (typeof window === "undefined") return false;

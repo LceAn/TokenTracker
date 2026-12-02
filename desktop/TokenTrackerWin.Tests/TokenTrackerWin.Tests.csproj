@@ -34,6 +34,7 @@
     <Compile Include="../TokenTrackerWin/UpdateChannel.cs" Link="UpdateChannel.cs" />
     <Compile Include="../TokenTrackerWin/UpdateChannelPolicy.cs" Link="UpdateChannelPolicy.cs" />
     <Compile Include="../TokenTrackerWin/UpdateChecker.cs" Link="UpdateChecker.cs" />
+    <Compile Include="../TokenTrackerWin/UpdateStaging.cs" Link="UpdateStaging.cs" />
     <Compile Include="../TokenTrackerWin/NativeReturnUri.cs" Link="NativeReturnUri.cs" />
     <Compile Include="../TokenTrackerWin/CloudUsageExport.cs" Link="CloudUsageExport.cs" />
     <Compile Include="../TokenTrackerWin/DocumentScriptCache.cs" Link="DocumentScriptCache.cs" />
