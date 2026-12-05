@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.1.1] — 2026-12-05 · 上游 v1.5.42
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.1
+
 ### 这一版有什么
 
 #### 新增
@@ -52,6 +56,16 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **macOS 和 Linux**：到发布页下载新的安装包。
 - 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
 - **连着在线版或自部署实例时**：每台服务器的账号是分开的。登录时看到 `Invalid credentials`，说明这台服务器上没有这组邮箱和密码——账号不在这里，或者当初是用 Google、GitHub 注册的、没有设过密码。在这台服务器上注册，或者用「忘记密码」设一个。
+
+### 给自己部署实例的人
+
+- 服务端没有变化：这一版的服务端安装包和 2.1.0 的逐个文件相同（建库脚本、15 个函数、部署脚本）。已经按 2.1.0 部署的实例不用重新部署。
+- 本分支的在线版已经运行 2.1.0 的服务端，绑定官方云账号的卡片可以在那里使用。
+
+### 已知限制
+
+- 和 2.1.0 一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- Windows 的后台更新只在单元测试里验证过；从发现新版本、后台下载到点「重启以更新」安装的完整过程，要到下一次发版才会在真实环境里走到。
 
 ---
 
@@ -97,6 +111,16 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **macOS and Linux**: download the new package from the release page.
 - The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
 - **On the hosted instance or a self-hosted server**: every server keeps its own accounts. `Invalid credentials` at sign-in means this server has no account with that email and password: the account is not there, or it was opened through Google or GitHub and never had a password. Sign up on that server, or set a password with "Forgot password".
+
+### For those who run their own instance
+
+- Nothing changes on the server: this release's server bundle is identical to 2.1.0's, file for file (schema installer, 15 functions, deploy script). An instance deployed with 2.1.0 does not need to deploy again.
+- This fork's hosted instance already runs the 2.1.0 server side, so the official cloud account card works there.
+
+### Known limitations
+
+- As in 2.1.0: the macOS and Linux packages are built on GitHub's build machines and have not been run by hand on a real Mac or Linux desktop.
+- Background updates on Windows are covered by unit tests only; the whole path, from finding a newer release and downloading it in the background to installing on "Restart to update", is first exercised in the real world by the next release.
 
 ## [2.1.0] — 2026-11-30 · 上游 v1.5.34
 

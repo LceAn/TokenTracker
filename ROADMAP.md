@@ -8,23 +8,17 @@
 
 ### 现在的版本
 
-2.1.1，还没有发布。上一个发布的版本是 [2.1.0](CHANGELOG.md)（2026-11-30，基于上游 v1.5.34）。
+2.1.1，发布于 2026-12-05，基于上游 v1.5.42。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.1.1
+### 下一个版本：2.1.2
 
-这一版把界面收拾一遍，并把「计划 → 更新内容 → 更新提示」连成一条线：用户在应用里就能看到接下来要做什么、这一版更新了什么，更新时先看说明再决定。
+以修复和收尾为主：把 2.1.1 新开的几条路在真实使用里走通，处理已经知道的问题。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
-| 界面整理 | 设置页分成「通用 / 账号 / 其他」，云服务归在账号下面；侧边栏的入口按用途重排，可以隐藏；打开排行榜不再弹登录框 | 中 | 已完成，等发布 | — |
-| 「关于」多了对比和提交记录 | 「对比」把本地程序、社区云、官方云逐项比较；「提交记录」列出向上游提过的全部 PR 和它们的状态 | 中 | 已完成，等发布 | — |
-| 更新弹窗的摘要 | 先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面 | 小 | 已完成，等发布 | — |
-| 路线图和更新日志 | 仓库里有 `ROADMAP.md` 和 `CHANGELOG.md`；发布说明由更新日志生成，不再写两遍 | 小 | 已完成，等发布 | [CHANGELOG.md](CHANGELOG.md) |
-| 更新内容说明页 | 发现新版本先提示；点开列出从当前版本到新版本之间每一版的内容；升级后第一次启动时再展示一次这一版的变化 | 中 | 已完成，等发布 | — |
-| Windows 的更新方式 | 安装包在后台下好，点「重启以更新」或下次启动时才安装，不再打断正在用的程序 | 中 | 已完成，等发布 | — |
-| 应用里的路线图 | 「关于」里能看到下一版的计划，离线可看 | 小 | 已完成，等发布 | — |
-| 安装向导 | 写明是社区版和它的来历；认出已经装着的版本（官方版或社区版）并说明会原地升级；程序在运行时先请它正常退出 | 中 | 已完成，等发布 | — |
-| 在线版后端升级 | 在线版升到 2.1.0 的服务端（18 步、15 个函数），绑定官方云账号的卡片才能用 | 小 | 计划中 | [部署指南](server/README.md) |
+| Windows 后台更新的第一次实战 | 2.1.1 的用户更新到 2.1.2 时，安装包在后台下好，点「重启以更新」才安装；这一版就是它的第一次真实检验 | 小 | 进行中 | — |
+| 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
+| 自托管网页的安装提示和徽章 | 自部署实例网页的空状态提示安装本分支的程序，而不是官方的 npm 包；自建实例上的 README 徽章不再是 404 | 小 | 计划中 | [部署指南](server/README.md) |
 
 #### 等外部条件
 
@@ -38,8 +32,6 @@
 
 - macOS 和 Linux 跟随本分支的更新渠道。现在 macOS 版的更新检查连的是上游，Linux 版不检查。
 - 社区实例目录：把不同人运营的实例列出来，在设置里直接选（上游 #1119 的第 2 点）。
-- 桌面宠物的渲染线程出故障时，程序会直接退出；上游同样存在。
-- 自托管网页空状态里的安装提示还指向官方的 npm 包；自建实例上的 README 徽章是 404。
 
 ### 怎么参与
 
@@ -55,23 +47,17 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.1.1, not released yet. The last release was [2.1.0](CHANGELOG.md) (2026-11-30, on upstream v1.5.34).
+2.1.1, released on 2026-12-05, on upstream v1.5.42. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.1.1
+### Next version: 2.1.2
 
-This version tidies the interface and joins "what is planned → what changed → the update prompt" into one line: in the app you can see what comes next and what this version changed, and read the notes before you update.
+Mostly fixes and follow-through: the paths 2.1.1 opened get walked in real use, and the problems already known about get handled.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
-| A tidier interface | Settings is grouped as General, Account and Other, with Cloud under Account; the sidebar's entries are ordered by what they are for and the sidebar can be hidden; opening the leaderboard no longer opens the sign-in window | M | Done, waiting for release | — |
-| Compare and Pull requests under About | Compare sets the local apps, the community cloud and the official cloud side by side; Pull requests lists every PR proposed upstream with its state | M | Done, waiting for release | — |
-| A summary in the update dialog | Each release is summed up as New, Improved and Fixed first, with the full notes folded below | S | Done, waiting for release | — |
-| Roadmap and changelog | `ROADMAP.md` and `CHANGELOG.md` in the repository; release notes are generated from the changelog instead of being written twice | S | Done, waiting for release | [CHANGELOG.md](CHANGELOG.md) |
-| The What's new page | A notice when a newer release exists; on click, the changes of every version between yours and the newest; after an update, the first launch shows this version's changes once more | M | Done, waiting for release | — |
-| How Windows updates | The package is downloaded in the background and installed on "Restart to update" or at the next launch, never interrupting the app in use | M | Done, waiting for release | — |
-| The roadmap in the app | The next version's plans under About, readable offline | S | Done, waiting for release | — |
-| The setup wizard | Says it is the community edition and where it comes from; recognises the version that is installed (official or community) and says it upgrades in place; when the app is running, asks it to quit first | M | Done, waiting for release | — |
-| Hosted instance backend | The hosted instance moves to the 2.1.0 server side (18 steps, 15 functions), so the official cloud account card works there | S | Planned | [Deployment guide](server/README.en.md) |
+| The first real run of background updates on Windows | When 2.1.1 users update to 2.1.2, the package is downloaded in the background and installed only on "Restart to update"; this release is that path's first real test | S | In progress | — |
+| The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
+| Install hints and badges on the self-hosted web | The empty state of a self-hosted instance's web page points at this fork's apps instead of the official npm package, and the README badge on a self-built instance is no longer a 404 | S | Planned | [Deployment guide](server/README.en.md) |
 
 #### Waiting on something else
 
@@ -85,8 +71,6 @@ This version tidies the interface and joins "what is planned → what changed �
 
 - An update channel of the fork's own on macOS and Linux. Today the macOS app's update check follows upstream, and the Linux app does not check.
 - A community instance registry: instances run by different people, listed and pickable in Settings (point 2 of upstream #1119).
-- When the desktop pet's render thread fails, the app quits; it is the same upstream.
-- The self-hosted web page's empty state still points at the official npm package, and the README badge answers 404 on a self-built instance.
 
 ### How to take part
 
