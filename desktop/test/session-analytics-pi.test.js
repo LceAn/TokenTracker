@@ -487,11 +487,13 @@ test("pi bills a time-priced model by the hour of each routed minute", async (t)
   // A Tuesday: at the weekend every hour is off-peak.
   const peak = Date.UTC(2026, 9, 13, 2, 0, 0);
   const offPeak = Date.UTC(2026, 9, 13, 12, 0, 0);
+  const unrecorded = Date.UTC(2026, 9, 14, 12, 0, 0);
   const file = writeSession(home, `2026-10-13T02-00-00-000Z_${SESSION_ID}.jsonl`, [
     header(),
     assistant({ id: "h1", model: "deepseek-v4.1-flash", provider: "deepseek", input: 1_000_000, output: 0, totalTokens: 1_000_000, time: peak }),
     assistant({ id: "h2", model: "deepseek-v4.1-flash", provider: "deepseek", input: 1_000_000, output: 0, totalTokens: 1_000_000, time: offPeak }),
     assistant({ id: "h3", model: "deepseek-v4.1-flash", provider: "github-copilot", input: 1_000_000, output: 0, totalTokens: 1_000_000, time: offPeak + 60_000 }),
+    assistant({ id: "h4", model: "deepseek-v4.1-flash", provider: null, input: 1_000_000, output: 0, totalTokens: 1_000_000, time: unrecorded }),
   ]);
   // What the hourly queue charges for each of those minutes.
   const minute = (at, source) => computeRowCost({
@@ -501,38 +503,43 @@ test("pi bills a time-priced model by the hour of each routed minute", async (t)
   });
   const atPeak = minute(peak, "pi-deepseek");
   const offPeakRate = minute(offPeak, "pi-deepseek");
-  assert.ok(atPeak > 0 && offPeakRate < atPeak);
+  const unrecordedRate = minute(unrecorded, "pi");
+  assert.ok(atPeak > 0 && offPeakRate < atPeak && unrecordedRate < atPeak);
 
   const row = await scanPiSession(file);
-  assert.equal(row.total_tokens, 3_000_000);
-  assert.equal(row.cost_usd, atPeak + offPeakRate);
-  assert.notEqual(row.cost_usd, 2 * atPeak);
-  assert.notEqual(row.cost_usd, 2 * offPeakRate);
-  assert.equal(row.model_usage[0].cost_usd, atPeak + offPeakRate);
+  assert.equal(row.total_tokens, 4_000_000);
+  assert.equal(row.cost_usd, atPeak + offPeakRate + unrecordedRate);
+  assert.equal(row.model_usage[0].cost_usd, row.cost_usd);
 
   // Each minute carries its own hour, and its cost says so.
   assert.deepEqual(row.usage_buckets.map((bucket) => [bucket.source, bucket.cost_usd]), [
     ["pi-deepseek", atPeak],
     ["pi-deepseek", offPeakRate],
     ["pi-github-copilot", 0],
+    [undefined, unrecordedRate],
   ]);
+  const scoped = listSessionsForBrowser([row], { from: "2026-10-14", to: "2026-10-14" });
+  assert.equal(scoped.sessions[0].total_tokens, 1_000_000);
+  assert.equal(scoped.sessions[0].cost_usd, unrecordedRate);
+  assert.equal(scoped.sessions[0].model_usage[0].cost_usd, unrecordedRate);
 });
 
 test("a model reached through backends with different rates shows no single rate card", async (t) => {
-  const home = fixture(t);
-  const file = writeSession(home, `2026-10-10T12-00-00-000Z_${SESSION_ID}.jsonl`, [
-    header(),
-    assistant({ id: "r1", provider: "anthropic", input: 1_000_000, output: 0, totalTokens: 1_000_000 }),
-    assistant({ id: "r2", provider: "github-copilot", input: 2_000_000, output: 0, totalTokens: 2_000_000, time: T0 + 2000 }),
-  ]);
-  const row = await scanPiSession(file);
-  const [model] = row.model_usage;
+  for (const provider of ["anthropic", null]) {
+    const home = fixture(t);
+    const file = writeSession(home, `2026-10-10T12-00-00-000Z_${SESSION_ID}.jsonl`, [
+      header(),
+      assistant({ id: "r1", provider, input: 1_000_000, output: 0, totalTokens: 1_000_000 }),
+      assistant({ id: "r2", provider: "github-copilot", input: 2_000_000, output: 0, totalTokens: 2_000_000, time: T0 + 2000 }),
+    ]);
+    const row = await scanPiSession(file);
+    const [model] = row.model_usage;
 
-  // The cost is right: a million input tokens at the API rate, the Copilot
-  // share free. But the larger share's card would call the whole model free.
-  assert.equal(model.cost_usd, 3);
-  assert.equal(model.pricing, null);
-  assert.equal(summarizeSessions([row]).by_model[0].cost_usd, 3);
+    // The API or unrecorded share costs $3 and the Copilot share is free.
+    assert.equal(model.cost_usd, 3);
+    assert.equal(model.pricing, null);
+    assert.equal(summarizeSessions([row]).by_model[0].cost_usd, 3);
+  }
 });
 
 test("pi shows the one rate card when every routed share has the same one", async (t) => {

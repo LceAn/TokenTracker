@@ -328,7 +328,10 @@ function sessionModelCost(record, row) {
       return buckets.reduce((sum, bucket) => sum + computeRowCost({ ...bucket, source: "grok" }), 0);
     }
   }
-  if (rowHasRoutedParts(row)) {
+  // A scoped pi row may only contain timed, unassigned minutes of a model
+  // with routed shares outside the range.
+  if (rowHasRoutedParts(row) || (record.source === "pi" && Array.isArray(record.usage_buckets)
+    && record.usage_buckets.some((bucket) => bucket.model === row.model && bucket.hour_start))) {
     const fromBuckets = routedSessionModelCost(record, row);
     if (fromBuckets !== null) return fromBuckets;
   }
@@ -353,15 +356,12 @@ function rowHasRoutedParts(row) {
   return Array.isArray(row?.backend_usage) && row.backend_usage.some((part) => typeof part?.source === "string" && part.source);
 }
 
-// What one minute of a session costs. A router agent's minute names the
-// backend that took it and carries its own time, and is priced by both, as
-// the hourly queue prices that same minute by its own hour: a time-priced
-// model's off-peak hours would otherwise be lost on the model row, which has
-// no hour of its own. Every other bucket takes the record's source, as before.
-function sessionBucketCost(record, bucket) {
-  const routed = typeof bucket.source === "string" && bucket.source;
+// Use each minute's time for routed models, including minutes whose backend
+// was not recorded. Those use the session's source and still have a clock.
+function sessionBucketCost(record, bucket, useBucketTime = false) {
+  const timed = useBucketTime || (typeof bucket.source === "string" && bucket.source);
   return computeRowCost({ source: record.source, ...bucket,
-    ...(routed ? { hour_start: bucket.hour_start || bucket.timestamp } : {}) });
+    ...(timed ? { hour_start: bucket.hour_start || bucket.timestamp } : {}) });
 }
 
 // A routed model row's cost from its minutes, when they account for the whole
@@ -373,7 +373,7 @@ function routedSessionModelCost(record, row) {
     .filter((field) => field.endsWith("_tokens"))
     .every((field) => buckets.reduce((sum, bucket) => sum + finite(bucket[field]), 0) === finite(row[field]));
   if (!complete) return null;
-  return buckets.reduce((sum, bucket) => sum + sessionBucketCost(record, bucket), 0);
+  return buckets.reduce((sum, bucket) => sum + sessionBucketCost(record, bucket, true), 0);
 }
 
 // What makes two rate cards one card to a reader: the status, where the price
@@ -382,23 +382,21 @@ function rateCardKey(card) {
   return [card.status, card.source, card.input, card.output, card.cache_read, card.cache_write].join("\0");
 }
 
-// The rate card shown beside a model row is its record's, unless a router
-// agent routed the whole row through named backends. Then it is the backends'
-// when they share one — a Copilot-only row reads as the free subscription it
-// was, rather than as an API rate beside a zero cost — and none when they do
-// not: an API rate beside a free subscription describes neither share, and
-// shown for the row it would read as the whole model's.
+// Show a rate card only when it describes every routed share and any
+// unassigned remainder. An entirely Copilot row shows its subscription rate.
 function sessionModelPricing(record, row) {
   const at = record.started_at || record.ended_at;
   const card = (source) => getModelPricingInfo(row.model, { ...row, backend_usage: undefined, source, at });
   const routed = routedBackendParts(row);
-  if (routed.length === 0 || routed.reduce((sum, part) => sum + finite(part.total_tokens), 0) < finite(row.total_tokens)) {
+  if (routed.length === 0) {
     // The row as a whole, gateway parts included: a custom one of those has a
     // cost nobody knows, and the card says so.
     return getModelPricingInfo(row.model, { ...row, source: record.source, at });
   }
   const carrying = routed.filter((part) => finite(part.total_tokens) > 0);
   const cards = (carrying.length > 0 ? carrying : routed).map((part) => card(part.source));
+  const attributed = carrying.reduce((sum, part) => sum + finite(part.total_tokens), 0);
+  if (attributed < finite(row.total_tokens)) cards.push(card(record.source));
   return cards.some((other) => rateCardKey(other) !== rateCardKey(cards[0])) ? null : cards[0];
 }
 
@@ -420,14 +418,18 @@ function sessionRowHasUnpricedUsage(record, row) {
 }
 
 function repriceSessionRecord(record) {
-  if (Array.isArray(record.usage_buckets)) {
-    // A router agent's bucket names the backend its minute went through, which
-    // is the source that prices it; every other bucket takes the record's.
-    record.usage_buckets = record.usage_buckets.map((bucket) => ({
-      ...bucket, cost_usd: sessionBucketCost(record, bucket),
-    }));
-  }
   const modelUsage = normalizeModelUsageRows(record?.model_usage);
+  const routedModels = new Set(modelUsage.filter(rowHasRoutedParts).map((row) => row.model));
+  if (Array.isArray(record.usage_buckets)) {
+    record.usage_buckets = record.usage_buckets.map((bucket) => {
+      // A date range can contain only unassigned minutes of a routed model.
+      // Carry their pricing time into the scoped model and browser rows.
+      const priced = !bucket.source && routedModels.has(bucket.model)
+        ? { ...bucket, hour_start: bucket.hour_start || bucket.timestamp }
+        : bucket;
+      return { ...priced, cost_usd: sessionBucketCost(record, priced) };
+    });
+  }
   if (modelUsage.length > 0) {
     let hasUnpricedUsage = false;
     for (const row of modelUsage) {

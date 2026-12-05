@@ -21,6 +21,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 「关于」多了「对比」一页：本地程序、社区云、官方云逐项比较，一眼看出每种用法有什么。
 - 「关于」多了「提交记录」一页：本分支向上游提过的每一个 PR 和它的状态，从 GitHub 读取；连不上 GitHub 时用程序内置的清单。
 - 侧边栏可以隐藏：「设置 → 外观」里关掉后页面更宽，左下角的按钮随时把它调回来。
+- 「静默启动」：Windows 的托盘菜单和「设置 → App 与更新」里各有一个开关，macOS 在菜单栏，Linux 在托盘菜单。开着时，启动后只待在托盘里，不打开面板，也不显示桌面宠物；再次手动启动时照常打开面板。
+- 「用量限制」里可以接入一个按模型上报额度的网关：填网关地址和 API 密钥（密钥只保存在本机），设每日、每周、每月的额度，额度消耗会显示在用量限制页和 macOS 的灵动岛里；网关临时不通时，保留故障前有效的读数。
 - 仓库里有了[路线图](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md)和[更新日志](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md)：接下来要做什么、每一版改了什么，都写在仓库里。发布页的说明由更新日志生成，和「更新内容」页是同一份。
 
 #### 改进
@@ -30,16 +32,26 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 设置页分成「通用 / 账号 / 其他」三组，云服务归在账号下面；原来的「账号」一栏改叫「资料」。
 - 侧边栏的入口按用途重排：技能移到用量旁边，成就归到账号一组，「账号」入口代替了原来的「云服务」入口。
 - 侧边栏的「更新」按钮只在有新版本时出现，并且带上版本号；没有新版本时，入口在「关于」和「App 与更新」里。
+- macOS 的灵动岛显示本机用量，启动时先加载它。
+- Antigravity 的额度改为通过官方命令行工具读取，不再走 OAuth 和私有接口；窗口里显示官方额度窗口的进度，没装官方工具时给出可复制的安装命令。
+- Qoder：国际版 Teams 的额度从组织的资源包和命令行的登录信息读取，不再显示「未连接」；共享额度的重置不再附带套餐到期时间。
+- Kiro：kiro-cli 3.x 刷新用量时带 `--v2`。
+- macOS：菜单里多了「使用系统证书」（默认关闭）。打开后内置运行时信任钥匙串里的证书，适合有公司代理检查 TLS 的网络。
 
 #### 修复
 
 - 打开排行榜不再自动弹出登录窗口；页面里本来就有登录按钮。
+- Grok：历史记录恢复期间继续接收新会话，日志回来后重建费用覆盖。
+- Claude Code：没有匹配到 OmO 响应的 SDK 用量也计入。
+- 排行榜：设备重置之后可以继续生成快照；刷新快照不再因为 Grok 的费用来源查询超时而中断。
+- 云同步：从官方 InsForge 迁到 Cloudflare 之后，上传位置、基线和节流保持不变。
 
 ### 升级
 
 - **Windows**：发现新版本后，开着「自动更新」时安装包会在后台下好，点「重启以更新」完成更新；也可以右键托盘图标点「检查更新」。跟随本分支或官方版本的都可以直接升。
 - **macOS 和 Linux**：到发布页下载新的安装包。
 - 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+- **连着在线版或自部署实例时**：每台服务器的账号是分开的。登录时看到 `Invalid credentials`，说明这台服务器上没有这组邮箱和密码——账号不在这里，或者当初是用 Google、GitHub 注册的、没有设过密码。在这台服务器上注册，或者用「忘记密码」设一个。
 
 ---
 
@@ -54,6 +66,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - About has a Compare page: the local apps, the community cloud and the official cloud side by side, one row per capability.
 - About has a Pull requests page: every pull request this fork has proposed upstream and its state, read from GitHub, or from the list built into the app when GitHub cannot be reached.
 - The sidebar can be hidden: turn it off under Settings → Appearance for a wider page; the button at the bottom left brings it back.
+- Silent Start: on Windows a switch in the tray menu and under Settings → App & Updates; a menu bar item on macOS and a tray menu item on Linux. While it is on, a launch stays in the tray without opening the dashboard or the pet; a later manual launch still opens the dashboard.
+- Usage limits can follow a gateway that reports credits by model: give its address and API key (the key stays on this device), set a daily, weekly and monthly limit, and the spend shows on the usage limits page and in the Dynamic Island on macOS; when the gateway is unreachable, the last valid reading is kept.
 - The repository has a [roadmap](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md) and a [changelog](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md): what comes next and what each release changed are written there. The notes on the release page are generated from the changelog, so they are the same text the What's new page shows.
 
 #### Improved
@@ -63,16 +77,26 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Settings is grouped as General, Account and Other, with Cloud under Account; the old Account section is called Profile.
 - The sidebar's entries are ordered by what each page is for: Skills sits with the usage pages, Achievements with the account ones, and an Account entry replaces the Cloud link.
 - The sidebar's update button is there only while a newer release exists, and then names it; without one, the entry is under About and App & Updates.
+- The Dynamic Island on macOS shows local usage, and loads it first on launch.
+- Antigravity limits are read through the official command-line tool instead of OAuth and a private endpoint; the window shows the progress through the official quota window, and a copyable install command appears when the tool is missing.
+- Qoder: international Teams limits come from the organization's package and the command-line sign-in, so they no longer read as not connected; a shared credit reset no longer carries the plan's expiry date.
+- Kiro: refreshing usage on kiro-cli 3.x passes `--v2`.
+- macOS: a Use System Certificates item in the menu, off by default. On, the bundled runtime trusts the certificates in the keychain, for networks where a corporate proxy inspects TLS.
 
 #### Fixed
 
 - Opening the leaderboard no longer opens the sign-in window by itself; the page has its own button.
+- Grok: new sessions keep being ingested while the history is recovered, and the cost coverage is rebuilt when the logs return.
+- Claude Code: SDK usage is counted unless it is matched to an OmO response.
+- Leaderboard: snapshots can be written again after a device reset, and a refresh is no longer aborted by a timeout in Grok's cost lookup.
+- Cloud sync: the upload cursor, baseline and throttle carry over from the official InsForge to Cloudflare.
 
 ### Upgrading
 
 - **Windows**: once a newer release is found, the package is downloaded in the background while automatic updates are on; click "Restart to update" to finish. You can also right-click the tray icon and choose "Check for updates". A build following this fork or the official releases can update directly.
 - **macOS and Linux**: download the new package from the release page.
 - The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
+- **On the hosted instance or a self-hosted server**: every server keeps its own accounts. `Invalid credentials` at sign-in means this server has no account with that email and password: the account is not there, or it was opened through Google or GitHub and never had a password. Sign up on that server, or set a password with "Forgot password".
 
 ## [2.1.0] — 2026-11-30 · 上游 v1.5.34
 

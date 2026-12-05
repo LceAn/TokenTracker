@@ -506,7 +506,7 @@ function fetchUrlRaw({ urlStr, cookie, timeoutMs = 30000, fetchImpl = fetch }) {
     signal: AbortSignal.timeout(timeoutMs),
   }).then(async (res) => {
     if (res.status !== 200) {
-      throw new Error(`Cursor API returned ${res.status} from ${urlStr}`);
+      throw new Error(`Cursor API returned ${res.status} after redirect`);
     }
     return res.text();
   }).catch(remapCursorFetchTimeout);
@@ -526,8 +526,8 @@ function fetchUrlRaw({ urlStr, cookie, timeoutMs = 30000, fetchImpl = fetch }) {
  * Input (w/o Cache Write), Cache Read, Output Tokens, Total Tokens, Cost.
  * Optional: Kind, Max Mode.
  *
- * An export with rows but without a required column throws, naming the
- * columns it does have: reading it as empty would leave Cursor looking like
+ * An export with rows but without a required column names the missing
+ * columns: reading it as empty would leave Cursor looking like
  * it tracks nothing, with nothing to say why (#1128). So does an answer that
  * is not a CSV at all — a sign-in or an error page in HTML or JSON, in one
  * line or more — without echoing the page. An export with no rows at all is
@@ -574,9 +574,8 @@ function parseCursorCsv(csvText) {
     "Output Tokens": outputIdx, "Total Tokens": totalIdx, "Cost": costIdx,
   }).filter(([, idx]) => idx === undefined).map(([column]) => column);
   if (missing.length > 0) {
-    const names = headerFields.filter(Boolean).join(", ") || "(none)";
     throw new Error(
-      `Cursor usage export has no ${missing.join(", ")} column${missing.length > 1 ? "s" : ""}; its columns are: ${names}`,
+      `Cursor usage export has no ${missing.join(", ")} column${missing.length > 1 ? "s" : ""}`,
     );
   }
 

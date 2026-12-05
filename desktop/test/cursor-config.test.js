@@ -192,14 +192,14 @@ describe("parseCursorCsv — empty/invalid", () => {
 
     assert.throws(
       () => parseCursorCsv(csv),
-      /^Error: Cursor usage export has no Cost column; its columns are: Date, Kind, Model, Max Mode, Input \(w\/ Cache Write\), Input \(w\/o Cache Write\), Cache Read, Output Tokens, Total Tokens$/,
+      /^Error: Cursor usage export has no Cost column$/,
     );
   });
 
   it("names every missing column at once", () => {
     assert.throws(
       () => parseCursorCsv('Date,Model\n"2026-06-30T10:15:00.000Z","composer-2-fast"'),
-      /has no Input \(w\/ Cache Write\), Input \(w\/o Cache Write\), Cache Read, Output Tokens, Total Tokens, Cost columns; its columns are: Date, Model$/,
+      /has no Input \(w\/ Cache Write\), Input \(w\/o Cache Write\), Cache Read, Output Tokens, Total Tokens, Cost columns$/,
     );
   });
 
@@ -1014,7 +1014,7 @@ describe("fetchCursorUsageCsv — injectable fetch", () => {
             return jsonLikeResponse({ status: 502 });
           },
         }),
-      { message: `Cursor API returned 502 from ${location}` },
+      { message: "Cursor API returned 502 after redirect" },
     );
   });
 

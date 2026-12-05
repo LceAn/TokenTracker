@@ -119,7 +119,11 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
    - `.gitignore`、`.github/dependabot.yml`。
 3. `desktop/TokenTrackerWin/installer/` 下的 `TokenTracker.iss`、`make-wizard-images.ps1`、`wizard-community*.png` 是本分支自己的安装向导（社区版介绍、识别已装版本、请运行中的程序退出）。保留本分支的版本；上游对安装脚本的功能性改动手动带过来。
 
+4. 本分支提给上游的修复被上游合并之后，同一个文件两边各有一个版本。上游合并进去的是维护者定稿的那一份，以它为准：整个文件取上游的，再确认本分支没有别的改动留在里面（和上游的文件比一遍就知道）。
+
 重组之后的第一次同步是 2026-11-28 的 v1.5.29 → v1.5.34：上游的 98 处改动全部自动落位，13 个新增文件进了 `desktop/`，唯一的冲突是 `server/self-host/manifest.cjs`。
+
+第二次是 2026-12-05 的 v1.5.34 → v1.5.42。Cursor 导出诊断和 pi 按后端计价这两组文件按上面第 4 条取了上游的版本；`TokenTrackerWin/Program.cs` 和 `TrayApplicationContext.cs` 两边加的是不同的功能（本分支的 `--quit`、上游的静默启动），手动合成，两个都留。
 
 ### 路线图和更新日志
 
@@ -290,7 +294,11 @@ When there are conflicts:
    - `.gitignore` and `.github/dependabot.yml`.
 3. `TokenTracker.iss`, `make-wizard-images.ps1` and `wizard-community*.png` under `desktop/TokenTrackerWin/installer/` are this fork's own setup wizard (it introduces the community edition, recognises the installed version, and asks a running app to quit). Keep the fork's version; carry upstream's functional changes to the installer across by hand.
 
+4. A fix this fork proposed upstream has been merged there in a re-authored form, so the file now has a version on each side. Upstream's is the one its maintainer settled on: take the whole file from upstream, after checking that nothing else of the fork's is in it (a diff against upstream's file tells).
+
 The first sync after the restructure was v1.5.29 → v1.5.34 on 2026-11-28. All 98 of upstream's changes landed by themselves, its 13 new files went into `desktop/`, and the only conflict was `server/self-host/manifest.cjs`.
+
+The second was v1.5.34 → v1.5.42 on 2026-12-05. The Cursor export diagnostics and the pi pricing by backend were taken from upstream as in rule 4; `TokenTrackerWin/Program.cs` and `TrayApplicationContext.cs` had gained different features on the two sides (the fork's `--quit`, upstream's Silent Start) and were combined by hand, keeping both.
 
 ### Roadmap and changelog
 
