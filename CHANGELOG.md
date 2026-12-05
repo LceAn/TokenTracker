@@ -55,7 +55,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**：发现新版本后，开着「自动更新」时安装包会在后台下好，点「重启以更新」完成更新；也可以右键托盘图标点「检查更新」。跟随本分支或官方版本的都可以直接升。
 - **macOS 和 Linux**：到发布页下载新的安装包。
 - 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
-- **连着在线版或自部署实例时**：每台服务器的账号是分开的。登录时看到 `Invalid credentials`，说明这台服务器上没有这组邮箱和密码——账号不在这里，或者当初是用 Google、GitHub 注册的、没有设过密码。在这台服务器上注册，或者用「忘记密码」设一个。
+- **连着在线版或自部署实例时**：每台服务器的账号是分开的。登录时看到 `Invalid credentials`，说明这台服务器上没有这组邮箱和密码——账号不在这里，或者当初是用 Google、GitHub 注册的、没有设过密码。在本分支的在线版上，用邮箱和密码注册一个账号就能登录（开放注册，不需要邮箱验证）；自己部署的服务器按它的设置。「忘记密码」要服务器配置了邮件服务才能用：在线版没有配置，点了会提示 `No email provider is configured.`
 
 ### 给自己部署实例的人
 
@@ -111,7 +111,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**: once a newer release is found, the package is downloaded in the background while automatic updates are on; click "Restart to update" to finish. You can also right-click the tray icon and choose "Check for updates". A build following this fork or the official releases can update directly.
 - **macOS and Linux**: download the new package from the release page.
 - The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
-- **On the hosted instance or a self-hosted server**: every server keeps its own accounts. `Invalid credentials` at sign-in means this server has no account with that email and password: the account is not there, or it was opened through Google or GitHub and never had a password. Sign up on that server, or set a password with "Forgot password".
+- **On the hosted instance or a self-hosted server**: every server keeps its own accounts. `Invalid credentials` at sign-in means this server has no account with that email and password: the account is not there, or it was opened through Google or GitHub and never had a password. On this fork's hosted instance, signing up with an email and a password is enough to sign in (signup is open and needs no email verification); a self-hosted server goes by its own settings. "Forgot password" works only where the server has an email provider: the hosted instance has none, and answers `No email provider is configured.`
 
 ### For those who run their own instance
 
