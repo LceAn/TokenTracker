@@ -15,6 +15,10 @@ const release = (tag) => ({
   html_url: `https://github.com/LceAn/TokenTracker/releases/tag/${tag}`,
 });
 const ok = (releases) => ({ ok: true, json: async () => releases });
+// What GitHub answers in these tests. The build also carries a changelog,
+// which grows with every release; the two are merged, so assertions name
+// what was listed and the ends of the merged list, not its whole length.
+const LISTED = ["v2.1.0", "v2.0.0"];
 
 // Shows the address the router is on.
 function Probe() {
@@ -40,7 +44,7 @@ async function settled(result) {
 
 beforeEach(() => {
   address = "/";
-  fetchMock = vi.fn().mockResolvedValue(ok([release("v2.1.0"), release("v2.0.0")]));
+  fetchMock = vi.fn().mockResolvedValue(ok(LISTED.map(release)));
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("VITE_APP_VERSION", "1.2.3");
   window.localStorage.clear();
@@ -75,7 +79,10 @@ describe("UpdatesProvider", () => {
     rerender();
 
     expect(result.current.currentVersion).toBe("2.0.0");
-    expect(result.current.update?.tag).toBe("v2.1.0");
+    // The newest release the build knows of, from its changelog or from
+    // GitHub's answer; never the version it finds itself on.
+    expect(result.current.update?.tag).toBe(result.current.releases[0]?.tag);
+    expect(result.current.update?.tag).not.toBe("v2.0.0");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -112,11 +119,15 @@ describe("UpdatesProvider", () => {
       "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10",
       expect.anything(),
     );
-    // GitHub's answer, over the changelog the build carries: the fork's
-    // first release is in the build even though the answer did not list it.
-    expect(result.current.releases.map((entry) => entry.tag)).toEqual(["v2.1.0", "v2.0.0", "v1.5.29-fork.1"]);
-    // The build of this test is numbered 1.2.3, older than all three.
-    expect(result.current.since.map((entry) => entry.tag)).toEqual(["v2.1.0", "v2.0.0", "v1.5.29-fork.1"]);
+    // GitHub's answer, over the changelog the build carries: the fork's first
+    // release is in the build even though the answer did not list it, and
+    // nothing stands twice or out of order.
+    const tags = result.current.releases.map((entry) => entry.tag);
+    for (const tag of LISTED) expect(tags).toContain(tag);
+    expect(tags.slice(-2)).toEqual(["v2.0.0", "v1.5.29-fork.1"]);
+    expect(new Set(tags).size).toBe(tags.length);
+    // The build of this test is numbered 1.2.3, older than all of them.
+    expect(result.current.since.map((entry) => entry.tag)).toEqual(tags);
   });
 
   it("opens when the native app asks, and asks GitHub again first", async () => {

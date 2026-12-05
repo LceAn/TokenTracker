@@ -4,6 +4,7 @@ import {
 } from "./changelog.js";
 import { summarizeRelease } from "./release-summary.js";
 import { splitReleaseNotes } from "./release-notes.js";
+import { compareReleaseVersions } from "./release-version.js";
 
 vi.mock("./copy", () => ({ copy: (key) => key, getCopyLocale: () => "en" }));
 
@@ -82,7 +83,14 @@ describe("parseChangelog", () => {
 describe("the changelog the build carries", () => {
   it("holds the fork's releases, newest first, each with notes in both languages", () => {
     const releases = changelogReleases();
-    expect(releases.map((release) => release.tag)).toEqual(["v2.1.0", "v2.0.0", "v1.5.29-fork.1"]);
+    // The list grows with every release, so what is pinned is its order and
+    // its end: the fork's first two releases stay the oldest ones in it.
+    const tags = releases.map((release) => release.tag);
+    expect(tags.slice(-2)).toEqual(["v2.0.0", "v1.5.29-fork.1"]);
+    expect(tags).not.toContain(`v${UNRELEASED}`);
+    for (let index = 1; index < tags.length; index += 1) {
+      expect(compareReleaseVersions(tags[index - 1], tags[index]), `${tags[index - 1]} is newer than ${tags[index]}`).toBeGreaterThan(0);
+    }
     for (const release of releases) {
       expect(release.htmlUrl).toBe(`${PAGE}/${release.tag}`);
       expect(splitReleaseNotes(release.body, "zh")).toContain("这一版有什么");
