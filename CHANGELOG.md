@@ -19,7 +19,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 新增
 
 - 「更新内容」页重做：有新版本时，从你现在的版本到它之间每一版的变化都在这一页，先按「新增 / 改进 / 修复」归纳，完整说明折叠在下面。Windows 上点「下载并更新」，下好后变成「重启以更新」。
-- 更新后第一次启动，会自动展示一次这一版的变化；每个版本只出现一次。
+- 更新后第一次启动，会自动展示一次这一版的变化；每个版本只出现一次。从 2.1.0 升到这一版的这一次不会出现，因为 2.1.0 还不记录运行过的版本。
 - 更新说明离线可看：更新日志随安装包内置，连不上 GitHub 时也读得到。
 - 「关于」多了「路线图」一页：下一版的计划和之后的想法，随安装包内置，离线可看。
 - 「关于」多了「对比」一页：本地程序、社区云、官方云逐项比较，一眼看出每种用法有什么。
@@ -32,7 +32,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 改进
 
 - Windows 的更新不再打断正在用的程序：发现新版本时，托盘提示「发现新版本 X，点击查看更新了什么」。开着「自动更新」时，跟随本分支的安装包在后台下好并校验，托盘菜单变成「重启以更新到 X」；点它，或者下次启动时，才安装。换到别的渠道的版本，仍然是确认后马上安装。
-- Windows 的安装向导重做：开头说明这是社区版、基于哪个上游版本；认出这台电脑上已经装着的版本（官方版或社区版），说明会原地升级、重新安装还是降级；程序在运行时，先请它正常退出，退不掉才强制结束。
+- Windows 的安装向导重做：开头说明这是社区版、基于哪个上游版本；认出这台电脑上已经装着的版本（官方版或社区版），说明会原地升级、重新安装还是降级。程序在运行时，2.1.1 及之后的版本会先被请自行退出，退不掉才强制结束；更早的版本和官方版不认识这个请求，在安装时直接关闭，用量数据不受影响。
 - 设置页分成「通用 / 账号 / 其他」三组，云服务归在账号下面；原来的「账号」一栏改叫「资料」。
 - 侧边栏的入口按用途重排：技能移到用量旁边，成就归到账号一组，「账号」入口代替了原来的「云服务」入口。
 - 侧边栏的「更新」按钮只在有新版本时出现，并且带上版本号；没有新版本时，入口在「关于」和「App 与更新」里。
@@ -66,6 +66,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - 和 2.1.0 一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
 - Windows 的后台更新只在单元测试里验证过；从发现新版本、后台下载到点「重启以更新」安装的完整过程，要到下一次发版才会在真实环境里走到。
+- 装了搜狗输入法的 Windows 上（我们在一台电脑上遇到）：退出后 TokenTracker.exe 还会在后台停留不到一分钟才消失，其中一段占满一个核心。窗口和托盘图标是立刻消失的，用量数据不受影响，马上重新启动也正常。原因在输入法模块自己的退出处理，不在 TokenTracker：调用栈显示程序本身早已退出，是系统加载进程序里的输入法模块还在收尾。
 
 ---
 
@@ -74,7 +75,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Added
 
 - The What's new page is rebuilt: with a newer release, it shows the changes of every version between yours and that one, summed up as New, Improved and Fixed first, with the full notes folded below. On Windows the button is "Download and update", and "Restart to update" once the package is in.
-- After an update, the first launch shows this version's changes once; each version does so only once.
+- After an update, the first launch shows this version's changes once; each version does so only once. Not on the step from 2.1.0 to this one: 2.1.0 did not yet remember the version it ran.
 - The notes are there offline: the changelog ships inside the app, so they can be read without reaching GitHub.
 - About has a Roadmap page: the next version's plans and the ideas after it, read from the copy shipped in the app, so it works offline.
 - About has a Compare page: the local apps, the community cloud and the official cloud side by side, one row per capability.
@@ -87,7 +88,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Improved
 
 - Windows updates no longer interrupt the app in use: when a newer release is found, the tray says "Version X is available. Click to see what's new." With automatic updates on, a release this fork builds is downloaded and verified in the background, and the tray menu becomes "Restart to update to X"; it is installed on that click, or at the next launch. A release from another channel is still installed right after you confirm.
-- The Windows setup wizard is rebuilt: it opens by saying this is the community edition and which upstream version it is built on; it recognises the release already installed on the computer, official or community, and says whether it will upgrade in place, install again or go back a version; when the app is running, it asks it to quit first and ends it by force only if it does not.
+- The Windows setup wizard is rebuilt: it opens by saying this is the community edition and which upstream version it is built on, and it recognises the release already installed on the computer, official or community, and says whether it will upgrade in place, install again or go back a version. When the app is running, a build from 2.1.1 on is asked to quit first and ended by force only if it does not; an older build and the official release do not know the request and are closed while installing, with the usage data unaffected.
 - Settings is grouped as General, Account and Other, with Cloud under Account; the old Account section is called Profile.
 - The sidebar's entries are ordered by what each page is for: Skills sits with the usage pages, Achievements with the account ones, and an Account entry replaces the Cloud link.
 - The sidebar's update button is there only while a newer release exists, and then names it; without one, the entry is under About and App & Updates.
@@ -121,6 +122,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - As in 2.1.0: the macOS and Linux packages are built on GitHub's build machines and have not been run by hand on a real Mac or Linux desktop.
 - Background updates on Windows are covered by unit tests only; the whole path, from finding a newer release and downloading it in the background to installing on "Restart to update", is first exercised in the real world by the next release.
+- On Windows with the Sogou Pinyin input method installed (we met it on one computer): after quitting, TokenTracker.exe can stay in the background for up to a minute before it goes, busy on one core for part of that time. Its window and tray icon go at once, the usage data is not affected, and starting it again right away works. The cause is the input method module's own exit handling, not TokenTracker: its stack shows the program itself long gone, and the input method module, which Windows loads into it, still finishing.
 
 ## [2.1.0] — 2026-11-30 · 上游 v1.5.34
 

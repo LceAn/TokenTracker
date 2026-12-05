@@ -118,6 +118,7 @@ english.DataKept=Setup replaces the program files only. Your data folder and set
 english.RunningCaption=TokenTracker is running
 english.RunningDescription=It has to close before the new version can be installed.
 english.RunningText=Next asks TokenTracker to save its state and quit, then goes on with the setup; you can open it again afterwards. To install later instead, choose Cancel.
+english.RunningOldText=This version of TokenTracker cannot be asked to quit: setup closes it when it installs the files, and your usage data is not affected. To quit it yourself first, choose Cancel, then choose Quit in its tray menu.
 english.StillRunning=TokenTracker did not quit within 10 seconds. Continuing will end it by force; your usage data is not affected. Continue?
 
 chinesesimplified.CommunityCaption=关于社区版
@@ -135,6 +136,7 @@ chinesesimplified.DataKept=安装只替换程序文件，不改动你的数据�
 chinesesimplified.RunningCaption=TokenTracker 正在运行
 chinesesimplified.RunningDescription=安装新版本之前，需要先关闭它。
 chinesesimplified.RunningText=点「下一步」会让 TokenTracker 先保存状态并退出，然后继续安装；安装完成后可以重新打开它。想以后再安装，请点「取消」。
+chinesesimplified.RunningOldText=这个版本的 TokenTracker 不能应请求退出：安装程序会在替换文件时直接关闭它，用量数据不受影响。想先自己退出，请点「取消」，再在它的托盘菜单里点「退出」。
 chinesesimplified.StillRunning=TokenTracker 没有在 10 秒内退出。继续安装会强制结束它，用量数据不受影响。要继续吗？
 
 chinesetraditional.CommunityCaption=關於社群版
@@ -152,6 +154,7 @@ chinesetraditional.DataKept=安裝只替換程式檔案，不改動你的資料�
 chinesetraditional.RunningCaption=TokenTracker 正在執行
 chinesetraditional.RunningDescription=安裝新版本之前，需要先關閉它。
 chinesetraditional.RunningText=按「下一步」會讓 TokenTracker 先儲存狀態並結束，然後繼續安裝；安裝完成後可以重新開啟它。想之後再安裝，請按「取消」。
+chinesetraditional.RunningOldText=這個版本的 TokenTracker 不能應請求退出：安裝程式會在取代檔案時直接關閉它，用量資料不受影響。想先自己退出，請按「取消」，再在它的系統匣選單裡按「退出」。
 chinesetraditional.StillRunning=TokenTracker 沒有在 10 秒內結束。繼續安裝會強制結束它，用量資料不受影響。要繼續嗎？
 
 [Tasks]
@@ -261,6 +264,19 @@ begin
   Result := CheckForMutexes(TrayMutex);
 end;
 
+// Whether the app that is running can be asked to quit: a community build from
+// FirstQuitAwareVersion on, with its program where the uninstall entry says.
+// Anything else — an older community build, the official release, an app this
+// setup has no entry for — is closed by the Restart Manager when the files are
+// laid down (CloseApplications=force), as it always was.
+function CanAskTrayToQuit(): Boolean;
+begin
+  Result := IsCommunityVersion(InstalledVersion) and
+    (CompareVersions(InstalledVersion, FirstQuitAwareVersion) >= 0);
+  if Result then
+    Result := FileExists(AddBackslash(InstalledDir) + '{#MyAppExeName}');
+end;
+
 function InitializeSetup(): Boolean;
 begin
   Result := True;
@@ -350,7 +366,11 @@ begin
   // after the "ready to install" page, before Inno's own "preparing to install".
   RunningPage := CreateCustomPage(wpReady,
     CustomMessage('RunningCaption'), CustomMessage('RunningDescription'));
-  AddText(RunningPage, CustomMessage('RunningText'), 0);
+  // What the page promises depends on whether the app can be asked at all.
+  if CanAskTrayToQuit() then
+    AddText(RunningPage, CustomMessage('RunningText'), 0)
+  else
+    AddText(RunningPage, CustomMessage('RunningOldText'), 0);
 end;
 
 // The running page is only for a running app.
@@ -360,9 +380,8 @@ begin
 end;
 
 // Ask the running TokenTracker to quit itself: the tray saves its state and
-// leaves, the way it does from its own menu. Only a community build that
-// knows the request (FirstQuitAwareVersion on) is asked; anything older, and
-// the official release, is left to the Restart Manager (CloseApplications=force).
+// leaves, the way it does from its own menu. Only an app that knows the
+// request is asked (CanAskTrayToQuit).
 function AskTrayToQuit(): Boolean;
 var
   Exe: String;
@@ -370,12 +389,9 @@ var
   ErrorCode: Integer;
 begin
   Result := False;
-  if not (IsCommunityVersion(InstalledVersion) and
-          (CompareVersions(InstalledVersion, FirstQuitAwareVersion) >= 0)) then
+  if not CanAskTrayToQuit() then
     Exit;
   Exe := AddBackslash(InstalledDir) + '{#MyAppExeName}';
-  if not FileExists(Exe) then
-    Exit;
   Log('Asking the running TokenTracker to quit: ' + Exe + ' --quit');
   ShellExec('open', Exe, '--quit', InstalledDir, SW_HIDE, ewNoWait, ErrorCode);
   Started := GetTickCount;
@@ -398,9 +414,12 @@ begin
   if CurPageID = RunningPage.ID then
   begin
     WasRunning := True;
-    if not AskTrayToQuit() then
-      Result := SuppressibleMsgBox(CustomMessage('StillRunning'), mbConfirmation,
-        MB_OKCANCEL, IDOK) = IDOK;
+    // An app that was not asked is closed with the files, as its page has
+    // said. The question is for one that was asked and did not go.
+    if CanAskTrayToQuit() then
+      if not AskTrayToQuit() then
+        Result := SuppressibleMsgBox(CustomMessage('StillRunning'), mbConfirmation,
+          MB_OKCANCEL, IDOK) = IDOK;
   end;
 end;
 

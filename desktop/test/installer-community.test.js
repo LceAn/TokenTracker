@@ -47,7 +47,7 @@ test("the three languages carry the same messages", () => {
   const required = [
     "WelcomeLabel1", "CommunityCaption", "IntroWhat", "IntroCloud", "IntroBased", "IntroLink",
     "FoundCommunity", "UpgradeAction", "RepairAction", "DowngradeAction", "FoundOfficial", "DataKept",
-    "RunningCaption", "RunningDescription", "RunningText", "StillRunning",
+    "RunningCaption", "RunningDescription", "RunningText", "RunningOldText", "StillRunning",
   ];
   for (const key of required) assert.ok(keys("english").has(key), `${key} is not defined`);
 });
@@ -60,13 +60,41 @@ test("the wizard tells what is installed, by version, and only a fork build is a
   assert.match(iss, /FirstQuitAwareVersion = '2\.1\.1';/);
   assert.match(iss, /TrayMutex = 'TokenTracker\.Windows\.Tray\.SingleInstance';/);
   assert.match(iss, /ShellExec\('open', Exe, '--quit', InstalledDir, SW_HIDE, ewNoWait, ErrorCode\)/);
-  // A version before that, or the official release, is not asked.
-  assert.match(iss, /if not \(IsCommunityVersion\(InstalledVersion\) and\s*\n\s*\(CompareVersions\(InstalledVersion, FirstQuitAwareVersion\) >= 0\)\) then\s*\n\s*Exit;/);
+  // A version before that, or the official release, is not asked — nor is one
+  // whose program is not where the uninstall entry says it is.
+  assert.match(iss, /Result := IsCommunityVersion\(InstalledVersion\) and\s*\n\s*\(CompareVersions\(InstalledVersion, FirstQuitAwareVersion\) >= 0\);/);
+  assert.match(iss, /Result := FileExists\(AddBackslash\(InstalledDir\) \+ '\{#MyAppExeName\}'\);/);
+  assert.match(iss, /function AskTrayToQuit\(\): Boolean;[\s\S]*?if not CanAskTrayToQuit\(\) then\s*\n\s*Exit;/);
   // The reader is told before anything is ended by force.
   assert.match(iss, /SuppressibleMsgBox\(CustomMessage\('StillRunning'\), mbConfirmation,\s*MB_OKCANCEL, IDOK\) = IDOK/);
   for (const language of ["english", "chinesesimplified", "chinesetraditional"]) {
     assert.match(iss, new RegExp(`^${language}\\.FoundOfficial=.*%1.*$`, "m"), `${language}: the official-release message names the version found`);
     assert.match(iss, new RegExp(`^${language}\\.DowngradeAction=.*%1.*$`, "m"), `${language}: the downgrade message names the version to be installed`);
+  }
+});
+
+test("only an app that was asked, and did not go, brings the question", () => {
+  // An older build or the official release cannot be asked: it is closed with
+  // the files, and the page says that, rather than promising a request and
+  // then reporting that the app "did not quit".
+  assert.match(iss, /if CanAskTrayToQuit\(\) then\s*\n\s*AddText\(RunningPage, CustomMessage\('RunningText'\), 0\)\s*\n\s*else\s*\n\s*AddText\(RunningPage, CustomMessage\('RunningOldText'\), 0\);/);
+  assert.match(iss, /if CanAskTrayToQuit\(\) then\s*\n\s*if not AskTrayToQuit\(\) then\s*\n\s*Result := SuppressibleMsgBox\(CustomMessage\('StillRunning'\), mbConfirmation,\s*\n\s*MB_OKCANCEL, IDOK\) = IDOK;/);
+});
+
+test("the [Code] section calls a function only below where it defines it", () => {
+  // Inno's Pascal script has no forward references. A call placed above its
+  // definition does not compile, and the build finds that at its very last
+  // step, after every test has run; here it is a line's distance away.
+  const lines = iss.slice(iss.indexOf("[Code]")).split(/\r?\n/).filter((line) => !/^\s*;/.test(line));
+  const defined = [];
+  for (const [index, line] of lines.entries()) {
+    const match = /^(?:function|procedure)\s+(\w+)/.exec(line);
+    if (match) defined.push([match[1], index]);
+  }
+  assert.ok(defined.length > 5, "the functions of the [Code] section were not found");
+  for (const [name, at] of defined) {
+    const first = lines.findIndex((line) => new RegExp(`\\b${name}\\(`).test(line));
+    assert.equal(first, at, `${name} is used on line ${first + 1} of [Code] and defined on ${at + 1}`);
   }
 });
 
