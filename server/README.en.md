@@ -230,6 +230,38 @@ Confirm each of these on the real HTTPS address:
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
 - **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
 
+## Someone forgot a password and the instance has no mail service
+
+Accounts are kept per server, and so are passwords. Without a mail service, "Forgot password" in the app cannot work: the server answers `No email provider is configured.` From 2.1.2 on, the sign-in window says so when it gets that answer and sends the person to the instance's administrator. "Wrong email or password" at sign-in usually means the account is fine and the password typed is not the one it was opened with.
+
+Either of these settles it:
+
+- **Let people reset it themselves.** Give InsForge a mail service (SMTP or Resend); "Forgot password" then works, and nobody has to step in again.
+- **Have the administrator set a new password.** InsForge v2.3.5 has no administrator API for a user's password, so it is written to the database directly. Run this on the instance's server, with your own container names (the ones with `insforge` and `postgres` in `docker ps`):
+
+  ```bash
+  EMAIL='user@example.com'
+  # The new password is read from the keyboard only: not in the command history, not in a file.
+  read -rs -p "New password: " NEW_PASSWORD; echo
+  # The hash is made inside the InsForge container, by the same library and at the same
+  # strength as when the account was opened (bcrypt, cost 10).
+  HASH=$(printf %s "$NEW_PASSWORD" | docker exec -i tokentracker-insforge-1 node -e '
+    const bcrypt = require("bcryptjs");
+    let password = "";
+    process.stdin.on("data", (chunk) => { password += chunk; });
+    process.stdin.on("end", () => process.stdout.write(bcrypt.hashSync(password, 10)));
+  ')
+  # Back the row up first. The file holds the old password hash; keep it for the administrator only.
+  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -At -F ' | ' \
+    -c "select id, email, password from auth.users where lower(email) = lower('$EMAIL')" > auth-user-before.txt
+  chmod 600 auth-user-before.txt
+  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -v ON_ERROR_STOP=1 \
+    -c "update auth.users set password = '$HASH', updated_at = now() where lower(email) = lower('$EMAIL')"
+  unset NEW_PASSWORD HASH
+  ```
+
+  Checked on 2026-12-06 on this fork's hosted instance (InsForge v2.3.5) with a test account: after setting a new password it signed in and the old one was refused; after writing the original password's hash back with the same `update`, the original worked again. The usage records under the account were not affected. To undo, write the old hash from the third column of the backup file back into `password`.
+
 ## Making the instance yours
 
 The deployed dashboard already presents itself as the community edition: links point at this fork's repository and releases, and the footer says it is a free community fork. To make it entirely your own, these are the only places to change:

@@ -10,6 +10,78 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- 登录被拒后，可以直接点「还没有账号？注册一个」去注册，刚才输入的邮箱会带过去。服务器开放注册时才有这个入口。
+
+#### 改进
+
+- 登录窗口把服务器的回答变成能照着做的话，中文界面不再直接显示英文。邮箱或密码不对时，窗口说明每台服务器的账号是分开的，并写明这次登录的是哪台服务器；在桌面程序里，还提示到「设置 → 账号 → 云服务」切换服务器。
+- 用已经注册过的邮箱注册时，窗口回到登录这一边，并说明这个邮箱在这台服务器上已经有账号了。
+- 服务器关闭注册时，登录窗口不再显示「创建账户」这一栏。
+
+#### 修复
+
+- 服务器没有配置邮件服务时，「忘记密码」是一条走不通的路：点了只看到一句英文 `No email provider is configured.`。现在窗口直接说明在这台服务器上没法通过邮件重置密码、该找谁（在线版：到仓库提 issue；自己部署的实例：找实例的管理员），之后不再重复请求，登录被拒时也会写出这句话。
+- 登录窗口顶部「换服务器」写的还是 2.1.0 的位置「设置 → 云服务」，现在是「设置 → 账号 → 云服务」。
+
+### 升级
+
+- **Windows**：发现新版本后，开着「自动更新」时安装包会在后台下好，点「重启以更新」完成更新；也可以右键托盘图标点「检查更新」。跟随本分支或官方版本的都可以直接升。
+- **macOS 和 Linux**：到发布页下载新的安装包。
+- 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+- **登录时仍然看到「邮箱或密码不对」？** 这一版让窗口说出原因和下一步，不改变服务器对密码的判断。密码想不起来时：服务器开放注册的，可以换一个邮箱注册一个新账号，本机的用量数据不受影响；要找回原来的账号，需要有人能给它设一个新密码。在线版目前没有配置邮件服务和第三方登录，请到仓库提 issue；自己部署的实例，做法在部署指南的「有人忘记密码，而实例没有配置邮件服务」一节。
+
+### 给自己部署实例的人
+
+- 服务端安装包里的文件和 2.1.0 以来的一样（建库脚本、15 个函数、部署脚本），不用重新部署。包里的说明书只改了版本号，并多了一条指向下面这一节的提示。
+- 部署指南多了一节「有人忘记密码，而实例没有配置邮件服务」。InsForge v2.3.5 没有给管理员设置用户密码的接口，这一节给了管理员直接给账号设新密码的命令；2026-12-06 在本分支的在线版上用一个测试账号核对过。
+
+### 已知限制
+
+- 和 2.1.1 一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- 从 2.1.1 更新到这一版，是 Windows 后台更新在真实环境里的第一次运行；发布之前它只在单元测试里验证过。
+- 装了搜狗输入法的 Windows 上（我们在一台电脑上遇到）：退出后 TokenTracker.exe 还会在后台停留不到一分钟才消失，其中一段占满一个核心。窗口和托盘图标是立刻消失的，用量数据不受影响，马上重新启动也正常。原因在输入法模块自己的退出处理，不在 TokenTracker：调用栈显示程序本身早已退出，是系统加载进程序里的输入法模块还在收尾。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- After a refused sign-in, "No account here yet? Create one" leads straight to sign-up with the address that was typed. It is there only where the server takes new accounts.
+
+#### Improved
+
+- The sign-in window turns the server's answers into words a person can act on, in the interface's language instead of English. When the email or password is wrong, it says that accounts are kept per server and names the server it signed in to; in the desktop app it also says where to change servers, under Settings → Account → Cloud.
+- Signing up with an email that already has an account brings the window back to sign-in and says so.
+- Where the server takes no new accounts, the sign-in window no longer shows the "Create account" tab.
+
+#### Fixed
+
+- On a server with no mail service, "Forgot password?" was a dead end: it only showed an English sentence, `No email provider is configured.` The window now says that a password cannot be reset by mail on this server and who can help (on the hosted instance: open an issue in the repository; on a self-hosted instance: its administrator), does not ask again, and says the same under a refused sign-in.
+- The "change servers" note at the top of the sign-in window still named the place Cloud sat in 2.1.0, Settings → Cloud; it is Settings → Account → Cloud now.
+
+### Upgrading
+
+- **Windows**: once a newer release is found, the package is downloaded in the background while automatic updates are on; click "Restart to update" to finish. You can also right-click the tray icon and choose "Check for updates". A build following this fork or the official releases can update directly.
+- **macOS and Linux**: download the new package from the release page.
+- The installer shares the official app's install identity, so the two replace each other in place and leave your data directory alone.
+- **Still told the email or password is wrong?** This release makes the window say why and what to do next; it does not change what the server decides about a password. If the password will not come back to you: where the server takes new accounts, create a new account under another address; the usage data on this device is not affected. Getting the original account back takes someone who can set its password. The hosted instance has neither a mail service nor a connected account provider at the moment, so open an issue in the repository; for a self-hosted instance, see "Someone forgot a password and the instance has no mail service" in the server guide.
+
+### For those who run their own instance
+
+- The files in the server package are the ones they have been since 2.1.0 (schema installer, 15 functions, deploy script); there is nothing to deploy again. Only the readme inside changed: its version and a pointer to the section below.
+- The server guide has a new section, "Someone forgot a password and the instance has no mail service". InsForge v2.3.5 has no administrator API for a user's password, so the section gives the commands that set one directly; they were checked on 2026-12-06 on this fork's hosted instance with a test account.
+
+### Known limitations
+
+- As in 2.1.1: the macOS and Linux packages are built on GitHub's build machines and have not been run by hand on a real Mac or Linux desktop.
+- Updating from 2.1.1 to this release is the first real run of background updates on Windows; before the release it was covered by unit tests only.
+- On Windows with the Sogou Pinyin input method installed (we met it on one computer): after quitting, TokenTracker.exe can stay in the background for up to a minute before it goes, busy on one core for part of that time. Its window and tray icon go at once, the usage data is not affected, and starting it again right away works. The cause is the input method module's own exit handling, not TokenTracker: its stack shows the program itself long gone, and the input method module, which Windows loads into it, still finishing.
+
 ## [2.1.1] — 2026-12-05 · 上游 v1.5.42
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.1

@@ -230,6 +230,37 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 - **换密钥。** 改了 `.env` 里的密钥后，在管理界面或用部署脚本的 `--env-file` 更新函数用到的值。数据库密码在首次初始化之后改 `.env` 是不生效的。
 - **容量。** 用量上传每次多大取决于使用情况。反向代理对请求体都有上限（nginx 默认 1 MB），上传报 413 的时候把它调大。
 
+## 有人忘记密码，而实例没有配置邮件服务
+
+每台服务器的账号是分开的，密码也是。实例没有配置邮件服务时，应用里的「忘记密码」走不通：服务器回答 `No email provider is configured.`。从 2.1.2 起，登录窗口遇到这种回答会直接说明这一点，并请用户来找实例的管理员。登录时看到「邮箱或密码不对」，账号本身通常没有问题，只是输入的密码和注册时存下的不一致。
+
+两种做法任选其一：
+
+- **让用户自己重置。** 给 InsForge 配置邮件服务（SMTP 或 Resend），「忘记密码」就能用，以后也不用管理员插手。
+- **由管理员设一个新密码。** InsForge v2.3.5 没有给管理员设置用户密码的接口，要直接写数据库。在实例的服务器上执行，容器名换成自己的（`docker ps` 里带 `insforge` 和 `postgres` 的那两个）：
+
+  ```bash
+  EMAIL='user@example.com'
+  # 新密码只从键盘读入：不进命令历史，也不写进文件。
+  read -rs -p "New password: " NEW_PASSWORD; echo
+  # 在 InsForge 的容器里生成哈希：和用户注册时用的是同一个库、同样的强度（bcrypt，10 轮）。
+  HASH=$(printf %s "$NEW_PASSWORD" | docker exec -i tokentracker-insforge-1 node -e '
+    const bcrypt = require("bcryptjs");
+    let password = "";
+    process.stdin.on("data", (chunk) => { password += chunk; });
+    process.stdin.on("end", () => process.stdout.write(bcrypt.hashSync(password, 10)));
+  ')
+  # 先把这一行备份下来。文件里是旧的密码哈希，只给管理员读。
+  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -At -F ' | ' \
+    -c "select id, email, password from auth.users where lower(email) = lower('$EMAIL')" > auth-user-before.txt
+  chmod 600 auth-user-before.txt
+  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -v ON_ERROR_STOP=1 \
+    -c "update auth.users set password = '$HASH', updated_at = now() where lower(email) = lower('$EMAIL')"
+  unset NEW_PASSWORD HASH
+  ```
+
+  2026-12-06 在本分支的在线版（InsForge v2.3.5）上用一个测试账号核对过这套命令：设成新密码后，新密码能登录、旧密码被拒；用同样的 `update` 写回原密码的哈希后，原密码恢复有效。账号下的用量记录不受影响。要撤销，把备份文件里第三栏的旧哈希写回 `password` 即可。
+
 ## 换成你自己的品牌和链接
 
 部署出来的网页默认是社区版的样子：链接指向本分支的仓库和发布，页脚写明这是社区版、全部免费。如果你要把它变成完全属于你的实例，改这几处就够了：
