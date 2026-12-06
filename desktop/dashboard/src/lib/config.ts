@@ -16,6 +16,7 @@ export { REPO_URL, ISSUES_URL, UPSTREAM_REPO_URL };
  * leave the machine, so it falls back to the fork's hosted instance.
  */
 const FALLBACK_SITE_ORIGIN = "https://token.lcean.com";
+const FORK_HOSTED_BACKEND_ORIGIN = "https://token-api.lcean.com";
 
 // The desktop app serves this dashboard from loopback, so `location.origin`
 // cannot be shared. The share link has to point at the site that owns the
@@ -23,10 +24,14 @@ const FALLBACK_SITE_ORIGIN = "https://token.lcean.com";
 // instances do not advertise their dashboard origin, so they fall back to the
 // fork's hosted instance.
 const DASHBOARD_ORIGIN_BY_BACKEND: Record<string, string> = {
-  "https://token-api.lcean.com": "https://token.lcean.com",
+  [FORK_HOSTED_BACKEND_ORIGIN]: "https://token.lcean.com",
   "https://api.tokentracker.cc": "https://www.tokentracker.cc",
   "https://srctyff5.us-east.insforge.app": "https://www.tokentracker.cc",
 };
+
+// The backend of this fork's hosted instance. An account on it is the
+// maintainer's to recover.
+export const FORK_HOSTED_BACKEND_HOST = new URL(FORK_HOSTED_BACKEND_ORIGIN).host;
 
 function configuredSiteOrigin() {
   const env = typeof import.meta !== "undefined" ? import.meta.env : undefined;

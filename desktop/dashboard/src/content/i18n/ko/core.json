@@ -889,5 +889,14 @@
   "settings.nav.group.general": "일반",
   "settings.nav.group.account": "계정",
   "settings.section.account.profile": "프로필",
-  "settings.nav.group.other": "기타"
+  "settings.nav.group.other": "기타",
+  "login.error.refused": "이메일 또는 비밀번호가 맞지 않습니다.",
+  "login.error.refused_server": "계정은 서버마다 따로 관리되며, 여기서는 {{host}}에서 만든 계정만 사용할 수 있습니다.",
+  "login.error.email_taken": "이 이메일의 계정이 이 서버에 이미 있습니다. 해당 비밀번호로 로그인하세요.",
+  "login.error.signup_closed": "이 서버에서는 새 계정을 만들 수 없습니다.",
+  "login.error.no_mail": "이 서버에는 메일 서비스가 설정되어 있지 않아 앱에서 비밀번호를 재설정할 수 없습니다.",
+  "login.error.no_mail_admin": "이 서버의 관리자에게 새 비밀번호 설정을 요청하세요.",
+  "login.error.no_mail_admin_hosted": "호스팅 인스턴스의 계정은 관리자가 복구합니다. {{url}}에 issue를 열어 주세요.",
+  "login.refused.create": "계정이 아직 없나요? 새로 만들기",
+  "login.refused.change_server": "계정이 다른 서버에 있나요? 설정 → 계정 → Cloud에서 서버를 변경할 수 있습니다."
 }

@@ -513,7 +513,7 @@
   "cloud.feature.pro_identity": "Cloud アバターフレームとバッジ。ランキングは引き続き使用量に基づきます。",
   "cloud.prompt.deadline_active": "Cloud は {{date}} まで利用できます。更新状況はアカウントの請求情報で確認してください。期間終了後もローカルデータを利用できます。",
   "cloud.hosted.note": "このフォークのメンテナーが個人で運営しています。アドレスは変わることがあります。",
-  "instance.connection.official": "ここでサインインするのは公式クラウド（tokentracker.cc）です。ほかのサーバーのアカウント（このフォークのホスト版を含む）はここでは使えません。サーバーを切り替えるには「設定 → クラウド」を開いてください。",
+  "instance.connection.official": "ここでサインインするのは公式クラウド（tokentracker.cc）です。ほかのサーバーのアカウント（このフォークのホスト版を含む）はここでは使えません。サーバーを切り替えるには「設定 → アカウント → Cloud」を開いてください。",
   "cloud.hosted.free_forever": "ずっと無料で使えます",
   "cloud.status.hosted": "ホスト版",
   "sessions.filter.model_all": "すべてのモデル",

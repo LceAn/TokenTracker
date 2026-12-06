@@ -1090,5 +1090,14 @@
   "settings.nav.group.general": "通用",
   "settings.nav.group.account": "帳號",
   "settings.section.account.profile": "資料",
-  "settings.nav.group.other": "其他"
+  "settings.nav.group.other": "其他",
+  "login.error.refused": "電子郵件或密碼不對。",
+  "login.error.refused_server": "每台伺服器的帳號是分開的，這裡只認在 {{host}} 上註冊的帳號。",
+  "login.error.email_taken": "這個電子郵件在這台伺服器上已經有帳號了，請用它的密碼登入。",
+  "login.error.signup_closed": "這台伺服器不開放註冊。",
+  "login.error.no_mail": "這台伺服器沒有設定郵件服務，在應用程式裡沒辦法重設密碼。",
+  "login.error.no_mail_admin": "請聯絡這台伺服器的管理員設一組新密碼。",
+  "login.error.no_mail_admin_hosted": "線上版的帳號由維護者找回：請到 {{url}} 提一個 issue。",
+  "login.refused.create": "還沒有帳號？註冊一個",
+  "login.refused.change_server": "帳號在別台伺服器上？到「設定 → 帳號 → 雲端服務」裡切換伺服器。"
 }

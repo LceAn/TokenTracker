@@ -529,7 +529,7 @@
   "cloud.feature.pro_identity": "Cloud-Avatarrahmen und Abzeichen. Ranglisten basieren weiterhin auf der Nutzung.",
   "cloud.prompt.deadline_active": "Dein Cloud-Zugang bleibt bis {{date}} verfügbar. Prüfe den Verlängerungsstatus in der Kontoabrechnung. Deine lokalen Daten bleiben danach verfügbar.",
   "cloud.hosted.note": "Wird von der Fork-Betreuung persönlich betrieben; die Adresse kann sich ändern.",
-  "instance.connection.official": "Du meldest dich hier bei der offiziellen Cloud (tokentracker.cc) an. Ein Konto von einem anderen Server, auch dem gehosteten der Fork, funktioniert hier nicht. Um den Server zu wechseln, öffne Einstellungen → Cloud.",
+  "instance.connection.official": "Du meldest dich hier bei der offiziellen Cloud (tokentracker.cc) an. Ein Konto von einem anderen Server, auch dem gehosteten der Fork, funktioniert hier nicht. Um den Server zu wechseln, öffne Einstellungen → Konto → Cloud.",
   "cloud.hosted.free_forever": "Dauerhaft kostenlos",
   "cloud.status.hosted": "Gehostete Instanz",
   "sessions.filter.model_all": "Alle Modelle",

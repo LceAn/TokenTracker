@@ -1149,5 +1149,14 @@
   "settings.nav.group.general": "通用",
   "settings.nav.group.account": "账号",
   "settings.section.account.profile": "资料",
-  "settings.nav.group.other": "其他"
+  "settings.nav.group.other": "其他",
+  "login.error.refused": "邮箱或密码不对。",
+  "login.error.refused_server": "每台服务器的账号是分开的，这里只认在 {{host}} 上注册的账号。",
+  "login.error.email_taken": "这个邮箱在这台服务器上已经有账号了，请用它的密码登录。",
+  "login.error.signup_closed": "这台服务器不开放注册。",
+  "login.error.no_mail": "这台服务器没有配置邮件服务，在应用里没法重置密码。",
+  "login.error.no_mail_admin": "请联系这台服务器的管理员设一个新密码。",
+  "login.error.no_mail_admin_hosted": "在线版的账号由维护者找回：请到 {{url}} 提一个 issue。",
+  "login.refused.create": "还没有账号？注册一个",
+  "login.refused.change_server": "账号在别的服务器上？到「设置 → 账号 → 云服务」里切换服务器。"
 }

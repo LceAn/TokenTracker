@@ -6,6 +6,7 @@ import { useLocale } from "../hooks/useLocale.js";
 import { copy } from "../lib/copy";
 import { cn } from "../lib/cn";
 import { cloudLoginNextPath } from "../contexts/LoginModalContext.jsx";
+import { describeAuthError, noMailAnswer, serverCanResetByMail, whoRecoversAccounts } from "../lib/auth-error.js";
 
 const GOOGLE_ICON = (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -44,6 +45,22 @@ function resetTokenFromExchange(data) {
   return "";
 }
 
+// An answer that carries an address, with the address as a link. The address
+// ends where a space, a mark of punctuation that closes a phrase, or a
+// character outside ASCII does, so it cannot run into the words after it in
+// any language.
+function withAddressAsLink(text) {
+  return String(text).split(/(https?:\/\/[^\s"'{}<>|\\^\u0080-\uffff]+)/g).map((part, index) => {
+    if (!/^https?:\/\//.test(part)) return part;
+    const address = part.replace(/[.,;:!?]+$/, "");
+    return (
+      <a key={index} href={address} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+        {address}
+      </a>
+    );
+  });
+}
+
 export function LoginCard({
   title,
   subtitle,
@@ -74,11 +91,12 @@ export function LoginCard({
   } = useInsforgeAuth();
 
   // In the desktop app and the local dashboard the server can be changed under
-  // Settings → Cloud, so the official cloud says that it is the official cloud:
-  // an account from another server, the fork's hosted instance included, only
-  // gets "Invalid credentials" here.
-  const officialNote = !connectionHost && typeof window !== "undefined" &&
+  // Settings → Account → Cloud, so the official cloud says that it is the
+  // official cloud: an account from another server, the fork's hosted instance
+  // included, is refused here.
+  const serverCanBeChanged = typeof window !== "undefined" &&
     ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const officialNote = !connectionHost && serverCanBeChanged;
 
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState(initialEmail);
@@ -87,7 +105,10 @@ export function LoginCard({
   const [name, setName] = useState("");
   const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);
+  // { line, detail, kind } from describeAuthError, or { line } with the
+  // server's own words.
   const [error, setError] = useState(null);
+  const [signupOpen, setSignupOpen] = useState(true);
   const [banner, setBanner] = useState(null);
   const [complete, setComplete] = useState(false);
   const [emailExpanded, setEmailExpanded] = useState(initialMode !== "signin" || initialEmail ? true : false);
@@ -124,6 +145,7 @@ export function LoginCard({
       // that as unavailable config rather than an intentional empty provider list.
       if (cfgErr || !validConfig) {
         setOauthProviders(["google", "github"]);
+        setSignupOpen(true);
       } else {
         const providers = data.oAuthProviders;
         const custom = Array.isArray(data.customOAuthProviders) ? data.customOAuthProviders : [];
@@ -131,6 +153,9 @@ export function LoginCard({
         if (typeof data.passwordMinLength === "number" && data.passwordMinLength > 0) {
           setPasswordMinLength(data.passwordMinLength);
         }
+        // A server that takes no new accounts does not get the tab for it.
+        setSignupOpen(data.disableSignup !== true);
+        if (data.disableSignup === true) setMode((current) => (current === "signup" ? "signin" : current));
       }
       setConfigLoading(false);
     })();
@@ -170,7 +195,7 @@ export function LoginCard({
         try { window.sessionStorage.setItem("tt.cloud.return", next); } catch { /* Sign-in can still finish without a saved return. */ }
       }
       const { error: err } = await signInWithOAuth(provider, oauthRedirectUrl());
-      if (err) setError(err.message || String(err));
+      if (err) setError({ line: err.message || String(err) });
     } finally {
       setBusy(false);
     }
@@ -193,6 +218,14 @@ export function LoginCard({
     }
   }, [enabled, configLoading, signedIn, oauthProviders, handleOAuth]);
 
+  // An answer the server gives in English becomes what a person can act on;
+  // any other answer stays as it came.
+  const showError = useCallback((error, action) => {
+    const described = describeAuthError(error, { action, host: connectionHost });
+    setError(described ? { ...described } : { line: error?.message || String(error) });
+    return described;
+  }, [connectionHost]);
+
   const handleEmailAuth = useCallback(async (e) => {
     e.preventDefault();
     setError(null);
@@ -205,7 +238,8 @@ export function LoginCard({
           name: name.trim() || undefined,
         });
         if (err) {
-          setError(err.message || String(err));
+          // The account is here already, so the way forward is its password.
+          if (showError(err, "signup")?.kind === "email_taken") setMode("signin");
           return;
         }
         if (data?.requireEmailVerification) {
@@ -218,14 +252,14 @@ export function LoginCard({
       }
       const { error: err } = await signInWithPassword({ email: email.trim(), password });
       if (err) {
-        setError(err.message || String(err));
+        showError(err, "signin");
         return;
       }
       await refreshUser();
     } finally {
       setBusy(false);
     }
-  }, [mode, email, password, name, signUp, signInWithPassword, refreshUser]);
+  }, [mode, email, password, name, signUp, signInWithPassword, refreshUser, showError]);
 
   const handleResetRequest = useCallback(
     async (e) => {
@@ -239,7 +273,8 @@ export function LoginCard({
           redirectTo,
         });
         if (err) {
-          setError(err.message || String(err));
+          // Nothing can be sent from this form, so the way back is shown with it.
+          if (showError(err, "reset")?.kind === "no_mail") setMode("signin");
           return;
         }
         setEmail(trimmedEmail);
@@ -249,7 +284,7 @@ export function LoginCard({
         setBusy(false);
       }
     },
-    [email, redirectTo, sendResetPasswordEmail],
+    [email, redirectTo, sendResetPasswordEmail, showError],
   );
 
   const handleResetPassword = useCallback(
@@ -257,7 +292,7 @@ export function LoginCard({
       e.preventDefault();
       setError(null);
       if (password !== confirmPassword) {
-        setError(copy("reset_password.error.password_mismatch"));
+        setError({ line: copy("reset_password.error.password_mismatch") });
         return;
       }
       setBusy(true);
@@ -269,12 +304,12 @@ export function LoginCard({
             code: code.trim(),
           });
           if (exchangeErr) {
-            setError(exchangeErr.message || String(exchangeErr));
+            showError(exchangeErr, "reset");
             return;
           }
           otp = resetTokenFromExchange(data);
           if (!otp) {
-            setError(copy("reset_password.error.missing_token"));
+            setError({ line: copy("reset_password.error.missing_token") });
             return;
           }
         }
@@ -283,7 +318,7 @@ export function LoginCard({
           otp,
         });
         if (resetErr) {
-          setError(resetErr.message || String(resetErr));
+          showError(resetErr, "reset");
           return;
         }
         setComplete(true);
@@ -292,7 +327,7 @@ export function LoginCard({
         setBusy(false);
       }
     },
-    [code, confirmPassword, email, exchangeResetPasswordToken, password, resetPassword, tokenFromUrl],
+    [code, confirmPassword, email, exchangeResetPasswordToken, password, resetPassword, showError, tokenFromUrl],
   );
 
   if (!enabled) {
@@ -305,6 +340,7 @@ export function LoginCard({
 
   const isResetMode = mode === "reset_email" || mode === "reset_confirm";
   const showOAuthChoices = configLoading || Boolean(oauthProviders.length);
+  const cannotReset = !serverCanResetByMail(connectionHost);
 
   return (
     <div className={cn("w-full bg-white dark:bg-oai-gray-950 p-6 transition-colors duration-200", className)}>
@@ -376,9 +412,29 @@ export function LoginCard({
 
       {/* Error */}
       {error && (
-        <p className="mb-4 text-sm text-red-500 dark:text-red-400 text-center" role="alert">
-          {error}
-        </p>
+        <div role="alert" className="mb-4 text-sm leading-6 text-red-500 dark:text-red-400 text-center">
+          <p>{error.line}</p>
+          {error.detail ? <p className="mt-0.5">{withAddressAsLink(error.detail)}</p> : null}
+        </div>
+      )}
+      {/* After a refused sign-in: what can be done from here */}
+      {error?.kind === "refused" && mode === "signin" && (
+        <div className="mb-4 space-y-1.5 text-center text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+          {cannotReset ? <p>{withAddressAsLink(whoRecoversAccounts(connectionHost))}</p> : null}
+          {signupOpen ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setError(null);
+              }}
+              className="font-medium text-oai-gray-700 underline-offset-2 hover:text-oai-black hover:underline dark:text-oai-gray-200 dark:hover:text-white"
+            >
+              {copy("login.refused.create")}
+            </button>
+          ) : null}
+          {serverCanBeChanged ? <p>{copy("login.refused.change_server")}</p> : null}
+        </div>
       )}
 
       {/* Render reset sub-flows */}
@@ -587,21 +643,23 @@ export function LoginCard({
                 >
                   {copy("login.tab.sign_in")}
                 </button>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex-1 py-1.5 text-xs font-medium rounded-md transition-colors",
-                    mode === "signup"
-                      ? "bg-white dark:bg-oai-gray-800 text-oai-black dark:text-white shadow-sm"
-                      : "text-oai-gray-500 hover:text-oai-gray-700 dark:hover:text-oai-gray-300",
-                  )}
-                  onClick={() => {
-                    setMode("signup");
-                    setError(null);
-                  }}
-                >
-                  {copy("login.tab.sign_up")}
-                </button>
+                {signupOpen ? (
+                  <button
+                    type="button"
+                    className={cn(
+                      "flex-1 py-1.5 text-xs font-medium rounded-md transition-colors",
+                      mode === "signup"
+                        ? "bg-white dark:bg-oai-gray-800 text-oai-black dark:text-white shadow-sm"
+                        : "text-oai-gray-500 hover:text-oai-gray-700 dark:hover:text-oai-gray-300",
+                    )}
+                    onClick={() => {
+                      setMode("signup");
+                      setError(null);
+                    }}
+                  >
+                    {copy("login.tab.sign_up")}
+                  </button>
+                ) : null}
               </div>
 
               {/* Email form */}
@@ -660,9 +718,16 @@ export function LoginCard({
                       <button
                         type="button"
                         onClick={() => {
+                          setBanner(null);
+                          // A server already known to have no mail service is
+                          // not asked again.
+                          if (!serverCanResetByMail(connectionHost)) {
+                            setMode("signin");
+                            setError(noMailAnswer(connectionHost));
+                            return;
+                          }
                           setMode("reset_email");
                           setError(null);
-                          setBanner(null);
                         }}
                         className="text-xs font-medium text-oai-gray-500 hover:text-oai-black dark:hover:text-white no-underline bg-transparent border-0 p-0 cursor-pointer focus:outline-none"
                       >

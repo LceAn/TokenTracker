@@ -889,5 +889,14 @@
   "settings.nav.group.general": "一般",
   "settings.nav.group.account": "アカウント",
   "settings.section.account.profile": "プロフィール",
-  "settings.nav.group.other": "その他"
+  "settings.nav.group.other": "その他",
+  "login.error.refused": "メールアドレスまたはパスワードが違います。",
+  "login.error.refused_server": "アカウントはサーバーごとに別で、ここで使えるのは {{host}} で作ったアカウントだけです。",
+  "login.error.email_taken": "このメールアドレスのアカウントはこのサーバーに既にあります。そのパスワードでログインしてください。",
+  "login.error.signup_closed": "このサーバーでは新規登録できません。",
+  "login.error.no_mail": "このサーバーにはメールサービスがないため、アプリからパスワードを再設定できません。",
+  "login.error.no_mail_admin": "このサーバーの管理者に、新しいパスワードの設定を依頼してください。",
+  "login.error.no_mail_admin_hosted": "ホスト版のアカウントは管理者が復旧します。{{url}} に issue を立ててください。",
+  "login.refused.create": "アカウントをまだ持っていない場合は登録",
+  "login.refused.change_server": "アカウントが別のサーバーにありますか？「設定 → アカウント → Cloud」でサーバーを切り替えられます。"
 }

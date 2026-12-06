@@ -887,5 +887,14 @@
   "settings.nav.group.general": "Allgemein",
   "settings.nav.group.account": "Konto",
   "settings.section.account.profile": "Profil",
-  "settings.nav.group.other": "Sonstiges"
+  "settings.nav.group.other": "Sonstiges",
+  "login.error.refused": "E-Mail-Adresse oder Passwort stimmt nicht.",
+  "login.error.refused_server": "Konten gelten je Server; hier wird nur ein Konto anerkannt, das auf {{host}} eröffnet wurde.",
+  "login.error.email_taken": "Für diese E-Mail-Adresse gibt es auf diesem Server schon ein Konto. Melde dich mit seinem Passwort an.",
+  "login.error.signup_closed": "Dieser Server nimmt keine neuen Konten an.",
+  "login.error.no_mail": "Dieser Server hat keinen Maildienst, daher lässt sich das Passwort nicht aus der App zurücksetzen.",
+  "login.error.no_mail_admin": "Bitte die Verwaltung dieses Servers, ein neues Passwort zu setzen.",
+  "login.error.no_mail_admin_hosted": "Konten auf der gehosteten Instanz stellt deren Verwaltung wieder her: Öffne ein Issue unter {{url}}.",
+  "login.refused.create": "Noch kein Konto hier? Konto erstellen",
+  "login.refused.change_server": "Das Konto liegt auf einem anderen Server? Server wechseln unter Einstellungen → Konto → Cloud."
 }

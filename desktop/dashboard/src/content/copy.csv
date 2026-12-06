@@ -29,6 +29,15 @@ login.forgot_password,shared,LoginPage,LoginPage,forgot_password,"Forgot passwor
 login.password_hint,shared,LoginPage,LoginPage,pw_hint,"At least {{min}} characters.",,active
 login.submit.sign_in,shared,LoginPage,LoginPage,submit_sign_in,"Sign in with email",,active
 login.submit.sign_up,shared,LoginPage,LoginPage,submit_sign_up,"Create account",,active
+login.error.refused,shared,LoginPage,LoginPage,error_refused,Wrong email or password.,,active
+login.error.refused_server,shared,LoginPage,LoginPage,error_refused_server,"Accounts are kept per server, and this one is {{host}}. Only an account opened on it works here.",,active
+login.error.email_taken,shared,LoginPage,LoginPage,error_email_taken,An account with this email already exists on this server. Sign in with its password.,,active
+login.error.signup_closed,shared,LoginPage,LoginPage,error_signup_closed,This server does not accept new accounts.,,active
+login.error.no_mail,shared,LoginPage,LoginPage,error_no_mail,"This server has no mail service, so a password cannot be reset from the app.",,active
+login.error.no_mail_admin,shared,LoginPage,LoginPage,error_no_mail_admin,Ask this server's administrator to set a new password.,,active
+login.error.no_mail_admin_hosted,shared,LoginPage,LoginPage,error_no_mail_admin_hosted,Accounts on the hosted instance are recovered by its maintainer: open an issue at {{url}}.,,active
+login.refused.create,shared,LoginPage,LoginPage,refused_create,No account here yet? Create one,,active
+login.refused.change_server,shared,LoginPage,LoginPage,refused_change_server,The account is on another server? Change servers under Settings → Account → Cloud.,,active
 reset_password.back_to_sign_in,shared,ResetPasswordPage,ResetPasswordPage,back_to_sign_in,"Back to sign in",,active
 reset_password.title,shared,ResetPasswordPage,ResetPasswordPage,title,"Reset password",,active
 reset_password.subtitle,shared,ResetPasswordPage,ResetPasswordPage,subtitle,"Enter your email to receive a reset link.",,active
@@ -2143,7 +2152,7 @@ cloud.self_host.manage_devices,cloud,*,Cloud,text,Manage sync devices,,active
 cloud.devices.unlimited_self_hosted,cloud,*,Cloud,text,{{count}} registered sync devices,,active
 cloud.self_host.sync_hint,cloud,*,Cloud,text,"Uploads go to this self-hosted instance. Its operator manages synchronization, storage and retention without an official Cloud membership.",,active
 instance.connection.destination,cloud,*,Cloud,text,Sign in to {{host}}. Your credentials will be sent to this instance.,,active
-instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, this fork's hosted instance included, will not work here. To change servers, open Settings → Cloud.",,active
+instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, this fork's hosted instance included, will not work here. To change servers, open Settings → Account → Cloud.",,active
 cloud.self_host.public_profile_disabled,cloud,*,Cloud,text,Public profiles are not enabled on this private instance. Nothing is published to the official leaderboard.,,active
 legal.nav.pricing,ui,*,LegalLinks,pricing,"Pricing",,active
 legal.nav.terms,ui,*,LegalLinks,terms,Terms of Service,,active
