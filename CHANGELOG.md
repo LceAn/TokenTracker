@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.1.2] — 2026-12-07 · 上游 v1.5.42
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.2
+
 ### 这一版有什么
 
 #### 新增

@@ -8,16 +8,15 @@
 
 ### 现在的版本
 
-2.1.1，发布于 2026-12-05，基于上游 v1.5.42。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.1.2，发布于 2026-12-07，基于上游 v1.5.42。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.1.2
+### 下一个版本：2.1.3
 
-以 2.1.1 之后暴露的登录问题为主：登录窗口把被拒的原因和下一步说清楚。同时把 2.1.1 新开的几条路在真实使用里走通，处理已经知道的问题。
+以 2.1.1 和 2.1.2 新开的几条路在真实使用里的结果为主：Windows 的后台更新和安装向导、登录窗口。同时处理已经知道的问题。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
-| 登录窗口说清被拒的原因和下一步 | 用邮箱登录被拒时，窗口用自己的语言说明每台服务器的账号是分开的、这次登录的是哪台服务器；开放注册的服务器上可以一键去注册。没有配置邮件服务的服务器上，「忘记密码」不再是一条走不通的路，窗口说明该找谁 | 小 | 已完成，等发布 | [部署指南](server/README.md) |
-| Windows 后台更新的第一次实战 | 2.1.1 的用户更新到 2.1.2 时，安装包在后台下好，点「重启以更新」才安装；这一版就是它的第一次真实检验 | 小 | 进行中 | — |
+| Windows 后台更新的第一次实战 | 2.1.1 的用户更新到 2.1.2 时，安装包在后台下好，点「重启以更新」才安装；这是它的第一次真实检验，它暴露的问题在这一版先修 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
 | 自托管网页的安装提示和徽章 | 自部署实例网页的空状态提示安装本分支的程序，而不是官方的 npm 包；自建实例上的 README 徽章不再是 404 | 小 | 计划中 | [部署指南](server/README.md) |
 | 在线版能自己找回密码 | 在线版配置邮件服务或第三方登录之一：忘记密码的用户可以自己重置，或者换一种方式登录，不用等维护者 | 小 | 计划中 | [部署指南](server/README.md) |
@@ -49,16 +48,15 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.1.1, released on 2026-12-05, on upstream v1.5.42. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.1.2, released on 2026-12-07, on upstream v1.5.42. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.1.2
+### Next version: 2.1.3
 
-Led by the sign-in problem that showed up after 2.1.1: the sign-in window says why it was refused and what to do next. Alongside it, the paths 2.1.1 opened get walked in real use, and the problems already known about get handled.
+Led by what the paths 2.1.1 and 2.1.2 opened turn out to do in real use: background updates and the installer on Windows, and the sign-in window. Alongside it, the problems already known about get handled.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
-| The sign-in window says why it was refused, and what to do next | When an email sign-in is refused, the window says in its own language that accounts are kept per server and which server it signed in to; where the server takes new accounts, one click leads to sign-up. On a server with no mail service, "Forgot password?" is no longer a dead end: the window says who can help | S | Done, waiting for release | [Deployment guide](server/README.en.md) |
-| The first real run of background updates on Windows | When 2.1.1 users update to 2.1.2, the package is downloaded in the background and installed only on "Restart to update"; this release is that path's first real test | S | In progress | — |
+| The first real run of background updates on Windows | When 2.1.1 users update to 2.1.2, the package is downloaded in the background and installed only on "Restart to update"; that update is the path's first real test, and whatever it turns up is fixed first in this version | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
 | Install hints and badges on the self-hosted web | The empty state of a self-hosted instance's web page points at this fork's apps instead of the official npm package, and the README badge on a self-built instance is no longer a 404 | S | Planned | [Deployment guide](server/README.en.md) |
 | Passwords can be recovered on the hosted instance without the maintainer | The hosted instance gets a mail service or a connected account provider: someone who forgot a password resets it alone, or signs in another way, without waiting for the maintainer | S | Planned | [Deployment guide](server/README.en.md) |

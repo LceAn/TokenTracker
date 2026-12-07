@@ -69,7 +69,7 @@ The Windows app has an **Update channel** row under Settings → App & Updates:
 
 Once you are on the official release, the official app has no such option. To come back, run this fork's installer again.
 
-The macOS and Linux apps have no update channel: the macOS app's own update check still follows the upstream releases, and the Linux app does not check. Because the fork's number (2.1.1) is above upstream's current one, the macOS app will not be replaced by the official release. When a new version of this fork comes out for these two platforms, download the package by hand.
+The macOS and Linux apps have no update channel: the macOS app's own update check still follows the upstream releases, and the Linux app does not check. Because the fork's number (2.1.2) is above upstream's current one, the macOS app will not be replaced by the official release. When a new version of this fork comes out for these two platforms, download the package by hand.
 
 The dashboard on all three platforms shows this fork's new releases: when there is one, an update button with its version name appears at the bottom of the sidebar and opens the What's new dialog. On macOS and Linux, download the new version from [Releases](https://github.com/LceAn/TokenTracker/releases).
 
