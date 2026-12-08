@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, ExternalLink, LogOut } from "lucide-react";
 import { siteUrl } from "../../lib/config";
@@ -29,6 +29,7 @@ function AccountProfileSection({ settings }) {
         title={copy("settings.account.current.title")}
         action={<SignOutButton onSignOut={settings.signOut} />}
       >
+        <AvatarRow avatar={settings.avatar} name={settings.name} />
         <IdentityRow name={settings.name} email={settings.email} />
         <SettingsRow label={copy("settings.account.current.server")} hint={serverName(settings)} />
         <UserIdRow userId={settings.userId} />
@@ -48,6 +49,66 @@ function AccountProfileSection({ settings }) {
       {isOfficialInsforgeInstance()
         ? null
         : React.createElement(OfficialAccountCard, { signedIn: settings.signedIn, getAccessToken: settings.getAccessToken })}
+    </div>
+  );
+}
+
+// Written out rather than built from the code, so the copy registry can see
+// every key this row can render.
+const AVATAR_ERROR_KEYS = {
+  type: "settings.account.avatar.error.type",
+  size: "settings.account.avatar.error.size",
+  decode: "settings.account.avatar.error.decode",
+  canvas: "settings.account.avatar.error.canvas",
+  save: "settings.account.avatar.error.save",
+};
+
+// The picture the header shows, changed here. A local file is squared and
+// shrunk before it is sent, so the profile column stays small.
+function AvatarRow({ avatar, name }) {
+  const inputRef = useRef(null);
+  const label = typeof name?.displayName === "string" ? name.displayName : "";
+  const initial = label.trim().slice(0, 1).toUpperCase() || "·";
+  const busy = Boolean(avatar?.saving);
+  const url = typeof avatar?.url === "string" ? avatar.url : "";
+  const problemKey = AVATAR_ERROR_KEYS[avatar?.problem] || null;
+  const problem = problemKey ? copy(problemKey) : null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-4 py-3">
+      <span
+        data-testid="account-avatar"
+        className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-oai-gray-100 text-lg font-medium text-oai-gray-500 dark:bg-oai-gray-800 dark:text-oai-gray-400"
+      >
+        {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : initial}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-oai-gray-900 dark:text-oai-gray-200">{copy("settings.account.avatar.title")}</p>
+        <p className="mt-0.5 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+          {problem || copy("settings.account.avatar.hint")}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) avatar?.choose?.(file);
+          }}
+        />
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => inputRef.current?.click()}>
+          {copy("settings.account.avatar.change")}
+        </Button>
+        {url ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => avatar?.remove?.()}>
+            {copy("settings.account.avatar.remove")}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

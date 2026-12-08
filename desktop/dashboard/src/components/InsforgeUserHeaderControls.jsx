@@ -9,11 +9,13 @@ import { isNativeApp } from "../lib/native-bridge.js";
 import { copy } from "../lib/copy";
 import { cn } from "../lib/cn";
 
-function pickAvatarUrl(user) {
+export function pickAvatarUrl(user) {
   if (!user || typeof user !== "object") return null;
   const meta = user.user_metadata && typeof user.user_metadata === "object" ? user.user_metadata : {};
   const prof = user.profile && typeof user.profile === "object" ? user.profile : {};
-  const u = meta.avatar_url || meta.picture || prof.avatar_url || user.avatar_url;
+  // The picture the reader chose wins over the one the provider supplied:
+  // picking an avatar is a decision, and it must not be undone by a re-login.
+  const u = prof.avatar_url || meta.avatar_url || meta.picture || user.avatar_url;
   return typeof u === "string" && u.trim() ? u.trim() : null;
 }
 

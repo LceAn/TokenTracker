@@ -32,6 +32,7 @@
     <Compile Include="../TokenTrackerWin/UsagePoller.cs" Link="UsagePoller.cs" />
     <Compile Include="../TokenTrackerWin/TokenUnits.cs" Link="TokenUnits.cs" />
     <Compile Include="../TokenTrackerWin/AutoUpdatePolicy.cs" Link="AutoUpdatePolicy.cs" />
+    <Compile Include="../TokenTrackerWin/UpdateSettings.cs" Link="UpdateSettings.cs" />
     <Compile Include="../TokenTrackerWin/UpdateIntegrity.cs" Link="UpdateIntegrity.cs" />
     <Compile Include="../TokenTrackerWin/UpdateReleaseClient.cs" Link="UpdateReleaseClient.cs" />
     <Compile Include="../TokenTrackerWin/UpdateChannel.cs" Link="UpdateChannel.cs" />

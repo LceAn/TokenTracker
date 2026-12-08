@@ -38,6 +38,7 @@ const LABELS = {
   "settings.section.account": "Account",
   "settings.section.account.description": "Public profile and account details",
   "settings.section.cloud": "Cloud",
+  "settings.section.prices": "Model prices",
   "settings.section.cloud.description": "Cloud membership, billing and sync",
   "settings.section.limits": "Usage & Limits",
   "settings.section.limits.description": "Usage display and providers",
@@ -57,6 +58,7 @@ const LABELS = {
 
 vi.mock("../lib/copy", () => ({
   copy: (key) => LABELS[key] || key,
+  getCopyLocale: () => "en",
 }));
 
 vi.mock("../lib/native-bridge", () => ({
@@ -293,7 +295,7 @@ describe("SettingsPage category navigation", () => {
     const { container } = renderSettings();
 
     const labels = [...container.querySelector("nav").querySelectorAll("button")].map((button) => button.textContent);
-    expect(labels).toEqual(["Appearance", "App", "Data", "Usage & Limits", "Profile", "Cloud", "About", "Labs"]);
+    expect(labels).toEqual(["Appearance", "App", "Model prices", "Data", "Usage & Limits", "Profile", "Cloud", "About", "Labs"]);
   });
 
   it("leaves a section's sub-page behind when another section is chosen", async () => {

@@ -100,6 +100,7 @@ async function choose(label, option) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   state.windows = false;
   setNative({ ...FORK_SETTINGS });
   state.updates = answers();
@@ -111,7 +112,10 @@ describe("UpdatesSettings in the app", () => {
   it("has the app's own settings: automatic updates, the channel and the check", () => {
     renderPage();
 
-    expect(screen.getByRole("switch", { name: "settings.menubar.autoUpdate" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "settings.update.enabled.label" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "settings.update.auto.label" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("combobox", { name: "settings.update.interval.label" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "settings.update.source.label" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: CHANNEL_LABEL })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: CHECK })).toBeInTheDocument();
   });
@@ -119,7 +123,7 @@ describe("UpdatesSettings in the app", () => {
   it("toggles automatic updates independently of manual checks", async () => {
     renderPage();
 
-    const autoUpdateSwitch = screen.getByRole("switch", { name: "settings.menubar.autoUpdate" });
+    const autoUpdateSwitch = screen.getByRole("switch", { name: "settings.update.auto.label" });
     await act(async () => {
       await userEvent.setup().click(autoUpdateSwitch);
     });
@@ -127,6 +131,27 @@ describe("UpdatesSettings in the app", () => {
     expect(state.native.setSetting).toHaveBeenCalledWith("autoUpdateEnabled", false);
     // Manual check stays available: the button is untouched by the toggle.
     expect(screen.getByRole("button", { name: CHECK })).toBeEnabled();
+  });
+
+  it("hands enabled, track, source and interval to the app as well", async () => {
+    renderPage();
+    const user = userEvent.setup();
+
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.update.channel.beta" }));
+    });
+    expect(state.native.setSetting).toHaveBeenCalledWith("updateTrack", "beta");
+
+    await choose("settings.update.source.label", "settings.update.source.gitee");
+    expect(state.native.setSetting).toHaveBeenCalledWith("updateSource", "gitee");
+
+    await choose("settings.update.interval.label", "settings.update.interval.12h");
+    expect(state.native.setSetting).toHaveBeenCalledWith("updateIntervalHours", 12);
+
+    await act(async () => {
+      await user.click(screen.getByRole("switch", { name: "settings.update.enabled.label" }));
+    });
+    expect(state.native.setSetting).toHaveBeenCalledWith("updateEnabled", false);
   });
 
   it("leaves the check with the app's own updater", async () => {
@@ -154,11 +179,45 @@ describe("UpdatesSettings in a browser", () => {
 
     renderPage();
 
-    expect(screen.queryByRole("switch", { name: "settings.menubar.autoUpdate" })).toBeNull();
-    expect(screen.queryByRole("combobox")).toBeNull();
+    // No app updater to talk to, so no release-repository choice; the
+    // dashboard's own preferences are still there.
+    expect(screen.queryByRole("combobox", { name: CHANNEL_LABEL })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "settings.update.interval.label" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "settings.update.source.label" })).toBeInTheDocument();
     await clickOn("updates.checkAgain");
 
     expect(state.updates.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the channel, the source and the interval on this machine", async () => {
+    setBrowser();
+    renderPage();
+
+    await act(async () => {
+      await userEvent.setup().click(screen.getByRole("button", { name: "settings.update.channel.beta" }));
+    });
+    expect(window.localStorage.getItem("tt.update.channel")).toBe("beta");
+
+    await choose("settings.update.source.label", "settings.update.source.gitee");
+    expect(window.localStorage.getItem("tt.update.source")).toBe("gitee");
+
+    await choose("settings.update.interval.label", "settings.update.interval.24h");
+    expect(window.localStorage.getItem("tt.update.interval")).toBe("24");
+  });
+
+  it("turns the whole check off, and greys what depends on it", async () => {
+    setBrowser();
+    renderPage();
+
+    const enabled = screen.getByRole("switch", { name: "settings.update.enabled.label" });
+    await act(async () => {
+      await userEvent.setup().click(enabled);
+    });
+
+    expect(window.localStorage.getItem("tt.update.enabled")).toBe("0");
+    expect(screen.getByRole("combobox", { name: "settings.update.interval.label" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "settings.update.source.label" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "updates.checkAgain" })).toBeDisabled();
   });
 
   it("offers the download of a newer release", () => {

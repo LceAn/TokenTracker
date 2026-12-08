@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
 
-const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
+// Line endings are not what is being checked, and the file is CRLF in a
+// checkout on Windows: read it with LF only.
+const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8").replace(/\r\n/g, "\n");
 
 test("silent Windows upgrade relaunches only after a successful install", () => {
   const source = read("TokenTrackerWin", "UpdateChecker.cs");
@@ -35,7 +37,10 @@ test("silent Windows upgrade work does not resume on the WinForms synchronizatio
   );
 
   const tray = read("TokenTrackerWin", "TrayApplicationContext.cs");
-  assert.match(tray, /Task\.Run\(\(\) => _updateChecker\.CheckAsync\(silent: true\)\)/);
+  // Launch and timer ticks both go through Task.Run; the launch check only
+  // asks first whether checks are switched on in Settings.
+  assert.match(tray, /return _updateChecker\.CheckAsync\(silent: true\);\n\s*\}\);\n\s*_updateCheckTimer\.Tick/);
+  assert.match(tray, /if \(!UpdateSettings\.IsEnabled\(\)\) return Task\.CompletedTask;\n\s*return _updateChecker\.CheckAsync\(silent: true\);/);
   assert.match(tray, /Task\.Run\(\(\) => _updateChecker\.DownloadAndInstallAsync\(\)\)/);
   assert.doesNotMatch(tray, /_ = _updateChecker\.(CheckAsync|DownloadAndInstallAsync)\(/);
 });

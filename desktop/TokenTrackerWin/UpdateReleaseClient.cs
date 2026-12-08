@@ -70,12 +70,35 @@ internal sealed class UpdateReleaseClient(HttpClient http, Func<DateTimeOffset>?
         return await ReadReleasePageAsync(channel, cancellationToken);
     }
 
-    private static async Task<ReleaseInfo> ReadApiReleaseAsync(
+    private async Task<ReleaseInfo> ReadApiReleaseAsync(
         HttpResponseMessage response, UpdateChannel channel, CancellationToken cancellationToken)
     {
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-        var root = doc.RootElement;
+        return await WithSizeAsync(ParseRelease(doc.RootElement, channel), cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The download needs an expected size to resume and to verify. GitHub
+    /// sends one with each asset; Gitee does not, so the address is asked for
+    /// its Content-Length before anything is downloaded.
+    /// </summary>
+    private async Task<ReleaseInfo> WithSizeAsync(ReleaseInfo release, CancellationToken cancellationToken)
+    {
+        if (release.SetupSize > 0) return release;
+        using var request = new HttpRequestMessage(HttpMethod.Head, release.SetupUrl);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var length = response.Content.Headers.ContentLength ?? 0;
+        if (length <= 0)
+            throw new InvalidDataException("The release's installer did not say how large it is.");
+        Diag.Log("update", $"installer size from its address: {length}");
+        return release with { SetupSize = length };
+    }
+
+    /// <summary>One release object, as GitHub and Gitee both spell it.</summary>
+    private static ReleaseInfo ParseRelease(JsonElement root, UpdateChannel channel)
+    {
         var tag = root.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
         var (baseVersion, forkRevision) = ParseTag(tag, channel);
         string? setupUrl = null;
@@ -97,7 +120,7 @@ internal sealed class UpdateReleaseClient(HttpClient http, Func<DateTimeOffset>?
             }
         }
 
-        if (string.IsNullOrWhiteSpace(setupUrl) || setupSize <= 0)
+        if (string.IsNullOrWhiteSpace(setupUrl))
             throw new InvalidDataException("The release has no usable Windows installer asset.");
         if (channel.IsCustom)
         {
@@ -110,6 +133,74 @@ internal sealed class UpdateReleaseClient(HttpClient http, Func<DateTimeOffset>?
             RequireOwnedDownloadUrl(channel, tag, checksumsUrl, UpdateIntegrity.ChecksumsAssetName);
         }
         return Release(channel, baseVersion, forkRevision, setupUrl, setupSize, checksumsUrl);
+    }
+
+    /// <summary>Where a check reads releases from. Auto is GitHub, with the mirror as its fallback.</summary>
+    public enum Source { Auto, GitHub, Gitee }
+
+    /// <summary>
+    /// The newest release of <paramref name="channel"/> under the reader's
+    /// choices: a pre-release counts only when <paramref name="allowPrerelease"/>
+    /// (the beta track), and the Gitee mirror is read instead of GitHub when it
+    /// is the chosen source.
+    /// </summary>
+    public async Task<ReleaseInfo> FetchLatestAsync(
+        UpdateChannel channel, bool allowPrerelease, Source source, CancellationToken cancellationToken)
+    {
+        async Task<ReleaseInfo> FromGitee() => await FetchFromListAsync(
+            channel,
+            $"https://gitee.com/api/v5/repos/{channel.OwnerRepo}/releases?per_page=10",
+            allowPrerelease,
+            cancellationToken).ConfigureAwait(false);
+
+        if (source == Source.Gitee) return await FromGitee();
+
+        try
+        {
+            // /releases/latest never carries a pre-release, so the beta track
+            // reads the list and takes the newest entry that fits.
+            if (allowPrerelease)
+            {
+                return await FetchFromListAsync(
+                    channel,
+                    $"https://api.github.com/repos/{channel.OwnerRepo}/releases?per_page=10",
+                    true,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            return await FetchLatestAsync(channel, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception) when (source == Source.Auto && !cancellationToken.IsCancellationRequested)
+        {
+            // Auto means "whichever answers": the mirror is asked when GitHub
+            // could not be, and its own failure is reported if that fails too.
+            Diag.Log("update", "github could not answer; asking the gitee mirror");
+            return await FromGitee();
+        }
+    }
+
+    private async Task<ReleaseInfo> FetchFromListAsync(
+        UpdateChannel channel, string url, bool allowPrerelease, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Accept.ParseAdd("application/json");
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        Diag.Log("update", $"{new Uri(url).Host} releases status {(int)response.StatusCode}");
+        response.EnsureSuccessStatusCode();
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException("The release list is not a list.");
+
+        foreach (var release in doc.RootElement.EnumerateArray())
+        {
+            if (release.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
+            var prerelease = release.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True;
+            if (prerelease && !allowPrerelease) continue;
+            UsedFallback = false;
+            return await WithSizeAsync(ParseRelease(release, channel), cancellationToken).ConfigureAwait(false);
+        }
+        throw new InvalidDataException("No release to install was found.");
     }
 
     /// <summary>

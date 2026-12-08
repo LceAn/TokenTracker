@@ -2,7 +2,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { InsforgeUserHeaderControls, isCurrentProAccount } from "./InsforgeUserHeaderControls.jsx";
+import { InsforgeUserHeaderControls, isCurrentProAccount, pickAvatarUrl } from "./InsforgeUserHeaderControls.jsx";
 
 const mocks = vi.hoisted(() => ({
   auth: {}, request: vi.fn(), navigate: vi.fn(), login: vi.fn(), backend: "hosted-instance", official: true,
@@ -34,6 +34,22 @@ beforeEach(() => {
   mocks.navigate.mockReset(); mocks.login.mockReset();
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe("which picture is shown", () => {
+  it("prefers the one picked here over the provider's", () => {
+    const user = {
+      user_metadata: { avatar_url: "https://provider.example/photo.png", picture: "https://provider.example/p.png" },
+      profile: { avatar_url: "data:image/webp;base64,AAAA" },
+    };
+    expect(pickAvatarUrl(user)).toBe("data:image/webp;base64,AAAA");
+  });
+
+  it("falls back to the provider when none was picked, and to nothing when there is neither", () => {
+    expect(pickAvatarUrl({ user_metadata: { picture: "https://provider.example/p.png" } })).toBe("https://provider.example/p.png");
+    expect(pickAvatarUrl({ profile: { avatar_url: "   " } })).toBeNull();
+    expect(pickAvatarUrl(null)).toBeNull();
+  });
+});
 
 describe("current server Cloud identity", () => {
   it.each(["payment", "gift", "mixed"])("accepts authoritative current %s access even without capped history", (source) => {

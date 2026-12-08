@@ -277,9 +277,21 @@ internal sealed class TrayApplicationContext : ApplicationContext
                     or UpdateChecker.UpdateState.Downloading or UpdateChecker.UpdateState.ReadyToInstall)
                 OpenWhatsNew();
         });
-        _ = Task.Run(() => _updateChecker.CheckAsync(silent: true));
-        _updateCheckTimer.Tick += (_, _) => _ = Task.Run(() => _updateChecker.CheckAsync(silent: true));
-        _updateCheckTimer.Start();
+        _ = Task.Run(() =>
+        {
+            // A disabled check is skipped at launch too; the tray's own "Check
+            // for updates" still asks on demand.
+            if (!UpdateSettings.IsEnabled()) return Task.CompletedTask;
+            return _updateChecker.CheckAsync(silent: true);
+        });
+        _updateCheckTimer.Tick += (_, _) => _ = Task.Run(() =>
+        {
+            // The switch in Settings → About → Updates, read at each tick, so
+            // turning checks off is honoured while the tray stays resident.
+            if (!UpdateSettings.IsEnabled()) return Task.CompletedTask;
+            return _updateChecker.CheckAsync(silent: true);
+        });
+        ApplyUpdateInterval();
 
         // A stored preference (user toggled the pet at least once) always wins;
         // only first launches fall back to the show-on-manual-run default.
@@ -819,6 +831,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
             updateChannel = channel.Id,
             updateChannelRepo = channel.IsCustom ? channel.OwnerRepo : null,
             updateChannelSupported = _updateChecker.CanChooseChannel,
+            // Whether checks run at all, how often, which track, and where from:
+            // kept here so the tray behaves the same whether or not the dashboard is open.
+            updateEnabled = UpdateSettings.IsEnabled(),
+            updateIntervalHours = UpdateSettings.IntervalHours(),
+            updateTrack = UpdateSettings.Track(),
+            updateSource = UpdateSettings.Source(),
             launchAtLogin = LaunchAtStartup.IsEnabled,
             // Startup can still be toggled from the tray menu; keep the
             // macOS-specific settings row out of the Windows page.
@@ -859,6 +877,23 @@ internal sealed class TrayApplicationContext : ApplicationContext
         {
             case "autoUpdateEnabled" when value is bool enabled:
                 _updateChecker.AutoUpdateEnabled = enabled;
+                break;
+            case "updateEnabled" when value is bool enabled:
+                UpdateSettings.SetEnabled(enabled);
+                ApplyUpdateInterval();
+                break;
+            // JsonValueToObject boxes JSON integers as Int64; accept both Int64 and Int32.
+            case "updateIntervalHours" when value is long or int:
+                UpdateSettings.SetInterval(Convert.ToInt32(value));
+                ApplyUpdateInterval();
+                break;
+            case "updateTrack" when value is string track:
+                UpdateSettings.SetTrack(track);
+                _updateChecker.Reset();
+                break;
+            case "updateSource" when value is string source:
+                UpdateSettings.SetSource(source);
+                _updateChecker.Reset();
                 break;
             case "updateChannelRepo" when value is string repo:
                 // The repository the "custom" channel names. The dashboard sends
@@ -1048,6 +1083,30 @@ internal sealed class TrayApplicationContext : ApplicationContext
         => _updateChecker.PendingChannel is { IsCustom: true } custom
             ? string.Format(_updateChannelStrings.CustomSwitchBalloon, _updateChecker.LatestVersion ?? "", custom.OwnerRepo)
             : string.Format(_updateChannelStrings.SwitchBalloon, _updateChecker.LatestVersion ?? "");
+
+    /// <summary>
+    /// The timer runs only when update checks are enabled and the interval is
+    /// not "at startup only": zero means the launch check is the whole schedule.
+    /// </summary>
+    private void ApplyUpdateInterval()
+    {
+        if (!UpdateSettings.IsEnabled())
+        {
+            _updateCheckTimer.Stop();
+            Diag.Log("update", "background checks off: updates disabled");
+            return;
+        }
+        var hours = UpdateSettings.IntervalHours();
+        if (hours <= 0)
+        {
+            _updateCheckTimer.Stop();
+            Diag.Log("update", "background checks off: at startup only");
+            return;
+        }
+        _updateCheckTimer.Interval = hours * 60 * 60 * 1000;
+        if (!_updateCheckTimer.Enabled) _updateCheckTimer.Start();
+        Diag.Log("update", $"background checks every {hours}h");
+    }
 
     private async Task RunManualCheckAsync()
     {

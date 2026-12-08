@@ -280,8 +280,9 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
 // made the footer look busy and said nothing. Without an update the release
 // notes are still reachable from About.
 function UpdatesPill({ collapsed, glassChrome = false }) {
-  const { update, openUpdates } = useUpdates();
-  if (!update) return null;
+  const { update, openUpdates, enabled } = useUpdates();
+  // Off means off: no pill even when a release is waiting.
+  if (!update || enabled === false) return null;
   const label = copy("updates.sidebar.available", { version: update.tag });
   return (
     <button

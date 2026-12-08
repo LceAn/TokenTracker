@@ -88,11 +88,18 @@ describe("normalizeRelease", () => {
 describe("findUpdate", () => {
   const releases = [
     { tag: "v9.0.0", draft: true },
-    { tag: "v2.2.0-beta", prerelease: true },
+    { tag: "v2.2.0", prerelease: true },
     { tag: "v2.1.0" },
     { tag: "v2.0.0" },
     { tag: "v1.9.0" },
   ];
+
+  it("takes a pre-release only on the beta channel", () => {
+    // v2.2.0 is published as a pre-release; stable passes it by, beta takes it.
+    expect(findUpdate(releases, "2.1.0", "stable")).toBeNull();
+    expect(findUpdate(releases, "2.1.0", "beta")?.tag).toBe("v2.2.0");
+    expect(findUpdate(releases, "2.1.0", "beta")?.prerelease).toBe(true);
+  });
 
   it("is the first published release newer than the version running", () => {
     expect(findUpdate(releases, "2.0.0")?.tag).toBe("v2.1.0");
@@ -150,6 +157,23 @@ describe("fetchReleases", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
     expect(fetchMock.mock.calls[0][1].headers.Accept).toBe("application/vnd.github+json");
     expect(tags(releases)).toEqual(["v2.1.0", "v2.0.0"]);
+  });
+
+  it("asks the Gitee mirror when that is the chosen source", async () => {
+    fetchMock.mockResolvedValue(ok([release("v2.1.0")]));
+    await fetchReleases({ repo: REPO, source: "gitee" });
+    expect(fetchMock.mock.calls[0][0]).toContain("gitee.com/api/v5/repos/");
+    expect(fetchMock.mock.calls[0][0]).toContain("/releases");
+  });
+
+  it("falls back to the mirror when GitHub cannot answer", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 502 })
+      .mockResolvedValueOnce(ok([release("v2.1.0")]));
+    const releases = await fetchReleases({ repo: REPO, source: "auto" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toContain("gitee.com");
+    expect(tags(releases)).toEqual(["v2.1.0"]);
   });
 
   it("uses the request's abort signal", async () => {

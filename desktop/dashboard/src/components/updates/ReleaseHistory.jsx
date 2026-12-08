@@ -26,9 +26,9 @@ export function formatTime(ms, locale) {
 }
 
 // Asks GitHub again; the answer replaces what is shown once it arrives.
-export function CheckAgainButton({ loading, onCheck, variant = "secondary" }) {
+export function CheckAgainButton({ loading, onCheck, variant = "secondary", disabled = false }) {
   return (
-    <Button size="sm" variant={variant} className="gap-1.5" disabled={loading} onClick={onCheck}>
+    <Button size="sm" variant={variant} className="gap-1.5" disabled={loading || disabled} onClick={onCheck}>
       <RefreshCw className={loading ? "h-3.5 w-3.5 motion-safe:animate-spin" : "h-3.5 w-3.5"} aria-hidden />
       <span>{copy("updates.checkAgain")}</span>
     </Button>

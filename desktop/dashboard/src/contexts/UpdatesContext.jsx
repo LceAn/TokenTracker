@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useSearchParams } from "react-router-dom";
 import { useNativeSettings } from "../hooks/use-native-settings.js";
 import { useAppUpdates } from "../hooks/use-app-updates.js";
+import { useUpdatePreferences } from "../hooks/use-update-preferences.js";
+import { intervalMs } from "../lib/update-preferences";
 import { RELEASE_REPO } from "../lib/release-repo";
 import { onNativeOpenUpdates } from "../lib/native-bridge";
 import { hasUpdate } from "../lib/release-version";
@@ -33,7 +35,14 @@ export function UpdatesProvider({ children }) {
   const currentVersion = useMemo(() => (
     (available && typeof settings?.version === "string" && settings.version.trim()) || import.meta.env.VITE_APP_VERSION || ""
   ), [available, settings?.version]);
-  const updates = useAppUpdates({ repo: RELEASE_REPO, currentVersion });
+  const preferences = useUpdatePreferences();
+  const updates = useAppUpdates({
+    repo: RELEASE_REPO,
+    currentVersion,
+    enabled: preferences.enabled,
+    channel: preferences.channel,
+    source: preferences.source,
+  });
   const { refresh, releases } = updates;
   const [searchParams, setSearchParams] = useSearchParams();
   // The native app opens a dashboard that is not up yet with the request in
@@ -47,6 +56,16 @@ export function UpdatesProvider({ children }) {
     params.delete("whatsnew");
     setSearchParams(params, { replace: true });
   }, [searchParams, setSearchParams]);
+
+  // Checks repeat while the window stays open. With automatic updates off, or
+  // an interval of "at startup", only the check on mount happens.
+  useEffect(() => {
+    if (!preferences.enabled || !preferences.autoUpdate) return undefined;
+    const every = intervalMs(preferences.intervalHours);
+    if (!every || typeof window === "undefined") return undefined;
+    const timer = window.setInterval(() => refresh(), every);
+    return () => window.clearInterval(timer);
+  }, [preferences.enabled, preferences.autoUpdate, preferences.intervalHours, refresh]);
 
   // `refresh` asks GitHub again before showing; for a "check for updates"
   // button, where the whole point is asking now.
@@ -73,6 +92,9 @@ export function UpdatesProvider({ children }) {
   // and a version whose notes are not at hand yet waits for them.
   useEffect(() => {
     if (typeof window === "undefined" || !currentVersion) return undefined;
+    // The sheet can be turned off: it then stays closed after an update, and
+    // the release notes remain in Settings.
+    if (!preferences.whatsNew) return undefined;
     const known = (releases || []).some((entry) => String(entry.tag || "").replace(/^v/, "") === currentVersion);
     if (!known) return undefined;
     let seen = "";
@@ -89,18 +111,18 @@ export function UpdatesProvider({ children }) {
       setOpen(true);
     }
     return undefined;
-  }, [currentVersion, releases]);
+  }, [currentVersion, releases, preferences.whatsNew]);
 
   const value = useMemo(
-    () => ({ ...updates, open, fresh, openUpdates, closeUpdates }),
-    [updates, open, fresh, openUpdates, closeUpdates],
+    () => ({ ...updates, open, fresh, openUpdates, closeUpdates, enabled: preferences.enabled, preferences }),
+    [updates, open, fresh, openUpdates, closeUpdates, preferences],
   );
   return <UpdatesContext.Provider value={value}>{children}</UpdatesContext.Provider>;
 }
 
 const QUIET = {
   open: false, fresh: null, loading: false, failed: false, checkedAt: null, releases: [], update: null, since: [], currentVersion: "",
-  openUpdates: () => {}, closeUpdates: () => {}, refresh: () => {},
+  openUpdates: () => {}, closeUpdates: () => {}, refresh: () => {}, enabled: true, preferences: null,
 };
 
 export function useUpdates() {

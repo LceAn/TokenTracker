@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Download, ExternalLink } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
@@ -7,8 +7,11 @@ import { RELEASES_URL } from "../../lib/release-repo";
 import { Button } from "../../ui/components/Button.jsx";
 import { UpdateAction } from "../updates/UpdateAction.jsx";
 import { CheckAgainButton, CheckStatus, ReleaseHistory, SHOWN_RELEASES, formatTime, MUTED_CLASS } from "../updates/ReleaseHistory.jsx";
-import { SectionCard, SettingsRow, ToggleSwitch } from "./Controls.jsx";
-import { UPDATE_CHANNELS, UpdateChannelRow } from "./UpdateChannelRow.jsx";
+import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
+import { Select } from "../../ui/components";
+import { UPDATE_CHANNELS as REPO_CHANNELS, UpdateChannelRow } from "./UpdateChannelRow.jsx";
+import { useUpdatePreferences } from "../../hooks/use-update-preferences.js";
+import { UPDATE_CHANNELS, UPDATE_INTERVALS, UPDATE_SOURCES } from "../../lib/update-preferences.js";
 
 /**
  * The Updates page under About: how this app takes its updates, and what the
@@ -23,13 +26,42 @@ export function UpdatesSettings() {
   const { loading, failed, checkedAt, releases, update, since, currentVersion } = updates;
   const listed = Array.isArray(releases) ? releases : [];
   const settings = native.settings || {};
+  const preferences = useUpdatePreferences();
+  const setPreference = preferences.set;
+
+  // The tray keeps these too, and its answer is the one that survives a
+  // restart: take what it holds when it differs from what this window had.
+  useEffect(() => {
+    if (!native.available) return;
+    const held = native.settings || {};
+    if (typeof held.updateEnabled === "boolean" && held.updateEnabled !== preferences.enabled) {
+      setPreference("enabled", held.updateEnabled);
+    }
+    if (UPDATE_CHANNELS.includes(held.updateTrack) && held.updateTrack !== preferences.channel) {
+      setPreference("channel", held.updateTrack);
+    }
+    if (UPDATE_SOURCES.includes(held.updateSource) && held.updateSource !== preferences.source) {
+      setPreference("source", held.updateSource);
+    }
+    const hours = Number(held.updateIntervalHours);
+    if (UPDATE_INTERVALS.some((entry) => entry.hours === hours) && hours !== preferences.intervalHours) {
+      setPreference("intervalHours", hours);
+    }
+    // Only when the app reports them: a browser has no tray to agree with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [native.available, native.settings]);
+
+  // The tray reads its own copy; the dashboard is where they are chosen.
+  const pushNative = (key, value) => {
+    if (native.available) native.setSetting?.(key, value);
+  };
   const autoUpdateEnabled = settings.autoUpdateEnabled !== false;
   const updateStatus = settings.updateStatus || null;
   const updateBusy = Boolean(settings.updateBusy);
   // Only a fork build offers a choice (updateChannelSupported); it follows its
   // own releases until the user picks another channel.
   const updateChannelSupported = settings.updateChannelSupported === true;
-  const updateChannel = UPDATE_CHANNELS.includes(settings.updateChannel) ? settings.updateChannel : "fork";
+  const updateChannel = REPO_CHANNELS.includes(settings.updateChannel) ? settings.updateChannel : "fork";
   const updateChannelRepo = typeof settings.updateChannelRepo === "string" ? settings.updateChannelRepo : "";
 
   // With a newer release the list covers each version the reader would cross;
@@ -45,20 +77,96 @@ export function UpdatesSettings() {
   return (
     <div className="space-y-4">
       <SectionCard title={copy("settings.menubar.updates")}>
-        {native.available ? (
-          <>
-            <SettingsRow
-              label={copy("settings.menubar.autoUpdate")}
-              hint={copy("settings.menubar.autoUpdateHint")}
-              control={
-                <ToggleSwitch
-                  checked={autoUpdateEnabled}
-                  onChange={() => native.setSetting?.("autoUpdateEnabled", !autoUpdateEnabled)}
-                  ariaLabel={copy("settings.menubar.autoUpdate")}
-                />
-              }
+        <SettingsRow
+          label={copy("settings.update.enabled.label")}
+          hint={copy("settings.update.enabled.hint")}
+          control={
+            <ToggleSwitch
+              checked={preferences.enabled}
+              onChange={() => {
+                const next = !preferences.enabled;
+                setPreference("enabled", next);
+                pushNative("updateEnabled", next);
+              }}
+              ariaLabel={copy("settings.update.enabled.label")}
             />
-            {updateChannelSupported ? (
+          }
+        />
+        <SettingsRow
+          label={copy("settings.update.whatsNew.label")}
+          hint={copy("settings.update.whatsNew.hint")}
+          control={
+            <ToggleSwitch
+              checked={preferences.whatsNew}
+              disabled={!preferences.enabled}
+              onChange={() => setPreference("whatsNew", !preferences.whatsNew)}
+              ariaLabel={copy("settings.update.whatsNew.label")}
+            />
+          }
+        />
+        <SettingsRow
+          label={copy("settings.update.auto.label")}
+          hint={copy("settings.update.auto.hint")}
+          control={
+            <ToggleSwitch
+              checked={native.available ? autoUpdateEnabled : preferences.autoUpdate}
+              disabled={!preferences.enabled}
+              onChange={() => {
+                if (native.available) native.setSetting?.("autoUpdateEnabled", !autoUpdateEnabled);
+                else setPreference("autoUpdate", !preferences.autoUpdate);
+              }}
+              ariaLabel={copy("settings.update.auto.label")}
+            />
+          }
+        />
+        <SettingsRow
+          label={copy("settings.update.interval.label")}
+          hint={copy("settings.update.interval.hint")}
+          control={
+            <Select
+              value={String(preferences.intervalHours)}
+              disabled={!preferences.enabled}
+              onValueChange={(next) => {
+                setPreference("intervalHours", Number(next));
+                pushNative("updateIntervalHours", Number(next));
+              }}
+              options={UPDATE_INTERVALS.map((entry) => ({ value: String(entry.hours), label: copy(entry.label) }))}
+              ariaLabel={copy("settings.update.interval.label")}
+            />
+          }
+        />
+        <SettingsRow
+          label={copy("settings.update.channel.label")}
+          hint={copy("settings.update.channel.hint")}
+          control={
+            <SegmentedControl
+              options={UPDATE_CHANNELS.map((value) => ({ value, label: copy(`settings.update.channel.${value}`) }))}
+              value={preferences.channel}
+              disabled={!preferences.enabled}
+              onChange={(value) => {
+                setPreference("channel", value);
+                pushNative("updateTrack", value);
+              }}
+            />
+          }
+        />
+        <SettingsRow
+          label={copy("settings.update.source.label")}
+          hint={copy("settings.update.source.hint")}
+          control={
+            <Select
+              value={preferences.source}
+              disabled={!preferences.enabled}
+              onValueChange={(next) => {
+                setPreference("source", next);
+                pushNative("updateSource", next);
+              }}
+              options={UPDATE_SOURCES.map((value) => ({ value, label: copy(`settings.update.source.${value}`) }))}
+              ariaLabel={copy("settings.update.source.label")}
+            />
+          }
+        />
+        {native.available && updateChannelSupported ? (
               <UpdateChannelRow
                 channel={updateChannel}
                 repo={updateChannelRepo}
@@ -70,30 +178,31 @@ export function UpdatesSettings() {
                   native.setSetting?.("updateChannel", channelId);
                 }}
               />
-            ) : null}
-            <SettingsRow
-              label={copy("settings.menubar.checkUpdates")}
-              hint={updateStatus || undefined}
-              control={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => native.runAction?.("checkForUpdates")}
-                  disabled={updateBusy}
-                  className="gap-1.5"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                  <span>{copy("settings.menubar.checkUpdates")}</span>
-                </Button>
-              }
-            />
-          </>
-        ) : (
-          <SettingsRow
-            label={copy("settings.menubar.checkUpdates")}
-            control={<CheckAgainButton loading={loading} onCheck={() => updates.refresh?.()} />}
-          />
-        )}
+        ) : null}
+        <SettingsRow
+          label={copy("settings.menubar.checkUpdates")}
+          hint={native.available ? updateStatus || undefined : undefined}
+          control={
+            native.available ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => native.runAction?.("checkForUpdates")}
+                disabled={updateBusy || !preferences.enabled}
+                className="gap-1.5"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden />
+                <span>{copy("settings.menubar.checkUpdates")}</span>
+              </Button>
+            ) : (
+              <CheckAgainButton
+                loading={loading}
+                disabled={!preferences.enabled}
+                onCheck={() => updates.refresh?.()}
+              />
+            )
+          }
+        />
         <div className="py-3">
           <CheckStatus
             loading={loading}

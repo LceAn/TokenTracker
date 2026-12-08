@@ -177,7 +177,17 @@ internal sealed class UpdateChecker
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            var release = await _releaseClient.FetchLatestAsync(Channel, cts.Token).ConfigureAwait(false);
+            // The reader's choices decide what counts: the beta track takes
+            // pre-releases, and the source decides which host is asked.
+            var source = UpdateSettings.Source() switch
+            {
+                "gitee" => UpdateReleaseClient.Source.Gitee,
+                "github" => UpdateReleaseClient.Source.GitHub,
+                _ => UpdateReleaseClient.Source.Auto,
+            };
+            var release = await _releaseClient
+                .FetchLatestAsync(Channel, UpdateSettings.Track() == "beta", source, cts.Token)
+                .ConfigureAwait(false);
             var latest = release.Version;
             if (UpdateDecision.IsUpdate(_installed, release.Channel, release.BaseVersion, release.ForkRevision))
             {

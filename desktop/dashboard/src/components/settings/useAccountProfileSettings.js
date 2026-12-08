@@ -161,6 +161,55 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
     handleCloudSyncToggle, handleCloudSyncRetry, handleCloudSyncDisable, showLocalCloudSync };
 }
 
+/**
+ * The picture the reader picked, kept in `users.profile.avatar_url` — the field
+ * the header already draws. `setProfile` writes it on the server and updates
+ * the cached user, so the new picture shows without a reload.
+ */
+function useAvatarActions(auth) {
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const url = typeof auth.user?.profile?.avatar_url === "string" ? auth.user.profile.avatar_url : "";
+
+  const write = useCallback(async (value) => {
+    if (!auth.client || !auth.signedIn) return false;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const current = auth.user?.profile && typeof auth.user.profile === "object" ? auth.user.profile : {};
+      const { error } = await auth.client.auth.setProfile({ ...current, avatar_url: value });
+      if (error) throw error;
+      await auth.refreshUser?.();
+      return true;
+    } catch {
+      setProblem("save");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }, [auth.client, auth.signedIn, auth.user, auth.refreshUser]);
+
+  const choose = useCallback(async (file) => {
+    const { fileToAvatarDataUrl, avatarFileProblem } = await import("../../lib/avatar-image.js");
+    const refusal = avatarFileProblem(file);
+    if (refusal) {
+      setProblem(refusal);
+      return false;
+    }
+    try {
+      const dataUrl = await fileToAvatarDataUrl(file);
+      return await write(dataUrl);
+    } catch (error) {
+      setProblem(error?.code === "decode" || error?.code === "canvas" ? error.code : "save");
+      return false;
+    }
+  }, [write]);
+
+  const remove = useCallback(() => write(null), [write]);
+
+  return { url, saving, problem, choose, remove };
+}
+
 function useProfileState(user) {
   const [publicProfileOn, setPublicProfileOn] = useState(false);
   const [anonymousOn, setAnonymousOn] = useState(false);
@@ -406,9 +455,11 @@ export function useAccountProfileSettings() {
   const visibilityActions = useVisibilityActions(state, mutateProfile);
   const nameActions = useNameActions(state, mutateProfile, auth.refreshDisplayName);
   const githubActions = useGithubActions(state, mutateProfile);
+  const avatar = useAvatarActions(auth);
 
   return {
     ...auth,
+    avatar,
     ...cloudSync,
     email: state.email,
     handlePublicProfileToggle: visibilityActions.handlePublicProfileToggle,

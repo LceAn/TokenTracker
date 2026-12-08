@@ -2529,8 +2529,42 @@ settings.appearance.sidebar.srOverNone,ui,SettingsPage,SidebarNavManager,sr_over
 settings.appearance.sidebar.srDroppedOver,ui,SettingsPage,SidebarNavManager,sr_dropped_over,{{item}} was dropped at {{target}}.,,active
 settings.appearance.sidebar.srDropped,ui,SettingsPage,SidebarNavManager,sr_dropped,{{item}} was dropped.,,active
 settings.appearance.sidebar.srCancelled,ui,SettingsPage,SidebarNavManager,sr_cancelled,Put back. {{item}} was not moved.,,active
+settings.update.enabled.label,ui,SettingsPage,UpdatesSettings,label,Check for updates,,active
+settings.update.enabled.hint,ui,SettingsPage,UpdatesSettings,hint,Turn it off and the app stops looking; no update button appears either.,,active
+settings.update.auto.label,ui,SettingsPage,UpdatesSettings,label,Automatic updates,,active
+settings.update.auto.hint,ui,SettingsPage,UpdatesSettings,hint,Download a new version as soon as it is found. Off means it only tells you.,,active
+settings.update.interval.label,ui,SettingsPage,UpdatesSettings,label,Check interval,,active
+settings.update.interval.hint,ui,SettingsPage,UpdatesSettings,hint,How often to look while the app stays open.,,active
+settings.update.interval.startup,ui,SettingsPage,UpdatesSettings,startup,At startup only,,active
+settings.update.interval.6h,ui,SettingsPage,UpdatesSettings,6h,Every 6 hours,,active
+settings.update.interval.12h,ui,SettingsPage,UpdatesSettings,12h,Every 12 hours,,active
+settings.update.interval.24h,ui,SettingsPage,UpdatesSettings,24h,Daily,,active
+settings.update.interval.week,ui,SettingsPage,UpdatesSettings,week,Weekly,,active
+settings.update.channel.label,ui,SettingsPage,UpdatesSettings,label,Release track,,active
+settings.update.channel.hint,ui,SettingsPage,UpdatesSettings,hint,"Stable takes releases only; Beta also takes pre-releases, which may break.",,active
+settings.update.channel.stable,ui,SettingsPage,UpdatesSettings,stable,Stable,,active
+settings.update.channel.beta,ui,SettingsPage,UpdatesSettings,beta,Beta,,active
+settings.update.source.label,ui,SettingsPage,UpdatesSettings,label,Update source,,active
+settings.update.source.hint,ui,SettingsPage,UpdatesSettings,hint,Auto asks GitHub first and falls back to the Gitee mirror.,,active
+settings.update.source.auto,ui,SettingsPage,UpdatesSettings,auto,Auto,,active
+settings.update.source.github,ui,SettingsPage,UpdatesSettings,github,GitHub,,active
+settings.update.source.gitee,ui,SettingsPage,UpdatesSettings,gitee,Gitee (mirror),,active
 settings.instance.withHost,ui,SettingsPage,InstancePicker,with_host,({{host}}),,active
 settings.instance.option.customHint,ui,SettingsPage,InstancePicker,opt_custom_hint,Your own deployment: enter its address,,active
+settings.section.prices,ui,SettingsPage,ModelPricesPage,prices,Model prices,,active
+settings.section.prices.description,ui,SettingsPage,ModelPricesPage,description,The rate card usage is priced with,,active
+settings.prices.title,ui,SettingsPage,ModelPricesPage,title,Model prices,,active
+settings.prices.subtitle,ui,SettingsPage,ModelPricesPage,subtitle,"{{count}} models, read only. Prices are per million tokens.",,active
+settings.prices.search,ui,SettingsPage,ModelPricesPage,search,Search a model or provider,,active
+settings.prices.column.model,ui,SettingsPage,ModelPricesPage,model,Model,,active
+settings.prices.column.input,ui,SettingsPage,ModelPricesPage,input,Input,,active
+settings.prices.column.output,ui,SettingsPage,ModelPricesPage,output,Output,,active
+settings.prices.column.cache,ui,SettingsPage,ModelPricesPage,cache,Cache read,,active
+settings.prices.loading,ui,SettingsPage,ModelPricesPage,loading,Reading the price table…,,active
+settings.prices.error,ui,SettingsPage,ModelPricesPage,error,The price table could not be read. It ships with the app; a rebuild restores it.,,active
+settings.prices.empty,ui,SettingsPage,ModelPricesPage,empty,No model matches that.,,active
+settings.prices.capped,ui,SettingsPage,ModelPricesPage,capped,Showing the first {{shown}} of {{total}}; narrow the search to see others.,,active
+settings.prices.note,ui,SettingsPage,ModelPricesPage,note,"Source: the LiteLLM snapshot the app bundles, {{date}}.",,active
 settings.cloud.view.label,ui,SettingsPage,CloudSection,view_label,Cloud pages,,active
 settings.cloud.view.server,ui,SettingsPage,CloudSection,view_server,Server,,active
 settings.cloud.view.account,ui,SettingsPage,CloudSection,view_account,Account & devices,,active
@@ -2543,5 +2577,17 @@ settings.account.publicProfileLink,ui,SettingsPage,AccountSection,public_profile
 settings.account.viewPublicProfile,ui,SettingsPage,AccountSection,view_public_profile,Open page,,active
 settings.account.copyProfileLink,ui,SettingsPage,AccountSection,copy_profile_link,Copy link,,active
 settings.account.publicProfileUnavailable,ui,SettingsPage,AccountSection,public_profile_unavailable,This server has no public profile pages.,,active
+updates.fresh.dontShow,ui,Updates,UpdatesDialog,dontShow,Don't show this again,,active
+settings.update.whatsNew.label,ui,Updates,UpdatesDialog,label,Show what changed after an update,,active
+settings.update.whatsNew.hint,ui,Updates,UpdatesDialog,hint,"The sheet opens once, on the first start after an update. It can always be turned back on here.",,active
 leaderboard.error.unavailable,dashboard,LeaderboardPage,LeaderboardPage,error_unavailable,This server has no leaderboard.,,active
 leaderboard.profile_modal.unavailable,dashboard,LeaderboardProfileModal,LeaderboardProfileModal,unavailable,This server has no public profile pages.,,active
+settings.account.avatar.title,ui,AccountSection,AccountSection,title,Profile picture,,active
+settings.account.avatar.hint,ui,AccountSection,AccountSection,hint,"PNG, JPEG or WebP, up to 8 MB. It is cropped to a square.",,active
+settings.account.avatar.change,ui,AccountSection,AccountSection,change,Change picture,,active
+settings.account.avatar.remove,ui,AccountSection,AccountSection,remove,Use default,,active
+settings.account.avatar.error.type,ui,AccountSection,AccountSection,type,That file is not an image.,,active
+settings.account.avatar.error.size,ui,AccountSection,AccountSection,size,That image is over 8 MB. Try a smaller one.,,active
+settings.account.avatar.error.decode,ui,AccountSection,AccountSection,decode,That image could not be read.,,active
+settings.account.avatar.error.canvas,ui,AccountSection,AccountSection,canvas,This app cannot process images here.,,active
+settings.account.avatar.error.save,ui,AccountSection,AccountSection,save,The picture could not be saved. Try again.,,active

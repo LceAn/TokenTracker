@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { changelogReleases, mergeReleases, releasesSince } from "../lib/changelog";
 import { hasUpdate } from "../lib/release-version";
+import { sourceChain } from "../lib/update-preferences";
 
 // The releases of the repository this build comes from, and whether one of
 // them is newer than the version running. Two sources, read as one list: the
@@ -20,7 +21,7 @@ export function normalizeRelease(release) {
   const tag = String(release?.tag_name ?? release?.tag ?? "").trim();
   if (!tag) return null;
   const name = release?.name ?? "";
-  const publishedAt = release?.published_at ?? release?.publishedAt ?? "";
+  const publishedAt = release?.published_at ?? release?.publishedAt ?? release?.created_at ?? "";
   const htmlUrl = release?.html_url ?? release?.htmlUrl ?? "";
   return {
     tag,
@@ -33,11 +34,16 @@ export function normalizeRelease(release) {
   };
 }
 
-// The first published release newer than the running version. Drafts and
-// pre-releases are passed over: an update prompt is for a release proper.
-export function findUpdate(releases, currentVersion) {
+// The first published release newer than the running version. Drafts never
+// count. A pre-release counts only on the beta channel: on the stable one an
+// update prompt is for a release proper.
+export function findUpdate(releases, currentVersion, channel = "stable") {
   if (!currentVersion) return null;
-  return (releases || []).find((release) => !release.draft && !release.prerelease && hasUpdate(currentVersion, release.tag)) || null;
+  const allowPrerelease = channel === "beta";
+  return (releases || []).find((release) =>
+    !release.draft &&
+    (allowPrerelease || !release.prerelease) &&
+    hasUpdate(currentVersion, release.tag)) || null;
 }
 
 // One list out of what GitHub said and what the build carries.
@@ -64,16 +70,41 @@ export function writeUpdatesCache(cache, storage) {
   }
 }
 
-export async function fetchReleases({ repo, fetchImpl = fetch, signal }) {
-  const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases?per_page=${PAGE_SIZE}`, {
-    headers: { Accept: "application/vnd.github+json" },
+function releaseUrl(source, repo) {
+  if (source === "gitee") return `https://gitee.com/api/v5/repos/${repo}/releases?per_page=${PAGE_SIZE}&page=1`;
+  return `https://api.github.com/repos/${repo}/releases?per_page=${PAGE_SIZE}`;
+}
+
+async function fetchFrom({ source, repo, fetchImpl, signal }) {
+  const response = await fetchImpl(releaseUrl(source, repo), {
+    headers: { Accept: source === "gitee" ? "application/json" : "application/vnd.github+json" },
     cache: "no-store",
     signal: signal || AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+  const name = source === "gitee" ? "Gitee" : "GitHub";
+  if (!response.ok) throw new Error(`${name} answered ${response.status}`);
   const data = await response.json();
-  if (!Array.isArray(data)) throw new Error("GitHub answered with something other than a list of releases");
+  if (!Array.isArray(data)) throw new Error(`${name} answered with something other than a list of releases`);
   return data.map(normalizeRelease).filter(Boolean);
+}
+
+/**
+ * The releases of `repo` from the chosen source. `auto` asks GitHub and falls
+ * back to the Gitee mirror, so a network that cannot reach one still updates
+ * from the other.
+ */
+export async function fetchReleases({ repo, source = "auto", fetchImpl = fetch, signal }) {
+  // The first source's error is the one reported: it names the feed that was
+  // asked first, which is what a reader would go and check.
+  let firstError = null;
+  for (const candidate of sourceChain(source)) {
+    try {
+      return await fetchFrom({ source: candidate, repo, fetchImpl, signal });
+    } catch (error) {
+      if (!firstError) firstError = error;
+    }
+  }
+  throw firstError || new Error("No release source answered");
 }
 
 // With nothing from GitHub yet, the changelog is the list.
@@ -92,7 +123,7 @@ const IDLE = { loading: false, failed: false, checkedAt: null, releases: combine
  * so it holds every release even offline; `since` is the part of it newer
  * than the version running, newest first.
  */
-export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
+export function useAppUpdates({ repo, currentVersion, enabled = true, channel = "stable", source = "auto" } = {}) {
   const [state, setState] = useState(IDLE);
   const inflight = useRef(null);
   const alive = useRef(true);
@@ -107,7 +138,7 @@ export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
     const cached = storage ? readUpdatesCache(storage) : null;
     const fromLive = (fetchedAt, liveReleases) => {
       const releases = combineReleases(liveReleases);
-      return { loading: false, failed: false, checkedAt: fetchedAt, releases, update: findUpdate(releases, version.current), since: releasesSince(releases, version.current) };
+      return { loading: false, failed: false, checkedAt: fetchedAt, releases, update: findUpdate(releases, version.current, channel), since: releasesSince(releases, version.current) };
     };
     if (cached && !force) {
       setState(fromLive(cached.fetchedAt, cached.releases));
@@ -121,7 +152,7 @@ export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
     setState((previous) => ({ ...previous, loading: true }));
     const request = (async () => {
       try {
-        const releases = await fetchReleases({ repo });
+        const releases = await fetchReleases({ repo, source });
         if (storage) writeUpdatesCache({ fetchedAt: Date.now(), releases }, storage);
         if (alive.current) setState(fromLive(Date.now(), releases));
       } catch {
@@ -133,7 +164,7 @@ export function useAppUpdates({ repo, currentVersion, enabled = true } = {}) {
     })();
     inflight.current = request;
     return request;
-  }, [repo, enabled]);
+  }, [repo, enabled, channel, source]);
 
   useEffect(() => {
     alive.current = true;

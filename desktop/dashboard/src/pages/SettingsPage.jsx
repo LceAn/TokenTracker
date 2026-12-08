@@ -1,9 +1,10 @@
 import React from "react";
-import { Cloud, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
+import { Cloud, Coins, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
 import { AccountSection } from "../components/settings/AccountSection.jsx";
 import { CloudSection } from "../components/settings/CloudSection.jsx";
+import { ModelPricesPage } from "../components/settings/ModelPricesPage.jsx";
 import { useAccountProfileSettings } from "../components/settings/useAccountProfileSettings.js";
 import { AppearanceSection } from "../components/settings/AppearanceSection.jsx";
 import { LabsSection } from "../components/settings/LabsSection.jsx";
@@ -26,6 +27,7 @@ const SETTINGS_SECTION_IDS = {
   ACCOUNT: "account",
   CLOUD: "cloud",
   LIMITS: "limits",
+  PRICES: "prices",
   LABS: "labs",
 };
 
@@ -95,6 +97,14 @@ export function SettingsPage() {
           content: <NetworkSection proxySettings={proxySettings} />,
         }]
       : []),
+    {
+      id: SETTINGS_SECTION_IDS.PRICES,
+      label: copy("settings.section.prices"),
+      description: copy("settings.section.prices.description"),
+      group: SETTINGS_GROUP_IDS.GENERAL,
+      Icon: Coins,
+      content: <ModelPricesPage active={activeSection === SETTINGS_SECTION_IDS.PRICES} />,
+    },
     ...(isLocalDashboardHost() ? [{
           id: SETTINGS_SECTION_IDS.LOCAL_DATA,
           label: copy("settings.local_data.title"),

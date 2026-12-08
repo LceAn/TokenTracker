@@ -14,7 +14,10 @@
     "compare:baselines": "node scripts/compare-visual-baselines.mjs",
     "verify:share-clipboard": "node scripts/verify-share-clipboard.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "gen:model-prices": "node scripts/gen-model-prices.cjs",
+    "predev": "npm run gen:model-prices",
+    "prebuild": "npm run gen:model-prices"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

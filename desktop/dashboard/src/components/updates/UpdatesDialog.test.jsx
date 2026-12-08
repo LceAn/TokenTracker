@@ -305,6 +305,40 @@ describe("UpdatesDialog right after an update", () => {
 
     expect(closeUpdates).toHaveBeenCalledTimes(1);
   });
+
+  it("can be turned off from the sheet itself, and stays off", async () => {
+    const closeUpdates = vi.fn();
+    const setPreference = vi.fn();
+    const current = release("v2.1.0", BILINGUAL);
+    renderDialog(history({
+      currentVersion: "2.1.0",
+      fresh: { from: "2.0.0", release: current },
+      closeUpdates,
+      preferences: { whatsNew: true, set: setPreference },
+    }));
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("checkbox", { name: "updates.fresh.dontShow" }));
+    await user.click(screen.getByRole("button", { name: "updates.gotIt" }));
+
+    expect(setPreference).toHaveBeenCalledWith("whatsNew", false);
+    expect(closeUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the preference alone when the box is not ticked", async () => {
+    const setPreference = vi.fn();
+    const current = release("v2.1.0", BILINGUAL);
+    renderDialog(history({
+      currentVersion: "2.1.0",
+      fresh: { from: "2.0.0", release: current },
+      closeUpdates: vi.fn(),
+      preferences: { whatsNew: true, set: setPreference },
+    }));
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "updates.gotIt" }));
+
+    expect(setPreference).not.toHaveBeenCalled();
+  });
 });
 
 describe("UpdatesDialog in the Windows app", () => {
