@@ -193,7 +193,7 @@ InsForge allows cross-origin requests from any origin with credentials by defaul
 
 ## Step 5: connect clients
 
-**This fork's desktop app.** Under Settings → Cloud, pick at the top of the card: **Official cloud**, **This fork's hosted instance**, or **Self-hosted**, where you fill in the server address `https://api.example.com` and the anon key. Click **Test connection**, then save. Saving signs you out, and the app says so first; it offers to create an account on the new server with your name and email filled in, or to sign in to one you already have. To go back, pick the official cloud again.
+**This fork's desktop app.** Under Settings → Cloud → Server, pick from the server list: **Official cloud**, **This fork's hosted instance**, or **Self-hosted**, where you fill in the server address `https://api.example.com` and the anon key. Click **Test connection**, then save. Saving signs you out, and the app says so first; it offers to create an account on the new server with your name and email filled in, or to sign in to one you already have. To go back, pick the official cloud again.
 
 **The command line, or the official release of the app.** Use the environment variables `TOKENTRACKER_INSFORGE_BASE_URL` and `TOKENTRACKER_INSFORGE_ANON_KEY`.
 
@@ -233,12 +233,12 @@ Confirm each of these on the real HTTPS address:
 The instance has a leaderboard of its own, unrelated to the official public leaderboard: the usage on it is what the instance's own accounts synced, and it is computed from the database each time it is opened, with no snapshot and no cache. The dashboard's leaderboard page lists the accounts with the most usage this week, this month and ever; clicking a person opens their profile page, with their place, their usage, their activity over the last year and the models they use most. Likes, achievement badges and the Pro mark belong to the official cloud and are not there on a self-hosted instance.
 
 - **On the board by default.** An account is on the board as soon as it has synced usage; there is nothing to turn on. Its name is the display name it set, else the account's nickname, else the part of the address before the `@`.
-- **How to leave it.** In "Settings → Account", turn off "Show me on the leaderboard" on the "Public profile" card; it works on the web page and in the desktop app. From the next time the board is opened, the account is gone and the others move up. The profile page then opens for its own user alone; anybody else gets a 404. Turning the switch back on puts the account back on the board.
+- **How to leave it.** In "Settings → Profile", turn off "Show me on the leaderboard" on the "Public profile" card; it works on the web page and in the desktop app. From the next time the board is opened, the account is gone and the others move up. The profile page then opens for its own user alone; anybody else gets a 404. Turning the switch back on puts the account back on the board.
 - **On the board without a name.** To stay on the board but not be named, turn off the switch next to "Display name" on the same card; that is the anonymous mode. The place and the usage are shown as before, the name is shown as "Anonymous", and there is no picture and no GitHub link.
 - **The address of a profile page.** It is `https://dashboard.example.com/u/<user id>`. "Open page" and "Copy link" on the card give that address.
 - **Size.** The board sums the usage table as it is asked for, with no cache. The database gives that sum an eight-second limit; the one request that runs past it answers 500, and the next time the page is opened it is computed again. Step 17 of the installer builds an index by time on the usage table; on a very large table, that step holds writes for a moment.
 
-This part is new in 2.2.0. So far it has been verified only in the simulated environment of the automated tests, and has not yet been walked through on a real InsForge the way the steps above describe.
+This part was walked through twice on 2026-12-08 in a local Docker container running InsForge v2.3.3 (PostgreSQL 15.18), following the steps above: once upgrading an instance installed from the published 2.1.2 bundle (existing accounts appeared on the board automatically), and once from an empty volume. In both runs, deploying all 18 functions hit the write limit on the sixteenth and the script waited 300 seconds before finishing the rest. The first request to a newly deployed function downloads its dependencies in Deno and can take twenty to thirty seconds; subsequent requests settle around two hundred milliseconds.
 
 ## Day-to-day maintenance
 
