@@ -12,11 +12,12 @@
 // Values: "yes", "partial", "no". Anything the local apps cannot do without a
 // cloud is "no" there, and a cloud-only addition is "no" in the other two.
 //
-// Checked against the two clouds on 2026-12-01, by asking each public
-// function anonymously: the hosted instance serves the leaderboard but none
-// of the profile, badge or achievement functions; the official cloud serves
-// all of them. What the fork's own apps do (the last group) is there for
-// whoever uses those apps, so it holds for the community column too.
+// Checked against the two clouds (updated 2026-12-09 after upgrading the hosted
+// instance to the 18-function 2.2.0 bundle): the hosted instance serves the
+// leaderboard, public profile pages and visibility toggle, while README SVG
+// badges and achievements remain official-cloud only. What the fork's own apps
+// do (the last group) is there for whoever uses those apps, so it holds for the
+// community column too.
 
 export const PLAN_COLUMNS = [
   { id: "local", label: "settings.plans.column.local", hint: "settings.plans.column.localHint" },
@@ -51,7 +52,8 @@ export const PLAN_GROUPS = [
       // A share card is made on this machine; a public link needs a profile page.
       row("share", { local: "partial", community: "partial", official: "yes" }),
       row("leaderboard", { local: "no", community: "yes", official: "yes" }),
-      row("profile", { local: "no", community: "no", official: "yes" }),
+      // Profile pages work on the hosted instance; README SVG badges are still official-only.
+      row("profile", { local: "no", community: "partial", official: "yes" }),
       row("achievements", { local: "no", community: "no", official: "yes" }),
     ],
   },

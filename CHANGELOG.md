@@ -10,14 +10,21 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.0] — 2026-12-09 · 上游 v1.5.42
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.0
+
 ### 这一版有什么
 
 #### 新增
 
-- 设置页引入子页分段切换（地址保留在 `?view=` 里），把较长的分区拆成几页：「外观」分为主题与格式、侧边栏、提醒与动效；「用量与限额」分为显示、自定义额度、服务商；「云服务」分为服务器、账号与设备、工具与同步；「关于」新增「更新」子页（共五页），把更新渠道、自动更新、检查更新和各版本的更新说明放在一起。
+- 设置页引入子页分段切换（地址保留在 `?view=` 里），把较长的分区拆成几页：「外观」分为主题与格式、侧边栏、提醒与动效；「用量与限额」分为显示、自定义额度、服务商；「云服务」分为服务器、账号与设备、工具与同步；「关于」新增「更新」子页（共五页），把更新设置和各版本的更新说明放在一起。
 - 「设置 → 外观 → 侧边栏」支持管理侧边栏入口：除「设置」外都可以隐藏或显示，可以跨分组拖动排序或用上下按钮调整顺序，也可以一键恢复默认；桌面侧边栏、窄窗抽屉和命令面板即时同步。
 - 「设置 → 账号 → 云服务 → 工具与同步」在打开云同步后新增「立即同步到云端」按钮，可以随时手动把本机用量上传到云端。
 - 自托管安装包自带独立的排行榜和公开主页（建库新增第 17 步，后端函数从 15 个增至 18 个：`tokentracker-public-visibility`、`tokentracker-leaderboard`、`tokentracker-leaderboard-profile`）。实例里的账号同步过用量即默认上榜，点人可打开个人资料弹窗和 `/u/<用户 ID>` 公开主页；在「设置 → 资料」的「公开主页」卡片里可以开关「在排行榜上显示我」、切换匿名上榜，以及打开或复制自己的公开主页链接。
+- 「设置 → 关于 → 更新」补齐更新偏好：更新检查总开关（关掉后不再检查也不显示侧边栏更新按钮）、更新后自动弹出更新内容开关（弹窗内也可勾选「以后不再打开」并显示旧版本 → 新版本）、检查间隔（仅启动时 / 6 小时 / 12 小时 / 每天 / 每周）、版本通道（稳定版 / 尝鲜版预发布）和更新源（自动 / GitHub 官方源 / Gitee 镜像），并同步到 Windows 托盘后台检查。
+- 「设置 → 模型价格」新增只读的模型价格参考表，内置 2,200+ 模型的每百万 token 输入、输出和缓存读取价格，支持按模型或厂商搜索。
+- 「设置 → 资料」支持自定义账号头像：选择本地图片后自动裁成方形并压缩保存，支持恢复默认，自定义头像优先于登录提供方自带头像显示。
 
 #### 改进
 
@@ -33,10 +40,22 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 修复命令面板在 Windows 和 Linux 上仍列出打不开的「小组件」入口的问题。
 - 修正六种语言里仍写着旧路径「设置 → 个人 → 云服务」的 7 条文案，以及 README 与部署指南里过时的设置路径。
 
+### 升级
+
+- **Windows**：发现新版本后，开着「自动更新」时安装包会在后台下好，点「重启以更新」完成更新；也可以右键托盘图标点「检查更新」，或在「设置 → 关于 → 更新」里配置检查频率、版本通道与更新源。跟随本分支或官方版本的都可以直接升。
+- **macOS 和 Linux**：到发布页下载新的安装包。
+- 安装包和官方版用同一个安装标识，会原地互相替换，不改动数据目录。
+
 ### 给自己部署实例的人
 
 - 从 2.1.2 及更早版本升级：重新生成并执行安装文件会追加第 17 步（排行榜表、视图、两个数据库函数和按时间索引），重新构建并部署函数会从 15 个增至 18 个（第 16 个会触及 5 分钟限流，脚本会自动等待约 300 秒后完成），最后重新构建网页。已有账号不用做任何操作，升级后默认在榜上；不想上榜的账号自己关掉开关即可。
-- 2026-12-08 已在 InsForge v2.3.3（PostgreSQL 15.18）的本地容器环境里按部署指南走过两遍：从已发布的 2.1.2 安装包升级一遍，清空数据卷从零安装一遍。
+- 2026-12-08 已在 InsForge v2.3.3（PostgreSQL 15.18）的本地容器环境里按部署指南走过两遍（从 2.1.2 升级一遍，清空数据卷从零安装一遍）；2026-12-09 已在在线版后端 `token-api.lcean.com`（InsForge v2.3.5）用同一套步骤完成升级。
+
+### 已知限制
+
+- 和前几版一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- 排行榜上的点赞、成就徽章和 README SVG 徽章属于官方云功能，自托管与社区在线版暂不提供。
+- 装了搜狗输入法的 Windows 上：退出后 `TokenTracker.exe` 可能在后台短暂停留不到一分钟才退出（输入法模块自身收尾所致），不影响窗口、托盘或数据。
 
 ---
 
@@ -44,10 +63,13 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Added
 
-- Settings sections with many options now have sub-pages kept in `?view=`: Appearance splits into Theme & format, Sidebar, and Alerts & effects; Usage & Limits into Display, Custom credit, and Providers; Cloud into Server, Account & devices, and Tools & sync; About adds an Updates page (five pages in all) holding the update channel, automatic updates, check for updates, and release notes.
+- Settings sections with many options now have sub-pages kept in `?view=`: Appearance splits into Theme & format, Sidebar, and Alerts & effects; Usage & Limits into Display, Custom credit, and Providers; Cloud into Server, Account & devices, and Tools & sync; About adds an Updates page (five pages in all) holding update settings and release notes.
 - Settings → Appearance → Sidebar lets you manage sidebar items: hide or show any page except Settings, drag items across groups or move them with the arrow buttons, and reset to defaults; the desktop sidebar, narrow drawer, and command palette follow at once.
 - Settings → Account → Cloud → Tools & sync adds a "Sync now" button whenever cloud sync is enabled, to trigger an immediate upload to the cloud by hand.
 - The self-host bundle now ships its own leaderboard and public profile pages (installer step 17, 15 → 18 functions: `tokentracker-public-visibility`, `tokentracker-leaderboard`, `tokentracker-leaderboard-profile`). Accounts with synced usage appear on the board by default; clicking a row opens the profile modal and `/u/<user id>` page. The Public profile card under Settings → Profile has a "Show me on the leaderboard" toggle, anonymous mode, and Open page / Copy link actions.
+- Settings → About → Updates gains full update controls: master check toggle (disables background checks and hides the sidebar update button), "Show what changed after an update" toggle (plus a "Don't show this again" checkbox and old → new version summary in the dialog), check interval (at startup only / 6 h / 12 h / daily / weekly), release track (Stable / Beta pre-releases), and update source (Auto / GitHub / Gitee mirror fallback), synced to the Windows tray updater.
+- Settings → Model prices adds a searchable, read-only reference table of bundled LiteLLM pricing across 2,200+ models (input, output, and cache read per million tokens).
+- Settings → Profile supports custom profile pictures: pick a local image to square-crop and save to your profile, or reset to default; custom avatars take priority over provider avatars in the header.
 
 #### Improved
 
@@ -63,10 +85,22 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Removed the Widgets entry from the command palette on Windows and Linux, where it cannot be opened.
 - Updated seven strings across all six locales that still pointed at the removed "Settings → Personal → Cloud" group, along with outdated settings paths in the README and server guide.
 
+### Upgrading
+
+- **Windows**: with automatic updates on, new releases download in the background and install on "Restart to update"; you can also right-click the tray icon and choose "Check for updates", or adjust check interval, release track, and source under Settings → About → Updates. Builds following this fork or upstream can upgrade directly.
+- **macOS and Linux**: download the new package from the release page.
+- The installer shares the official app's install identity, so the two replace each other in place without touching your data directory.
+
 ### For those who run their own instance
 
 - Upgrading from 2.1.2 or earlier: regenerate and run the install SQL to append step 17 (leaderboard tables, view, two database functions, and a time index on hourly usage), rebuild and deploy the 18 functions (the sixteenth hits the 5-minute write limit and the script waits ~300 seconds before continuing), and rebuild the web dashboard. Existing accounts need nothing done and appear on the board automatically; anyone who prefers not to be listed can turn the switch off.
-- Rehearsed twice on 2026-12-08 against InsForge v2.3.3 (PostgreSQL 15.18) in local Docker containers: once upgrading from the published 2.1.2 bundle, and once installing from an empty volume.
+- Rehearsed twice on 2026-12-08 against InsForge v2.3.3 (PostgreSQL 15.18) in local Docker containers (once upgrading from 2.1.2 and once from an empty volume), and applied on 2026-12-09 to this fork's hosted backend `token-api.lcean.com` (InsForge v2.3.5).
+
+### Known limitations
+
+- As before, the macOS and Linux packages are built on GitHub's runners and have not been run by hand on a real Mac or Linux desktop.
+- Likes, achievement badges, and README SVG badges remain official-cloud features and are not included on self-hosted or community instances.
+- On Windows with Sogou Pinyin installed, `TokenTracker.exe` may linger in the background for up to a minute after quitting while the IME module finishes shutting down; the window, tray, and usage data are unaffected.
 
 ## [2.1.2] — 2026-12-07 · 上游 v1.5.42
 
