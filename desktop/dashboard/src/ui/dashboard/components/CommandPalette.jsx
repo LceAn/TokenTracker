@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CornerDownLeft, Search } from "lucide-react";
-import { getNavGroups } from "../../components/Sidebar.jsx";
+import { useNavGroups } from "../../components/Sidebar.jsx";
 import { ProviderIcon } from "./ProviderIcon.jsx";
 import { getInstalledSkills } from "../../../lib/skills-api";
 import { copy } from "../../../lib/copy";
@@ -53,8 +53,12 @@ export function CommandPalette() {
     return () => cancelAnimationFrame(id);
   }, [open, skills.length]);
 
+  // The same pages the sidebar lists, in the same order: what a person hid
+  // from it is not offered here either.
+  const navGroups = useNavGroups();
+
   const items = useMemo(() => {
-    const pages = getNavGroups().flatMap((group) =>
+    const pages = navGroups.flatMap((group) =>
       group.items.map((item) => ({
         kind: "page",
         id: `page:${item.id}`,
@@ -73,7 +77,7 @@ export function CommandPalette() {
       run: () => navigate(`/skills?skill=${encodeURIComponent(skill.directory || skill.id)}`),
     }));
     return [...pages, ...skillItems];
-  }, [navigate, skills]);
+  }, [navigate, navGroups, skills]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

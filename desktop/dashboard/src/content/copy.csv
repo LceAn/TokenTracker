@@ -2481,7 +2481,7 @@ settings.pulls.note.loading,ui,SettingsPage,PullRequestsPage,loading,Asking GitH
 settings.pulls.note.offline,ui,SettingsPage,PullRequestsPage,offline,GitHub is unreachable; this is the list that ships with the build.,,active
 nav.account,shared,*,Sidebar,account,Account,,active
 nav.show_sidebar,shared,*,Sidebar,show_sidebar,Show sidebar,,active
-settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Sidebar,,active
+settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Show sidebar,,active
 settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on wide windows. Turn it off for a wider page; the button at the bottom left brings it back.,,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
 settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account,,active
@@ -2513,3 +2513,21 @@ settings.appearance.view.alerts,ui,SettingsPage,AppearanceSection,view_alerts,Al
 settings.limits.view.label,ui,SettingsPage,LimitsSection,view_label,Usage & Limits pages,,active
 settings.limits.view.display,ui,SettingsPage,LimitsSection,view_display,Display,,active
 settings.limits.view.custom,ui,SettingsPage,LimitsSection,view_custom,Custom credit,,active
+settings.appearance.sidebar.items,ui,SettingsPage,AppearanceSection,items,Sidebar items,,active
+settings.appearance.sidebar.itemsHint,ui,SettingsPage,AppearanceSection,items_hint,"Drag a page by its handle, or use the arrows; a page can move to another group. Hidden pages are left out of the sidebar and the command palette; Settings is always shown.",,active
+settings.appearance.sidebar.drag,ui,SettingsPage,SidebarNavManager,drag,Drag to reorder: {{item}},,active
+settings.appearance.sidebar.moveUp,ui,SettingsPage,SidebarNavManager,move_up,Move up: {{item}},,active
+settings.appearance.sidebar.moveDown,ui,SettingsPage,SidebarNavManager,move_down,Move down: {{item}},,active
+settings.appearance.sidebar.showItem,ui,SettingsPage,SidebarNavManager,show_item,Show {{item}} in the sidebar,,active
+settings.appearance.sidebar.alwaysShown,ui,SettingsPage,SidebarNavManager,always_shown,Pinned,,active
+settings.appearance.sidebar.alwaysShownHint,ui,SettingsPage,SidebarNavManager,always_shown_hint,Settings can't be hidden: it is the way back to this page.,,active
+settings.appearance.sidebar.emptyGroup,ui,SettingsPage,SidebarNavManager,empty_group,Nothing here. Drop a page on this group to move it here.,,active
+settings.appearance.sidebar.reset,ui,SettingsPage,SidebarNavManager,reset,Restore the default order,,active
+settings.appearance.sidebar.resetHint,ui,SettingsPage,SidebarNavManager,reset_hint,"Brings back every page, in the groups and order they started with.",,active
+settings.appearance.sidebar.srInstructions,ui,SettingsPage,SidebarNavManager,sr_instructions,"To pick up a page, press space or enter. While dragging, use the arrow keys to move it. Press space or enter again to drop it, or escape to put it back.",,active
+settings.appearance.sidebar.srPickedUp,ui,SettingsPage,SidebarNavManager,sr_picked_up,Picked up {{item}}.,,active
+settings.appearance.sidebar.srOver,ui,SettingsPage,SidebarNavManager,sr_over,{{item}} is over {{target}}.,,active
+settings.appearance.sidebar.srOverNone,ui,SettingsPage,SidebarNavManager,sr_over_none,{{item}} is not over a page or group.,,active
+settings.appearance.sidebar.srDroppedOver,ui,SettingsPage,SidebarNavManager,sr_dropped_over,{{item}} was dropped at {{target}}.,,active
+settings.appearance.sidebar.srDropped,ui,SettingsPage,SidebarNavManager,sr_dropped,{{item}} was dropped.,,active
+settings.appearance.sidebar.srCancelled,ui,SettingsPage,SidebarNavManager,sr_cancelled,Put back. {{item}} was not moved.,,active

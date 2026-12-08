@@ -31,6 +31,8 @@ import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-st
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
+import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
+import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { isNativeApp, isNativeEmbed, isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
 
@@ -73,6 +75,32 @@ export function getNavGroups() {
       ],
     },
   ];
+}
+
+// Widgets is a macOS-only feature (the system widget gallery): the Windows and
+// Linux apps cannot open it. A browser can.
+export function isNavPageAvailable(item) {
+  return !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp()));
+}
+
+/**
+ * The sidebar's pages as this machine lists them: in the order chosen under
+ * Settings → Appearance → Sidebar, without the hidden pages and those this
+ * build cannot open, and with no heading left over an empty group. The
+ * sidebar, the mobile drawer and the command palette all read this.
+ */
+export function useNavGroups() {
+  // Re-compute copy() via getNavGroups when the locale changes, otherwise the
+  // labels stay stale after a language switch.
+  const { resolvedLocale } = useLocale();
+  const defaults = useMemo(() => getNavGroups(), [resolvedLocale]);
+  const { prefs } = useSidebarNavPrefs(defaults);
+  return useMemo(
+    () => listSidebarNavGroups(defaults, prefs)
+      .map((group) => ({ ...group, items: group.items.filter(isNavPageAvailable) }))
+      .filter((group) => group.items.length > 0),
+    [defaults, prefs],
+  );
 }
 
 function readCollapsed() {
@@ -378,10 +406,7 @@ function SidebarBody({
   const location = useLocation();
   const pathname = location?.pathname || "/";
   const { theme, resolvedTheme, setTheme } = useTheme();
-  // Re-compute copy() via getNavGroups when locale changes, otherwise the
-  // labels stay stale after a language switch.
-  const { resolvedLocale } = useLocale();
-  const navGroups = useMemo(() => getNavGroups(), [resolvedLocale]);
+  const navGroups = useNavGroups();
 
   return (
     <>
@@ -433,19 +458,15 @@ function SidebarBody({
           <div key={group.id} className="flex flex-col">
             <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
             <div className="flex flex-col gap-0.5">
-              {group.items
-                // Widgets is a macOS-only feature (system widget gallery); hide it in
-                // the Windows and Linux apps.
-                .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
-                .map((item) => (
-                  <NavItem
-                    key={item.id}
-                    item={item}
-                    collapsed={collapsed}
-                    active={isActive(pathname, location?.search, item)}
-                    onClick={onItemClick}
-                  />
-                ))}
+              {group.items.map((item) => (
+                <NavItem
+                  key={item.id}
+                  item={item}
+                  collapsed={collapsed}
+                  active={isActive(pathname, location?.search, item)}
+                  onClick={onItemClick}
+                />
+              ))}
             </div>
           </div>
         ))}

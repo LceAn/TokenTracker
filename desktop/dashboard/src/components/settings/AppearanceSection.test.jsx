@@ -52,6 +52,10 @@ vi.mock("../../hooks/useTokenFormat.js", () => ({
     grouping: "thousand", setGrouping: vi.fn(),
   }),
 }));
+// The list that edits the sidebar has its own tests.
+vi.mock("./SidebarNavManager.jsx", () => ({
+  SidebarNavManager: () => <div data-testid="sidebar-nav-manager" />,
+}));
 
 // The address Appearance was opened at, shown so a test can read what a click wrote.
 function Address() {
@@ -131,6 +135,7 @@ describe("AppearanceSection", () => {
 
     expect(sidebarSwitch()).toHaveAttribute("aria-checked", "true");
     expect(languageSelect()).toBeNull();
+    expect(screen.getByTestId("sidebar-nav-manager")).toBeInTheDocument();
     expect(screen.getByTestId("address")).toHaveTextContent("/settings?view=sidebar");
 
     // A switch that is on turns it off: the value is decided here, not by the click.
@@ -160,6 +165,7 @@ describe("AppearanceSection", () => {
     });
 
     expect(sidebarSwitch()).toBeNull();
+    expect(screen.queryByTestId("sidebar-nav-manager")).toBeNull();
     expect(languageSelect()).toBeInTheDocument();
     expect(screen.getByTestId("address")).toHaveTextContent("/settings");
   });

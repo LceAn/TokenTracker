@@ -14,6 +14,7 @@ import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { Select } from "../../ui/components";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { SectionTabs } from "./SectionTabs.jsx";
+import { SidebarNavManager } from "./SidebarNavManager.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -242,20 +243,28 @@ export function AppearanceSection() {
         </SectionCard>
       )}
       {view === SIDEBAR_VIEW && (
-        <SectionCard title={copy("settings.appearance.view.sidebar")}>
-          <SettingsRow
-            label={copy("settings.appearance.sidebar.label")}
-            hint={copy("settings.appearance.sidebar.hint")}
-            control={
-              <ToggleSwitch
-                checked={sidebar.visible}
-                // The switch hands over its click event; the sidebar wants a value.
-                onChange={() => sidebar.setVisible(!sidebar.visible)}
-                ariaLabel={copy("settings.appearance.sidebar.label")}
-              />
-            }
-          />
-        </SectionCard>
+        <>
+          <SectionCard title={copy("settings.appearance.view.sidebar")}>
+            <SettingsRow
+              label={copy("settings.appearance.sidebar.label")}
+              hint={copy("settings.appearance.sidebar.hint")}
+              control={
+                <ToggleSwitch
+                  checked={sidebar.visible}
+                  // The switch hands over its click event; the sidebar wants a value.
+                  onChange={() => sidebar.setVisible(!sidebar.visible)}
+                  ariaLabel={copy("settings.appearance.sidebar.label")}
+                />
+              }
+            />
+          </SectionCard>
+          <SectionCard
+            title={copy("settings.appearance.sidebar.items")}
+            subtitle={copy("settings.appearance.sidebar.itemsHint")}
+          >
+            <SidebarNavManager />
+          </SectionCard>
+        </>
       )}
       {view === ALERTS_VIEW && (
         <SectionCard title={copy("settings.appearance.view.alerts")}>

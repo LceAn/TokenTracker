@@ -123,6 +123,61 @@ describe("AppLayout sidebar controls", () => {
     ]);
   });
 
+  // What a person chose under Settings → Appearance → Sidebar.
+  const CHOICE_KEY = "tt.sidebarNav.v1";
+  const linkNames = (scope) => within(scope).getAllByRole("link").map((link) => link.textContent.trim());
+
+  it("lists the pages in the order this machine chose, without the hidden ones", () => {
+    desktopMatches = true;
+    window.localStorage.setItem(CHOICE_KEY, JSON.stringify({
+      groups: [
+        { id: "tools", items: ["pet", "usage"] },
+        { id: "account", items: ["settings"] },
+        { id: "general", items: ["limits", "leaderboard", "widgets", "sessions"] },
+      ],
+      hidden: ["skills", "account", "service-status", "ip-check", "settings"],
+    }));
+    renderLayout();
+
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+
+    // Settings is listed whatever the stored choice says about it; a page the
+    // choice never placed, Achievements, follows the ones it did. Groups keep
+    // their chosen order too: Tools, then Account, then General.
+    expect(linkNames(nav)).toEqual([
+      "Desktop pet", "Usage",
+      "Settings", "Achievements",
+      "Limits", "Leaderboard", "Widgets", "Sessions",
+    ]);
+  });
+
+  it("follows a change made while it is open", () => {
+    desktopMatches = true;
+    renderLayout();
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(linkNames(nav)).toContain("Desktop pet");
+
+    act(() => {
+      window.localStorage.setItem(CHOICE_KEY, JSON.stringify({ hidden: ["pet"] }));
+      window.dispatchEvent(new CustomEvent("tt:sidebar-nav-changed"));
+    });
+
+    expect(linkNames(nav)).not.toContain("Desktop pet");
+  });
+
+  it("lists the same pages in the mobile drawer", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(CHOICE_KEY, JSON.stringify({ hidden: ["pet", "skills"] }));
+    renderLayout();
+
+    await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
+
+    const names = linkNames(screen.getByRole("dialog", { name: "Main navigation" }));
+    expect(names).not.toContain("Desktop pet");
+    expect(names).not.toContain("Skills");
+    expect(names).toContain("Settings");
+  });
+
   it("hides the sidebar from a stored preference and offers a way back", async () => {
     const user = userEvent.setup();
     window.localStorage.setItem("tt.sidebarVisible", "0");
