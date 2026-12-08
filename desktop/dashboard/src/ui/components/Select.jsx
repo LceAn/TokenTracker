@@ -20,11 +20,15 @@ const TRIGGER_BASE =
  * @param {object} props
  * @param {*} props.value - currently selected value
  * @param {(value:*) => void} props.onValueChange
- * @param {Array<{value:*, label:React.ReactNode, disabled?:boolean}>} props.options
+ * @param {Array<{value:*, label:React.ReactNode, description?:React.ReactNode, disabled?:boolean}>} props.options
+ *   `description` is a second, muted line under the label in the open list:
+ *   for a choice that needs saying more exactly, such as a server by its address.
  * @param {string} [props.ariaLabel]
  * @param {string} [props.id] - id for the trigger button (lets a `<label htmlFor>` associate)
  * @param {boolean} [props.disabled]
  * @param {React.ReactNode} [props.leadingIcon] - icon rendered before the value
+ * @param {React.ReactNode} [props.valueDescription] - shown after the selected
+ *   value on the button, in the same muted way as the lines in the list
  * @param {string} [props.className] - extra classes for the trigger button
  * @param {string} [props.popupClassName] - extra classes for the popup
  * @param {"start"|"center"|"end"} [props.align]
@@ -38,6 +42,7 @@ export function Select({
   id,
   disabled = false,
   leadingIcon = null,
+  valueDescription = null,
   className = "",
   popupClassName = "",
   align = "start",
@@ -66,7 +71,13 @@ export function Select({
       >
         <span className="flex min-w-0 items-center gap-2">
           {leadingIcon}
-          <BaseSelect.Value className="truncate" />
+          {/* The value and what is said of it run on as one text, with no gap between. */}
+          <span className="min-w-0 truncate">
+            <BaseSelect.Value className="truncate" />
+            {valueDescription ? (
+              <span className="text-oai-gray-500 dark:text-oai-gray-400">{valueDescription}</span>
+            ) : null}
+          </span>
         </span>
         <ChevronDown
           className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400"
@@ -100,8 +111,10 @@ export function Select({
                   disabled={opt.disabled}
                   className={({ selected, disabled: itemDisabled }) =>
                     cn(
-                      "flex w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg py-1.5 pl-1.5 pr-6",
+                      "flex w-full cursor-pointer gap-1.5 whitespace-nowrap rounded-lg py-1.5 pl-1.5 pr-6",
                       "text-left text-xs outline-none transition-colors",
+                      // With a second line, the mark sits beside the first.
+                      opt.description ? "items-start" : "items-center",
                       selected
                         ? "bg-oai-gray-100 text-oai-black dark:bg-oai-gray-800/70 dark:text-white"
                         : "text-oai-gray-600 hover:bg-oai-gray-50 dark:text-oai-gray-300 dark:hover:bg-oai-gray-800/60",
@@ -110,14 +123,28 @@ export function Select({
                     )
                   }
                 >
-                  <span className="flex w-3.5 shrink-0 items-center justify-center text-oai-gray-500 dark:text-oai-gray-300">
+                  <span
+                    className={cn(
+                      "flex w-3.5 shrink-0 items-center justify-center text-oai-gray-500 dark:text-oai-gray-300",
+                      opt.description && "h-4",
+                    )}
+                  >
                     <BaseSelect.ItemIndicator>
                       <Check className="h-3 w-3" aria-hidden />
                     </BaseSelect.ItemIndicator>
                   </span>
-                  <span className="min-w-0 flex-1 truncate">
-                    <BaseSelect.ItemText>{opt.label}</BaseSelect.ItemText>
-                  </span>
+                  {opt.description ? (
+                    <span className="min-w-0 flex-1">
+                      <BaseSelect.ItemText className="block truncate">{opt.label}</BaseSelect.ItemText>
+                      <span className="mt-0.5 block truncate text-[11px] leading-4 text-oai-gray-500 dark:text-oai-gray-400">
+                        {opt.description}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate">
+                      <BaseSelect.ItemText>{opt.label}</BaseSelect.ItemText>
+                    </span>
+                  )}
                 </BaseSelect.Item>
               ))}
             </BaseSelect.List>

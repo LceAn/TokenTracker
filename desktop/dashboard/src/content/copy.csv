@@ -544,7 +544,6 @@ settings.instance.badge.selfHosted,ui,SettingsPage,InstanceSectionCard,inst_badg
 settings.instance.action.edit,ui,SettingsPage,InstanceSectionCard,inst_action_edit,"Change server",,active
 settings.instance.option.hosted,ui,SettingsPage,InstancePicker,opt_hosted,"This fork's hosted instance",,active
 settings.instance.option.custom,ui,SettingsPage,InstancePicker,opt_custom,"Self-hosted",,active
-settings.instance.option.customCurrent,ui,SettingsPage,InstancePicker,opt_custom_current,"Self-hosted ({{host}})",,active
 settings.instance.action.save,ui,SettingsPage,InstanceSectionCard,inst_action_save,"Save and reconnect",,active
 settings.instance.field.url,ui,SettingsPage,InstanceSectionCard,inst_field_url,"Server address",,active
 settings.instance.field.anonKey,ui,SettingsPage,InstanceSectionCard,inst_field_key,"Anon key",,active
@@ -2531,3 +2530,5 @@ settings.appearance.sidebar.srOverNone,ui,SettingsPage,SidebarNavManager,sr_over
 settings.appearance.sidebar.srDroppedOver,ui,SettingsPage,SidebarNavManager,sr_dropped_over,{{item}} was dropped at {{target}}.,,active
 settings.appearance.sidebar.srDropped,ui,SettingsPage,SidebarNavManager,sr_dropped,{{item}} was dropped.,,active
 settings.appearance.sidebar.srCancelled,ui,SettingsPage,SidebarNavManager,sr_cancelled,Put back. {{item}} was not moved.,,active
+settings.instance.withHost,ui,SettingsPage,InstancePicker,with_host,({{host}}),,active
+settings.instance.option.customHint,ui,SettingsPage,InstancePicker,opt_custom_hint,Your own deployment: enter its address,,active

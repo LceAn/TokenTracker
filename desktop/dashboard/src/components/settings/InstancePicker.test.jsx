@@ -7,6 +7,19 @@ import { InstancePicker } from "./InstancePicker.jsx";
 import { clearInstanceSwitch } from "../../lib/instance-switch-notice";
 import { LoginModalProvider, useLoginModal } from "../../contexts/LoginModalContext.jsx";
 
+// The test DOM has no pointer events; choosing from the list by keyboard
+// makes the list's library send one, so this is the least it needs of them.
+if (!window.PointerEvent) {
+  window.PointerEvent = class PointerEvent extends window.MouseEvent {
+    constructor(type, init) {
+      super(type, init);
+      this.pointerId = init?.pointerId ?? 0;
+      this.pointerType = init?.pointerType ?? "";
+      this.isPrimary = init?.isPrimary ?? false;
+    }
+  };
+}
+
 const resetMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../../lib/insforge-config", () => ({
@@ -70,8 +83,30 @@ function mount(overrides) {
   return render(<InstancePicker instance={makeInstance(overrides)} />);
 }
 
-function tab(name) {
-  return screen.getByRole("tab", { name });
+const TITLE = "settings.instance.title";
+const OFFICIAL_LABEL = "settings.instance.official";
+const CUSTOM_LABEL = "settings.instance.option.custom";
+const OFFICIAL_HOST = "srctyff5.us-east.insforge.app";
+// What the button says after a server's name: its address. The copy module is
+// replaced, so this is the key with its parameter; the space is the one the
+// picker puts before an address that does not open with a bracket of its own.
+const withHost = (host) => ` settings.instance.withHost:{"host":"${host}"}`;
+const trigger = () => screen.getByRole("combobox", { name: TITLE });
+
+// Opens the list of servers and picks the one whose name is `label`.
+async function choose(user, label) {
+  await act(async () => {
+    await user.click(trigger());
+  });
+  const listbox = await screen.findByRole("listbox", { name: TITLE });
+  const options = within(listbox).getAllByRole("option");
+  const option = options.find((node) => node.textContent.startsWith(label));
+  if (!option) {
+    throw new Error(`no server is called ${label} here: ${options.map((node) => node.textContent).join(" | ")}`);
+  }
+  await act(async () => {
+    await user.click(option);
+  });
 }
 
 // A completed save reloads the page 600 ms later. Waiting for it here keeps
@@ -120,22 +155,70 @@ describe("InstancePicker", () => {
 
     mount({ available: false, loading: true });
     expect(screen.getByRole("status").textContent).toBe("settings.instance.loading");
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
-  it("offers the official cloud, the fork's hosted instance and self-hosting, with the official cloud selected", () => {
+  it("offers the official cloud, the fork's hosted instance and self-hosting, each with what tells it apart, the official cloud chosen", async () => {
+    const user = userEvent.setup();
     render(<InstancePicker instance={makeInstance()} />);
 
-    const group = screen.getByRole("tablist", { name: "settings.instance.title" });
-    const names = within(group).getAllByRole("tab").map((node) => node.textContent);
-    expect(names).toEqual([
-      "settings.instance.official",
-      "settings.instance.option.hosted",
-      "settings.instance.option.custom",
-    ]);
-    expect(tab("settings.instance.official").getAttribute("aria-selected")).toBe("true");
+    // The button names the current server and its address; the list opens only when asked for.
+    expect(trigger().textContent).toBe(`${OFFICIAL_LABEL}${withHost(OFFICIAL_HOST)}`);
+    expect(screen.queryByRole("listbox")).toBeNull();
     expect(screen.getByText("settings.instance.badge.official")).toBeTruthy();
     expect(screen.queryByLabelText("settings.instance.field.url")).toBeNull();
+
+    await act(async () => {
+      await user.click(trigger());
+    });
+    const listbox = await screen.findByRole("listbox", { name: TITLE });
+    const choices = within(listbox).getAllByRole("option");
+    // A hosted instance is named by where its web page is, which is the
+    // address people know it by; self-hosting is not a server yet.
+    expect(choices.map((node) => node.textContent)).toEqual([
+      `${OFFICIAL_LABEL}${OFFICIAL_HOST}`,
+      `${HOSTED_LABEL}token.lcean.com`,
+      `${CUSTOM_LABEL}settings.instance.option.customHint`,
+    ]);
+    expect(choices[0]).toHaveAttribute("aria-selected", "true");
+    expect(choices[1]).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("keeps the server when the one chosen is the one already in use", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance();
+    render(<InstancePicker instance={instance} />);
+
+    await choose(user, OFFICIAL_LABEL);
+
+    expect(instance.save).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(trigger().textContent).toBe(`${OFFICIAL_LABEL}${withHost(OFFICIAL_HOST)}`);
+  });
+
+  it("opens the list from the keyboard and moves through it", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance();
+    render(<InstancePicker instance={instance} />);
+
+    act(() => {
+      trigger().focus();
+    });
+    await act(async () => {
+      await user.keyboard("{ArrowDown}");
+    });
+    const listbox = await screen.findByRole("listbox", { name: TITLE });
+    expect(within(listbox).getAllByRole("option")).toHaveLength(3);
+    // The list starts on the server in use; one down is the hosted instance.
+    await act(async () => {
+      await user.keyboard("{ArrowDown}");
+    });
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+
+    expect(instance.save).toHaveBeenCalledWith({ preset: "lcean" });
+    await savedAndReloaded();
   });
 
   it("says the hosted instance is free for good and shows whether it answers", async () => {
@@ -143,7 +226,8 @@ describe("InstancePicker", () => {
     render(<InstancePicker instance={instance} />);
     await act(async () => {});
 
-    expect(tab("settings.instance.option.hosted").getAttribute("aria-selected")).toBe("true");
+    // The button names the instance by where its web page is.
+    expect(trigger().textContent).toBe(`${HOSTED_LABEL}${withHost("token.lcean.com")}`);
     expect(screen.getByText("cloud.hosted.free_forever")).toBeTruthy();
     expect(screen.getByText("cloud.hosted.note")).toBeTruthy();
     expect(screen.getByText("token-api.lcean.com")).toBeTruthy();
@@ -156,9 +240,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.hosted"));
-    });
+    await choose(user, "settings.instance.option.hosted");
 
     // The page never sees the instance's key: the local server fills it in.
     expect(instance.save).toHaveBeenCalledWith({ preset: "lcean" });
@@ -171,9 +253,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} signedIn />);
 
-    await act(async () => {
-      await user.click(tab(HOSTED_LABEL));
-    });
+    await choose(user, HOSTED_LABEL);
     // Nothing is saved until the wizard is answered.
     expect(instance.save).not.toHaveBeenCalled();
     const dialog = screen.getByRole("dialog", { name: WIZARD_TITLE });
@@ -201,9 +281,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance({ config: hostedConfig });
     render(<InstancePicker instance={instance} signedIn />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.official"));
-    });
+    await choose(user, "settings.instance.official");
     expect(instance.save).not.toHaveBeenCalled();
     await act(async () => {
       await user.click(screen.getByRole("button", { name: "shared.action.cancel" }));
@@ -221,12 +299,10 @@ describe("InstancePicker", () => {
 
     expect(screen.getByText(SELF_HOSTED)).toBeTruthy();
     expect(screen.getByText("settings.instance.badge.selfHosted")).toBeTruthy();
-    // The selected tab names the server rather than just saying "self-hosted".
-    expect(tab(`settings.instance.option.customCurrent:{"host":"insforge.self.example.com"}`).getAttribute("aria-selected")).toBe("true");
+    // The button names the server rather than just saying "self-hosted".
+    expect(trigger().textContent).toBe(`${CUSTOM_LABEL}${withHost("insforge.self.example.com")}`);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.official"));
-    });
+    await choose(user, "settings.instance.official");
     expect(instance.save).toHaveBeenCalledWith({ baseUrl: OFFICIAL });
     await savedAndReloaded();
   });
@@ -236,12 +312,10 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     // Nothing to switch to yet: the official cloud stays selected.
     expect(instance.save).not.toHaveBeenCalled();
-    expect(tab("settings.instance.official").getAttribute("aria-selected")).toBe("true");
+    expect(trigger().textContent).toBe(`${OFFICIAL_LABEL}${withHost(OFFICIAL_HOST)}`);
     expect(screen.getByRole("link", { name: "settings.instance.guide" }).getAttribute("href"))
       .toBe("https://github.com/LceAn/TokenTracker/blob/main/server/README.md");
 
@@ -263,9 +337,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     await act(async () => {
       await user.click(screen.getByRole("button", { name: "shared.action.cancel" }));
     });
@@ -278,9 +350,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.field.url"), SELF_HOSTED);
     });
@@ -310,9 +380,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.field.url"), SELF_HOSTED);
       await user.type(screen.getByLabelText("settings.instance.field.anonKey"), ANON_KEY);
@@ -408,9 +476,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.field.url"), "insforge.bare.example.com");
     });
@@ -435,9 +501,7 @@ describe("InstancePicker", () => {
     instance.save.mockRejectedValue(new Error("instance_anon_key_required"));
     render(<InstancePicker instance={instance} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.option.custom"));
-    });
+    await choose(user, "settings.instance.option.custom");
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.field.url"), SELF_HOSTED);
     });
@@ -476,9 +540,7 @@ describe("InstancePicker", () => {
     instance.createAccount.mockRejectedValue(new Error("email_taken"));
     render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
 
-    await act(async () => {
-      await user.click(tab(HOSTED_LABEL));
-    });
+    await choose(user, HOSTED_LABEL);
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.wizard.create.password"), "abcdefghij");
     });
@@ -514,9 +576,7 @@ describe("InstancePicker", () => {
     instance.save.mockRejectedValue(new Error("invalid_instance_url"));
     render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
 
-    await act(async () => {
-      await user.click(tab(HOSTED_LABEL));
-    });
+    await choose(user, HOSTED_LABEL);
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.wizard.create.password"), "abcdefghij");
     });
@@ -536,9 +596,7 @@ describe("InstancePicker", () => {
     const instance = makeInstance({ config: hostedConfig });
     render(<InstancePicker instance={instance} signedIn account={{ email: "ada@example.com", name: "Ada" }} />);
 
-    await act(async () => {
-      await user.click(tab("settings.instance.official"));
-    });
+    await choose(user, "settings.instance.official");
     const dialog = screen.getByRole("dialog", { name: 'settings.instance.wizard.title:{"target":"settings.instance.official"}' });
     expect(dialog.textContent).toContain("settings.instance.wizard.officialNote");
     expect(within(dialog).queryAllByRole("radio")).toHaveLength(0);
@@ -557,17 +615,13 @@ describe("InstancePicker", () => {
   it("says what will happen to this device's usage, by the sync setting", async () => {
     const user = userEvent.setup();
     const on = render(<InstancePicker instance={makeInstance()} signedIn syncOn />);
-    await act(async () => {
-      await user.click(tab(HOSTED_LABEL));
-    });
+    await choose(user, HOSTED_LABEL);
     expect(screen.getByRole("dialog").textContent)
       .toContain('settings.instance.wizard.syncNoteOn:{"label":"settings.account.cloudSync"}');
     on.unmount();
 
     render(<InstancePicker instance={makeInstance()} signedIn syncOn={false} />);
-    await act(async () => {
-      await user.click(tab(HOSTED_LABEL));
-    });
+    await choose(user, HOSTED_LABEL);
     expect(screen.getByRole("dialog").textContent)
       .toContain('settings.instance.wizard.syncNoteOff:{"label":"settings.account.cloudSync"}');
   });
@@ -627,7 +681,8 @@ describe("InstancePicker", () => {
     // After the reload the note is older than the page. Being signed in then
     // is what it asked for, so it goes — the card remounts signed in rather
     // than switching, which a "was signed out, now is not" rule would miss.
-    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ label: HOSTED_LABEL, kind: "hosted", created: true, at: Date.now() - 60_000 }));
+    // An hour older, so that a slow run of this file cannot catch up with it.
+    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ label: HOSTED_LABEL, kind: "hosted", created: true, at: Date.now() - 60 * 60 * 1000 }));
     render(<InstancePicker instance={makeInstance()} signedIn />);
     expect(screen.queryByText(/settings\.instance\.switched/)).toBeNull();
     expect(notice()).toBeNull();

@@ -4,7 +4,7 @@ import { copy, getCopyLocale } from "../../lib/copy";
 import { REPO_URL } from "../../lib/release-repo";
 import { resetInsforgeClientForInstanceChange } from "../../lib/insforge-config";
 import { rememberInstanceSwitch } from "../../lib/instance-switch-notice";
-import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
+import { Select } from "../../ui/components";
 import { SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
@@ -53,6 +53,21 @@ function hostOf(url) {
   }
 }
 
+// The address a choice is known by in the list, under its name: the names
+// alone do not tell two deployments apart. An instance this fork runs is
+// named by where its web page is, which is the address people know it by.
+function addressOf(entry) {
+  return hostOf(entry.dashboardUrl || entry.baseUrl);
+}
+
+// The list of choices is opened from one button that names the current
+// server. The address after the name is set off a little from it, unless the
+// text already opens with a bracket of its own that carries that space.
+function hostSuffix(host) {
+  const text = copy("settings.instance.withHost", { host });
+  return /^[\u3000-\u303f\uff00-\uffef]/.test(text) ? text : ` ${text}`;
+}
+
 // Trailing-slash-equivalent addresses are the same server server-side
 // (normalizeInstanceBaseUrl strips them), so compare normalized values.
 function sameServer(a, b) {
@@ -85,7 +100,7 @@ function serverLabel(selection, config) {
 
 // Which of the choices the current server is: the official cloud, one of the
 // instances this fork runs, or somebody's own deployment. A preset the page
-// was not told about counts as the last one, so it still gets a tab.
+// was not told about counts as the last one, so it still has a choice.
 function selectionOf(config) {
   if (!config.custom) return OFFICIAL;
   return config.presets?.some((entry) => entry.id === config.preset) ? config.preset : CUSTOM;
@@ -98,8 +113,10 @@ const SELF_HOSTED_BADGE_CLASS =
 
 /**
  * Cloud server picker: sits at the top of the Cloud card and says which
- * cloud the client talks to. Three choices — the official cloud, an instance
- * this fork runs, or a self-hosted deployment whose address the user enters.
+ * cloud the client talks to. A list to open with the official cloud, an
+ * instance this fork runs, or a self-hosted deployment whose address the
+ * user enters — each named with its address, since the names alone do not
+ * tell servers apart.
  * `instance` is the value of useInstanceSettings(), shared with the card.
  * `account` is { email, name } of the signed-in account, which the switch
  * wizard offers to carry to the next server; `syncOn` is whether usage is
@@ -270,15 +287,20 @@ export function InstancePicker({
   };
 
   const options = [
-    { id: OFFICIAL, label: copy("settings.instance.official") },
-    ...presets.map((entry) => ({ id: entry.id, label: copy("settings.instance.option.hosted") })),
+    { value: OFFICIAL, label: copy("settings.instance.official"), description: hostOf(config.officialUrl) },
+    ...presets.map((entry) => ({ value: entry.id, label: copy("settings.instance.option.hosted"), description: addressOf(entry) })),
     {
-      id: CUSTOM,
-      label: isCustom
-        ? copy("settings.instance.option.customCurrent", { host: hostOf(config.baseUrl) })
-        : copy("settings.instance.option.custom"),
+      value: CUSTOM,
+      label: copy("settings.instance.option.custom"),
+      description: isCustom ? hostOf(config.baseUrl) : copy("settings.instance.option.customHint"),
     },
   ];
+  // The current server's address, to say it on the button as the list does.
+  const selectionHost = selection === OFFICIAL
+    ? hostOf(config.officialUrl)
+    : selection === CUSTOM
+      ? (isCustom ? hostOf(config.baseUrl) : "")
+      : (activePreset ? addressOf(activePreset) : "");
 
   return (
     <div className="pb-3">
@@ -287,12 +309,14 @@ export function InstancePicker({
         <span className="text-sm font-medium text-oai-gray-700 dark:text-oai-gray-300">
           {copy("settings.instance.title")}
         </span>
-        <SegmentedControl
-          ariaLabel={copy("settings.instance.title")}
+        <Select
           value={selection}
-          onChange={choose}
+          onValueChange={choose}
           disabled={busy || applied}
           options={options}
+          ariaLabel={copy("settings.instance.title")}
+          valueDescription={selectionHost ? hostSuffix(selectionHost) : null}
+          className="max-w-full px-3 py-1.5 text-xs font-medium"
         />
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
