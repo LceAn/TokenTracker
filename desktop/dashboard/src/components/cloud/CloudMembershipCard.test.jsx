@@ -11,6 +11,7 @@ import { CloudMembershipCard } from "./CloudMembershipCard.jsx";
 
 const mocks = vi.hoisted(() => ({
   account: null,
+  error: null,
   request: vi.fn(),
   refresh: vi.fn(),
   getAccessToken: vi.fn(),
@@ -23,6 +24,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../hooks/use-cloud-billing.js", () => ({
   useCloudAccount: () => ({
     account: mocks.account,
+    error: mocks.error,
     auth: {
       signedIn: mocks.signedIn,
       user: { id: mocks.userId },
@@ -67,6 +69,7 @@ beforeEach(() => {
   mocks.userId = "account-1";
   mocks.signedIn = true;
   mocks.openLogin.mockReset();
+  mocks.error = null;
   localStorage.clear();
   sessionStorage.clear();
   mocks.account = {
@@ -1019,4 +1022,108 @@ it("lets confirmed account cancellation intent supersede provisional unknown out
   expect(screen.getByText(copy("cloud.order_cancel.pending_label"), { exact: true })).toBeVisible();
   expect(screen.queryByText(copy("cloud.order_cancel.unverified_label"), { exact: true })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: copy("cloud.action.resume_order") })).not.toBeInTheDocument();
+});
+
+// The Settings section shows one page of the card at a time, and `view` says
+// which. Without it the card is the whole of it, as the tests above have it.
+describe("Cloud pages", () => {
+  const syncControl = <button type="button">{copy("settings.account.cloudSync")}</button>;
+  const toolsRegion = () => screen.getByRole("region", { name: copy("cloud.membership.tools_title") });
+
+  it("keeps the account page to the membership status and the devices", async () => {
+    show({ showTitle: false, view: "account", syncControl });
+    await screen.findByText("Work laptop");
+    expect(screen.getByText("Cloud active")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: copy("cloud.devices.title") })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: copy("cloud.membership.tools_title") })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy("cloud.action.manage_subscription") })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy("settings.account.cloudSync") })).not.toBeInTheDocument();
+  });
+
+  it("keeps the tools page to the tools, with the sync control among them", () => {
+    show({ showTitle: false, view: "tools", syncControl });
+    const tools = toolsRegion();
+    expect(within(tools).getByRole("button", { name: copy("cloud.action.manage_subscription") })).toBeInTheDocument();
+    expect(within(tools).getByRole("button", { name: copy("cloud.billing.title") })).toBeInTheDocument();
+    expect(within(tools).getByRole("button", { name: copy("settings.account.cloudSync") })).toBeInTheDocument();
+    expect(screen.queryByText("Cloud active")).not.toBeInTheDocument();
+    expect(screen.queryByText("Work laptop")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: copy("cloud.devices.title") })).not.toBeInTheDocument();
+    expect(screen.queryByText(copy("settings.cloud.tools.empty"))).not.toBeInTheDocument();
+  });
+
+  it("leaves the server picker to the section's own server page, on either page", () => {
+    const picker = <div data-testid="instance-picker" />;
+    const first = show({ showTitle: false, view: "account", instanceControl: picker });
+    expect(screen.queryByTestId("instance-picker")).not.toBeInTheDocument();
+    first.unmount();
+    show({ showTitle: false, view: "tools", instanceControl: picker });
+    expect(screen.queryByTestId("instance-picker")).not.toBeInTheDocument();
+  });
+
+  it("says when the server has none of the tools, and keeps the sync it is offered", async () => {
+    mocks.account = { membership: { status: "self_hosted", hosting_mode: "self_hosted", machine_limit: null,
+      trial_available: false, can_read_cloud: false, can_upload_cloud: true }, subscriptions: [], payments: [],
+      pending_orders: [], conflict_orders: [] };
+    mocks.request.mockResolvedValue({ machines: [], machine_count: 0, machine_limit: null });
+    show({ showTitle: false, view: "tools", syncControl, hosted: true });
+    const tools = toolsRegion();
+    expect(within(tools).getByText(copy("settings.cloud.tools.empty"))).toBeInTheDocument();
+    expect(within(tools).getByRole("button", { name: copy("settings.account.cloudSync") })).toBeInTheDocument();
+    expect(within(tools).queryByRole("button", { name: copy("cloud.action.manage_subscription") })).not.toBeInTheDocument();
+    expect(within(tools).queryByRole("button", { name: copy("cloud.billing.title") })).not.toBeInTheDocument();
+    expect(within(tools).queryByRole("button", { name: copy("cloud.action.subscribe") })).not.toBeInTheDocument();
+    expect(screen.queryByText("Hosted instance")).not.toBeInTheDocument();
+  });
+
+  it("does not say the server has nothing while its answer is still awaited", () => {
+    mocks.account = null;
+    show({ showTitle: false, view: "tools", syncControl });
+    expect(screen.queryByText(copy("settings.cloud.tools.empty"))).not.toBeInTheDocument();
+    expect(within(toolsRegion()).getByRole("button", { name: copy("settings.account.cloudSync") })).toBeInTheDocument();
+  });
+
+  it("asks a guest to sign in from either page, without the picker there", async () => {
+    mocks.signedIn = false;
+    const first = show({ showTitle: false, view: "account", instanceControl: <div data-testid="instance-picker" /> });
+    expect(screen.queryByTestId("instance-picker")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: copy("cloud.membership.tools_title") })).not.toBeInTheDocument();
+    await click(screen.getByRole("button", { name: copy("cloud.action.sign_in_continue") }));
+    expect(mocks.openLogin).toHaveBeenCalledWith({ subtitle: copy("cloud.membership.signed_out") });
+    first.unmount();
+    show({ showTitle: false, view: "tools", syncControl });
+    expect(screen.getByRole("button", { name: copy("cloud.action.sign_in_continue") })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: copy("settings.section.cloud") })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: copy("cloud.membership.tools_title") })).not.toBeInTheDocument();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
+  it("opens billing from the tools page, and takes it away when the page changes", async () => {
+    mocks.account.gift_redemption_available = true;
+    const view = show({ showTitle: false, view: "tools" });
+    await openPaymentHistory();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    view.rerender(<MemoryRouter><CloudMembershipCard showTitle={false} view="account" /><Location /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Cloud active")).toBeInTheDocument();
+  });
+
+  it("shows no empty card while the server's answer is awaited, and says when it failed", async () => {
+    mocks.account = null;
+    const view = show({ showTitle: false, view: "tools" });
+    expect(screen.queryByRole("region", { name: copy("cloud.membership.tools_title") })).not.toBeInTheDocument();
+    expect(screen.queryByText(copy("settings.cloud.tools.empty"))).not.toBeInTheDocument();
+    mocks.error = { code: "billing_network_error" };
+    view.rerender(<MemoryRouter><CloudMembershipCard showTitle={false} view="tools" /><Location /></MemoryRouter>);
+    const tools = toolsRegion();
+    expect(within(tools).getByRole("alert")).toBeInTheDocument();
+    expect(within(tools).getByRole("button", { name: copy("cloud.action.retry") })).toBeInTheDocument();
+    expect(screen.queryByText(copy("settings.cloud.tools.empty"))).not.toBeInTheDocument();
+    await click(within(tools).getByRole("button", { name: copy("cloud.action.retry") }));
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    // The whole card keeps that to its status, as it had it.
+    view.rerender(<MemoryRouter><CloudMembershipCard showTitle={false} /><Location /></MemoryRouter>);
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(screen.queryByRole("region", { name: copy("cloud.membership.tools_title") })).not.toBeInTheDocument();
+  });
 });

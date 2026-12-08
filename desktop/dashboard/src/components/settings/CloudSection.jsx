@@ -1,18 +1,21 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Check, Loader2, RefreshCw } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { clearCloudPromptIntent, recordCloudPromptIntent, readCloudPromptState } from "../../lib/cloud-prompt-policy.js";
 import { isOfficialInsforgeInstance } from "../../lib/insforge-config";
 import { CloudMembershipCard } from "../cloud/CloudMembershipCard.jsx";
 import { BillingNotice } from "../cloud/CloudBillingParts.jsx";
 import { CloudContextualPrompt } from "../cloud/CloudContextualPrompt.jsx";
+import { SectionTabs } from "./SectionTabs.jsx";
 import { ToggleSwitch } from "./Controls.jsx";
 import { InstancePicker } from "./InstancePicker.jsx";
 import { useInstanceSettings } from "../../hooks/use-instance-settings.js";
+import { useSectionView } from "../../hooks/use-section-view.js";
 import { useAccountProfileSettings } from "./useAccountProfileSettings.js";
 import { rebuildCloudDeviceUsage } from "../../lib/cloud-sync";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
 import { Button } from "../../ui/components/Button.jsx";
+import { Card } from "../../ui/components/Card.jsx";
 
 export function CloudSection({ settings, active = true } = {}) {
   return settings ? <CloudSettingsSection settings={settings} active={active} /> : <StandaloneCloudSection active={active} />;
@@ -23,11 +26,40 @@ function StandaloneCloudSection({ active }) {
   return <CloudSettingsSection settings={settings} active={active} />;
 }
 
+// Cloud has three pages, chosen at the top: which server to talk to, the
+// account and its devices on it, and the tools that go with the account. The
+// server page exists only where servers can be switched — the desktop app,
+// which has the local service for it; served by a server itself, the page has
+// none to switch to. The section opens on the account: the links into Cloud
+// from the billing pages and the prompts all lead to what it shows.
+const SERVER_VIEW = "server";
+const ACCOUNT_VIEW = "account";
+const TOOLS_VIEW = "tools";
+const VIEWS = [SERVER_VIEW, ACCOUNT_VIEW, TOOLS_VIEW];
+const VIEWS_WITHOUT_SERVER = [ACCOUNT_VIEW, TOOLS_VIEW];
+const VIEW_OPTIONS = [
+  { id: SERVER_VIEW, label: "settings.cloud.view.server" },
+  { id: ACCOUNT_VIEW, label: "settings.cloud.view.account" },
+  { id: TOOLS_VIEW, label: "settings.cloud.view.tools" },
+];
+const VIEW_OPTIONS_WITHOUT_SERVER = VIEW_OPTIONS.slice(1);
+
 function CloudSettingsSection({ settings, active }) {
-  // One request for the whole section: the picker at the top of the Cloud card
-  // and the membership status under it both read which cloud the client talks to.
+  // One request for the whole section: the picker on the server page and the
+  // membership status on the account page both read which cloud the client
+  // talks to.
   const instance = useInstanceSettings();
+  const hasServerPage = instance.available || instance.loading;
   const hosted = instance.available && Boolean(instance.config.preset);
+  const { view, selectView } = useSectionView(hasServerPage ? VIEWS : VIEWS_WITHOUT_SERVER, { defaultView: ACCOUNT_VIEW });
+  const tabs = (
+    <SectionTabs
+      ariaLabel="settings.cloud.view.label"
+      options={hasServerPage ? VIEW_OPTIONS : VIEW_OPTIONS_WITHOUT_SERVER}
+      value={view}
+      onChange={selectView}
+    />
+  );
   // Built without JSX: the hardcode guard reads everything between a tag's
   // closing angle bracket and the next tag as page text.
   const instanceControl = instance.available
@@ -38,9 +70,22 @@ function CloudSettingsSection({ settings, active }) {
         syncOn: Boolean(settings.cloudSyncOn),
       })
     : instance.loading ? React.createElement(InstancePicker, { instance }) : null;
+  if (view === SERVER_VIEW) {
+    return (
+      <div className="space-y-4">
+        {tabs}
+        <Card className="tt-cloud-theme !rounded-lg" bodyClassName="!pt-4 !pb-1">
+          {instanceControl}
+        </Card>
+      </div>
+    );
+  }
   return (
-    <CloudMembershipCard showTitle={false} active={active} hosted={hosted} instanceControl={instanceControl}
-      syncControl={settings.showLocalCloudSync ? <CloudSyncRow settings={settings} /> : null} />
+    <div className="space-y-4">
+      {tabs}
+      <CloudMembershipCard showTitle={false} active={active} hosted={hosted} view={view}
+        syncControl={settings.showLocalCloudSync ? <CloudSyncRow settings={settings} /> : null} />
+    </div>
   );
 }
 
@@ -55,6 +100,13 @@ export function CloudSyncRow({ settings }) {
           <RefreshCw size={16} className="shrink-0" aria-hidden />
           {copy("settings.account.cloudSync")}
         </span>
+        <span className="inline-flex shrink-0 items-center gap-2">
+          {settings.cloudSyncOn ? (
+            <Button size="sm" variant="secondary" disabled={settings.cloudSyncPending}
+              onClick={settings.handleCloudSyncRetry}>
+              {copy("settings.account.cloudSyncNow")}
+            </Button>
+          ) : null}
           <span className="tt-cloud-theme tt-cloud-sync-control inline-flex" aria-busy={settings.cloudSyncPending || undefined}>
             <ToggleSwitch
               checked={settings.cloudSyncOn}
@@ -67,10 +119,16 @@ export function CloudSyncRow({ settings }) {
               ariaLabel={copy("settings.account.cloudSync")}
             />
           </span>
+        </span>
       </div>
       {settings.cloudSyncOn && settings.cloudSyncPending ? (
         <p role="status" className="flex items-center gap-2 py-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
           <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden />{copy("settings.account.cloudSyncPending")}
+        </p>
+      ) : null}
+      {settings.cloudSyncOn && settings.cloudSyncUploaded && !settings.cloudSyncPending ? (
+        <p role="status" className="flex items-center gap-2 py-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+          <Check size={14} aria-hidden />{copy("settings.account.cloudSyncDone")}
         </p>
       ) : null}
       {settings.cloudSyncOn && settings.cloudSyncError && !settings.cloudSyncPending ? (

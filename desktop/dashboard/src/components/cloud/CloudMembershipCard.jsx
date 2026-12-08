@@ -466,7 +466,38 @@ function CloudPaymentRecords({ payments }) {
   </>;
 }
 
-export function CloudMembershipCard({ showTitle = true, heading, syncControl, instanceControl = null, hosted = false, active = true }) {
+// What a guest sees of Cloud: the way in, and where the page has it, which
+// server to talk to.
+export function CloudSignInPrompt({ instanceControl = null, title }) {
+  const { openLoginModal } = useLoginModal();
+  return (
+    <SectionCard title={title ?? copy("cloud.membership.title")}>
+      {instanceControl}
+      <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
+          {copy("cloud.membership.signed_out")}
+        </p>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => openLoginModal({ subtitle: copy("cloud.membership.signed_out") })}
+        >
+          {copy("cloud.action.sign_in_continue")}
+        </Button>
+      </div>
+    </SectionCard>
+  );
+}
+
+/**
+ * The Cloud card. Without `view` it is the whole of it, status, devices and
+ * tools one under the other; with `view` it is one of the section's pages:
+ * "account" for the membership status and the devices, "tools" for billing,
+ * export, redemption and whatever is passed as `syncControl`. The server
+ * picker belongs to the section's own "server" page, and is taken here only
+ * by the whole card.
+ */
+export function CloudMembershipCard({ showTitle = true, heading, syncControl, instanceControl = null, hosted = false, active = true, view }) {
   const values = useCloudAccount();
   return (
     <CloudMembershipAccount
@@ -477,13 +508,13 @@ export function CloudMembershipCard({ showTitle = true, heading, syncControl, in
       instanceControl={instanceControl}
       hosted={hosted}
       active={active}
+      view={view}
       {...values}
     />
   );
 }
 
-export function CloudMembershipAccount({ account, auth, loading, error, refresh, showTitle, heading, syncControl, instanceControl = null, hosted = false, active = true }) {
-  const { openLoginModal } = useLoginModal();
+export function CloudMembershipAccount({ account, auth, loading, error, refresh, showTitle, heading, syncControl, instanceControl = null, hosted = false, active = true, view }) {
   const [activeDialog, setActiveDialog] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -574,31 +605,28 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
   const gifted = membership?.status === "active" && membership?.access_source === "gift";
   const hasTools = (waffoPortal && !activeSubscription) || membership?.can_read_cloud ||
     (!selfHosted && account?.gift_redemption_available === true);
+  // One page of the card, or the whole of it. A page that the card does not
+  // know reads as the whole.
+  const inPages = view === "account" || view === "tools";
+  const showStatus = !inPages || view === "account";
+  const showTools = !inPages || view === "tools";
+  // What the server puts under tools — billing, export, redemption. The sync
+  // switch is the desktop app's own, and is not one of them.
+  const serverTools = Boolean(hasTools || (account && !selfHosted));
+  // The whole card shows the tools when there are any, or the sync. A page
+  // also waits for the server's answer rather than show an empty card, and
+  // says an answer that failed, since its status is on another page.
+  const showToolsCard = showTools && (inPages ? Boolean(account || error || syncControl) : serverTools || Boolean(syncControl));
+  const cardTitle = heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"));
+  // The picker is the server page's, wherever it was handed to the card.
+  const picker = inPages ? null : instanceControl;
 
   if (!auth?.signedIn) {
-    return (
-      <div className="space-y-4">
-        <SectionCard title={heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"))}>
-          {instanceControl}
-          <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
-              {copy("cloud.membership.signed_out")}
-            </p>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => openLoginModal({ subtitle: copy("cloud.membership.signed_out") })}
-            >
-              {copy("cloud.action.sign_in_continue")}
-            </Button>
-          </div>
-        </SectionCard>
-      </div>
-    );
+    return <CloudSignInPrompt instanceControl={picker} title={cardTitle} />;
   }
-  const cardTitle = heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"));
   return (
     <div className="space-y-4">
+    {showStatus ? <>
     <section aria-label={copy("cloud.membership.title")} className="tt-cloud-theme space-y-3">
       {account?.environment === "sandbox" ? (
         <BillingNotice>{copy("cloud.catalog.sandbox")}</BillingNotice>
@@ -619,8 +647,8 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
           </Button>
         }
       >
-        {instanceControl ? (
-          <div className="border-b border-oai-gray-200 dark:border-oai-gray-800">{instanceControl}</div>
+        {picker ? (
+          <div className="border-b border-oai-gray-200 dark:border-oai-gray-800">{picker}</div>
         ) : null}
         <div className="pt-0.5 pb-2.5">
           {gifted ? (
@@ -741,12 +769,17 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
         ) : null}
       </SectionCard>
     </section>
-      {membership ? <Card className="tt-cloud-theme !rounded-lg" bodyClassName="!py-3">
-        <CloudMachineList auth={auth} machineLimit={membership.machine_limit}
-          accountRevision={account} selfHosted={selfHosted} />
+    </> : null}
+    {showStatus && membership ? <Card className="tt-cloud-theme !rounded-lg" bodyClassName="!py-3">
+      <CloudMachineList auth={auth} machineLimit={membership.machine_limit}
+        accountRevision={account} selfHosted={selfHosted} />
       </Card> : null}
-      {hasTools || account && !selfHosted || syncControl ? <Card className="tt-cloud-theme !rounded-lg" bodyClassName="!py-2">
+    {showToolsCard ? <Card className="tt-cloud-theme !rounded-lg" bodyClassName="!py-2">
       <section aria-label={copy("cloud.membership.tools_title")} className="divide-y divide-oai-gray-200 dark:divide-oai-gray-800">
+        {inPages && error ? <div className="py-3"><BillingNotice error={error} onRetry={refresh} context="account" /></div> : null}
+        {account && !serverTools ? <p className="py-3 text-sm text-oai-gray-500 dark:text-oai-gray-400">
+          {copy("settings.cloud.tools.empty")}
+        </p> : null}
         {!selfHosted ? activeSubscription ? <button type="button" onClick={portal} disabled={busy}
           className="inline-flex h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent p-0 text-left text-sm font-medium text-oai-black transition-colors hover:bg-oai-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oai-gray-500 disabled:opacity-50 dark:text-oai-white dark:hover:bg-oai-gray-800">
           <Cloud size={16} className="shrink-0" aria-hidden />

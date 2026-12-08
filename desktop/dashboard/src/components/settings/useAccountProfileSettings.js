@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
 import { resolveAuthAccessTokenWithRetry } from "../../lib/auth-token";
 import { getPublicVisibility, setPublicVisibility } from "../../lib/api";
@@ -11,11 +11,60 @@ import {
 } from "../../lib/cloud-sync-prefs";
 import { copy } from "../../lib/copy";
 import { normalizeGithubProfileUrl, pickDisplayName, pickEmail } from "./AccountSectionUtils.js";
-import { clearCloudPromptFailure, recordCloudPromptFailure, readCloudPromptState, subscribeCloudPrompts, cloudPromptRevision } from "../../lib/cloud-prompt-policy.js";
-import { isOfficialInsforgeInstance } from "../../lib/insforge-config";
+import { clearCloudPromptFailure, recordCloudPromptFailure } from "../../lib/cloud-prompt-policy.js";
+import { getInsforgeRemoteUrl } from "../../lib/insforge-config";
 
 function warnSettingsAction(label, error) {
   console.warn(`[tokentracker] settings ${label}:`, error);
+}
+
+// What each server answered when asked whether it keeps public profiles, by
+// its address, so that a server is asked once for as long as the page lives.
+const publicProfileSupport = new Map();
+
+/**
+ * Asks the server, without signing in, whether it keeps public profiles. The
+ * call that saves one refuses a guest, so a server that has it answers by
+ * asking for a sign-in; a server that has no such call answers 404. A server
+ * that could not be reached at all settles as `null`: the question stays
+ * open, and it is asked again next time.
+ *
+ * @returns {Promise<boolean | null>}
+ */
+export function probePublicProfileSupport(remoteUrl = getInsforgeRemoteUrl()) {
+  const asked = publicProfileSupport.get(remoteUrl);
+  if (asked) return asked;
+  // Any answer but "not found" means the call is there; only a request that
+  // got no answer leaves the question open.
+  const answer = getPublicVisibility().then(
+    () => true,
+    (error) => (typeof error?.status === "number" ? error.status !== 404 : null),
+  );
+  publicProfileSupport.set(remoteUrl, answer);
+  answer.then((supported) => {
+    if (supported === null) publicProfileSupport.delete(remoteUrl);
+  });
+  return answer;
+}
+
+// `undefined` while the server is being asked. A server that could not be
+// asked counts as having public profiles, as every server did before this
+// was asked at all: the profile is then loaded, and a failure shows as one.
+function usePublicProfileSupport(signedIn) {
+  const remoteUrl = getInsforgeRemoteUrl();
+  const [answer, setAnswer] = useState({ remoteUrl: null, supported: undefined });
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    let active = true;
+    probePublicProfileSupport(remoteUrl).then((supported) => {
+      if (active) setAnswer({ remoteUrl, supported });
+    });
+    return () => {
+      active = false;
+    };
+  }, [remoteUrl, signedIn]);
+  if (answer.remoteUrl !== remoteUrl) return undefined;
+  return answer.supported === null ? true : answer.supported;
 }
 
 function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
@@ -26,6 +75,10 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
   currentScope.current = scope;
   const [syncState, setSyncState] = useState(null);
   const currentSyncState = syncState?.scope === scope ? syncState : null;
+  // Whether the sync running now ended in an upload, which only the event
+  // says: the call itself returns nothing for an upload, an empty run and a
+  // cooldown alike.
+  const syncUploaded = useRef(false);
 
   useEffect(() => {
     scope.active = true;
@@ -35,6 +88,7 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
       if (!next) setSyncState((current) => current?.scope === scope ? { ...current, error: null } : current);
     };
     const uploaded = () => {
+      if (scope.busy) syncUploaded.current = true;
       setSyncState((current) => current?.scope === scope ? { ...current, error: null } : current);
       clearCloudPromptFailure(userId, "cloud-sync");
     };
@@ -53,6 +107,7 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
   const handleCloudSyncRetry = useCallback(async () => {
     if (!showLocalCloudSync || !getCloudSyncEnabled() || scope.busy || !scope.active || currentScope.current !== scope) return;
     scope.busy = true;
+    syncUploaded.current = false;
     setSyncState({ scope, pending: true, error: null });
     const isCurrent = () => scope.active && currentScope.current === scope && getCloudSyncEnabled();
     try {
@@ -68,8 +123,16 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
       warnSettingsAction("cloud sync", error);
     } finally {
       scope.busy = false;
-      if (scope.active && currentScope.current === scope)
-        setSyncState((current) => current?.scope === scope ? { ...current, pending: false } : current);
+      if (scope.active && currentScope.current === scope) {
+        const uploaded = syncUploaded.current;
+        setSyncState((current) => current?.scope === scope ? { ...current, pending: false, uploaded } : current);
+        // Said once, after the sync asked for: it goes again before it reads
+        // as the state of a later moment.
+        if (uploaded) globalThis.setTimeout(() => {
+          if (scope.active && currentScope.current === scope)
+            setSyncState((current) => current?.scope === scope ? { ...current, uploaded: false } : current);
+        }, 6000);
+      }
     }
   }, [showLocalCloudSync, scope, getAccessToken, userId]);
 
@@ -94,6 +157,7 @@ function useCloudSyncControl(getAccessToken, enabled, signedIn, userId) {
   }, [showLocalCloudSync, scope, userId]);
 
   return { cloudSyncOn, cloudSyncPending: Boolean(currentSyncState?.pending), cloudSyncError: currentSyncState?.error,
+    cloudSyncUploaded: currentSyncState?.uploaded === true,
     handleCloudSyncToggle, handleCloudSyncRetry, handleCloudSyncDisable, showLocalCloudSync };
 }
 
@@ -330,14 +394,15 @@ function useGithubActions(state, mutateProfile) {
 
 export function useAccountProfileSettings() {
   const auth = useInsforgeAuth();
-  useSyncExternalStore(subscribeCloudPrompts, cloudPromptRevision, () => 0);
-  const promptState = readCloudPromptState(auth.user?.id);
-  const selfHosted = promptState.membership?.status === "self_hosted" || promptState.catalog?.policy?.hosting_mode === "self_hosted";
-  const publicProfileAvailable = !selfHosted && (isOfficialInsforgeInstance() || promptState.membership?.hosting_mode === "hosted");
+  // Asked of the server, not read from the kind of instance it is taken for:
+  // an instance this fork runs keeps a leaderboard of its own.
+  const support = usePublicProfileSupport(auth.signedIn);
+  const publicProfileAvailable = support === null ? true : support;
+  const profileSupported = publicProfileAvailable === true;
   const state = useProfileState(auth.user);
   const cloudSync = useCloudSyncControl(auth.getAccessToken, auth.enabled, auth.signedIn, auth.user?.id);
-  useProfileLoad(auth.getAccessToken, auth.signedIn && publicProfileAvailable, state.loadSetters);
-  const mutateProfile = useProfileMutation(auth.getAccessToken, state, publicProfileAvailable);
+  useProfileLoad(auth.getAccessToken, auth.signedIn && profileSupported, state.loadSetters);
+  const mutateProfile = useProfileMutation(auth.getAccessToken, state, profileSupported);
   const visibilityActions = useVisibilityActions(state, mutateProfile);
   const nameActions = useNameActions(state, mutateProfile, auth.refreshDisplayName);
   const githubActions = useGithubActions(state, mutateProfile);
@@ -350,9 +415,9 @@ export function useAccountProfileSettings() {
     userId: state.userId,
     name: buildNameProps(state, { ...visibilityActions, ...nameActions }),
     github: buildGithubProps(state, githubActions),
-    profileLoading: state.profileLoading,
+    profileLoading: state.profileLoading || (auth.signedIn && publicProfileAvailable === undefined),
     profileSaving: state.profileSaving,
-    publicProfileOn: publicProfileAvailable && state.publicProfileOn,
+    publicProfileOn: profileSupported && state.publicProfileOn,
     publicProfileAvailable,
   };
 }

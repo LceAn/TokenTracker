@@ -14,7 +14,7 @@ vi.mock("../../contexts/InsforgeAuthContext.jsx", () => ({ useInsforgeAuth: () =
   enabled: true, signedIn: true, user: { id: state.ownerId }, getAccessToken: state.getAccessToken,
 }) }));
 vi.mock("../../lib/insforge-config", () => ({ getInsforgeRemoteUrl: () => "https://private.example", isOfficialInsforgeInstance: () => false }));
-vi.mock("../../lib/api", () => ({ getPublicVisibility: vi.fn(), setPublicVisibility: vi.fn() }));
+vi.mock("../../lib/api", () => ({ getPublicVisibility: async () => ({}), setPublicVisibility: vi.fn() }));
 vi.mock("../../lib/cloud-sync", () => ({ runCloudUsageSyncNow: state.sync }));
 vi.mock("../../lib/cloud-sync-prefs", () => ({
   CLOUD_USAGE_SYNCED_EVENT: "tt.cloudUsageSynced",
@@ -208,5 +208,102 @@ describe("Settings sync feedback", () => {
     expect(screen.getByRole("link", { name: copy("cloud.prompt.try") })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: copy("cloud.action.retry") })).not.toBeInTheDocument();
+  });
+});
+
+describe("a sync asked for by hand", () => {
+  it("says it uploaded only when the upload is announced while it runs", async () => {
+    const { result } = renderHook(useAccountProfileSettings);
+    await act(async () => { await result.current.handleCloudSyncToggle(); });
+    // A run that ends without an upload is not one: the call returns the
+    // same nothing for an empty run and a cooldown.
+    expect(result.current.cloudSyncUploaded).toBe(false);
+    // Nor is an upload by the background sync an answer to anything asked for.
+    act(() => { window.dispatchEvent(new Event(CLOUD_USAGE_SYNCED_EVENT)); });
+    expect(result.current.cloudSyncUploaded).toBe(false);
+
+    const pending = deferred();
+    state.sync.mockReturnValueOnce(pending.promise);
+    let run;
+    act(() => { run = result.current.handleCloudSyncRetry(); });
+    expect(result.current.cloudSyncPending).toBe(true);
+    expect(result.current.cloudSyncUploaded).toBe(false);
+    act(() => { window.dispatchEvent(new Event(CLOUD_USAGE_SYNCED_EVENT)); });
+    expect(result.current.cloudSyncUploaded).toBe(false);
+    await act(async () => { pending.resolve(); await run; });
+    expect(result.current.cloudSyncPending).toBe(false);
+    expect(result.current.cloudSyncUploaded).toBe(true);
+    expect(state.sync).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops saying it after a while, so that it is not read as the state of a later moment", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const pending = deferred();
+      state.sync.mockReturnValueOnce(pending.promise);
+      const { result } = renderHook(useAccountProfileSettings);
+      let run;
+      act(() => { run = result.current.handleCloudSyncToggle(); });
+      act(() => { window.dispatchEvent(new Event(CLOUD_USAGE_SYNCED_EVENT)); });
+      await act(async () => { pending.resolve(); await run; });
+      expect(result.current.cloudSyncUploaded).toBe(true);
+      act(() => { vi.advanceTimersByTime(5999); });
+      expect(result.current.cloudSyncUploaded).toBe(true);
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(result.current.cloudSyncUploaded).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("a sync asked for by hand, in the Cloud pages", () => {
+  const syncNow = () => screen.getByRole("button", { name: copy("settings.account.cloudSyncNow") });
+  const syncSwitch = () => screen.getByRole("switch", { name: copy("settings.account.cloudSync") });
+
+  it("is offered only while sync is on, and asks for a sync without touching the switch", async () => {
+    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: copy("settings.account.cloudSyncNow") })).not.toBeInTheDocument();
+    await act(async () => { await userEvent.click(syncSwitch()); });
+    expect(syncNow()).toBeEnabled();
+    await act(async () => { await userEvent.click(syncNow()); });
+    expect(state.sync).toHaveBeenCalledTimes(2);
+    expect(state.setPreference.mock.calls).toEqual([[true]]);
+    expect(syncSwitch()).toHaveAttribute("aria-checked", "true");
+    // A run that ended without an upload says nothing.
+    expect(screen.queryByText(copy("settings.account.cloudSyncDone"))).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("waits while the sync runs, and says when it uploaded", async () => {
+    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    await act(async () => { await userEvent.click(syncSwitch()); });
+    const pending = deferred();
+    state.sync.mockReturnValueOnce(pending.promise);
+    await act(async () => { await userEvent.click(syncNow()); });
+    expect(syncNow()).toBeDisabled();
+    expect(syncSwitch()).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent(copy("settings.account.cloudSyncPending"));
+    await act(async () => { pending.resolve(); });
+    expect(syncNow()).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    const uploading = deferred();
+    state.sync.mockReturnValueOnce(uploading.promise);
+    await act(async () => { await userEvent.click(syncNow()); });
+    act(() => { window.dispatchEvent(new Event(CLOUD_USAGE_SYNCED_EVENT)); });
+    await act(async () => { uploading.resolve(); });
+    expect(syncNow()).toBeEnabled();
+    expect(screen.getByRole("status")).toHaveTextContent(copy("settings.account.cloudSyncDone"));
+    expect(state.sync).toHaveBeenCalledTimes(3);
+  });
+
+  it("leaves with the switch when sync is turned off", async () => {
+    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    await act(async () => { await userEvent.click(syncSwitch()); });
+    expect(syncNow()).toBeInTheDocument();
+    await act(async () => { await userEvent.click(syncSwitch()); });
+    expect(state.setPreference.mock.calls).toEqual([[true], [false]]);
+    expect(screen.queryByRole("button", { name: copy("settings.account.cloudSyncNow") })).not.toBeInTheDocument();
   });
 });

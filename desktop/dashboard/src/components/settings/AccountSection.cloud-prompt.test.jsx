@@ -54,11 +54,11 @@ it("waits for the user's sync action and keeps the existing free-sync operation 
   expect(within(screen.getByTestId("cloud")).getByTestId("cloud-membership")).toBeInTheDocument();
   const switchControl = screen.getByRole("switch", { name: copy("settings.account.cloudSync") });
   expect(switchControl.closest(".tt-cloud-sync-control")).toHaveClass("tt-cloud-theme");
-  expect(screen.getByRole("switch", { name: copy("settings.account.publicProfile") }).closest(".tt-cloud-sync-control")).toBeNull();
+  expect(screen.getByRole("switch", { name: copy("settings.account.showOnLeaderboard") }).closest(".tt-cloud-sync-control")).toBeNull();
   expect(screen.queryByRole("region", { name: "Cloud options" })).not.toBeInTheDocument();
   await act(async () => { await userEvent.click(screen.getByRole("switch", { name: copy("settings.account.cloudSync") })); });
   expect(values.toggle).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("switch", { name: copy("settings.account.publicProfile") })).toHaveAttribute("aria-checked", "false");
+  expect(screen.getByRole("switch", { name: copy("settings.account.showOnLeaderboard") })).toHaveAttribute("aria-checked", "false");
   expect(screen.getByRole("link", { name: "Try Cloud free" })).toBeInTheDocument();
   expect(screen.getByText(/Free community uploads continue daily/)).toBeInTheDocument();
   await act(async () => { await userEvent.click(screen.getByRole("button", { name: "Use local data" })); });

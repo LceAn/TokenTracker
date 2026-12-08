@@ -1,6 +1,7 @@
 import React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, LogOut } from "lucide-react";
+import { Check, Copy, ExternalLink, LogOut } from "lucide-react";
+import { siteUrl } from "../../lib/config";
 import { copy } from "../../lib/copy";
 import { isOfficialInsforgeInstance } from "../../lib/insforge-config";
 import { useAccountProfileSettings } from "./useAccountProfileSettings.js";
@@ -39,6 +40,7 @@ function AccountProfileSection({ settings }) {
           onChange={settings.handlePublicProfileToggle}
           unavailable={settings.publicProfileAvailable === false}
         />
+        {settings.publicProfileAvailable === true ? <PublicProfileLinkRow userId={settings.userId} /> : null}
         <PublicProfileDetails visible={settings.publicProfileOn} name={settings.name} github={settings.github} />
       </SectionCard>
       {/* Built without JSX: the hardcode guard reads everything between a
@@ -132,15 +134,61 @@ function SignOutButton({ onSignOut }) {
 function PublicProfileToggleRow({ checked, disabled, onChange, unavailable }) {
   return (
     <SettingsRow
-      label={copy("settings.account.publicProfile")}
-      hint={copy(unavailable ? "cloud.self_host.public_profile_disabled" : "settings.account.publicProfileHint")}
+      label={copy("settings.account.showOnLeaderboard")}
+      hint={copy(unavailable ? "settings.account.publicProfileUnavailable" : "settings.account.publicProfileHint")}
       control={
         <ToggleSwitch
           checked={checked}
           onChange={onChange}
           disabled={disabled}
-          ariaLabel={copy("settings.account.publicProfile")}
+          ariaLabel={copy("settings.account.showOnLeaderboard")}
         />
+      }
+    />
+  );
+}
+
+// Where the profile page lives, for the one signed in: it opens from here,
+// and its address can be copied to give out. The address is the site's own —
+// an instance this fork runs goes by where its web page is, and a self-hosted
+// deployment by its own address.
+function PublicProfileLinkRow({ userId }) {
+  const [copied, setCopied] = React.useState(false);
+  if (!userId) return null;
+  const profileUrl = siteUrl(`/u/${encodeURIComponent(userId)}`);
+
+  const handleCopy = async () => {
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) return;
+      await navigator.clipboard.writeText(profileUrl);
+      setCopied(true);
+      globalThis.setTimeout(() => setCopied(false), 1200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <SettingsRow
+      label={copy("settings.account.publicProfileLink")}
+      hint={<span className="break-all">{profileUrl}</span>}
+      control={
+        <span className="inline-flex flex-wrap items-center justify-end gap-2">
+          <Button as="a" href={profileUrl} target="_blank" rel="noopener noreferrer" variant="secondary" size="sm" className="gap-1.5">
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            <span>{copy("settings.account.viewPublicProfile")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleCopy}
+            aria-label={copy("settings.account.copyProfileLink")}
+            className="gap-1.5"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+            <span>{copied ? copy("settings.account.copied") : copy("settings.account.copyProfileLink")}</span>
+          </Button>
+        </span>
       }
     />
   );

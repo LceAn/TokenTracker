@@ -13,16 +13,17 @@ export { REPO_URL, ISSUES_URL, UPSTREAM_REPO_URL };
  * bake its own domain into absolute links (canonicals, share URLs, legal
  * pages). Otherwise the runtime origin is used, except on loopback — the
  * desktop app serves the dashboard from 127.0.0.1, where a "share" link has to
- * leave the machine, so it falls back to the fork's hosted instance.
+ * leave the machine, so it goes to the site the app's server names for the
+ * server in use and, failing that, to the fork's hosted instance.
  */
 const FALLBACK_SITE_ORIGIN = "https://token.lcean.com";
 const FORK_HOSTED_BACKEND_ORIGIN = "https://token-api.lcean.com";
 
 // The desktop app serves this dashboard from loopback, so `location.origin`
 // cannot be shared. The share link has to point at the site that owns the
-// data, which is the dashboard belonging to the selected backend. Custom
-// instances do not advertise their dashboard origin, so they fall back to the
-// fork's hosted instance.
+// data, which is the dashboard belonging to the selected backend. This is the
+// mapping for when the app's server did not name it; a server missing from it
+// falls back to the fork's hosted instance.
 const DASHBOARD_ORIGIN_BY_BACKEND: Record<string, string> = {
   [FORK_HOSTED_BACKEND_ORIGIN]: "https://token.lcean.com",
   "https://api.tokentracker.cc": "https://www.tokentracker.cc",
@@ -54,6 +55,17 @@ export function siteOrigin(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     const origin = window.location.origin;
     if (!isLoopbackOrigin(origin)) return origin.replace(/\/+$/, "");
+  }
+  // The desktop app's own server says which site goes with the server in use:
+  // an instance this fork runs by where its web page is, and a self-hosted
+  // deployment by its own address. It is asked first, as it knows.
+  const named = typeof window === "undefined" ? undefined : window.__TOKENTRACKER_RUNTIME_CONFIG__?.dashboardUrl;
+  if (typeof named === "string" && named.trim()) {
+    try {
+      return new URL(named.trim()).origin;
+    } catch {
+      /* Not an address: the mapping below still knows the usual servers. */
+    }
   }
   try {
     const mapped = DASHBOARD_ORIGIN_BY_BACKEND[getInsforgeRemoteUrl()];
