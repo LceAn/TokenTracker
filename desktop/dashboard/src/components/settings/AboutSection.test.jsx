@@ -21,6 +21,10 @@ vi.mock("./RoadmapPage.jsx", () => ({
   RoadmapPage: () => <div data-testid="roadmap" />,
 }));
 
+vi.mock("./UpdatesSettings.jsx", () => ({
+  UpdatesSettings: () => <div data-testid="updates-settings" />,
+}));
+
 const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
 vi.mock("../../contexts/UpdatesContext.jsx", () => ({
   useUpdates: () => updatesMock,
@@ -139,7 +143,7 @@ describe("AboutSection", () => {
     expect(screen.getByText("settings.about.intro.upstream")).toBeTruthy();
   });
 
-  it("opens the What's new dialog from its row, naming a newer release when there is one", async () => {
+  it("opens the Updates page from its row, naming a newer release when there is one", async () => {
     updatesMock.update = { tag: "v2.1.0" };
     render(
       <AtAbout>
@@ -152,10 +156,15 @@ describe("AboutSection", () => {
     await act(async () => {
       await userEvent.setup().click(screen.getByRole("button", { name: "updates.open" }));
     });
-    expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+
+    // A page of its own under About, not the What's new dialog.
+    expect(screen.getByTestId("updates-settings")).toBeInTheDocument();
+    expect(screen.queryByText("settings.about.intro.body")).toBeNull();
+    expect(screen.getByTestId("address")).toHaveTextContent("/settings?section=about&view=updates");
+    expect(updatesMock.openUpdates).not.toHaveBeenCalled();
   });
 
-  it("keeps the dialog closed until asked", async () => {
+  it("keeps the Updates page closed until asked", async () => {
     render(
       <AtAbout>
         <AboutSection />
@@ -164,10 +173,11 @@ describe("AboutSection", () => {
     await act(async () => {});
 
     expect(screen.getByText("updates.about.hint")).toBeInTheDocument();
+    expect(screen.queryByTestId("updates-settings")).toBeNull();
     expect(updatesMock.openUpdates).not.toHaveBeenCalled();
   });
 
-  it("opens on About, with the four pages to choose from", () => {
+  it("opens on About, with the five pages to choose from", () => {
     render(
       <AtAbout>
         <AboutSection />
@@ -175,7 +185,15 @@ describe("AboutSection", () => {
     );
 
     const pages = screen.getByRole("tablist", { name: "settings.about.view.label" });
+    expect(within(pages).getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "settings.about.view.about",
+      "settings.about.view.updates",
+      "settings.about.view.features",
+      "settings.about.view.pulls",
+      "settings.about.view.roadmap",
+    ]);
     expect(within(pages).getByRole("tab", { name: "settings.about.view.about" })).toHaveAttribute("aria-selected", "true");
+    expect(within(pages).getByRole("tab", { name: "settings.about.view.updates" })).toHaveAttribute("aria-selected", "false");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.features" })).toHaveAttribute("aria-selected", "false");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.pulls" })).toHaveAttribute("aria-selected", "false");
     expect(within(pages).getByRole("tab", { name: "settings.about.view.roadmap" })).toHaveAttribute("aria-selected", "false");
@@ -183,6 +201,27 @@ describe("AboutSection", () => {
     expect(screen.queryByTestId("feature-guide")).toBeNull();
     expect(screen.queryByTestId("pull-requests")).toBeNull();
     expect(screen.queryByTestId("roadmap")).toBeNull();
+    expect(screen.queryByTestId("updates-settings")).toBeNull();
+  });
+
+  it("opens straight onto the Updates page from its address, and back to About without one", async () => {
+    render(
+      <AtAbout entry="/settings?section=about&view=updates">
+        <AboutSection />
+      </AtAbout>,
+    );
+
+    expect(screen.getByTestId("updates-settings")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "settings.about.view.updates" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("settings.about.intro.body")).toBeNull();
+
+    await act(async () => {
+      await userEvent.setup().click(screen.getByRole("tab", { name: "settings.about.view.about" }));
+    });
+
+    expect(screen.queryByTestId("updates-settings")).toBeNull();
+    expect(screen.getByText("settings.about.intro.body")).toBeInTheDocument();
+    expect(screen.getByTestId("address")).toHaveTextContent("/settings?section=about");
   });
 
   it("switches to the feature guide and back, writing the page into the address", async () => {

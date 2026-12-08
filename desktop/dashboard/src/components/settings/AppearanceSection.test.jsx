@@ -1,0 +1,211 @@
+import React from "react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppearanceSection } from "./AppearanceSection.jsx";
+
+// What the build is: a browser, the Windows app, or another desktop app. Only
+// the last has the limit-reset effects.
+const native = vi.hoisted(() => ({
+  available: false,
+  windows: false,
+  settings: {},
+  setSetting: vi.fn(),
+}));
+const sidebar = vi.hoisted(() => ({ visible: true, setVisible: vi.fn() }));
+
+vi.mock("../../lib/copy", () => ({
+  copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
+  getCopyLocale: () => "en",
+}));
+
+vi.mock("../../lib/native-bridge.js", () => ({
+  isNativeWindowsApp: () => native.windows,
+}));
+
+vi.mock("../../hooks/use-native-settings.js", () => ({
+  useNativeSettings: () => ({
+    available: native.available,
+    settings: native.settings,
+    setSetting: native.setSetting,
+  }),
+}));
+
+vi.mock("../../hooks/use-sidebar-visible.js", () => ({
+  useSidebarVisible: () => sidebar,
+}));
+
+vi.mock("../../hooks/useTheme.js", () => ({
+  useTheme: () => ({ theme: "system", setTheme: vi.fn() }),
+}));
+vi.mock("../../hooks/useLocale.js", () => ({
+  useLocale: () => ({ locale: "en", setLocale: vi.fn() }),
+}));
+vi.mock("../../hooks/useCurrency.js", () => ({
+  useCurrency: () => ({ currency: "USD", rate: 1, rateSource: "default", rateFetchedAt: 0, setCurrency: vi.fn() }),
+}));
+vi.mock("../../hooks/useTokenFormat.js", () => ({
+  useTokenFormat: () => ({
+    mode: "compact", setMode: vi.fn(),
+    unitSystem: "english", setUnitSystem: vi.fn(),
+    grouping: "thousand", setGrouping: vi.fn(),
+  }),
+}));
+
+// The address Appearance was opened at, shown so a test can read what a click wrote.
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+}
+
+function mount(entry = "/settings") {
+  return render(
+    <MemoryRouter initialEntries={[entry]}>
+      <AppearanceSection />
+      <Address />
+    </MemoryRouter>,
+  );
+}
+
+const pages = () => within(screen.getByRole("tablist", { name: "settings.appearance.view.label" }));
+const pageNames = () => pages().getAllByRole("tab").map((tab) => tab.textContent);
+const sidebarSwitch = () => screen.queryByRole("switch", { name: "settings.appearance.sidebar.label" });
+const languageSelect = () => screen.queryByRole("combobox", { name: "settings.appearance.language.label" });
+
+beforeEach(() => {
+  native.available = false;
+  native.windows = false;
+  native.settings = {};
+  native.setSetting.mockReset();
+  sidebar.visible = true;
+  sidebar.setVisible.mockReset();
+});
+
+afterEach(cleanup);
+
+describe("AppearanceSection", () => {
+  it("opens on the theme page, with how the app looks and reads", () => {
+    mount();
+
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
+    expect(languageSelect()).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "settings.appearance.theme.system", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "settings.appearance.theme.light", pressed: false })).toBeInTheDocument();
+    // The sidebar's switch has a page of its own now.
+    expect(sidebarSwitch()).toBeNull();
+  });
+
+  it("lists the pages this build has: no effects page in a browser or in the Windows app", () => {
+    mount();
+    expect(pageNames()).toEqual(["settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+
+    cleanup();
+    native.available = true;
+    native.windows = true;
+    native.settings = { platform: "windows", toastOnReset: true, confettiOnReset: false };
+    mount();
+    expect(pageNames()).toEqual(["settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+  });
+
+  it("lists the effects page in a desktop app that has them", () => {
+    native.available = true;
+    native.settings = { platform: "macos" };
+
+    mount();
+
+    expect(pageNames()).toEqual([
+      "settings.appearance.view.theme",
+      "settings.appearance.view.sidebar",
+      "settings.appearance.view.alerts",
+    ]);
+  });
+
+  it("moves the sidebar switch to its own page, writing the page into the address", async () => {
+    mount();
+    const user = userEvent.setup();
+
+    await act(async () => {
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.sidebar" }));
+    });
+
+    expect(sidebarSwitch()).toHaveAttribute("aria-checked", "true");
+    expect(languageSelect()).toBeNull();
+    expect(screen.getByTestId("address")).toHaveTextContent("/settings?view=sidebar");
+
+    // A switch that is on turns it off: the value is decided here, not by the click.
+    await act(async () => {
+      await user.click(sidebarSwitch());
+    });
+    expect(sidebar.setVisible).toHaveBeenCalledTimes(1);
+    expect(sidebar.setVisible).toHaveBeenCalledWith(false);
+    sidebar.visible = false;
+    sidebar.setVisible.mockClear();
+    // Leave the page and come back, so the switch shows the sidebar as hidden.
+    await act(async () => {
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.theme" }));
+    });
+    await act(async () => {
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.sidebar" }));
+    });
+    expect(sidebarSwitch()).toHaveAttribute("aria-checked", "false");
+
+    await act(async () => {
+      await user.click(sidebarSwitch());
+    });
+    expect(sidebar.setVisible).toHaveBeenCalledWith(true);
+
+    await act(async () => {
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.theme" }));
+    });
+
+    expect(sidebarSwitch()).toBeNull();
+    expect(languageSelect()).toBeInTheDocument();
+    expect(screen.getByTestId("address")).toHaveTextContent("/settings");
+  });
+
+  it("opens straight onto the sidebar page from its address", () => {
+    mount("/settings?view=sidebar");
+
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.sidebar" })).toHaveAttribute("aria-selected", "true");
+    expect(sidebarSwitch()).toBeInTheDocument();
+  });
+
+  it("offers the limit-reset effects on their own page, each with its own switch", async () => {
+    native.available = true;
+    native.settings = { platform: "macos", toastOnReset: true, confettiOnReset: true };
+    mount();
+    const user = userEvent.setup();
+
+    await act(async () => {
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.alerts" }));
+    });
+
+    const toastSwitch = screen.getByRole("switch", { name: "settings.menubar.toastOnReset" });
+    const confettiSwitch = screen.getByRole("switch", { name: "settings.menubar.confettiOnReset" });
+    expect(toastSwitch).toHaveAttribute("aria-checked", "true");
+    expect(confettiSwitch).toHaveAttribute("aria-checked", "true");
+    expect(sidebarSwitch()).toBeNull();
+
+    await act(async () => {
+      await user.click(toastSwitch);
+      await user.click(confettiSwitch);
+    });
+
+    expect(native.setSetting).toHaveBeenCalledWith("toastOnReset", false);
+    expect(native.setSetting).toHaveBeenCalledWith("confettiOnReset", false);
+  });
+
+  it("reads the effects page as the theme page where the app has no such effects", () => {
+    native.available = true;
+    native.windows = true;
+    native.settings = { platform: "windows" };
+
+    mount("/settings?view=alerts");
+
+    expect(screen.queryByRole("tab", { name: "settings.appearance.view.alerts" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "settings.menubar.toastOnReset" })).toBeNull();
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
+    expect(languageSelect()).toBeInTheDocument();
+  });
+});

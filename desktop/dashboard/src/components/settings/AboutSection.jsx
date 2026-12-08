@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { ExternalLink, Globe, Scale, Sparkles } from "lucide-react";
+import { ExternalLink, Globe, Scale } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
 import { FeatureGuide } from "./FeatureGuide.jsx";
 import { PullRequestsPage } from "./PullRequestsPage.jsx";
 import { RoadmapPage } from "./RoadmapPage.jsx";
+import { UpdatesSettings } from "./UpdatesSettings.jsx";
+import { SectionTabs } from "./SectionTabs.jsx";
+import { useSectionView } from "../../hooks/use-section-view.js";
 import { Button } from "../../ui/components/Button.jsx";
-import { SegmentedControl } from "../../ui/components/SegmentedControl.jsx";
 import { RELEASE_REPO, REPO_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
 
 const UPSTREAM_URL = UPSTREAM_REPO_URL;
@@ -18,15 +19,19 @@ const CONTRIBUTORS_ENDPOINT = `https://api.github.com/repos/${RELEASE_REPO}/cont
 // upstream commit, so the full list is long and mostly the original project's.
 const MAX_CONTRIBUTORS = 15;
 
-// About has four pages, each reachable by its own `view=` value: what this
-// is, how the three ways to run it compare, what was proposed upstream, and
-// what the next version will hold.
+// About has five pages, each reachable by its own `view=` value: what this is,
+// how it takes updates and what the newer releases hold, how the three ways to
+// run it compare, what was proposed upstream, and what the next version will
+// hold.
 const ABOUT_VIEW = "about";
+const UPDATES_VIEW = "updates";
 const FEATURES_VIEW = "features";
 const PULLS_VIEW = "pulls";
 const ROADMAP_VIEW = "roadmap";
+const VIEWS = [ABOUT_VIEW, UPDATES_VIEW, FEATURES_VIEW, PULLS_VIEW, ROADMAP_VIEW];
 const VIEW_OPTIONS = [
   { id: ABOUT_VIEW, label: "settings.about.view.about" },
+  { id: UPDATES_VIEW, label: "settings.about.view.updates" },
   { id: FEATURES_VIEW, label: "settings.about.view.features" },
   { id: PULLS_VIEW, label: "settings.about.view.pulls" },
   { id: ROADMAP_VIEW, label: "settings.about.view.roadmap" },
@@ -36,8 +41,10 @@ const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm font-medium text-oai-gray-600 underline-offset-2 transition-colors hover:text-oai-black hover:underline dark:text-oai-gray-400 dark:hover:text-white";
 
 /**
- * About this fork, in two pages chosen at the top: what it is, the original
- * project it builds on and the people who build it; and the feature guide.
+ * About this fork, in pages chosen at the top: what it is, the original
+ * project it builds on and the people who build it; its updates and the
+ * releases after this one; the feature guide; and the record of what was
+ * proposed upstream and what comes next.
  * Static information only — the contributors fall back to a plain GitHub
  * link. Sections stay mounted while hidden, so the GitHub requests are gated
  * on `active` to keep other Settings pages from firing them.
@@ -47,28 +54,17 @@ export function AboutSection({ active = true } = {}) {
   // The number the original project is on, which this fork carries inside it.
   const upstreamVersion = import.meta.env.VITE_UPSTREAM_VERSION;
   const updates = useUpdates();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requested = searchParams.get("view");
-  const view = [FEATURES_VIEW, PULLS_VIEW, ROADMAP_VIEW].includes(requested) ? requested : ABOUT_VIEW;
-  const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: copy(option.label) }));
-  const selectView = (next) => {
-    const params = new URLSearchParams(searchParams);
-    if (next === ABOUT_VIEW) {
-      params.delete("view");
-    } else {
-      params.set("view", next);
-    }
-    setSearchParams(params, { replace: true });
-  };
+  const { view, selectView } = useSectionView(VIEWS);
   const showAbout = view === ABOUT_VIEW;
+  const showUpdates = view === UPDATES_VIEW;
   const showFeatures = view === FEATURES_VIEW;
   const showPulls = view === PULLS_VIEW;
   const showRoadmap = view === ROADMAP_VIEW;
   return (
     <div className="space-y-4">
-      <SegmentedControl
-        ariaLabel={copy("settings.about.view.label")}
-        options={viewOptions}
+      <SectionTabs
+        ariaLabel="settings.about.view.label"
+        options={VIEW_OPTIONS}
         value={view}
         onChange={selectView}
       />
@@ -99,9 +95,8 @@ export function AboutSection({ active = true } = {}) {
               label={copy("updates.title")}
               hint={updates.update ? copy("updates.available", { version: updates.update.tag }) : copy("updates.about.hint")}
               control={
-                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => updates.openUpdates()}>
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                  {copy("updates.open")}
+                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => selectView(UPDATES_VIEW)}>
+                  <span>{copy("updates.open")}</span>
                 </Button>
               }
             />
@@ -142,6 +137,7 @@ export function AboutSection({ active = true } = {}) {
           <ContributorsCard active={active} />
         </>
       )}
+      {showUpdates && <UpdatesSettings />}
       {showFeatures && <FeatureGuide />}
       {showPulls && <PullRequestsPage active={active} />}
       {showRoadmap && <RoadmapPage />}

@@ -1,11 +1,13 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MenuBarSection } from "./MenuBarSection.jsx";
 
 const nativeSettingsMock = vi.hoisted(() => ({
+  windows: false,
+  available: true,
   settings: {
     toastOnReset: true,
     confettiOnReset: true,
@@ -14,14 +16,20 @@ const nativeSettingsMock = vi.hoisted(() => ({
     launchSilently: true,
     launchSilentlySupported: true,
     autoUpdateEnabled: true,
+    updateChannelSupported: true,
+    isSyncing: false,
   },
   setSetting: vi.fn(),
   runAction: vi.fn(),
 }));
 
+vi.mock("../../lib/native-bridge.js", () => ({
+  isNativeWindowsApp: () => nativeSettingsMock.windows,
+}));
+
 vi.mock("../../hooks/use-native-settings.js", () => ({
   useNativeSettings: () => ({
-    available: true,
+    available: nativeSettingsMock.available,
     settings: nativeSettingsMock.settings,
     setSetting: nativeSettingsMock.setSetting,
     runAction: nativeSettingsMock.runAction,
@@ -32,69 +40,34 @@ vi.mock("../../lib/copy", () => ({
   copy: (key) => key,
 }));
 
-describe("MenuBarSection limit-reset feedback", () => {
-  beforeEach(() => {
-    nativeSettingsMock.setSetting.mockReset();
-  });
+function renderSection() {
+  return render(
+    <MemoryRouter>
+      <MenuBarSection />
+    </MemoryRouter>,
+  );
+}
 
-  it("shows independent toast and confetti settings", async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <MenuBarSection />
-      </MemoryRouter>,
-    );
+beforeEach(() => {
+  nativeSettingsMock.windows = false;
+  nativeSettingsMock.available = true;
+  nativeSettingsMock.settings = { ...nativeSettingsMock.settings };
+  nativeSettingsMock.setSetting.mockReset();
+});
 
-    const toastSwitch = screen.getByRole("switch", {
-      name: "settings.menubar.toastOnReset",
-    });
-    const confettiSwitch = screen.getByRole("switch", {
-      name: "settings.menubar.confettiOnReset",
-    });
+afterEach(cleanup);
 
-    expect(toastSwitch).toHaveAttribute("aria-checked", "true");
-    expect(confettiSwitch).toHaveAttribute("aria-checked", "true");
+describe("MenuBarSection", () => {
+  it("is only about how the app starts: launch at login, and silently", () => {
+    renderSection();
 
-    await act(async () => {
-      await user.click(toastSwitch);
-      await user.click(confettiSwitch);
-    });
-
-    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("toastOnReset", false);
-    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("confettiOnReset", false);
-  });
-
-  it("toggles automatic updates independently of manual checks", async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <MenuBarSection />
-      </MemoryRouter>,
-    );
-
-    const autoUpdateSwitch = screen.getByRole("switch", {
-      name: "settings.menubar.autoUpdate",
-    });
-    expect(autoUpdateSwitch).toHaveAttribute("aria-checked", "true");
-
-    await act(async () => {
-      await user.click(autoUpdateSwitch);
-    });
-
-    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("autoUpdateEnabled", false);
-    // Manual check stays available: the button is untouched by the toggle.
-    expect(
-      screen.getByRole("button", { name: /settings\.menubar\.checkUpdates/ }),
-    ).toBeEnabled();
+    expect(screen.getByRole("switch", { name: "settings.menubar.launchAtLogin" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "settings.menubar.silentStart" })).toBeInTheDocument();
   });
 
   it("toggles silent start from the panel", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <MenuBarSection />
-      </MemoryRouter>,
-    );
+    renderSection();
 
     const silentSwitch = screen.getByRole("switch", {
       name: "settings.menubar.silentStart",
@@ -109,24 +82,51 @@ describe("MenuBarSection limit-reset feedback", () => {
   });
 
   it("hides silent start when the platform does not support it", () => {
-    const original = nativeSettingsMock.settings;
-    nativeSettingsMock.settings = { ...original, launchSilentlySupported: false };
-    try {
-      render(
-        <MemoryRouter>
-          <MenuBarSection />
-        </MemoryRouter>,
-      );
+    nativeSettingsMock.settings = { ...nativeSettingsMock.settings, launchSilentlySupported: false };
 
-      expect(
-        screen.queryByRole("switch", { name: "settings.menubar.silentStart" }),
-      ).toBeNull();
-      // The launch-at-login gate is independent and stays visible.
-      expect(
-        screen.getByRole("switch", { name: "settings.menubar.launchAtLogin" }),
-      ).toBeInTheDocument();
-    } finally {
-      nativeSettingsMock.settings = original;
-    }
+    renderSection();
+
+    expect(
+      screen.queryByRole("switch", { name: "settings.menubar.silentStart" }),
+    ).toBeNull();
+    // The launch-at-login gate is independent and stays visible.
+    expect(
+      screen.getByRole("switch", { name: "settings.menubar.launchAtLogin" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leads to the Widgets page for the look of the menu bar outside Windows", () => {
+    const { unmount } = renderSection();
+
+    expect(screen.getByRole("link", { name: "settings.menubar.appearanceLink" })).toHaveAttribute(
+      "href",
+      "/widgets",
+    );
+
+    unmount();
+    nativeSettingsMock.windows = true;
+    renderSection();
+
+    expect(screen.queryByRole("link", { name: "settings.menubar.appearanceLink" })).toBeNull();
+  });
+
+  it("leaves updates, the refresh of usage and the reset effects to their own pages", () => {
+    // The app pushes these settings to every page; none of them is set here.
+    renderSection();
+
+    expect(screen.queryByRole("switch", { name: "settings.menubar.autoUpdate" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "settings.menubar.toastOnReset" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "settings.menubar.confettiOnReset" })).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /settings\.menubar\.(syncNow|checkUpdates)/ })).toBeNull();
+    expect(screen.queryByText("updates.title")).toBeNull();
+  });
+
+  it("shows nothing where there is no app to start", () => {
+    nativeSettingsMock.available = false;
+
+    const { container } = renderSection();
+
+    expect(container).toBeEmptyDOMElement();
   });
 });

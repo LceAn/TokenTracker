@@ -1,15 +1,19 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Info, Languages, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
+import { useNativeSettings } from "../../hooks/use-native-settings.js";
+import { useSectionView } from "../../hooks/use-section-view.js";
 import { DE_LOCALE, EN_LOCALE, JA_LOCALE, KO_LOCALE, SYSTEM_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "../../lib/locale";
 import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
+import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { Select } from "../../ui/components";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
+import { SectionTabs } from "./SectionTabs.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -107,6 +111,19 @@ function CurrencyHint({ currency, rate, rateSource, rateFetchedAt }) {
   );
 }
 
+// Appearance has a page for how the app looks and reads, one for the sidebar,
+// and — only in an app that has the limit-reset effects, which the Windows app
+// does not — one for those.
+const THEME_VIEW = "theme";
+const SIDEBAR_VIEW = "sidebar";
+const ALERTS_VIEW = "alerts";
+const VIEWS = [THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
+const VIEW_OPTIONS = [
+  { id: THEME_VIEW, label: "settings.appearance.view.theme" },
+  { id: SIDEBAR_VIEW, label: "settings.appearance.view.sidebar" },
+  { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
+];
+
 export function AppearanceSection() {
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useLocale();
@@ -120,103 +137,152 @@ export function AppearanceSection() {
     setGrouping: setTokenGrouping,
   } = useTokenFormat();
   const sidebar = useSidebarVisible();
+  const { available: nativeAvailable, settings: nativeSettings, setSetting: setNativeSetting } = useNativeSettings();
+  // The Windows app has neither effect, and a browser has no app to show them.
+  const showAlerts =
+    nativeAvailable && !isNativeWindowsApp() && nativeSettings?.platform !== "windows";
+  const views = useMemo(() => (showAlerts ? VIEWS : VIEWS.slice(0, -1)), [showAlerts]);
+  const { view, selectView } = useSectionView(views);
+  const toastOnReset = nativeSettings?.toastOnReset !== false;
+  const confettiOnReset = nativeSettings?.confettiOnReset !== false;
 
   return (
-    <SectionCard title={copy("settings.section.appearance")}>
-      <SettingsRow
-        label={copy("settings.appearance.theme.label")}
-        hint={copy("settings.appearance.theme.hint")}
-        control={<SegmentedControl options={buildThemeOptions()} value={theme} onChange={setTheme} />}
+    <div className="space-y-4">
+      <SectionTabs
+        ariaLabel="settings.appearance.view.label"
+        options={VIEW_OPTIONS.filter((option) => views.includes(option.id))}
+        value={view}
+        onChange={selectView}
       />
-      <SettingsRow
-        label={copy("settings.appearance.sidebar.label")}
-        hint={copy("settings.appearance.sidebar.hint")}
-        control={
-          <ToggleSwitch
-            checked={sidebar.visible}
-            onChange={sidebar.setVisible}
-            ariaLabel={copy("settings.appearance.sidebar.label")}
+      {view === THEME_VIEW && (
+        <SectionCard title={copy("settings.appearance.view.theme")}>
+          <SettingsRow
+            label={copy("settings.appearance.theme.label")}
+            hint={copy("settings.appearance.theme.hint")}
+            control={<SegmentedControl options={buildThemeOptions()} value={theme} onChange={setTheme} />}
           />
-        }
-      />
-      <SettingsRow
-        label={copy("settings.appearance.language.label")}
-        hint={copy("settings.appearance.language.hint")}
-        control={<LanguageDropdown locale={locale} setLocale={setLocale} />}
-      />
-      <SettingsRow
-        label={copy("settings.appearance.currency.label")}
-        hint={
-          <CurrencyHint
-            currency={currency}
-            rate={rate}
-            rateSource={rateSource}
-            rateFetchedAt={rateFetchedAt}
+          <SettingsRow
+            label={copy("settings.appearance.language.label")}
+            hint={copy("settings.appearance.language.hint")}
+            control={<LanguageDropdown locale={locale} setLocale={setLocale} />}
           />
-        }
-        control={<CurrencyDropdown currency={currency} setCurrency={setCurrency} />}
-      />
-      <SettingsRow
-        label={copy("settings.appearance.token_format.label")}
-        hint={copy("settings.appearance.token_format.hint")}
-        control={
-          <SegmentedControl
-            options={[
-              {
-                value: TOKEN_FORMAT_MODES.COMPACT,
-                label: copy("settings.appearance.token_format.compact"),
-              },
-              {
-                value: TOKEN_FORMAT_MODES.FULL,
-                label: copy("settings.appearance.token_format.full"),
-              },
-            ]}
-            value={tokenFormatMode}
-            onChange={setTokenFormatMode}
+          <SettingsRow
+            label={copy("settings.appearance.currency.label")}
+            hint={
+              <CurrencyHint
+                currency={currency}
+                rate={rate}
+                rateSource={rateSource}
+                rateFetchedAt={rateFetchedAt}
+              />
+            }
+            control={<CurrencyDropdown currency={currency} setCurrency={setCurrency} />}
           />
-        }
-      />
-      <SettingsRow
-        label={copy("settings.appearance.token_unit.label")}
-        hint={copy("settings.appearance.token_unit.hint")}
-        control={
-          <SegmentedControl
-            disabled={tokenFormatMode !== TOKEN_FORMAT_MODES.COMPACT}
-            options={[
-              {
-                value: TOKEN_UNIT_SYSTEMS.ENGLISH,
-                label: copy("settings.appearance.token_unit.english"),
-              },
-              {
-                value: TOKEN_UNIT_SYSTEMS.CHINESE,
-                label: copy("settings.appearance.token_unit.chinese"),
-              },
-            ]}
-            value={tokenUnitSystem}
-            onChange={setTokenUnitSystem}
+          <SettingsRow
+            label={copy("settings.appearance.token_format.label")}
+            hint={copy("settings.appearance.token_format.hint")}
+            control={
+              <SegmentedControl
+                options={[
+                  {
+                    value: TOKEN_FORMAT_MODES.COMPACT,
+                    label: copy("settings.appearance.token_format.compact"),
+                  },
+                  {
+                    value: TOKEN_FORMAT_MODES.FULL,
+                    label: copy("settings.appearance.token_format.full"),
+                  },
+                ]}
+                value={tokenFormatMode}
+                onChange={setTokenFormatMode}
+              />
+            }
           />
-        }
-      />
-      <SettingsRow
-        label={copy("settings.appearance.token_grouping.label")}
-        hint={copy("settings.appearance.token_grouping.hint")}
-        control={
-          <SegmentedControl
-            options={[
-              {
-                value: TOKEN_GROUPINGS.THOUSAND,
-                label: copy("settings.appearance.token_grouping.thousand"),
-              },
-              {
-                value: TOKEN_GROUPINGS.WAN,
-                label: copy("settings.appearance.token_grouping.wan"),
-              },
-            ]}
-            value={tokenGrouping}
-            onChange={setTokenGrouping}
+          <SettingsRow
+            label={copy("settings.appearance.token_unit.label")}
+            hint={copy("settings.appearance.token_unit.hint")}
+            control={
+              <SegmentedControl
+                disabled={tokenFormatMode !== TOKEN_FORMAT_MODES.COMPACT}
+                options={[
+                  {
+                    value: TOKEN_UNIT_SYSTEMS.ENGLISH,
+                    label: copy("settings.appearance.token_unit.english"),
+                  },
+                  {
+                    value: TOKEN_UNIT_SYSTEMS.CHINESE,
+                    label: copy("settings.appearance.token_unit.chinese"),
+                  },
+                ]}
+                value={tokenUnitSystem}
+                onChange={setTokenUnitSystem}
+              />
+            }
           />
-        }
-      />
-    </SectionCard>
+          <SettingsRow
+            label={copy("settings.appearance.token_grouping.label")}
+            hint={copy("settings.appearance.token_grouping.hint")}
+            control={
+              <SegmentedControl
+                options={[
+                  {
+                    value: TOKEN_GROUPINGS.THOUSAND,
+                    label: copy("settings.appearance.token_grouping.thousand"),
+                  },
+                  {
+                    value: TOKEN_GROUPINGS.WAN,
+                    label: copy("settings.appearance.token_grouping.wan"),
+                  },
+                ]}
+                value={tokenGrouping}
+                onChange={setTokenGrouping}
+              />
+            }
+          />
+        </SectionCard>
+      )}
+      {view === SIDEBAR_VIEW && (
+        <SectionCard title={copy("settings.appearance.view.sidebar")}>
+          <SettingsRow
+            label={copy("settings.appearance.sidebar.label")}
+            hint={copy("settings.appearance.sidebar.hint")}
+            control={
+              <ToggleSwitch
+                checked={sidebar.visible}
+                // The switch hands over its click event; the sidebar wants a value.
+                onChange={() => sidebar.setVisible(!sidebar.visible)}
+                ariaLabel={copy("settings.appearance.sidebar.label")}
+              />
+            }
+          />
+        </SectionCard>
+      )}
+      {view === ALERTS_VIEW && (
+        <SectionCard title={copy("settings.appearance.view.alerts")}>
+          <SettingsRow
+            label={copy("settings.menubar.toastOnReset")}
+            hint={copy("settings.menubar.toastOnResetHint")}
+            control={
+              <ToggleSwitch
+                checked={toastOnReset}
+                onChange={() => setNativeSetting("toastOnReset", !toastOnReset)}
+                ariaLabel={copy("settings.menubar.toastOnReset")}
+              />
+            }
+          />
+          <SettingsRow
+            label={copy("settings.menubar.confettiOnReset")}
+            hint={copy("settings.menubar.confettiOnResetHint")}
+            control={
+              <ToggleSwitch
+                checked={confettiOnReset}
+                onChange={() => setNativeSetting("confettiOnReset", !confettiOnReset)}
+                ariaLabel={copy("settings.menubar.confettiOnReset")}
+              />
+            }
+          />
+        </SectionCard>
+      )}
+    </div>
   );
 }

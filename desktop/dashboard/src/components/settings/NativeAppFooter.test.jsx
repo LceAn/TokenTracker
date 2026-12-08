@@ -3,11 +3,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MenuBarSection, NativeAppFooter } from "./MenuBarSection.jsx";
+import { NativeAppFooter } from "./MenuBarSection.jsx";
 
-// The three ways into the What's new dialog that live in App & Updates: a row
-// of the settings, and the footer's check for updates, which differs between
-// the apps and a plain browser build.
+// The footer under every Settings page: which version this is, a way to the
+// project, and a check for updates — the dialog, which asks GitHub again
+// first, in a browser build; the app's own page in an app.
 const updatesMock = vi.hoisted(() => ({ openUpdates: vi.fn(), update: null }));
 
 vi.mock("../../contexts/UpdatesContext.jsx", () => ({
@@ -35,10 +35,10 @@ vi.mock("../../lib/copy", () => ({
 
 const CHECK = "settings.menubar.checkUpdates";
 
-function renderSection() {
+function renderFooter() {
   return render(
     <MemoryRouter>
-      <MenuBarSection />
+      <NativeAppFooter />
     </MemoryRouter>,
   );
 }
@@ -57,50 +57,9 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("MenuBarSection What's new", () => {
-  beforeEach(() => {
-    nativeSettingsMock.available = true;
-    nativeSettingsMock.settings = { platform: "windows", isSyncing: false };
-  });
-
-  it("offers the release notes beside the app's own update check", async () => {
-    renderSection();
-
-    expect(screen.getByText("updates.title")).toBeInTheDocument();
-    expect(screen.getByText("updates.settings.hint")).toBeInTheDocument();
-
-    await userEvent.setup().click(screen.getByRole("button", { name: "updates.open" }));
-
-    // The stored answer is shown at once; only the footer asks GitHub first.
-    expect(updatesMock.openUpdates.mock.calls).toEqual([[]]);
-  });
-
-  it("names a newer release in the row's hint", () => {
-    updatesMock.update = { tag: "v2.1.0" };
-
-    renderSection();
-
-    expect(screen.getByText('updates.available:{"version":"v2.1.0"}')).toBeInTheDocument();
-    expect(screen.queryByText("updates.settings.hint")).toBeNull();
-  });
-
-  it("leaves the app's own check where it was", async () => {
-    renderSection();
-
-    await userEvent.setup().click(screen.getByRole("button", { name: CHECK }));
-
-    expect(nativeSettingsMock.runAction).toHaveBeenCalledWith("checkForUpdates");
-    expect(updatesMock.openUpdates).not.toHaveBeenCalled();
-  });
-});
-
-describe("NativeAppFooter check for updates", () => {
+describe("NativeAppFooter", () => {
   it("opens the dialog and asks GitHub again first in a browser build", async () => {
-    render(
-      <MemoryRouter>
-        <NativeAppFooter />
-      </MemoryRouter>,
-    );
+    renderFooter();
 
     expect(screen.getByText('settings.menubar.updates.footerCore:{"version":"2.0.0"}')).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "GitHub" })).toBeNull();
@@ -113,11 +72,7 @@ describe("NativeAppFooter check for updates", () => {
   it("leaves updates to the app where there is one", async () => {
     nativeSettingsMock.available = true;
     nativeSettingsMock.settings = { platform: "windows", version: "2.0.0" };
-    render(
-      <MemoryRouter>
-        <NativeAppFooter />
-      </MemoryRouter>,
-    );
+    renderFooter();
 
     expect(screen.queryByRole("button", { name: CHECK })).toBeNull();
     expect(screen.queryByText("updates.open")).toBeNull();
@@ -126,5 +81,25 @@ describe("NativeAppFooter check for updates", () => {
 
     expect(nativeSettingsMock.runAction).toHaveBeenCalledWith("openAbout");
     expect(updatesMock.openUpdates).not.toHaveBeenCalled();
+  });
+
+  it("shows the fork's own version in the footer", () => {
+    nativeSettingsMock.available = true;
+    nativeSettingsMock.settings = { platform: "windows", version: "2.0.0" };
+    renderFooter();
+
+    expect(
+      screen.getByText('settings.menubar.updates.footerCore:{"version":"2.0.0"}'),
+    ).toBeInTheDocument();
+  });
+
+  it("names both parts where the menu bar app and the dashboard are separate", () => {
+    nativeSettingsMock.available = true;
+    nativeSettingsMock.settings = { platform: "macos", version: "1.4.0" };
+    renderFooter();
+
+    expect(
+      screen.getByText('settings.menubar.updates.footerCombined:{"barVersion":"1.4.0","coreVersion":"2.0.0"}'),
+    ).toBeInTheDocument();
   });
 });

@@ -27,11 +27,11 @@ When the official cloud became a paid subscription, users who wanted cloud sync 
 | **A guided switch** | Switching servers signs you out, so it says so first; while signed in you can create an account on the new server right there (name and email filled in), or say you already have one. The account page then asks you to sign in again. |
 | **Show the active server's status** | Opening Settings checks the backend and shows Connected or Server unreachable; an address without a scheme gets `https://` added. |
 | **Account page, redone** | Your account, your public profile and your official cloud account on one page. |
-| **A tidier interface** | Settings is grouped as General, Account and Other, with Cloud under Account; the sidebar's entries are reordered by what they are for, with Skills beside the usage pages. The sidebar can be hidden under Settings → Appearance for a wider page, and the button at the bottom left brings it back. Opening the leaderboard no longer opens the sign-in window by itself. |
+| **A tidier interface** | Settings is grouped as General, Account and Other, with Cloud under Account; the sidebar's entries are reordered by what they are for, with Skills beside the usage pages. The sidebar can be hidden under Settings → Appearance → Sidebar for a wider page, and the button at the bottom left brings it back. Opening the leaderboard no longer opens the sign-in window by itself. |
 | **Link an official cloud account** | On a self-hosted server, the account page can link an official cloud account: the password goes to the official sign-in API only, and your server stores just the official user ID. Today the link is all it keeps; "sync to the official cloud" has not shipped. |
 | **Choice of update channel** (Windows only) | Follow this fork, the official release, or a GitHub repository you name. See below. |
-| **What's new dialog** | When a newer release exists, an update button with its version name appears at the bottom of the sidebar. The dialog it opens first sums the release up as New, Improved and Fixed, with the full notes folded below (the Chinese or the English half, by interface language). About and App & Updates have entries too, with or without an update. |
-| **About page** | Settings → Other → About has three pages: project introduction, version, license and contributors; Compare sets the local apps, the community cloud and the official cloud side by side, one row per capability; Pull requests lists every pull request this fork has proposed upstream with its state, read from GitHub, or from the list built into the app when GitHub cannot be reached. |
+| **What's new dialog** | When a newer release exists, an update button with its version name appears at the bottom of the sidebar. The dialog it opens first sums the release up as New, Improved and Fixed, with the full notes folded below (the Chinese or the English half, by interface language). The update channel, automatic updates and the release notes of every version are under Settings → About → Updates, whether or not a newer one exists. |
+| **About page** | Settings → Other → About has five pages. About: the project introduction, version, license and contributors. Updates: the update channel, automatic updates and the release notes of every version. Compare: the local apps, the community cloud and the official cloud side by side, one row per capability. Pull requests: every pull request this fork has proposed upstream with its state, read from GitHub, or from the list built into the app when GitHub cannot be reached. Roadmap: what comes next. |
 | **Server deployment guide** | A new [`server/README.md`](server/README.md) (English: [`server/README.en.md`](server/README.en.md)): how to deploy your own cloud (the hosted instance is deployed this way), and how to point a client at it. |
 | **Hosted instance** | This fork runs an instance of its own: [token.lcean.com](https://token.lcean.com). If you would rather not run a server, use it as it is; see Hosted instance below. |
 
@@ -61,7 +61,7 @@ The npm and Homebrew packages are the official release and do not include the ad
 
 ### Update channel (Windows only)
 
-The Windows app has an **Update channel** row under Settings → App & Updates:
+The Windows app has an **Update channel** row under Settings → About → Updates:
 
 - **Community fork** (the default): follows this fork's releases.
 - **Official release**: follows the upstream releases. The next update then replaces the fork with the official version, which removes the additions above. You are always asked to confirm first; it never switches on its own in the background.

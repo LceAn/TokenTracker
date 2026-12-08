@@ -15,8 +15,8 @@ import {
  *   { available, settings, setSetting, runAction, refresh }
  *
  * `available` is true only when running inside a native desktop app and the
- * bridge is wired up. SettingsPage uses it to gate the "App & Updates" section
- * so it stays hidden in browser/cloud mode.
+ * bridge is wired up. SettingsPage uses it to gate the "App" section so it
+ * stays hidden in browser/cloud mode.
  */
 export function useNativeSettings() {
   const [settings, setSettings] = useState(null);

@@ -451,7 +451,7 @@ header.auth.open_settings,shared,*,InsforgeUserHeaderControls,open_settings,"Ope
 settings.page.title,ui,SettingsPage,SettingsPage,title,"Settings",,active
 settings.page.subtitle,ui,SettingsPage,SettingsPage,subtitle,"Manage your account, appearance, and display preferences.",,active
 settings.section.appearance,ui,SettingsPage,SettingsPage,sec_appearance,"Appearance",,active
-settings.section.appearance.description,ui,SettingsPage,SettingsPage,sec_appearance_description,"Theme, language, currency, and number formatting.",,active
+settings.section.appearance.description,ui,SettingsPage,SettingsPage,sec_appearance_description,"Theme, language, currency, number formatting, and the sidebar.",,active
 settings.section.account,ui,SettingsPage,SettingsPage,sec_account,"Account",,active
 settings.section.account.description,ui,SettingsPage,SettingsPage,sec_account_description,"Public profile and account details.",,active
 settings.section.cloud,ui,SettingsPage,CloudSection,sec_cloud,"Cloud",,active
@@ -718,8 +718,8 @@ leaderboard.summary.view_profile,ui,LeaderboardPage,LeaderboardMeChip,summary_vi
 settings.account.signOut,ui,SettingsPage,SettingsPage,sign_out,"Sign out",,active
 settings.account.signIn,ui,SettingsPage,SettingsPage,sign_in,"Sign in",,active
 settings.account.signedOutHint,ui,SettingsPage,SettingsPage,signed_out_hint,"Sign in to manage your public profile and account details.",,active
-settings.section.menubar,ui,SettingsPage,SettingsPage,sec_menubar,"App & Updates",,active
-settings.section.menubar.description,ui,SettingsPage,SettingsPage,sec_menubar_description,"Manage background sync, startup behavior, and app updates.",,active
+settings.section.menubar,ui,SettingsPage,SettingsPage,sec_menubar,App,,active
+settings.section.menubar.description,ui,SettingsPage,SettingsPage,sec_menubar_description,"How the app starts, and what its menu bar shows.",,active
 settings.menubar.showStats,ui,SettingsPage,SettingsPage,mb_show_stats,"Show stats in menu bar",,active
 settings.menubar.showStatsHint,ui,SettingsPage,SettingsPage,mb_show_stats_hint,"Display today's token count and cost beside the menu bar icon.",,active
 pet.menubar.title,ui,PetPage,PetPage,pet_menubar_title,"Run in the menu bar",,active
@@ -742,9 +742,9 @@ settings.menubar.launchAtLogin,ui,SettingsPage,SettingsPage,mb_login,"Launch at 
 settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,"Start TokenTrackerBar automatically when you sign in to macOS.",,active
 settings.menubar.silentStart,ui,SettingsPage,SettingsPage,mb_silent_start,"Silent Start",,active
 settings.menubar.silentStartHint,ui,SettingsPage,SettingsPage,mb_silent_start_hint,"Stay in the menu bar/tray on next launch — no dashboard or pet.",,active
-settings.menubar.syncNow,ui,SettingsPage,SettingsPage,mb_sync_now,"Sync now",,active
-settings.menubar.syncNowHint,ui,SettingsPage,SettingsPage,mb_sync_now_hint,"Trigger an immediate parse and upload of local AI tool logs.",,active
-settings.menubar.syncing,ui,SettingsPage,SettingsPage,mb_syncing,"Syncing…",,active
+settings.menubar.syncNow,ui,SettingsPage,SettingsPage,mb_sync_now,Refresh usage now,,active
+settings.menubar.syncNowHint,ui,SettingsPage,SettingsPage,mb_sync_now_hint,"Read this computer's AI tool logs again, so new usage shows without waiting for the next check.",,active
+settings.menubar.syncing,ui,SettingsPage,SettingsPage,mb_syncing,Refreshing…,,active
 settings.menubar.updates,ui,SettingsPage,SettingsPage,mb_updates,"Updates",,active
 settings.menubar.autoUpdate,ui,SettingsPage,MenuBarSection,mb_auto_update,"Automatic updates",,active
 settings.menubar.autoUpdateHint,ui,SettingsPage,MenuBarSection,mb_auto_update_hint,"Download and install new versions in the background. Manual checks stay available when this is off.",,active
@@ -1451,8 +1451,7 @@ limits.apiKey.env_unset_command,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset
 limits.apiKey.env_unset_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_note,"Then reopen TokenTracker.",,active
 updates.title,ui,Updates,UpdatesDialog,title,What's new,,active
 updates.open,ui,SettingsPage,AboutSection,open,Open,,active
-updates.settings.hint,ui,SettingsPage,MenuBarSection,settings_hint,"Release notes of the latest versions, and whether a newer one is available.",,active
-updates.about.hint,ui,SettingsPage,AboutSection,about_hint,Release notes of the latest versions.,,active
+updates.about.hint,ui,SettingsPage,AboutSection,about_hint,"Update channel, automatic updates, and the release notes of the latest versions.",,active
 updates.sidebar.label,ui,Sidebar,Sidebar,sidebar_label,What's new,,active
 updates.sidebar.available,ui,Sidebar,Sidebar,sidebar_available,Version {{version}} is available. Open to see what's new.,,active
 updates.current,ui,Updates,UpdatesDialog,current,Current version {{version}},,active
@@ -2043,15 +2042,15 @@ cloud.history.refunded,cloud,*,Cloud,text,Refunded {{amount}},,active
 cloud.error.auth,cloud,*,Cloud,text,Your sign-in needs refreshing. Sign in again with the account that owns this order.,,active
 cloud.error.unavailable,cloud,*,Cloud,text,"Cloud billing is not available yet. You can keep using the complete free local app.",,active
 cloud.error.provider,cloud,*,Cloud,text,This payment method is not available right now.,,active
-cloud.error.subscription_exists,cloud,*,Cloud,text,An active subscription already exists. Manage it in Settings → Personal → Cloud before choosing another plan.,,active
+cloud.error.subscription_exists,cloud,*,Cloud,text,An active subscription already exists. Manage it in Settings → Account → Cloud before choosing another plan.,,active
 cloud.error.fixed_term,cloud,*,Cloud,text,Your current fixed-term membership is still active. Wait until it ends before starting an automatically renewing subscription.,,active
 cloud.error.trial,cloud,*,Cloud,text,"This account cannot start another free trial. View Cloud plans or manage your current cloud access.",,active
 cloud.error.order_not_found,cloud,*,Cloud,text,This order was not found for your account. Check the order ID and sign in with the account used at checkout.,,active
 cloud.error.expired,cloud,*,Cloud,text,The checkout has expired. Check the order before creating another purchase.,,active
-cloud.error.request_conflict,cloud,*,Cloud,text,A previous purchase is still unresolved. Resume it in Settings → Personal → Cloud before creating a different purchase.,,active
+cloud.error.request_conflict,cloud,*,Cloud,text,A previous purchase is still unresolved. Resume it in Settings → Account → Cloud before creating a different purchase.,,active
 cloud.error.network,cloud,*,Cloud,text,The connection was interrupted. Your purchase request is kept. Retry or recover the same order before paying again.,,active
 cloud.error.browser,cloud,*,Cloud,text,The payment page did not open. Reopen checkout or recover this order; no new purchase is needed.,,active
-cloud.error.machines,cloud,*,Cloud,text,This account has reached its Cloud sync device limit. Review devices in Settings → Personal → Cloud.,,active
+cloud.error.machines,cloud,*,Cloud,text,This account has reached its Cloud sync device limit. Review devices in Settings → Account → Cloud.,,active
 cloud.error.generic,cloud,*,Cloud,text,We could not confirm this operation. Refresh your account or check this order again. Your local app continues to work.,,active
 cloud.error.catalog,cloud,*,Cloud,text,"Cloud plans could not be loaded. Payments are disabled until the service is available.",,active
 cloud.devices.count_unknown,cloud,*,Cloud,text,Device count unavailable,,active
@@ -2062,11 +2061,11 @@ cloud.devices.paused,cloud,*,Cloud,text,Paused · no sync slot used,,active
 cloud.devices.active,cloud,*,Cloud,text,Sync slot in use,,active
 cloud.devices.resumed,cloud,*,Cloud,text,Cloud sync resumed. The device reconnects with a fresh connection on its next permitted sync.,,active
 cloud.devices.no_slot,cloud,*,Cloud,text,Pause another device to free a sync slot.,,active
-cloud.error.machine_paused,cloud,*,Cloud,text,This device is paused. Resume it explicitly in Settings → Personal → Cloud before syncing again.,,active
+cloud.error.machine_paused,cloud,*,Cloud,text,This device is paused. Resume it explicitly in Settings → Account → Cloud before syncing again.,,active
 cloud.error.membership,cloud,*,Cloud,text,"Choose a Cloud plan to resume cloud access. Local tracking and exports remain free.",,active
 cloud.error.account_network,cloud,*,Cloud,text,The connection was interrupted. Refresh your account to check the latest state before trying again.,,active
 cloud.checkout.refunded,cloud,*,Cloud,text,This payment has been refunded,,active
-cloud.checkout.refunded_detail,cloud,*,Cloud,text,The server confirmed a full refund for this payment. Check Settings → Personal → Cloud for your current access and payment history.,,active
+cloud.checkout.refunded_detail,cloud,*,Cloud,text,The server confirmed a full refund for this payment. Check Settings → Account → Cloud for your current access and payment history.,,active
 cloud.checkout.term_ended,cloud,*,Cloud,text,This membership period has ended,,active
 cloud.checkout.term_ended_detail,cloud,*,Cloud,text,"This payment remains in your account history. Choose a plan to renew Cloud; local features remain free.",,active
 cloud.error.account_provider,cloud,*,Cloud,text,Subscription management is unavailable right now. Refresh your account to confirm the current renewal status.,,active
@@ -2298,8 +2297,8 @@ cloud.plan.renewal_off,cloud,CloudPage,CloudPage,text,"· Pay once",,active
 cloud.plan.skip_trial,cloud,CloudPage,CloudPage,text,"Buy Cloud",,active
 cloud.plan.anywhere,cloud,CloudPage,CloudPage,text,"All your devices, in one browser dashboard",,active
 cloud.plan.retained_history,cloud,CloudPage,CloudPage,text,"{{days}} days of hourly detail · {{months}} months of daily history",,active
-cloud.onboarding.local_next,cloud,CloudPage,CloudPage,text,"Enable sync in Settings → Personal → Cloud to connect this device. Sign in with the same account on your other computers to see their usage together.",,active
-cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the TokenTracker app on each computer, sign in with this account and enable sync in Settings → Personal → Cloud. Your usage will then appear here.",,active
+cloud.onboarding.local_next,cloud,CloudPage,CloudPage,text,Enable sync in Settings → Account → Cloud to connect this device. Sign in with the same account on your other computers to see their usage together.,,active
+cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the TokenTracker app on each computer, sign in with this account and enable sync in Settings → Account → Cloud. Your usage will then appear here.",,active
 cloud.action.setup_sync,cloud,*,Cloud,action,"Set up Cloud sync",,active
 cloud.login.trial_context,cloud,*,Cloud,text,"Sign in to start your Cloud trial. Your plan selection is saved.",,active
 cloud.login.purchase_context,cloud,*,Cloud,text,"Sign in to continue your Cloud purchase. Your plan selection is saved.",,active
@@ -2323,7 +2322,7 @@ cloud.rebuild.error,cloud,SettingsPage,CloudRebuildControl,error,Rebuild did not
 cloud.rebuild.busy,cloud,SettingsPage,CloudRebuildControl,busy,"Sync is running. Wait for it to finish, then retry.",,active
 usage.overview.kiro_notice_title,dashboard,DashboardPage,UsageOverview,kiro_notice_title,CLI token estimates,,active
 usage.overview.kiro_notice_body,dashboard,DashboardPage,UsageOverview,kiro_notice_body,"When Kiro CLI does not report token counts, tokens are estimated from new user messages, tool outputs and assistant text at ~4 characters/token. Re-sent history, system context and cache usage are not measured. Dollar amounts use model rates and do not represent Kiro credit charges.",,active
-settings.local_data.title,settings,SettingsPage,LocalDataSection,title,Local data,,active
+settings.local_data.title,settings,SettingsPage,LocalDataSection,title,Data,,active
 settings.local_data.scope,settings,SettingsPage,LocalDataSection,scope,"Device usage only; excludes account-level usage, projects and sessions.",,active
 settings.local_data.export,settings,SettingsPage,LocalDataSection,export,Export this device,,active
 settings.local_data.import,settings,SettingsPage,LocalDataSection,import,Import another device,,active
@@ -2506,3 +2505,11 @@ limits.customCredits.legend,ui,*,CustomCredits,legend,Dark bars show credits bil
 limits.customCredits.reference,ui,*,CustomCredits,reference,Dashed line: current daily limit of {{amount}} credits.,,active
 limits.customCredits.partialDay,ui,*,CustomCredits,partialDay,{{amount}} credits · some models unpriced,,active
 limits.customCredits.positive,ui,*,CustomCredits,positive,Enter at least one credit limit. Each limit must be greater than zero.,,active
+settings.about.view.updates,ui,SettingsPage,AboutSection,view_updates,Updates,,active
+settings.appearance.view.label,ui,SettingsPage,AppearanceSection,view_label,Appearance pages,,active
+settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,Theme & format,,active
+settings.appearance.view.sidebar,ui,SettingsPage,AppearanceSection,view_sidebar,Sidebar,,active
+settings.appearance.view.alerts,ui,SettingsPage,AppearanceSection,view_alerts,Alerts & effects,,active
+settings.limits.view.label,ui,SettingsPage,LimitsSection,view_label,Usage & Limits pages,,active
+settings.limits.view.display,ui,SettingsPage,LimitsSection,view_display,Display,,active
+settings.limits.view.custom,ui,SettingsPage,LimitsSection,view_custom,Custom credit,,active

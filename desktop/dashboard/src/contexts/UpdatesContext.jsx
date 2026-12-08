@@ -7,9 +7,9 @@ import { onNativeOpenUpdates } from "../lib/native-bridge";
 import { hasUpdate } from "../lib/release-version";
 
 // One release check for the whole dashboard: the sidebar's button, the About
-// page, the App & Updates settings and the dialog itself all read it. The
-// native app reaches the dialog through here too, when its tray balloon or
-// menu item is clicked.
+// section's Updates page and the dialog itself all read it. The native app
+// reaches the dialog through here too, when its tray balloon or menu item is
+// clicked.
 const UpdatesContext = createContext(null);
 
 // The version the dashboard last ran as, per profile. When it changes to a

@@ -136,7 +136,7 @@
 
 ### 5.3 设置页开关(Panel toggle,v1.1;macOS + Windows)
 
-仪表盘设置页「App 与更新」区块(`MenuBarSection`)在「登录时启动」行下方新增「静默启动」开关,
+仪表盘设置页「应用」区块（原「App 与更新」，`MenuBarSection`）在「登录时启动」行下方新增「静默启动」开关,
 与托盘/菜单栏菜单项读写**同一份存储**(§3),双向实时同步。Linux 面板不渲染该区块(Tauri
 webview 既无 `webkit.messageHandlers.nativeBridge` 也无 `chrome.webview` 桥接,
 `MenuBarSection` 因 `available=false` 直接返回 null),无需改动。

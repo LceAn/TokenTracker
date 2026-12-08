@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { cn } from "../../lib/cn";
 import { Button } from "../../ui/components/Button.jsx";
 import { SectionCard, SettingsRow } from "./Controls.jsx";
+import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { localUsageAction, readLocalUsageDevices, LOCAL_USAGE_CHANGED_EVENT, LOCAL_USAGE_MAX_BYTES } from "../../lib/local-usage-transfer";
 import { saveLocalUsageExport } from "../../lib/native-bridge";
 
@@ -31,6 +33,10 @@ export function LocalDataSection({ active = true }) {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [unavailable, setUnavailable] = useState("");
+  // Reading this device's logs again is the desktop app's job; a browser build
+  // has nothing to trigger.
+  const { available: nativeAvailable, settings: nativeSettings, runAction } = useNativeSettings();
+  const refreshing = Boolean(nativeSettings?.isSyncing);
   const load = useCallback(async () => {
     const data = await readLocalUsageDevices();
     setDevices(data.devices || []);
@@ -104,6 +110,11 @@ export function LocalDataSection({ active = true }) {
         <SettingsRow label={copy("settings.local_data.import")}
           control={<Button variant="secondary" size="sm" disabled={busy} onClick={() => fileInput.current?.click()}>{copy("settings.local_data.choose")}</Button>} />
         <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" aria-label={copy("settings.local_data.choose")} onChange={selectFile} />
+        {nativeAvailable && <SettingsRow label={copy("settings.menubar.syncNow")} hint={copy("settings.menubar.syncNowHint")}
+          control={<Button variant="secondary" size="sm" disabled={refreshing} className="gap-1.5" onClick={() => runAction?.("syncNow")}>
+            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden />
+            <span>{refreshing ? copy("settings.menubar.syncing") : copy("settings.menubar.syncNow")}</span>
+          </Button>} />}
       </SectionCard>
       {pending && (
         <SectionCard title={copy("settings.local_data.preview")}>

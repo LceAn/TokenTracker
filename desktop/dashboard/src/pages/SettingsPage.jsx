@@ -1,31 +1,21 @@
 import React from "react";
-import { Cloud, FlaskConical, Gauge, Globe, Info, Monitor, Palette, Settings, UserRound } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { CustomCreditSettings } from "../components/settings/CustomCreditSettings.jsx";
-import { LimitsSettingsPanel } from "../components/LimitsSettingsPanel.jsx";
+import { Cloud, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
 import { AccountSection } from "../components/settings/AccountSection.jsx";
 import { CloudSection } from "../components/settings/CloudSection.jsx";
 import { useAccountProfileSettings } from "../components/settings/useAccountProfileSettings.js";
 import { AppearanceSection } from "../components/settings/AppearanceSection.jsx";
 import { LabsSection } from "../components/settings/LabsSection.jsx";
-import {
-  SectionCard,
-  SegmentedControl,
-  SettingsRow,
-  ToggleSwitch,
-} from "../components/settings/Controls.jsx";
+import { LimitsSection } from "../components/settings/LimitsSection.jsx";
 import { MenuBarSection, NativeAppFooter } from "../components/settings/MenuBarSection.jsx";
 import { NetworkSection } from "../components/settings/NetworkSection.jsx";
 import { LocalDataSection } from "../components/settings/LocalDataSection.jsx";
 import { isLocalDashboardHost } from "../lib/host-mode";
-import { LIMIT_DISPLAY_MODES, useLimitsDisplayPrefs } from "../hooks/use-limits-display-prefs.js";
 import { useNativeSettings } from "../hooks/use-native-settings.js";
 import { useProxySettings } from "../hooks/use-proxy-settings.js";
 import { cn } from "../lib/cn";
 import { copy } from "../lib/copy";
-import { isNativeWindowsApp } from "../lib/native-bridge.js";
-import { Button } from "../ui/components/Button.jsx";
 
 const SETTINGS_SECTION_IDS = {
   APPEARANCE: "appearance",
@@ -47,35 +37,12 @@ const SETTINGS_GROUP_IDS = {
   ABOUT: "about",
 };
 
-function LimitsDisplayModeControl({ prefs }) {
-  return (
-    <SegmentedControl
-      options={[
-        { value: LIMIT_DISPLAY_MODES.USED, label: copy("limits.settings.display_mode_used") },
-        { value: LIMIT_DISPLAY_MODES.REMAINING, label: copy("limits.settings.display_mode_remaining") },
-      ]}
-      value={prefs.displayMode}
-      onChange={prefs.setDisplayMode}
-    />
-  );
-}
-
 export function SettingsPage() {
   const accountSettings = useAccountProfileSettings();
-  const limitsPrefs = useLimitsDisplayPrefs();
-  const {
-    available: nativeSettingsAvailable,
-    settings: nativeSettings,
-    setSetting: setNativeSetting,
-  } = useNativeSettings();
+  const { available: nativeSettingsAvailable } = useNativeSettings();
   const proxySettings = useProxySettings();
   const { available: proxySettingsAvailable } = proxySettings;
-  const toastOnReset = nativeSettings?.toastOnReset !== false;
-  const confettiOnReset = nativeSettings?.confettiOnReset !== false;
-  const windowsNativeSettings =
-    isNativeWindowsApp() || nativeSettings?.platform === "windows";
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const requestedSection = searchParams.get("section");
   const requestedSectionAvailable =
     Object.values(SETTINGS_SECTION_IDS).includes(requestedSection) &&
@@ -86,8 +53,11 @@ export function SettingsPage() {
     ? requestedSection
     : SETTINGS_SECTION_IDS.APPEARANCE;
 
+  // A sub-page (`view=`) belongs to the section it was chosen in, so it is
+  // left behind with that section rather than read by the next one.
   const selectSection = (section) => {
     const next = new URLSearchParams(searchParams);
+    next.delete("view");
     if (section === SETTINGS_SECTION_IDS.APPEARANCE) {
       next.delete("section");
     } else {
@@ -125,6 +95,21 @@ export function SettingsPage() {
           content: <NetworkSection proxySettings={proxySettings} />,
         }]
       : []),
+    ...(isLocalDashboardHost() ? [{
+          id: SETTINGS_SECTION_IDS.LOCAL_DATA,
+          label: copy("settings.local_data.title"),
+          group: SETTINGS_GROUP_IDS.GENERAL,
+          Icon: Monitor,
+          content: <LocalDataSection active={activeSection === SETTINGS_SECTION_IDS.LOCAL_DATA} />,
+        }] : []),
+    {
+      id: SETTINGS_SECTION_IDS.LIMITS,
+      label: copy("settings.section.limits"),
+      description: copy("settings.section.limits.description"),
+      group: SETTINGS_GROUP_IDS.GENERAL,
+      Icon: Gauge,
+      content: <LimitsSection active={activeSection === SETTINGS_SECTION_IDS.LIMITS} />,
+    },
     {
       id: SETTINGS_SECTION_IDS.ACCOUNT,
       label: copy("settings.section.account.profile"),
@@ -142,85 +127,6 @@ export function SettingsPage() {
       Icon: Cloud,
       content: <CloudSection settings={accountSettings} active={activeSection === SETTINGS_SECTION_IDS.CLOUD} />,
     },
-    {
-      id: SETTINGS_SECTION_IDS.LIMITS,
-      label: copy("settings.section.limits"),
-      description: copy("settings.section.limits.description"),
-      group: SETTINGS_GROUP_IDS.GENERAL,
-      Icon: Gauge,
-      content: (
-        <div className="space-y-4">
-          <SectionCard title={copy("settings.section.limits")}>
-            <SettingsRow
-              label={copy("limits.settings.display_mode_label")}
-              control={<LimitsDisplayModeControl prefs={limitsPrefs} />}
-            />
-            {!windowsNativeSettings ? (
-              <>
-                <SettingsRow
-                  label={copy("settings.menubar.toastOnReset")}
-                  hint={copy("settings.menubar.toastOnResetHint")}
-                  control={
-                    <ToggleSwitch
-                      checked={toastOnReset}
-                      disabled={!nativeSettingsAvailable}
-                      onChange={() => setNativeSetting("toastOnReset", !toastOnReset)}
-                      ariaLabel={copy("settings.menubar.toastOnReset")}
-                    />
-                  }
-                />
-                <SettingsRow
-                  label={copy("settings.menubar.confettiOnReset")}
-                  hint={copy("settings.menubar.confettiOnResetHint")}
-                  control={
-                    <ToggleSwitch
-                      checked={confettiOnReset}
-                      disabled={!nativeSettingsAvailable}
-                      onChange={() => setNativeSetting("confettiOnReset", !confettiOnReset)}
-                      ariaLabel={copy("settings.menubar.confettiOnReset")}
-                    />
-                  }
-                />
-              </>
-            ) : null}
-            <SettingsRow
-              label={copy("settings.limits.showSubscriptions")}
-              hint={copy("settings.limits.showSubscriptionsHint")}
-              control={
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => navigate("/limits?openSubscriptions=1")}
-                    aria-label={copy("limits.page.openSubscriptions")}
-                    title={copy("limits.page.openSubscriptions")}
-                    className="!h-7 !w-7 !p-0 text-oai-gray-500 hover:text-oai-black dark:text-oai-gray-400 dark:hover:text-white"
-                  >
-                    <Settings size={14} aria-hidden />
-                  </Button>
-                  <ToggleSwitch
-                    checked={limitsPrefs.showSubscriptions !== false}
-                    onChange={() => limitsPrefs.setShowSubscriptions(!limitsPrefs.showSubscriptions)}
-                    ariaLabel={copy("settings.limits.showSubscriptions")}
-                  />
-                </div>
-              }
-            />
-          </SectionCard>
-          {isLocalDashboardHost() && <CustomCreditSettings active={activeSection === SETTINGS_SECTION_IDS.LIMITS} />}
-          <SectionCard title={copy("settings.limits.providers")}>
-            <LimitsSettingsPanel prefs={limitsPrefs} />
-          </SectionCard>
-        </div>
-      ),
-    },
-    ...(isLocalDashboardHost() ? [{
-      id: SETTINGS_SECTION_IDS.LOCAL_DATA,
-      label: copy("settings.local_data.title"),
-      group: SETTINGS_GROUP_IDS.GENERAL,
-      Icon: Monitor,
-      content: <LocalDataSection active={activeSection === SETTINGS_SECTION_IDS.LOCAL_DATA} />,
-    }] : []),
     {
       id: SETTINGS_SECTION_IDS.ABOUT,
       label: copy("settings.section.about"),

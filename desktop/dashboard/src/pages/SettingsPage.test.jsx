@@ -8,12 +8,13 @@ import { SettingsPage } from "./SettingsPage.jsx";
 const nativeSettingsMock = vi.hoisted(() => ({
   windows: false,
   available: true,
-  settings: {
-    toastOnReset: true,
-    confettiOnReset: true,
-  },
+  settings: {},
   setSetting: vi.fn(),
 }));
+
+// Whether the dashboard is served by a local app, which decides if Data and
+// the custom credit service have a page.
+const hostMock = vi.hoisted(() => ({ local: true }));
 
 const proxySettingsMock = vi.hoisted(() => ({
   available: false,
@@ -32,8 +33,8 @@ const LABELS = {
   "settings.section.account.profile": "Profile",
   "settings.section.appearance": "Appearance",
   "settings.section.appearance.description": "Theme and display preferences",
-  "settings.section.menubar": "App & Updates",
-  "settings.section.menubar.description": "Background sync and updates",
+  "settings.section.menubar": "App",
+  "settings.section.menubar.description": "How the app starts",
   "settings.section.account": "Account",
   "settings.section.account.description": "Public profile and account details",
   "settings.section.cloud": "Cloud",
@@ -46,13 +47,12 @@ const LABELS = {
   "settings.section.about.description": "What Token Tracker is and who builds it",
   "settings.section.network": "Network",
   "settings.section.network.description": "Proxy configuration",
-  "limits.provider.customCredits": "Custom credit service",
   "settings.limits.providers": "Providers",
+  "settings.limits.view.label": "Usage & Limits pages",
+  "settings.limits.view.display": "Display",
+  "settings.limits.view.custom": "Custom credit",
+  "settings.local_data.title": "Data",
   "limits.settings.display_mode_label": "Usage Display",
-  "settings.menubar.toastOnReset": "Toast on limits reset",
-  "settings.menubar.toastOnResetHint": "Show a useful reset message",
-  "settings.menubar.confettiOnReset": "Confetti on limits reset",
-  "settings.menubar.confettiOnResetHint": "Play the reset celebration effect",
 };
 
 vi.mock("../lib/copy", () => ({
@@ -70,7 +70,17 @@ vi.mock("../hooks/use-limits-display-prefs.js", () => ({
   useLimitsDisplayPrefs: () => ({
     displayMode: "used",
     setDisplayMode: vi.fn(),
+    showSubscriptions: true,
+    setShowSubscriptions: vi.fn(),
   }),
+}));
+
+vi.mock("../lib/host-mode", () => ({
+  isLocalDashboardHost: () => hostMock.local,
+}));
+
+vi.mock("../components/settings/CustomCreditSettings.jsx", () => ({
+  CustomCreditSettings: ({ active }) => <div data-testid="custom-credit" data-active={String(active)} />,
 }));
 
 vi.mock("../hooks/use-native-settings.js", () => ({
@@ -169,29 +179,14 @@ describe("SettingsPage category navigation", () => {
   beforeEach(() => {
     nativeSettingsMock.windows = false;
     nativeSettingsMock.available = true;
-    nativeSettingsMock.settings = {
-      toastOnReset: true,
-      confettiOnReset: true,
-    };
+    nativeSettingsMock.settings = {};
     nativeSettingsMock.setSetting.mockReset();
+    hostMock.local = true;
     proxySettingsMock.available = false;
     profileSettingsMock.hook.mockReset();
     profileSettingsMock.accountReceived = null;
     profileSettingsMock.cloudReceived = null;
     profileSettingsMock.cloudActive = null;
-  });
-
-  it("hides macOS reset controls on Windows before native settings arrive", () => {
-    nativeSettingsMock.windows = true;
-    nativeSettingsMock.settings = null;
-    const view = renderSettings("/settings?section=limits");
-    expect(screen.queryByRole("switch", { name: "Toast on limits reset" })).toBeNull();
-    expect(screen.queryByRole("switch", { name: "Confetti on limits reset" })).toBeNull();
-
-    nativeSettingsMock.settings = { platform: "windows" };
-    view.rerender(<MemoryRouter initialEntries={["/settings?section=limits"]}><SettingsPage /></MemoryRouter>);
-    expect(screen.queryByRole("switch", { name: "Toast on limits reset" })).toBeNull();
-    expect(screen.queryByRole("switch", { name: "Confetti on limits reset" })).toBeNull();
   });
 
   it("switches the visible category while keeping every section mounted", async () => {
@@ -289,17 +284,27 @@ describe("SettingsPage category navigation", () => {
     nativeSettingsMock.available = false;
     const { container } = renderSettings();
 
-    expect(screen.queryByRole("button", { name: "App & Updates" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "App" })).not.toBeInTheDocument();
     expect(container.querySelector('[data-settings-panel="native-app"]')).toBeNull();
     expect(screen.getByRole("button", { name: "Appearance" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("keeps reset feedback settings visible but disabled without the native bridge", () => {
-    nativeSettingsMock.available = false;
-    renderSettings("/settings?section=limits");
+  it("lists the pages in the order a person meets them", () => {
+    const { container } = renderSettings();
 
-    expect(screen.getByRole("switch", { name: "Toast on limits reset" })).toBeDisabled();
-    expect(screen.getByRole("switch", { name: "Confetti on limits reset" })).toBeDisabled();
+    const labels = [...container.querySelector("nav").querySelectorAll("button")].map((button) => button.textContent);
+    expect(labels).toEqual(["Appearance", "App", "Data", "Usage & Limits", "Profile", "Cloud", "About", "Labs"]);
+  });
+
+  it("leaves a section's sub-page behind when another section is chosen", async () => {
+    renderSettings("/settings?section=about&view=roadmap");
+
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Usage & Limits" }));
+    });
+
+    // A page belongs to the section it was chosen in.
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits");
   });
 
   it("selects Usage & Limits from a settings deep link", () => {
@@ -324,36 +329,75 @@ describe("SettingsPage category navigation", () => {
     expect(screen.getByTestId("about-content")).toBeInTheDocument();
   });
 
-  it("offers independent reset toast and confetti settings in Usage & Limits", async () => {
-    const user = userEvent.setup();
-    renderSettings("/settings?section=limits");
+  it("splits Usage & Limits into pages, and opens on how usage is shown", () => {
+    const { container } = renderSettings("/settings?section=limits");
+    const panel = container.querySelector('[data-settings-panel="limits"]');
 
-    const toastSwitch = screen.getByRole("switch", { name: "Toast on limits reset" });
-    const confettiSwitch = screen.getByRole("switch", { name: "Confetti on limits reset" });
+    const pages = within(panel).getByRole("tablist", { name: "Usage & Limits pages" });
+    expect(within(pages).getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Display",
+      "Custom credit",
+      "Providers",
+    ]);
+    expect(within(pages).getByRole("tab", { name: "Display" })).toHaveAttribute("aria-selected", "true");
 
-    expect(toastSwitch).toHaveAttribute("aria-checked", "true");
-    expect(confettiSwitch).toHaveAttribute("aria-checked", "true");
-
-    await act(async () => {
-      await user.click(toastSwitch);
-      await user.click(confettiSwitch);
-    });
-
-    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("toastOnReset", false);
-    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("confettiOnReset", false);
+    const [displayCard] = within(panel).getAllByTestId("section-card");
+    expect(displayCard.dataset.sectionCardTitle).toBe("Display");
+    expect(within(displayCard).getByTestId("limits-mode")).toBeInTheDocument();
+    expect(within(displayCard).getByRole("switch", { name: "settings.limits.showSubscriptions" })).toBeInTheDocument();
+    expect(within(panel).queryByTestId("limits-content")).toBeNull();
+    expect(within(panel).queryByTestId("custom-credit")).toBeNull();
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits");
   });
 
-  it("groups display mode and reset feedback above the provider list", () => {
-    renderSettings("/settings?section=limits");
+  it("moves to the providers and the custom credit service from their pages", async () => {
+    const user = userEvent.setup();
+    const { container } = renderSettings("/settings?section=limits");
+    const panel = () => container.querySelector('[data-settings-panel="limits"]');
 
-    const [settingsCard, customCard, providersCard] = screen.getAllByTestId("section-card");
-    expect(settingsCard.dataset.sectionCardTitle).toBe("Usage & Limits");
-    expect(within(settingsCard).getByTestId("limits-mode")).toBeInTheDocument();
-    expect(within(settingsCard).getByRole("switch", { name: "Toast on limits reset" })).toBeInTheDocument();
-    expect(within(settingsCard).getByRole("switch", { name: "Confetti on limits reset" })).toBeInTheDocument();
+    await act(async () => {
+      await user.click(within(panel()).getByRole("tab", { name: "Providers" }));
+    });
 
-    expect(customCard.dataset.sectionCardTitle).toBe("Custom credit service");
-    expect(providersCard.dataset.sectionCardTitle).toBe("Providers");
-    expect(within(providersCard).getByTestId("limits-content")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits&view=providers");
+    expect(within(panel()).getByTestId("limits-content")).toBeInTheDocument();
+    expect(within(panel()).queryByTestId("limits-mode")).toBeNull();
+
+    await act(async () => {
+      await user.click(within(panel()).getByRole("tab", { name: "Custom credit" }));
+    });
+
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits&view=custom");
+    const customCredit = screen.getByTestId("custom-credit");
+    expect(customCredit).toHaveAttribute("data-active", "true");
+    expect(panel().contains(customCredit)).toBe(true);
+    expect(within(panel()).queryByTestId("limits-content")).toBeNull();
+  });
+
+  it("reads a page it cannot show as the first one", () => {
+    // The custom credit service has a page only where a local app backs the dashboard.
+    hostMock.local = false;
+    const { container } = renderSettings("/settings?section=limits&view=custom");
+    const panel = container.querySelector('[data-settings-panel="limits"]');
+
+    expect(screen.queryByRole("button", { name: "Data" })).not.toBeInTheDocument();
+    const pages = within(panel).getByRole("tablist", { name: "Usage & Limits pages" });
+    expect(within(pages).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Display", "Providers"]);
+    expect(within(panel).queryByTestId("custom-credit")).toBeNull();
+    expect(within(panel).getByTestId("limits-mode")).toBeInTheDocument();
+  });
+
+  it("keeps the custom credit service's page, but not active, while another section is shown", () => {
+    renderSettings("/settings?section=limits&view=custom");
+
+    expect(screen.getByTestId("custom-credit")).toHaveAttribute("data-active", "true");
+
+    // Sections stay mounted while hidden, so the service waits for its turn
+    // before reading its settings.
+    act(() => {
+      profileSettingsMock.navigate("/settings?section=about&view=custom");
+    });
+
+    expect(screen.getByTestId("custom-credit")).toHaveAttribute("data-active", "false");
   });
 });

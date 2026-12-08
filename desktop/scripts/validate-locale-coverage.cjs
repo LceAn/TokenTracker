@@ -128,10 +128,11 @@ const PRODUCT_TERMINOLOGY_GLOSSARY = [
     translatedTerm: /应用(?:程序)?|應用(?:程式)?/u,
     sourceIdentical: /^(?:App|Mac app)$/i,
     keyPatterns: [
+      // Not settings.section.menubar: since 2.2.0 that page is "App" in
+      // English and 应用 in Chinese, the word for the page itself.
       /^local_only[.]/,
       /^limits[.]opencodeGo[.]setupHint[.](?:note_app|step2_cookie)$/,
       /^pet[.](?:codex[.]subtitle|controls[.]native_only)$/,
-      /^settings[.]section[.]menubar$/,
       /^widgets[.]cta[.]download$/,
     ],
   },

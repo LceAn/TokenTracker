@@ -9,6 +9,12 @@ import { copy } from "../../lib/copy";
 vi.mock("../../lib/local-usage-transfer", () => ({ localUsageAction: vi.fn(), readLocalUsageDevices: vi.fn(),
   LOCAL_USAGE_CHANGED_EVENT: "local-usage-changed", LOCAL_USAGE_MAX_BYTES: 5 * 1024 * 1024 }));
 vi.mock("../../lib/native-bridge", () => ({ saveLocalUsageExport: vi.fn() }));
+// The desktop app's bridge: reading the logs again is its job, so the row for
+// it exists only where there is one.
+const nativeMock = vi.hoisted(() => ({ available: false, settings: {}, runAction: vi.fn() }));
+vi.mock("../../hooks/use-native-settings.js", () => ({
+  useNativeSettings: () => nativeMock,
+}));
 const snapshot = { machine: { id: "machine-aaaa", name: "Laptop" }, sequence: 1 };
 function selectFile(contents = JSON.stringify(snapshot)) {
   const file = new File([contents], "usage.json", { type: "application/json" });
@@ -18,6 +24,8 @@ function selectFile(contents = JSON.stringify(snapshot)) {
 describe("local usage transfers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    nativeMock.available = false;
+    nativeMock.settings = {};
     readLocalUsageDevices.mockResolvedValue({ devices: [] });
     localUsageAction.mockImplementation(async (action) => action === "preview"
       ? { machine: snapshot.machine, before: 200, after: 300, token: "preview-1", action: "added", exported_at: "2026-10-18T10:00:00.000Z" }
@@ -78,5 +86,22 @@ describe("local usage transfers", () => {
     fireEvent.click(screen.getByRole("button", { name: copy("settings.local_data.export") }));
     expect(await screen.findByRole("alert")).toHaveTextContent(copy("settings.local_data.error.transfer_failed"));
     expect(screen.queryByRole("status")).toBeNull();
+  });
+  it("reads the device's logs again from the app, and says so while it runs", () => {
+    const { unmount } = render(<LocalDataSection />);
+    expect(screen.queryByRole("button", { name: copy("settings.menubar.syncNow") })).toBeNull();
+    unmount();
+
+    nativeMock.available = true;
+    nativeMock.settings = { isSyncing: false };
+    const first = render(<LocalDataSection />);
+    expect(screen.getByText(copy("settings.menubar.syncNowHint"))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: copy("settings.menubar.syncNow") }));
+    expect(nativeMock.runAction).toHaveBeenCalledWith("syncNow");
+    first.unmount();
+
+    nativeMock.settings = { isSyncing: true };
+    render(<LocalDataSection />);
+    expect(screen.getByRole("button", { name: copy("settings.menubar.syncing") })).toBeDisabled();
   });
 });
