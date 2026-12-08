@@ -10,6 +10,64 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- 设置页引入子页分段切换（地址保留在 `?view=` 里），把较长的分区拆成几页：「外观」分为主题与格式、侧边栏、提醒与动效；「用量与限额」分为显示、自定义额度、服务商；「云服务」分为服务器、账号与设备、工具与同步；「关于」新增「更新」子页（共五页），把更新渠道、自动更新、检查更新和各版本的更新说明放在一起。
+- 「设置 → 外观 → 侧边栏」支持管理侧边栏入口：除「设置」外都可以隐藏或显示，可以跨分组拖动排序或用上下按钮调整顺序，也可以一键恢复默认；桌面侧边栏、窄窗抽屉和命令面板即时同步。
+- 「设置 → 账号 → 云服务 → 工具与同步」在打开云同步后新增「立即同步到云端」按钮，可以随时手动把本机用量上传到云端。
+- 自托管安装包自带独立的排行榜和公开主页（建库新增第 17 步，后端函数从 15 个增至 18 个：`tokentracker-public-visibility`、`tokentracker-leaderboard`、`tokentracker-leaderboard-profile`）。实例里的账号同步过用量即默认上榜，点人可打开个人资料弹窗和 `/u/<用户 ID>` 公开主页；在「设置 → 资料」的「公开主页」卡片里可以开关「在排行榜上显示我」、切换匿名上榜，以及打开或复制自己的公开主页链接。
+
+#### 改进
+
+- 「设置 → 账号 → 云服务 → 服务器」里的服务器选择从一行按钮改为下拉列表，列出每台服务器的名称和域名（官方云、本分支在线版 `token.lcean.com`、自部署），支持点击和键盘选择。
+- 调整设置项归属：原「App 与更新」改为「应用」（只保留启动与菜单栏项），原「本地数据」改为「数据」，原「立即同步」改名为「立即刷新用量」并移到「数据」；原本在三处重复出现的「额度重置时显示提示 / 撒花」合并到「外观 → 提醒与动效」。
+- 「公开主页」是否可用改为直接向服务器探测，不再按是不是自托管来判断；公开主页链接改为指向当前服务器对应的网页地址。
+- 自托管部署脚本 `deploy-functions.cjs` 遇到 InsForge 写入限流（每 5 分钟 15 次）时，会读取 `Retry-After` 或 `RateLimit-Reset` 等待下一个窗口再继续，不再在第 16 个函数处中断。
+
+#### 修复
+
+- 修复「设置 → 外观 → 侧边栏」里的侧边栏显示开关只能打开、关不掉的问题。
+- 在没有部署排行榜函数的服务器上，排行榜页显示「这台服务器没有排行榜。」，个人主页和弹窗显示「这台服务器没有公开主页功能。」，不再把缺函数的 404 当成网络报错或「这个用户的资料未公开。」。
+- 修复命令面板在 Windows 和 Linux 上仍列出打不开的「小组件」入口的问题。
+- 修正六种语言里仍写着旧路径「设置 → 个人 → 云服务」的 7 条文案，以及 README 与部署指南里过时的设置路径。
+
+### 给自己部署实例的人
+
+- 从 2.1.2 及更早版本升级：重新生成并执行安装文件会追加第 17 步（排行榜表、视图、两个数据库函数和按时间索引），重新构建并部署函数会从 15 个增至 18 个（第 16 个会触及 5 分钟限流，脚本会自动等待约 300 秒后完成），最后重新构建网页。已有账号不用做任何操作，升级后默认在榜上；不想上榜的账号自己关掉开关即可。
+- 2026-12-08 已在 InsForge v2.3.3（PostgreSQL 15.18）的本地容器环境里按部署指南走过两遍：从已发布的 2.1.2 安装包升级一遍，清空数据卷从零安装一遍。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- Settings sections with many options now have sub-pages kept in `?view=`: Appearance splits into Theme & format, Sidebar, and Alerts & effects; Usage & Limits into Display, Custom credit, and Providers; Cloud into Server, Account & devices, and Tools & sync; About adds an Updates page (five pages in all) holding the update channel, automatic updates, check for updates, and release notes.
+- Settings → Appearance → Sidebar lets you manage sidebar items: hide or show any page except Settings, drag items across groups or move them with the arrow buttons, and reset to defaults; the desktop sidebar, narrow drawer, and command palette follow at once.
+- Settings → Account → Cloud → Tools & sync adds a "Sync now" button whenever cloud sync is enabled, to trigger an immediate upload to the cloud by hand.
+- The self-host bundle now ships its own leaderboard and public profile pages (installer step 17, 15 → 18 functions: `tokentracker-public-visibility`, `tokentracker-leaderboard`, `tokentracker-leaderboard-profile`). Accounts with synced usage appear on the board by default; clicking a row opens the profile modal and `/u/<user id>` page. The Public profile card under Settings → Profile has a "Show me on the leaderboard" toggle, anonymous mode, and Open page / Copy link actions.
+
+#### Improved
+
+- The server picker under Settings → Account → Cloud → Server is now a dropdown listing each server's name and domain (official cloud, this fork's hosted instance `token.lcean.com`, self-hosted), usable by pointer and keyboard.
+- Moved settings rows to where they belong: "App & Updates" is now "App" (startup and menu bar only), "Local Data" is "Data", the local "Sync now" is renamed "Refresh usage now" under Data, and the limit-reset toast/confetti switches duplicated in three places are merged under Appearance → Alerts & effects.
+- Whether a server supports public profiles is probed from the server instead of inferred from hosting mode, and the profile link points at the active server's own dashboard URL.
+- `deploy-functions.cjs` now waits through InsForge's 15-writes-per-5-minutes window using `Retry-After` or `RateLimit-Reset`, so deploying all 18 functions finishes cleanly instead of failing on the sixteenth.
+
+#### Fixed
+
+- Fixed the sidebar visibility toggle under Settings → Appearance → Sidebar, which could turn the sidebar on but never off.
+- On servers without the leaderboard functions, the leaderboard page now says "This server has no leaderboard." and profile pages/modals say "This server has no public profile pages." instead of showing a red HTTP 404 error or "This profile is not public.".
+- Removed the Widgets entry from the command palette on Windows and Linux, where it cannot be opened.
+- Updated seven strings across all six locales that still pointed at the removed "Settings → Personal → Cloud" group, along with outdated settings paths in the README and server guide.
+
+### For those who run their own instance
+
+- Upgrading from 2.1.2 or earlier: regenerate and run the install SQL to append step 17 (leaderboard tables, view, two database functions, and a time index on hourly usage), rebuild and deploy the 18 functions (the sixteenth hits the 5-minute write limit and the script waits ~300 seconds before continuing), and rebuild the web dashboard. Existing accounts need nothing done and appear on the board automatically; anyone who prefers not to be listed can turn the switch off.
+- Rehearsed twice on 2026-12-08 against InsForge v2.3.3 (PostgreSQL 15.18) in local Docker containers: once upgrading from the published 2.1.2 bundle, and once installing from an empty volume.
+
 ## [2.1.2] — 2026-12-07 · 上游 v1.5.42
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.2
