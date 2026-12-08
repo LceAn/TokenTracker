@@ -10,6 +10,7 @@ import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { TOKEN_FORMAT_MODES } from "../../lib/token-format.js";
 import { getLeaderboardProfile } from "../../lib/api";
+import { isFunctionMissingError } from "../../lib/function-errors";
 import { resolveAuthAccessTokenWithRetry } from "../../lib/auth-token";
 import { buildActivityHeatmap } from "../../lib/activity-heatmap";
 import { LeaderboardAvatar } from "../LeaderboardAvatar.jsx";
@@ -682,7 +683,10 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
 /**
  * Fetch the detailed per-user profile. Shared by the modal (enabled while
  * open) and the standalone page (always enabled). Returns { loading, error,
- * data }; a 404 resolves to data:null (private / not-found, shown as empty).
+ * data }. A 404 from the function resolves to data:null (private / not-found,
+ * shown as empty). A 404 because the server has no such function resolves to
+ * error:"unavailable": a server without profile pages is not a profile that
+ * is not public.
  */
 export function useLeaderboardProfileData({ userId, period, accessToken, enabled = true }) {
   const [state, setState] = useState({ loading: false, error: null, data: null });
@@ -708,7 +712,9 @@ export function useLeaderboardProfileData({ userId, period, accessToken, enabled
         setState({ loading: false, error: null, data });
       } catch (err) {
         if (!active) return;
-        if (err?.status === 404) {
+        if (isFunctionMissingError(err)) {
+          setState({ loading: false, error: "unavailable", data: null });
+        } else if (err?.status === 404) {
           setState({ loading: false, error: null, data: null });
         } else {
           setState({ loading: false, error: err?.message || String(err), data: null });
@@ -721,6 +727,14 @@ export function useLeaderboardProfileData({ userId, period, accessToken, enabled
   }, [enabled, userId, period, accessToken, timeZone, tzOffsetMinutes]);
 
   return state;
+}
+
+/** What a profile says when it could not be opened: that the server has no such pages, or that loading failed. */
+export function ProfileFailure({ error }) {
+  if (error === "unavailable") {
+    return <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">{copy("leaderboard.profile_modal.unavailable")}</p>;
+  }
+  return <p className="text-sm text-red-500 dark:text-red-400">{copy("leaderboard.profile_modal.error")}</p>;
 }
 
 export function LeaderboardProfileModal({ isOpen, onClose, userId, period, accessToken }) {
@@ -754,9 +768,7 @@ export function LeaderboardProfileModal({ isOpen, onClose, userId, period, acces
             {state.loading && <ProfileSkeleton />}
             {!state.loading && state.error && (
               <div className="flex-1 flex items-center justify-center min-h-[280px]">
-                <p className="text-sm text-red-500 dark:text-red-400">
-                  {copy("leaderboard.profile_modal.error")}
-                </p>
+                <ProfileFailure error={state.error} />
               </div>
             )}
             {!state.loading && !state.error && !state.data && (

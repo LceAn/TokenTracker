@@ -39,6 +39,7 @@ import { isMockEnabled } from "../lib/mock-data";
 import {
   getLeaderboard,
 } from "../lib/api";
+import { isFunctionMissingError } from "../lib/function-errors";
 import {
   getLeaderboardPreloadContextKey,
   publishLeaderboardPreloadState,
@@ -677,12 +678,15 @@ export function LeaderboardPage({
       });
     })().catch((err) => {
       if (!active) return;
-      const error = normalizeLeaderboardError(err);
+      // A server deployed from a bundle that had no leaderboard function
+      // says so itself. That is an empty board, not a failed one.
+      const missing = isFunctionMissingError(err);
+      const error = missing ? null : normalizeLeaderboardError(err);
       setListState((prev) => {
         if (prev.contextKey === leaderboardPreloadContextKey) {
-          return { ...prev, loading: false, error };
+          return { ...prev, loading: false, error, missing };
         }
-        return { loading: false, error, data: null, contextKey: leaderboardPreloadContextKey };
+        return { loading: false, error, missing, data: null, contextKey: leaderboardPreloadContextKey };
       });
     });
     return () => {
@@ -788,6 +792,12 @@ export function LeaderboardPage({
     listBody = (
       <div className="px-6 py-12 text-center">
         <p className="text-sm text-red-500 dark:text-red-400">{currentListState.error}</p>
+      </div>
+    );
+  } else if (currentListState.missing && !hasEntries) {
+    listBody = (
+      <div className="px-6 py-12 text-center">
+        <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">{copy("leaderboard.error.unavailable")}</p>
       </div>
     );
   } else if (hasEntries) {

@@ -14,6 +14,7 @@ import { useLoginModal } from "../contexts/LoginModalContext.jsx";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import {
   ProfileContent,
+  ProfileFailure,
   ProfileSkeleton,
   useLeaderboardProfileData,
 } from "../components/leaderboard/LeaderboardProfileModal.jsx";
@@ -129,9 +130,7 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
             {state.loading && <ProfileSkeleton variant="page" />}
             {!state.loading && state.error && (
               <div className="px-6 py-16 text-center">
-                <p className="text-sm text-red-500 dark:text-red-400">
-                  {copy("leaderboard.profile_modal.error")}
-                </p>
+                <ProfileFailure error={state.error} />
               </div>
             )}
             {!state.loading && !state.error && !state.data && (

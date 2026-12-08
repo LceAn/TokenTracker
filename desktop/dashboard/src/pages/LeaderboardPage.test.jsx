@@ -391,6 +391,55 @@ describe("LeaderboardPage window-session cache reuse", () => {
     expect(readLeaderboardPreloadState(contextKey)).toBeNull();
   });
 
+  it("says the server has no leaderboard when it has no such function, and does not call it an error", async () => {
+    // InsForge's own 404 for a function that is not deployed there, as
+    // fetchInsforgeFunction hands it on.
+    getLeaderboard.mockRejectedValueOnce(Object.assign(new Error("Request failed with HTTP 404"), { status: 404, reason: "Function not found or not active" }));
+
+    renderLeaderboard();
+
+    await waitFor(() => {
+      expect(screen.getByText("This server has no leaderboard.")).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/^Error:/)).not.toBeInTheDocument();
+    expect(screen.queryByText("No data")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("leaderboard-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("still shows an error for a fetch that failed without saying a function is missing", async () => {
+    getLeaderboard.mockRejectedValueOnce(Object.assign(new Error("Request failed with HTTP 404"), { status: 404 }));
+
+    renderLeaderboard();
+
+    await waitFor(() => {
+      expect(screen.getByText("Error: Request failed with HTTP 404")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("This server has no leaderboard.")).not.toBeInTheDocument();
+  });
+
+  it("keeps cached rows, without an error banner, when a server turns out to have no leaderboard function", async () => {
+    const contextKey = getLeaderboardPreloadContextKey({
+      accessMode: "cloud",
+      baseUrl: "https://edge.example",
+      mockEnabled: false,
+      userId: "user-1",
+    });
+    publishLeaderboardPreloadState(preloadedData, { contextKey });
+    getLeaderboard.mockRejectedValueOnce(
+      Object.assign(new Error("Request failed with HTTP 404"), { status: 404, reason: "Function not found or not active" }),
+    );
+
+    renderLeaderboard();
+
+    await waitFor(() => {
+      expect(getLeaderboard).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.getAllByText("Preloaded User").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^Error:/)).not.toBeInTheDocument();
+    expect(screen.queryByText("This server has no leaderboard.")).not.toBeInTheDocument();
+    expect(readLeaderboardPreloadState(contextKey)).toMatchObject({ data: preloadedData });
+  });
+
   it("keeps the existing loading path when the preload context does not match the page defaults", () => {
     const staleContextKey = getLeaderboardPreloadContextKey({
       accessMode: "cloud",

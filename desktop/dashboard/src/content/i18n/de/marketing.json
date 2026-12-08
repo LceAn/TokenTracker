@@ -90,6 +90,7 @@
   "leaderboard.me_label": "Ich",
   "leaderboard.anon_label": "Anonym",
   "leaderboard.error.unknown": "Unbekannter Fehler",
+  "leaderboard.error.unavailable": "Dieser Server hat keine Rangliste.",
   "leaderboard.loading": "Laden…",
   "leaderboard.empty": "Noch keine Daten",
   "leaderboard.column.rank": "Rang",

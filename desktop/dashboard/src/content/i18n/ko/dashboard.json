@@ -320,6 +320,7 @@
   "leaderboard.profile_modal.loading": "프로필 불러오는 중…",
   "leaderboard.profile_modal.error": "프로필을 불러오지 못했습니다.",
   "leaderboard.profile_modal.empty": "이 프로필은 공개되지 않았습니다.",
+  "leaderboard.profile_modal.unavailable": "이 서버에는 공개 프로필 기능이 없습니다.",
   "leaderboard.profile_modal.row_aria": "{{name}}의 프로필 열기",
   "leaderboard.profile_modal.rank": "#{{rank}}",
   "leaderboard.profile.hero.rank_label": "순위",

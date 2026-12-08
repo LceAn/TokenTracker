@@ -2543,3 +2543,5 @@ settings.account.publicProfileLink,ui,SettingsPage,AccountSection,public_profile
 settings.account.viewPublicProfile,ui,SettingsPage,AccountSection,view_public_profile,Open page,,active
 settings.account.copyProfileLink,ui,SettingsPage,AccountSection,copy_profile_link,Copy link,,active
 settings.account.publicProfileUnavailable,ui,SettingsPage,AccountSection,public_profile_unavailable,This server has no public profile pages.,,active
+leaderboard.error.unavailable,dashboard,LeaderboardPage,LeaderboardPage,error_unavailable,This server has no leaderboard.,,active
+leaderboard.profile_modal.unavailable,dashboard,LeaderboardProfileModal,LeaderboardProfileModal,unavailable,This server has no public profile pages.,,active

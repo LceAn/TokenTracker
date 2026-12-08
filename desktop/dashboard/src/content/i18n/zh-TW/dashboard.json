@@ -323,6 +323,7 @@
   "leaderboard.profile_modal.loading": "正在載入使用者資料…",
   "leaderboard.profile_modal.error": "載入使用者資料失敗。",
   "leaderboard.profile_modal.empty": "這個使用者的資料未公開。",
+  "leaderboard.profile_modal.unavailable": "這台伺服器沒有公開主頁功能。",
   "leaderboard.profile_modal.row_aria": "檢視 {{name}} 的資料",
   "leaderboard.profile_modal.rank": "#{{rank}}",
   "leaderboard.profile.hero.rank_label": "排名",

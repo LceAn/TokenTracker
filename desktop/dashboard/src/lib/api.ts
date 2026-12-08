@@ -402,11 +402,28 @@ async function fetchInsforgeFunction(slug: string, options: {
   if (!res.ok) {
     const err: any = new Error(`Request failed with HTTP ${res.status}`);
     err.status = res.status;
+    // What the server said it failed on, when it said so in JSON. A 404 is
+    // read by these words: the gateway's for a function that is not there, a
+    // function's own for what it was asked for.
+    err.reason = await failureReason(res);
     throw err;
   }
   const data = await res.json();
   assertBackendInstance(baseUrl, anonKey);
   return data;
+}
+
+async function failureReason(res: Response): Promise<string | null> {
+  try {
+    const body = await res.json();
+    for (const field of ["error", "message", "msg"]) {
+      const value = body?.[field];
+      if (typeof value === "string" && value.trim()) return value.slice(0, 200);
+    }
+  } catch {
+    // Not JSON, or no body: nothing was said.
+  }
+  return null;
 }
 
 export async function getLeaderboard({

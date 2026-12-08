@@ -320,6 +320,7 @@
   "leaderboard.profile_modal.loading": "ユーザープロフィールを読み込み中…",
   "leaderboard.profile_modal.error": "ユーザープロフィールの読み込みに失敗しました。",
   "leaderboard.profile_modal.empty": "このユーザーのプロフィールは公開されていません。",
+  "leaderboard.profile_modal.unavailable": "このサーバーには公開プロフィールの機能がありません。",
   "leaderboard.profile_modal.row_aria": "{{name}} のプロフィールを表示",
   "leaderboard.profile_modal.rank": "#{{rank}}",
   "leaderboard.profile.hero.rank_label": "ランク",
