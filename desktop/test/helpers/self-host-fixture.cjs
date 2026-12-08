@@ -14,7 +14,7 @@ const identifier=value=>{if(!/^[a-z_][a-z0-9_]*$/i.test(value.trim()))throw Erro
 async function platform() {
   const db=new PGlite();
   await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE project_admin BYPASSRLS;
-    CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY);
+    CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,profile jsonb NOT NULL DEFAULT '{}'::jsonb);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     GRANT USAGE ON SCHEMA auth TO project_admin;
     GRANT SELECT(id) ON auth.users TO project_admin;`);
@@ -74,7 +74,8 @@ async function fixture() {
         }
         const table=identifier(url.pathname.split("/").pop());const args=[];const filters=[];
         for(const [key,value]of url.searchParams) {
-          if(["select","order","limit","offset","columns"].includes(key))continue;
+          // on_conflict is how an upsert says what a kept row is matched by, not a filter.
+          if(["select","order","limit","offset","columns","on_conflict"].includes(key))continue;
           const column=identifier(key);
           if(value==="is.null")filters.push(column+" IS NULL");
           else if(value==="not.is.null")filters.push(column+" IS NOT NULL");
@@ -85,9 +86,15 @@ async function fixture() {
         const selection=url.searchParams.get("select")||"*";const selected=selection==="*"?"*":selection.split(",").map(identifier).join(",");
         let result;
         if(req.method==="POST") {
-          const rows=JSON.parse(raw);if(!Array.isArray(rows))throw Error("Expected SDK array insert");
+          const body=JSON.parse(raw);const rows=Array.isArray(body)?body:[body];if(!rows.length)throw Error("Expected SDK insert");
           const names=Object.keys(rows[0]);const values=rows.flatMap(row=>names.map(name=>row[name]));
-          result=await tx.query(`INSERT INTO ${table} (${names.map(identifier).join(",")}) VALUES ${rows.map((_,row)=>"("+names.map((_,column)=>"$"+(row*names.length+column+1)).join(",")+")").join(",")} RETURNING *`,values);
+          // An upsert matches a kept row by the columns it names, or else by the table's key.
+          let conflict=(url.searchParams.get("on_conflict")||"").split(",").filter(Boolean).map(identifier);
+          if(!conflict.length)conflict=(await tx.query("SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=ANY(i.indkey) WHERE i.indrelid=$1::regclass AND i.indisprimary ORDER BY a.attnum",[url.pathname.split("/").pop()])).rows.map(row=>identifier(row.attname));
+          const changed=names.map(identifier).filter(name=>!conflict.includes(name));
+          const upsert=/resolution=merge-duplicates/.test(req.headers.prefer||"");
+          const keeping=upsert?(changed.length?" ON CONFLICT ("+conflict.join(",")+") DO UPDATE SET "+changed.map(name=>name+"=EXCLUDED."+name).join(","):" ON CONFLICT ("+conflict.join(",")+") DO NOTHING"):"";
+          result=await tx.query(`INSERT INTO ${table} (${names.map(identifier).join(",")}) VALUES ${rows.map((_,row)=>"("+names.map((_,column)=>"$"+(row*names.length+column+1)).join(",")+")").join(",")}${keeping} RETURNING *`,values);
         } else if(req.method==="PATCH") {
           const values=JSON.parse(raw);const names=Object.keys(values);const initial=args.length;args.push(...names.map(name=>values[name]));
           result=await tx.query(`UPDATE ${table} SET ${names.map((name,index)=>identifier(name)+"=$"+(initial+index+1)).join(",")}${where} RETURNING ${selected}`,args);
@@ -108,7 +115,10 @@ async function fixture() {
   globalThis.Deno={env:{get:key=>env[key]}};
   globalThis.fetch=async(input,init)=>{const url=new URL(typeof input==="string"?input:input.url||input.href);if(url.origin!==base)throw Error("Self-host fixture attempted another backend");return originalFetch(input,init);};
   return {db,env,manifest,base,token,
-    user:async()=>{const id=randomUUID();await db.query("INSERT INTO auth.users VALUES($1)",[id]);return id;},
+    // An account as InsForge keeps one: an address, and a profile that may name it.
+    user:async(account={})=>{const id=randomUUID();
+      await db.query("INSERT INTO auth.users(id,email,profile) VALUES($1,$2,$3)",[id,account.email??null,JSON.stringify({name:account.name??"",avatar_url:account.avatar??""})]);
+      return id;},
     request:async(slug,value,owner)=>{const response=await originalFetch(base+"/functions/"+slug,{method:value===undefined?"GET":"POST",
       headers:{...(owner?{Authorization:"Bearer "+(/^[0-9a-f-]{36}$/i.test(owner)?token(owner):owner)}:{}),"Content-Type":"application/json"},
       ...(value===undefined?{}:{body:JSON.stringify(value)})});return {response,data:await response.json()};},

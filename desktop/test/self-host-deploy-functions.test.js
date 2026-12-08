@@ -7,12 +7,23 @@ const http = require("node:http");
 const { deployFunctions, upsertSecrets, parseEnvFile } = require("../../server/self-host/deploy-functions.cjs");
 
 const ADMIN_KEY = "ik_" + "a".repeat(40);
+// A write window as InsForge's limiter keeps one by default: fifteen writes in five minutes.
+const WINDOW = { max: 15, ms: 5 * 60 * 1000 };
+const slugAt = index => "tokentracker-" + String(index + 1).padStart(2, "0");
+const codeAt = index => "module.exports = async () => new Response('" + (index + 1) + "')";
 
 // The part of InsForge's management API the deploy script talks to, with the
 // same routes, status codes and answer shapes as InsForge v2.3.3.
-async function instance(t, { refuseKey = false, storedCode = code => code, deploymentStatus = "success", rateLimitedWrites = 0 } = {}) {
+//   rateLimitedWrites  how many writes to refuse, each after `retryAfter` seconds in `retryHeader`
+//   window             when set, a window instead: so many writes in so much of a clock that
+//                      `advance` moves and that each write moves by `tick`, an answer past them
+//                      saying how long the window has to run
+async function instance(t, { refuseKey = false, storedCode = code => code, deploymentStatus = "success", rateLimitedWrites = 0,
+  retryAfter = 2, retryHeader = "Retry-After", count = 2, existing = 0, window = null, tick = 0 } = {}) {
   let limited = rateLimitedWrites;
+  let clock = 0; let opened = 0; let writes = 0;
   const functions = new Map();
+  for (let index = 0; index < existing; index++) functions.set(slugAt(index), { slug: slugAt(index), name: slugAt(index), status: "active", code: codeAt(index) });
   const secrets = new Map([["ANON_KEY", { isReserved: true, isActive: true }], ["JWT_PUBLIC_KEY", { isReserved: true, isActive: true }]]);
   const calls = [];
   const server = http.createServer(async (req, res) => {
@@ -23,6 +34,21 @@ async function instance(t, { refuseKey = false, storedCode = code => code, deplo
     res.setHeader("Content-Type", "application/json");
     const send = (status, value) => { res.writeHead(status); res.end(JSON.stringify(value)); };
     if (req.headers.authorization !== "Bearer " + ADMIN_KEY || refuseKey) return send(401, { message: "Invalid API key" });
+    // InsForge counts every write, the refused ones too; the refused do not open a window.
+    const pastLimit = () => {
+      clock += tick;
+      if (window) {
+        writes += 1;
+        if (clock - opened >= window.ms) { opened = clock; writes = 1; }
+        if (writes <= window.max) return false;
+        if (retryHeader) res.setHeader(retryHeader, String(Math.ceil((opened + window.ms - clock) / 1000)));
+        return true;
+      }
+      if (limited <= 0) return false;
+      limited -= 1;
+      if (retryAfter !== null && retryHeader) res.setHeader(retryHeader, String(retryAfter));
+      return true;
+    };
     if (req.method === "GET" && url.pathname === "/api/functions") {
       return send(200, { functions: [...functions.values()].map(({ code, ...rest }) => rest), runtime: { status: "running" } });
     }
@@ -30,6 +56,7 @@ async function instance(t, { refuseKey = false, storedCode = code => code, deplo
       const slug = url.pathname.slice("/api/functions/".length);
       if (req.method === "GET") return functions.has(slug) ? send(200, { success: true, data: functions.get(slug) }) : send(404, { message: "Function not found" });
       if (req.method === "PUT") {
+        if (pastLimit()) return send(429, { message: "Too many functions write requests. Please wait a few minutes and try again." });
         if (!functions.has(slug)) return send(404, { message: "Function not found" });
         functions.set(slug, { ...functions.get(slug), code: storedCode(body.code) });
         return send(200, { success: true, function: { slug }, deployment: { status: deploymentStatus } });
@@ -37,7 +64,7 @@ async function instance(t, { refuseKey = false, storedCode = code => code, deplo
     }
     if (req.method === "POST" && url.pathname === "/api/functions") {
       // InsForge allows 15 function writes per five minutes and answers the rest this way.
-      if (limited > 0) { limited -= 1; res.setHeader("Retry-After", "2"); return send(429, { message: "Too many functions write requests. Please wait a few minutes and try again." }); }
+      if (pastLimit()) return send(429, { message: "Too many functions write requests. Please wait a few minutes and try again." });
       if (!body.name || !body.code) return send(400, { message: "Name is required" });
       functions.set(body.slug, { slug: body.slug, name: body.name, status: "active", code: storedCode(body.code) });
       return send(201, { success: true, function: { slug: body.slug }, deployment: { status: deploymentStatus } });
@@ -61,13 +88,10 @@ async function instance(t, { refuseKey = false, storedCode = code => code, deplo
   t.after(() => new Promise(resolve => server.close(resolve)));
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tokentracker-deploy-"));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
-  await fs.writeFile(path.join(directory, "functions.json"), JSON.stringify({ schemaVersion: 1, mode: "self_hosted", functions: [
-    { slug: "tokentracker-one", file: "tokentracker-one.js", public: true },
-    { slug: "tokentracker-two", file: "tokentracker-two.js", public: false },
-  ] }));
-  await fs.writeFile(path.join(directory, "tokentracker-one.js"), "module.exports = async () => new Response('one')");
-  await fs.writeFile(path.join(directory, "tokentracker-two.js"), "module.exports = async () => new Response('two')");
-  return { api: "http://127.0.0.1:" + server.address().port, directory, calls, functions, secrets, admin: ADMIN_KEY };
+  await fs.writeFile(path.join(directory, "functions.json"), JSON.stringify({ schemaVersion: 1, mode: "self_hosted", functions:
+    Array.from({ length: count }, (_, index) => ({ slug: slugAt(index), file: slugAt(index) + ".js", public: index === 0 })) }));
+  for (let index = 0; index < count; index++) await fs.writeFile(path.join(directory, slugAt(index) + ".js"), codeAt(index));
+  return { api: "http://127.0.0.1:" + server.address().port, directory, calls, functions, secrets, admin: ADMIN_KEY, advance: ms => { clock += ms; } };
 }
 
 test("deploy-functions creates every function, then updates them on the next run", async t => {
@@ -75,8 +99,8 @@ test("deploy-functions creates every function, then updates them on the next run
   const lines = [];
   const created = await deployFunctions({ api: target.api + "/", key: target.admin, directory: target.directory, log: line => lines.push(line) });
   assert.deepEqual(created.map(result => result.action), ["created", "created"]);
-  assert.equal(target.functions.get("tokentracker-one").code, "module.exports = async () => new Response('one')");
-  assert.equal(target.functions.get("tokentracker-two").status, "active");
+  assert.equal(target.functions.get("tokentracker-01").code, "module.exports = async () => new Response('1')");
+  assert.equal(target.functions.get("tokentracker-02").status, "active");
 
   const updated = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory });
   assert.deepEqual(updated.map(result => result.action), ["updated", "updated"]);
@@ -84,8 +108,8 @@ test("deploy-functions creates every function, then updates them on the next run
   // The code travels in a JSON body, never on a command line or in the log.
   const uploads = target.calls.filter(call => call.method === "POST" && call.path === "/api/functions");
   assert.equal(uploads[0].headers["content-type"], "application/json");
-  assert.equal(uploads[0].body.slug, "tokentracker-one");
-  assert.equal(uploads[0].body.name, "tokentracker-one");
+  assert.equal(uploads[0].body.slug, "tokentracker-01");
+  assert.equal(uploads[0].body.name, "tokentracker-01");
   assert.ok(!lines.join("\n").includes(target.admin));
 });
 
@@ -96,28 +120,71 @@ test("deploy-functions waits as long as a rate-limited write asks for, then trie
   const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, log: line => lines.push(line), sleep: async ms => waits.push(ms) });
   assert.deepEqual(results.map(result => result.action), ["created", "created"]);
   assert.deepEqual(waits, [2000], "one wait of the two seconds the instance asked for");
-  assert.ok(lines.some(line => /tokentracker-one: rate limited, waiting 2 s/.test(line)));
+  assert.ok(lines.some(line => /tokentracker-01: rate limited, waiting 2 s/.test(line)));
   assert.equal(target.functions.size, 2);
 });
 
+test("deploy-functions reads the wait from RateLimit-Reset when the answer has no Retry-After", async t => {
+  const target = await instance(t, { rateLimitedWrites: 1, retryAfter: 90, retryHeader: "RateLimit-Reset" });
+  const waits = [];
+  const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, sleep: async ms => waits.push(ms) });
+  assert.deepEqual(results.map(result => result.action), ["created", "created"]);
+  assert.deepEqual(waits, [90000]);
+});
+
+test("deploy-functions keeps waiting for half a minute at a time when a refused write does not say for how long", async t => {
+  const target = await instance(t, { rateLimitedWrites: 2, retryAfter: null });
+  const waits = [];
+  const lines = [];
+  const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, log: line => lines.push(line), sleep: async ms => waits.push(ms) });
+  assert.deepEqual(results.map(result => result.action), ["created", "created"]);
+  assert.deepEqual(waits, [30000, 30000]);
+  assert.ok(lines.some(line => /rate limited, waiting 30 s/.test(line)));
+});
+
 test("deploy-functions gives up when the instance keeps refusing writes", async t => {
-  const target = await instance(t, { rateLimitedWrites: Infinity });
+  const target = await instance(t, { rateLimitedWrites: Infinity, retryAfter: 100 });
   const waits = [];
   await assert.rejects(
     deployFunctions({ api: target.api, key: target.admin, directory: target.directory, sleep: async ms => waits.push(ms) }),
-    /Deploying tokentracker-one failed \(HTTP 429\)/,
+    /Deploying tokentracker-01 failed \(HTTP 429\)/,
   );
-  assert.deepEqual(waits, [2000, 2000, 2000], "three waits, then the error is reported");
+  // A window lasts five minutes: three waits of 100 seconds are one, and there is no fourth.
+  assert.deepEqual(waits, [100000, 100000, 100000], "five minutes of waiting, then the error is reported");
+});
+
+test("deploy-functions waits for the next write window, so eighteen functions reach a fresh instance", async t => {
+  const target = await instance(t, { count: 18, window: WINDOW, tick: 1000 });
+  const waits = []; const lines = [];
+  const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, log: line => lines.push(line),
+    sleep: async ms => { waits.push(ms); target.advance(ms); } });
+  assert.deepEqual(results.map(result => result.action), Array.from({ length: 18 }, () => "created"));
+  // Fifteen writes open the window, a second apart; the sixteenth is refused
+  // at the sixteenth second with what is left of the window, and three follow the wait.
+  assert.deepEqual(waits, [WINDOW.ms - 16 * 1000]);
+  assert.ok(lines.some(line => /tokentracker-16: rate limited, waiting 284 s/.test(line)));
+  assert.equal(target.functions.size, 18);
+  assert.equal(target.calls.filter(call => call.method === "GET" && call.path === "/api/functions/tokentracker-18").length, 1,
+    "the last function is read back after it was written, not before");
+});
+
+test("deploy-functions waits for the next write window when it updates an instance that had the fifteen functions", async t => {
+  const target = await instance(t, { count: 18, existing: 15, window: WINDOW });
+  const waits = [];
+  const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, sleep: async ms => { waits.push(ms); target.advance(ms); } });
+  assert.deepEqual(results.map(result => result.action), [...Array.from({ length: 15 }, () => "updated"), "created", "created", "created"]);
+  assert.deepEqual(waits, [WINDOW.ms]);
+  assert.equal(target.functions.size, 18);
 });
 
 test("deploy-functions stops when the instance does not hold the code it was given", async t => {
   const target = await instance(t, { storedCode: () => "something else" });
-  await assert.rejects(deployFunctions({ api: target.api, key: target.admin, directory: target.directory }), /differs from tokentracker-one\.js/);
+  await assert.rejects(deployFunctions({ api: target.api, key: target.admin, directory: target.directory }), /differs from tokentracker-01\.js/);
 });
 
 test("deploy-functions stops when the instance reports a failed deployment", async t => {
   const target = await instance(t, { deploymentStatus: "failed" });
-  await assert.rejects(deployFunctions({ api: target.api, key: target.admin, directory: target.directory }), /Deploying tokentracker-one failed/);
+  await assert.rejects(deployFunctions({ api: target.api, key: target.admin, directory: target.directory }), /Deploying tokentracker-01 failed/);
 });
 
 test("deploy-functions refuses a directory that is not a self-host build", async t => {

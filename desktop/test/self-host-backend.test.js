@@ -181,11 +181,15 @@ test("installer refuses incomplete platform roles, existing unregistered applica
 });
 
 test("installation and function manifests exclude production data repairs and merchant secrets",async()=>{
-  assert.equal(instance.manifest.functions.length,15);
+  assert.equal(instance.manifest.functions.length,18);
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-device-flow-authorize"));
   // The official cloud binding is private: it speaks only to a signed-in user.
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-official-link"&&!f.public));
-  assert.ok(!instance.manifest.functions.some(f=>/webhook|leaderboard|public-visibility/.test(f.slug)));
+  // Payment webhooks are the official cloud's. The board and the switch behind it are the instance's own, and the browser reaches them itself.
+  assert.ok(!instance.manifest.functions.some(f=>/webhook/.test(f.slug)));
+  assert.deepEqual(instance.manifest.functions.filter(f=>/public-visibility|leaderboard/.test(f.slug)).map(f=>f.slug).sort(),
+    ["tokentracker-leaderboard","tokentracker-leaderboard-profile","tokentracker-public-visibility"]);
+  assert.ok(instance.manifest.functions.filter(f=>/public-visibility|leaderboard/.test(f.slug)).every(f=>f.public));
   assert.ok(!instance.manifest.serverSecrets.some(name=>/WAFFO|PADDLE|ALIPAY|WECHAT/.test(name)));
   assert.ok(!buildSql().includes("ban-confirmed-leaderboard-manipulation"));
 });
@@ -204,7 +208,7 @@ test("the policy migration keeps hosted charging semantics and leaves installed 
     const after=(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
     assert.equal(after,before);
     await db.exec("UPDATE tokentracker_cloud_policy SET phase='active',launch_at=clock_timestamp() WHERE environment='live'");
-    const owner=randomUUID();await db.query("INSERT INTO auth.users VALUES($1)",[owner]);
+    const owner=randomUUID();await db.query("INSERT INTO auth.users(id) VALUES($1)",[owner]);
     const free=(await db.query("SELECT cloud_membership($1,'live') AS r",[owner])).rows[0].r;
     assert.equal(free.status,"free");assert.equal(free.machine_limit,1);assert.equal(free.can_upload_cloud,false);assert.equal(free.can_read_cloud,false);
     const trial=(await db.query("SELECT cloud_start_trial($1,'live') AS r",[owner])).rows[0].r;

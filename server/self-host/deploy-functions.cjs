@@ -1,5 +1,5 @@
 // Puts the built self-host functions, and the secrets they read, on an InsForge
-// instance through its management API, so the fourteen uploads do not have to
+// instance through its management API, so the eighteen uploads do not have to
 // be done by hand. The admin key comes from a file or from the environment, so
 // it never appears on a command line or in a shell history.
 //
@@ -34,21 +34,31 @@ function client(api,key,fetchImpl) {
     const text=await response.text();
     let json=null;
     try{json=JSON.parse(text)}catch{ /* reported with the status below */ }
-    const retryAfter=Number(response.headers.get("retry-after"));
-    return {status:response.status,json,text,retryAfter:Number.isFinite(retryAfter)&&retryAfter>0?retryAfter:null};
+    // How long a 429 asks to wait, in seconds: InsForge's limiter says it in
+    // Retry-After, and again in RateLimit-Reset.
+    const seconds=name=>{const value=Number(response.headers.get(name));return Number.isFinite(value)&&value>0?value:null};
+    const retryAfter=seconds("retry-after")||seconds("ratelimit-reset");
+    return {status:response.status,json,text,retryAfter};
   };
 }
 
-// InsForge allows 15 function writes per five minutes, and a 429 says how long
-// to wait. Fourteen functions fill one window, so a second run soon after the
-// first is rate limited unless it waits as asked.
+// InsForge allows 15 function writes in five minutes — a default an instance
+// can raise — and answers one more with a 429 that says how long the window
+// still has to run. Eighteen functions fill a window and reach into the next,
+// so the script waits for as long as a window can last rather than for a
+// number of tries: as long as the answer asks, and half a minute when it asks
+// for nothing.
+const WRITE_WINDOW_S=5*60;
 async function write(call,sleep,log,method,route,body,what) {
-  for(let attempt=1;;attempt++) {
+  for(let waited=0;;) {
     const response=await call(method,route,body);
-    if(response.status!==429||attempt>=4)return response;
+    if(response.status!==429)return response;
     const seconds=response.retryAfter||30;
+    // Half a minute more than a window, for one that began just before the answer.
+    if(waited+seconds>WRITE_WINDOW_S+30)return response;
     log(what+": rate limited, waiting "+seconds+" s before trying again");
     await sleep(seconds*1000);
+    waited+=seconds;
   }
 }
 

@@ -2,7 +2,7 @@ const fs=require("node:fs/promises");
 const path=require("node:path");
 const {createRequire}=require("node:module");
 const {builtinModules}=require("node:module");
-const {root,privateFunctions}=require("./manifest.cjs");
+const {root,privateFunctions,publicFunctions,leaderboardFunctions,leaderboardHelpersSource,leaderboardHandlersStart}=require("./manifest.cjs");
 // esbuild belongs to the npm package in desktop/, so resolve it from there
 // instead of from this folder.
 const {build}=createRequire(path.join(root,"package.json"))("esbuild");
@@ -22,7 +22,6 @@ async function buildFunctions(directory) {
     "/*! Waffo SDK 0.25.0\n"+(await fs.readFile(path.join(waffoRoot,"LICENSE"),"utf8")).replace(/\*\//g,"* /")+"*/\n";
   const entries=[];
   for(const slug of privateFunctions) {
-    const source=path.join(root,"dashboard/edge-patches",slug+".ts");
     const runtimeImports=new Set();
     const ownDashboard={name:"self-host-device-origin",setup(builder){
       builder.onResolve({filter:/^npm:/},args=>{
@@ -77,8 +76,31 @@ async function buildFunctions(directory) {
           .replaceAll(complete,'verification_uri_complete: verificationUri + "?user_code=" + encodeURIComponent(user_code),');
         return {contents,loader:"ts",resolveDir:path.dirname(args.path)};
       });
+      // The board's two functions are upstream's profile function up to its
+      // handler, then a handler of the bundle's own, in functions/. The
+      // handler is looked for first: a source that moved where it starts is
+      // to be looked at, not built.
+      builder.onResolve({filter:/^self-host-handler:/},args=>({path:args.path,namespace:"self-host-handler"}));
+      builder.onLoad({filter:/^self-host-handler:/,namespace:"self-host-handler"},async args=>{
+        const upstream=await fs.readFile(path.join(root,leaderboardHelpersSource),"utf8");
+        if(upstream.split(leaderboardHandlersStart).length!==2)throw Error("Leaderboard profile source changed; review where its handler starts");
+        const handler=await fs.readFile(path.join(__dirname,"functions",args.path.slice("self-host-handler:".length)+".ts"),"utf8");
+        return {contents:upstream.slice(0,upstream.indexOf(leaderboardHandlersStart))+"\n"+handler,loader:"ts",resolveDir:path.join(root,"dashboard/edge-patches")};
+      });
+      builder.onResolve({filter:/^self-host-leaderboard-shared$/},()=>({path:path.join(__dirname,"functions/leaderboard.ts")}));
+      // On the official cloud a profile is public by choice: a user without a
+      // row has not chosen it. On a private instance the board is public by
+      // default, and the row appears when a user leaves it, so a missing row
+      // reads as on — in the one place the switch is read.
+      builder.onLoad({filter:/tokentracker-public-visibility\.ts$/},async args=>{
+        let contents=await fs.readFile(args.path,"utf8");
+        const optIn="enabled: data?.leaderboard_public || false,";
+        if(!contents.includes(optIn))throw Error("Public visibility source changed; review its self-host default");
+        return {contents:contents.replace(optIn,"enabled: data?.leaderboard_public ?? true,"),loader:"ts",resolveDir:path.dirname(args.path)};
+      });
     }};
-    const output=await build({entryPoints:[source],write:false,bundle:true,format:"iife",globalName:"__selfHostHandler",
+    const entry=leaderboardFunctions.includes(slug)?"self-host-handler:"+slug:path.join(root,"dashboard/edge-patches",slug+".ts");
+    const output=await build({entryPoints:[entry],write:false,bundle:true,format:"iife",globalName:"__selfHostHandler",
       // The self-host worker serializes responses with text(), including binary gzip.
       define:slug==="tokentracker-account-model-breakdown"?{CompressionStream:"undefined"}:{},
       // The path comments esbuild writes follow the package root, so the output does not depend on the caller's working directory.
@@ -106,7 +128,7 @@ async function buildFunctions(directory) {
   })(Deno);
 };\n`;
     await fs.writeFile(path.join(directory,slug+".js"),code);
-    entries.push({slug,file:slug+".js",public:slug==="tokentracker-device-flow-authorize" || slug==="tokentracker-device-flow-poll"});
+    entries.push({slug,file:slug+".js",public:publicFunctions.includes(slug)});
   }
   const manifest={schemaVersion:1,mode:"self_hosted",functions:entries,
     serverSecrets:["INSFORGE_BASE_URL","INSFORGE_SERVICE_ROLE_KEY","ANON_KEY","JWT_SECRET or JWT_PUBLIC_KEY","TOKENTRACKER_DASHBOARD_URL"],

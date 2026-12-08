@@ -13,11 +13,11 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 15 backend functions |
+| TokenTracker's application part | installed into InsForge | Tables, permissions and 18 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
-- Accounts are separate: nothing is shared with the official accounts or the public leaderboard, and no data goes to the official backend.
+- Accounts are separate: nothing is shared with the official accounts or the official public leaderboard, and no data goes to the official backend. The instance has a leaderboard of its own; see "The leaderboard and profile pages".
 - A self-hosted instance is free: the installer's last step sets the instance to "self-hosted", with no device limit and no paid orders.
 
 If you only want to sync from the desktop app or the command line, you can skip the web dashboard.
@@ -106,7 +106,7 @@ Back in the root of the repository on the build machine:
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-This gives you 15 bundled functions and a manifest, `functions.json`.
+This gives you 18 bundled functions and a manifest, `functions.json`.
 
 The function runtime needs to know one address: where the verification link that device pairing opens should lead. Put it in a small file, `tokentracker.env`:
 
@@ -130,7 +130,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-When it prints `15 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes, and the 15 functions fill one window; running it again right after a deploy is rate limited, and the script then waits as long as the instance asks and retries on its own.
+When it prints `18 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 18 overrun one window: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
@@ -206,7 +206,7 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 15:
+2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 18:
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -221,12 +221,31 @@ Confirm each of these on the real HTTPS address:
 5. **The desktop app's Test connection says the server is reachable.**
 6. **Two accounts cannot see each other's data.**
 7. **The billing endpoint answers.** Sent with a signed-in user's token, `GET /functions/tokentracker-billing` answers 200 with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
+8. **The leaderboard opens.** It can be read without a token:
+   ```bash
+   curl -s -H "apikey: anon_your-public-anon-key" \
+     "https://api.example.com/functions/tokentracker-leaderboard?period=week"
+   ```
+   It answers 200 with a JSON body that has `entries`. Until somebody has synced usage, that is the empty list `[]`, which is not an error.
+
+## The leaderboard and profile pages
+
+The instance has a leaderboard of its own, unrelated to the official public leaderboard: the usage on it is what the instance's own accounts synced, and it is computed from the database each time it is opened, with no snapshot and no cache. The dashboard's leaderboard page lists the accounts with the most usage this week, this month and ever; clicking a person opens their profile page, with their place, their usage, their activity over the last year and the models they use most. Likes, achievement badges and the Pro mark belong to the official cloud and are not there on a self-hosted instance.
+
+- **On the board by default.** An account is on the board as soon as it has synced usage; there is nothing to turn on. Its name is the display name it set, else the account's nickname, else the part of the address before the `@`.
+- **How to leave it.** In "Settings → Account", turn off "Show me on the leaderboard" on the "Public profile" card; it works on the web page and in the desktop app. From the next time the board is opened, the account is gone and the others move up. The profile page then opens for its own user alone; anybody else gets a 404. Turning the switch back on puts the account back on the board.
+- **On the board without a name.** To stay on the board but not be named, turn off the switch next to "Display name" on the same card; that is the anonymous mode. The place and the usage are shown as before, the name is shown as "Anonymous", and there is no picture and no GitHub link.
+- **The address of a profile page.** It is `https://dashboard.example.com/u/<user id>`. "Open page" and "Copy link" on the card give that address.
+- **Size.** The board sums the usage table as it is asked for, with no cache. The database gives that sum an eight-second limit; the one request that runs past it answers 500, and the next time the page is opened it is computed again. Step 17 of the installer builds an index by time on the usage table; on a very large table, that step holds writes for a moment.
+
+This part is new in 2.2.0. So far it has been verified only in the simulated environment of the automated tests, and has not yet been walked through on a real InsForge the way the steps above describe.
 
 ## Day-to-day maintenance
 
 - **Backups.** Keep a database dump, `.env` and the file storage together in one backup, stored away from the server, and actually rehearse a restore. The PostgreSQL tools inside the image may not match the database version; use a `pg_dump` and `pg_restore` of the same version for both.
 - **Upgrades.** Back up first and note the repository commit and the InsForge version you are on. Then generate and run the install file again (steps whose content is unchanged are skipped; a step that was changed after it was installed stops with an error instead of being overwritten), rebuild and redeploy the functions, and rebuild the web page last.
 - **Upgrading an instance from before 2.1.0.** It has 16 steps and 14 functions. All three parts of the upgrade above are needed: the installer adds steps `15-cloud-order-columns`, which the billing function reads, and `16-official-account-links`; the deploy brings the fifteenth function, `tokentracker-official-link`, which serves the account card; and the rebuilt dashboard carries the Account page that uses it. Until an instance has had all three, linking an official cloud account there fails with an error and nothing else is affected. This fork's own hosted instance has to take this upgrade before the card works on it.
+- **Upgrading an instance from 2.1.2 or earlier.** The install file gains step 17: the tables, the view and the two database functions the leaderboard uses, and an index by time on the usage table (on a very large table, that step holds writes for a moment). Three functions are added: `tokentracker-public-visibility`, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. The rebuilt dashboard carries the leaderboard page and the "Public profile" card. Accounts that already exist need nothing done: after the upgrade they are on the board, and whoever does not want to be turns it off; see "The leaderboard and profile pages".
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
 - **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
 
@@ -280,9 +299,8 @@ The deployed dashboard already presents itself as the community edition: links p
 These are real problems with self-hosting today. This fork documents them; the first is settled by upgrading to the 2.1.0 installer, the others are not fixed in code yet.
 
 - **The billing endpoint on an instance from before 2.1.0.** With the 16-step installer, `/functions/tokentracker-billing` answered every account read with 503 `billing_operation_failed`: it lists a user's orders with four columns of `tokentracker_cloud_orders` that the installer did not create, so the dashboard could not show the free membership. The 2.1.0 installer adds them (`15-cloud-order-columns`). Checked on 2026-12-01 on a local InsForge v2.3.3: installed from scratch from the 2.1.0 server bundle, and upgraded from the v2.0.0 tag's 16-step schema with the 2.1.0 install file and functions. The endpoint answered 503 before the upgrade and 200 after it, with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
-- **The install set has no leaderboard.** Neither the 15 functions nor the schema scripts contain the public leaderboard; `tokentracker-leaderboard`, `tokentracker-leaderboard-profile` and friends exist only on the official cloud. The dashboard's leaderboard page has no data without that function. This fork's hosted instance additionally deploys the leaderboard functions, so it works there; an instance built from this guide will not have them.
 - **The empty-state install hint still names the official npm package.** With no data yet, the dashboard tells people to run `npx --yes tokentracker-cli init`. That package is published upstream and connects to the official cloud by default. This fork distributes desktop installers; the hint has not been changed, and following it installs the official CLI.
-- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 15 either, so it answers 404 on a self-built instance.
+- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 18 either, so it answers 404 on a self-built instance.
 - **Migrating data from the official cloud can overcount.** For each `(hour_start, source, model)` only the row with the highest `total_tokens` is kept, while the client's `queue.jsonl` is a running snapshot. Take the maximum per key when migrating; do not sum the queue line by line.
 
 The next few come from an earlier self-hosting record, on older code. We did not reproduce them on the current code; they may help when changing the database or the functions:
@@ -295,12 +313,12 @@ The next few come from an earlier self-hosting record, on older code. We did not
 
 | Path | Contents |
 | --- | --- |
-| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql`, `private-rpc-access.sql`), and an acceptance harness for developers (`acceptance.cjs`) |
+| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql` and the rest), the fork's own part of the two leaderboard functions (`functions/`), and an acceptance harness for developers (`acceptance.cjs`) |
 | `migrations/` | The migration history of the official database (PostgreSQL), 59 files. **Never run them on a new database**; the installer picks out the parts it needs |
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |
 
-One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 47 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 15 that self-hosting needs from there.
+One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 47 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 18 that self-hosting needs from there. For the leaderboard's two it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
 
 ## Where requests go: official cloud versus a self-hosted instance
 

@@ -23,13 +23,28 @@ function functionSql(source,name) {
   if (end < 0) throw Error(`Missing function end ${name}`);
   return source.slice(start,end+match[1].length+1).replace(/^CREATE FUNCTION/,"CREATE OR REPLACE FUNCTION");
 }
+// The functions of the instance's own leaderboard come last, so an instance
+// that had the first fifteen keeps their order in its deployment.
 const privateFunctions = [
   "tokentracker-device-flow-authorize","tokentracker-device-flow-grant","tokentracker-device-flow-poll",
   "tokentracker-device-token-issue","tokentracker-device-rename","tokentracker-ingest",
   "tokentracker-account-summary","tokentracker-account-daily","tokentracker-account-hourly",
   "tokentracker-account-monthly","tokentracker-account-heatmap","tokentracker-account-model-breakdown",
   "tokentracker-account-devices","tokentracker-billing","tokentracker-official-link",
+  "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile",
 ];
+// The browser calls these directly, with no server of its own in between: the
+// device sign-in's two, the board and its profile pages, read by anyone, and
+// the switch, turned by the signed-in user it is about.
+const publicFunctions = ["tokentracker-device-flow-authorize","tokentracker-device-flow-poll",
+  "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile"];
+// The board's list and profile pages have a handler of their own, in
+// functions/ next to this file; the rest of what they run is upstream's.
+const leaderboardFunctions = ["tokentracker-leaderboard","tokentracker-leaderboard-profile"];
+// Upstream's profile function, everything before its handler: the pricing
+// above all, which the board's two functions price rows with as it does.
+const leaderboardHelpersSource = "dashboard/edge-patches/tokentracker-leaderboard-profile.ts";
+const leaderboardHandlersStart = "export default async function (req: Request): Promise<Response> {";
 function steps() {
   const sessions=readMigration("migrations/20260817120000_account-session-states.sql");
   const concurrent=readMigration("migrations/20260719152022_harden-backend-concurrency.sql");
@@ -87,6 +102,10 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // the same reason as the step above: existing installations keep their
     // recorded checksums and pick this one up on the next run.
     {id:"16-official-account-links",sql:readOwn("official-account-links.sql")},
+    // The instance's own leaderboard, the profile pages it leads to and the
+    // switch that takes a user off it. Appended like the two before it.
+    {id:"17-self-host-leaderboard",sql:readOwn("leaderboard.sql")},
   ];
 }
-module.exports={root,read,functionSql,privateFunctions,steps};
+module.exports={root,read,functionSql,privateFunctions,publicFunctions,leaderboardFunctions,
+  leaderboardHelpersSource,leaderboardHandlersStart,steps};
