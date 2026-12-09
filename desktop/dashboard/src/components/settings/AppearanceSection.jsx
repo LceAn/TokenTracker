@@ -7,7 +7,7 @@ import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useSectionView } from "../../hooks/use-section-view.js";
-import { DE_LOCALE, EN_LOCALE, JA_LOCALE, KO_LOCALE, SYSTEM_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "../../lib/locale";
+import { DE_LOCALE, EN_LOCALE, FR_LOCALE, JA_LOCALE, KO_LOCALE, SYSTEM_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "../../lib/locale";
 import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
 import { isNativeWindowsApp } from "../../lib/native-bridge.js";
@@ -34,6 +34,7 @@ function buildLanguageOptions() {
     { value: JA_LOCALE, label: copy("settings.appearance.language.japanese") },
     { value: KO_LOCALE, label: copy("settings.appearance.language.korean") },
     { value: DE_LOCALE, label: copy("settings.appearance.language.german") },
+    { value: FR_LOCALE, label: copy("settings.appearance.language.french") },
   ];
 }
 

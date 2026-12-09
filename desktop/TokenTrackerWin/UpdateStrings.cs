@@ -101,6 +101,26 @@ internal sealed record UpdateStrings(
                 "다운로드한 설치 파일이 공식 체크섬과 일치하지 않아 삭제했으며 설치하지 않았습니다. 나중에 다시 시도하거나 GitHub에서 직접 다운로드하세요.",
                 "새 버전 {0}을(를) 사용할 수 있습니다. 클릭하여 변경 내용을 확인하세요.",
                 "새 버전 {0} 다운로드가 끝났습니다. 클릭하여 다시 시작하면 업데이트됩니다."),
+            // The words are upstream's; this fork's tray downloads in the
+            // background and restarts, where upstream's asks first, so the
+            // lines for those two steps are this fork's own.
+            NativeLocalization.FrenchLocale => new(
+                "Rechercher des mises à jour",
+                "Recherche de mises à jour…",
+                "Mettre à jour vers {0}",
+                "Redémarrer pour mettre à jour vers {0}",
+                "Téléchargement {0} %",
+                "Installation de la mise à jour…",
+                "Vous êtes à jour",
+                "Vous utilisez la dernière version ({0}).",
+                "Impossible de vérifier les mises à jour pour le moment",
+                "Impossible de récupérer la dernière version. Veuillez réessayer plus tard.\nVous pouvez aussi télécharger manuellement depuis la page officielle des versions.",
+                "Ouvrir la page officielle des versions maintenant ?",
+                "L'API GitHub pourra être sollicitée après : {0}",
+                "Échec de la vérification de mise à jour",
+                "L'installateur téléchargé ne correspond pas à la somme de contrôle officielle. Il a été supprimé et rien n'a été installé. Réessayez plus tard ou téléchargez manuellement depuis GitHub.",
+                "La version {0} est disponible. Cliquez pour voir les nouveautés.",
+                "La version {0} est téléchargée. Cliquez pour redémarrer et installer la mise à jour."),
             _ => new(
                 "Check for Updates",
                 "Checking for updates…",

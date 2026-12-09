@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DE_LOCALE, EN_LOCALE, JA_LOCALE, KO_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "./locale";
+import { DE_LOCALE, EN_LOCALE, FR_LOCALE, JA_LOCALE, KO_LOCALE, ZH_CN_LOCALE, ZH_TW_LOCALE } from "./locale";
 
 // English (the registry) and Simplified Chinese are part of the entry chunk;
-// the other four languages are chunks of their own that load on request. A
+// the other five languages are chunks of their own that load on request. A
 // fresh copy module is what the built page starts from, so each case takes one.
 type CopyModule = typeof import("./copy");
 
@@ -12,6 +12,7 @@ const ON_DEMAND = [
   [JA_LOCALE, "ja"],
   [KO_LOCALE, "ko"],
   [DE_LOCALE, "de"],
+  [FR_LOCALE, "fr"],
 ] as const;
 
 async function freshCopyModule(): Promise<CopyModule> {
@@ -59,12 +60,13 @@ describe("copy catalogs outside the entry chunk", () => {
     const first = copyModule.loadCopyLocale(JA_LOCALE);
     expect(copyModule.loadCopyLocale(JA_LOCALE)).toBe(first);
     expect(copyModule.loadCopyLocale(KO_LOCALE)).not.toBe(first);
-    await Promise.all([first, copyModule.loadCopyLocale(KO_LOCALE), copyModule.loadCopyLocale(ZH_TW_LOCALE), copyModule.loadCopyLocale(DE_LOCALE)]);
+    await Promise.all([first, copyModule.loadCopyLocale(KO_LOCALE), copyModule.loadCopyLocale(ZH_TW_LOCALE), copyModule.loadCopyLocale(DE_LOCALE), copyModule.loadCopyLocale(FR_LOCALE)]);
 
     expect(copyModule.isCopyLocaleLoaded(JA_LOCALE)).toBe(true);
     expect(copyModule.isCopyLocaleLoaded(KO_LOCALE)).toBe(true);
     expect(copyModule.isCopyLocaleLoaded(ZH_TW_LOCALE)).toBe(true);
     expect(copyModule.isCopyLocaleLoaded(DE_LOCALE)).toBe(true);
+    expect(copyModule.isCopyLocaleLoaded(FR_LOCALE)).toBe(true);
   });
 
   it("settles for a language it has no catalog for, without loading anything", async () => {

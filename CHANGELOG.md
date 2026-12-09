@@ -17,23 +17,32 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 「设置 → 资料」分成三页：「账号」「公开主页」「云服务」。原来单独列在左侧的「云服务」现在是其中的一页，它下面的服务器、账号与设备、工具与同步三页不变；旧链接会自动打开新的页面。
 - 三枚在本机算出来的成就（项目游侠、专情项目、夜猫子）开着云同步时跟着账号走：同一账号在另一台设备上登录也能看到。只上传成就的结果，不上传计算它用的用量；没开云同步的设备只读取、不上传。
 - 「设置 → 数据」新增 WSL 一栏：列出检测到的发行版和它们的状态，可以关闭 WSL 查找、选择多久重新检测一次（每次启动、每 6 小时、每天、每周、仅手动），也可以点「立即检测」。
+- 界面新增法语（上游 v1.5.44 带来的）。本分支自己加的内容（设置里的各个子页、更新内容等）还没有法语文案，这些地方显示英文。
+- 桌宠显示 Claude Code 此刻在做什么：等你回复、思考、执行命令、写代码、读文件。
+- 本地模型的用量也能统计：`ollama-proxy enable` 让 Ollama 经过一个本地代理，记下每个模型的 token 数；运行 `init` 时，装了 MLX-LM 的 Python 环境会装上一个只记录模型名和 token 数的小钩子。两者都只记模型名和数量，不记对话内容。
 
 #### 改进
 
 - 启动更快：每次启动时核对本机运行文件改成并行进行，启动时也不再加载用不到的模块；启动后到开始读取本地数据的时间从约 18 秒降到约 5 秒（开发机上实测）。Windows 程序发现本地服务已经就绪的时间也提前了。
 - 启动时的第一次同步改到单独的进程里，界面请求不用再等它：实测启动全程没有一次请求超过 20 毫秒（之前最多约 0.6 秒）。
 - 技能列表（约 950 个）不再每次请求都同步扫描，结果留在内存里，有变化时才重新扫描。
-- 首屏只加载用得上的脚本文件；繁体中文、日语、韩语、德语的文案等到切换到该语言时才下载。
+- 首屏只加载用得上的脚本文件；繁体中文、日语、韩语、德语、法语的文案等到切换到该语言时才下载。
 - 「额度」页先显示上一次的读数，同时在后台重新读取；读取期间刷新图标转动，取到新结果后自动替换，也可以点刷新按钮。
 - WSL 检测不再为了查找 AI 工具去唤醒已停止的发行版，检测结果默认保存一天。
 - 设置里上传的头像现在同步显示在面板左上角；资料页里原来分开的「头像」和「昵称、邮箱」合成一行。
 - 更新后弹出的「更新内容」窗口：内容长时在中间滚动，「以后不再打开」固定在左下角，「知道了」固定在右下角。
 - 侧边栏左下角的更新按钮点开时会重新向 GitHub 查一次，不再只显示缓存里的旧版本号。
 - 「关于 → 功能对比」补上模型价格表、各版本更新内容、侧边栏管理、自定义头像几行，成就一行按实际情况标为「部分」。
+- Linux 版只在 NVIDIA 显卡驱动着屏幕的 Wayland 环境下才改用兼容渲染，其余环境保留 WebKit 的加速渲染。
 
 #### 修复
 
 - 修复 macOS 版「检查更新」连的是上游、把 2.1.1 报成最新版本、也无法在应用内更新的问题：现在连的是本分支的发布。
+- 模型价格：Antigravity 带 `-control`、`-tiered` 等后缀的型号有了价格；MiniMax-M4 和 MiniMax-M3.1-Flash 补上官方价格。
+- Antigravity 在 Windows 上的程序名是 `agy.exe`，它的帮助输出以前认不出来，影响了额度读取。
+- macOS 的桌面小组件遵循「显示已用 / 显示剩余」的设置。
+- Antigravity 菜单栏指标的名称有了各语言的文案。
+- 桌宠贴图读到一半中断时，本地服务不再跟着出错。
 
 ### 升级
 
@@ -58,23 +67,32 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Settings → Profile splits into three pages: Account, Public profile and Cloud. Cloud, which used to be a section of its own in the sidebar, is one of them now; its Server, Account & devices and Tools & sync pages are unchanged, and old links open the new page.
 - With cloud sync on, the three achievements worked out on the device (Project Hopper, Project Devotion, Night Owl) follow the account, so another device signed in to it shows them too. Only the results are uploaded, never the usage they were worked out from; a device with cloud sync off reads and uploads nothing.
 - Settings → Data gains a WSL card: the distros found and their state, a switch to stop looking in WSL, how often to check again (every start, every 6 hours, daily, weekly, only on a click), and a Check now button.
+- The interface speaks French (brought by upstream v1.5.44). What this fork added on its own (the Settings sub-pages, the release notes and so on) has no French text yet and shows English there.
+- The desktop pet shows what Claude Code is doing right now: waiting for you, thinking, running a command, writing code, reading a file.
+- Local models are counted too: `ollama-proxy enable` sends Ollama through a local proxy that notes each model's tokens, and `init` drops a small hook into each Python environment that has MLX-LM, which notes model names and token counts. Both record names and counts only, never the conversation.
 
 #### Improved
 
 - A faster start: the check of the local runtime files on every launch runs in parallel, and the modules a launch has no use for are no longer loaded for it; the time from launch to reading local data drops from about 18 seconds to about 5 (measured on the development machine). The Windows app also notices the local server is up sooner.
 - The first sync at launch runs in a process of its own, so the page's requests no longer wait for it: measured over a whole launch, no request took more than 20 milliseconds (it was up to about 0.6 seconds).
 - The skills list (about 950 skills) is no longer scanned synchronously on every request; the result is kept in memory and scanned again only when something changed.
-- The first screen loads only the scripts it needs; the text of Traditional Chinese, Japanese, Korean and German is downloaded when one of them is chosen.
+- The first screen loads only the scripts it needs; the text of Traditional Chinese, Japanese, Korean, German and French is downloaded when one of them is chosen.
 - The Limits page shows the previous reading first while it is fetched again; the refresh icon turns while that runs, the new reading replaces the old one by itself, and the refresh button is there as before.
 - The WSL check no longer wakes a stopped distro to look for AI tools, and its answer is kept for a day by default.
 - The picture uploaded in Settings now shows at the top left of the panel, and the separate avatar row and the name-and-email row on the Profile page are one row.
 - The What's new sheet shown after an update: long notes scroll in the middle, with Don't show this again fixed in the bottom left corner and Got it in the bottom right.
 - Opening the sheet from the sidebar's update button asks GitHub again, instead of showing a version left over in the cache.
 - The feature comparison under About gains rows for the model prices table, every version's notes, sidebar management and the custom picture, and the achievements row says Partly where that is what there is.
+- The Linux app falls back to WebKit's compatibility renderer only under Wayland while an NVIDIA card drives the display; everywhere else it keeps the accelerated one.
 
 #### Fixed
 
 - Fixed the macOS app's own update check following upstream, calling 2.1.1 the latest version and never updating in the app: it follows this fork's releases now.
+- Model prices: Antigravity ids with a `-control` or `-tiered` suffix and the like are priced, and MiniMax-M4 and MiniMax-M3.1-Flash have their official rates.
+- On Windows the Antigravity program is `agy.exe`; its usage help was not recognised, which stood in the way of reading the limits.
+- The macOS desktop widget follows the Used / Remaining display setting.
+- The Antigravity menu bar metrics are named in every language.
+- When the pet's spritesheet cannot be read to the end, the local server no longer fails with it.
 
 ### Upgrading
 

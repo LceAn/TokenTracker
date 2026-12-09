@@ -12,6 +12,7 @@ const commands = {
   "device-login": () => require("./commands/device-login").cmdDeviceLogin,
   wrapped: () => require("./commands/wrapped").cmdWrapped,
   sessions: () => require("./commands/sessions").cmdSessions,
+  "ollama-proxy": () => require("./commands/ollama-proxy").cmdOllamaProxy,
 };
 
 async function run(argv) {
@@ -68,6 +69,7 @@ function printHelp() {
       "  npx tokentracker [--debug] uninstall [--purge]",
       "  npx tokentracker [--debug] device-login [--json] [--base-url <url>]",
       "  npx tokentracker [--debug] wrapped [--year 2026] [--json]",
+      "  npx tokentracker ollama-proxy [enable|disable|status]   Count Ollama tokens via a local proxy",
       "  npx tokentracker sessions [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--format json|csv] [--out file] [--refresh] [--no-git]",
       "",
       "Notes:",

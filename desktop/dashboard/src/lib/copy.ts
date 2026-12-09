@@ -5,6 +5,7 @@ import zhMarketing from "../content/i18n/zh/marketing.json";
 import {
   DE_LOCALE,
   EN_LOCALE,
+  FR_LOCALE,
   getInitialLocalePreference,
   normalizeResolvedLocale,
   resolvePreferredLocale,
@@ -18,8 +19,8 @@ type AnyRecord = Record<string, any>;
 type TranslationRegistry = Record<string, string>;
 
 // English (the registry above) and Simplified Chinese are part of the entry
-// chunk: they are what this fork's pages are read in. The other four languages
-// are about 560 KB of catalog that every start would otherwise download, parse
+// chunk: they are what this fork's pages are read in. The other five languages
+// are about 750 KB of catalog that every start would otherwise download, parse
 // and keep in memory for a language the reader may never pick, so each is a
 // chunk of its own (./copy-catalogs), fetched the moment it becomes the page's
 // language. copy() stays synchronous: a language counts as present once its
@@ -37,6 +38,7 @@ const catalogLoaders: Record<string, () => Promise<{ default: TranslationRegistr
   [JA_LOCALE]: () => import("./copy-catalogs/ja.js"),
   [KO_LOCALE]: () => import("./copy-catalogs/ko.js"),
   [DE_LOCALE]: () => import("./copy-catalogs/de.js"),
+  [FR_LOCALE]: () => import("./copy-catalogs/fr.js"),
 };
 
 const catalogLoads = new Map<string, Promise<void>>();
