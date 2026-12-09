@@ -6,7 +6,9 @@ const { describe, it, beforeEach } = require("node:test");
 
 const { getUsageLimits, resetUsageLimitsCache } = require("./helpers/usage-limits");
 
-const BINARY_PROBE = process.platform === "win32" ? "where" : "which";
+// The Kiro read runs as on a Mac in these tests (see baseOptions), so its
+// lookup probe is the Mac's.
+const BINARY_PROBE = "which";
 const KIRO_PTY_COMMANDS = new Set(["/usr/bin/script", "script"]);
 
 const KIRO_USAGE_OUTPUT = `

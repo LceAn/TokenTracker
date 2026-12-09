@@ -52,6 +52,7 @@ const {
   runCommand,
   whichBinary,
   isBinaryAvailable,
+  resolveBinaryPath,
 } = require("./command-runner");
 
 const execFileAsync = promisify(cp.execFile);
@@ -2758,6 +2759,13 @@ function parseKiroCommandResult(result, { now = new Date() } = {}) {
   return parseKiroUsageOutput(output, { now });
 }
 
+// An amount as the Kiro CLI prints it: "375.70", and "1,250.50" once it is
+// large enough for thousands separators.
+function parseKiroAmount(value) {
+  const amount = Number(String(value).replace(/,/g, ""));
+  return Number.isFinite(amount) ? amount : null;
+}
+
 function parseKiroUsageOutput(output, { now = new Date() } = {}) {
   const stripped = stripAnsi(output).trim();
   if (!stripped) {
@@ -2803,10 +2811,10 @@ function parseKiroUsageOutput(output, { now = new Date() } = {}) {
 
   let creditsUsed = null;
   let creditsTotal = null;
-  const coveredMatch = stripped.match(/\((\d+(?:\.\d+)?)\s+of\s+(\d+(?:\.\d+)?)\s+covered/i);
+  const coveredMatch = stripped.match(/\((\d[\d,]*(?:\.\d+)?)\s+of\s+(\d[\d,]*(?:\.\d+)?)\s+covered/i);
   if (coveredMatch?.[1] && coveredMatch?.[2]) {
-    creditsUsed = Number(coveredMatch[1]);
-    creditsTotal = Number(coveredMatch[2]);
+    creditsUsed = parseKiroAmount(coveredMatch[1]);
+    creditsTotal = parseKiroAmount(coveredMatch[2]);
   }
   if (creditsPercent === null && creditsUsed !== null && creditsTotal && creditsTotal > 0) {
     creditsPercent = clampPercent((creditsUsed / creditsTotal) * 100);
@@ -2825,11 +2833,14 @@ function parseKiroUsageOutput(output, { now = new Date() } = {}) {
   }
 
   let bonusWindow = null;
-  const bonusMatch = stripped.match(/Bonus credits(?::[\s\S]*?|\s+Trial credits:\s*)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/i);
+  // Either pool under "Bonus credits": a bare one, or one with a name of its
+  // own ("Kiro re:Invent bonus credits: …"), which carries the same words and
+  // is matched where it stands.
+  const bonusMatch = stripped.match(/Bonus credits(?::[\s\S]*?|\s+Trial credits:\s*)(\d[\d,]*(?:\.\d+)?)\/(\d[\d,]*(?:\.\d+)?)/i);
   const expiryMatch = stripped.match(/expires in (\d+) days?/i);
   if (bonusMatch?.[1] && bonusMatch?.[2]) {
-    const bonusUsed = Number(bonusMatch[1]);
-    const bonusTotal = Number(bonusMatch[2]);
+    const bonusUsed = parseKiroAmount(bonusMatch[1]);
+    const bonusTotal = parseKiroAmount(bonusMatch[2]);
     const bonusPct = bonusTotal > 0 ? clampPercent((bonusUsed / bonusTotal) * 100) : 0;
     let bonusReset = null;
     if (expiryMatch?.[1]) {
@@ -3452,7 +3463,12 @@ async function fetchKiroLimits({
   // login. Internal marker — stripped before the payload is served.
   const cacheIdentity = resolveKiroAuthIdentity({ home });
   const trackedCredits = readKiroCreditsSummary({ home });
-  const binaryPath = await whichBinary("kiro-cli", { commandRunner });
+  // `which` alone looks at PATH, and an app started from the Finder or the
+  // menu bar has only /usr/bin:/bin:/usr/sbin:/sbin there: a kiro-cli in
+  // ~/.local/bin, beside Homebrew or under an nvm/fnm prefix would be missed
+  // and the card would show the tracked credits alone, without a word. The
+  // usual global directories are probed without spawning anything.
+  const binaryPath = await resolveBinaryPath("kiro-cli", { commandRunner, home, platform });
   if (!binaryPath) {
     return trackedCredits
       ? { configured: true, error: null, cache_identity: cacheIdentity, ...trackedCredits }

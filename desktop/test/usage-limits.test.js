@@ -3309,6 +3309,21 @@ Usage is managed by organization admin.
       reset_at: "2027-11-12T00:00:00.000Z",
     });
   });
+
+  it("reads a bonus pool named on its own line, with thousands separators (#1245)", () => {
+    const result = parseKiroUsageOutput(`Estimated Usage | resets on 2027-01-01 | KIRO PRO
+Bonus credits
+Kiro re:Invent bonus credits: 1,250.50/10,000.00 credits used, expires in 53 days
+Trial credits: 0.00/500 credits used, expires in 338 days
+Credits (1,000.00 of 1,000 covered in plan), 100.0%`, {
+      now: new Date("2026-11-30T00:00:00.000Z"),
+    });
+
+    assert.equal(result.plan_name, "KIRO PRO");
+    assert.equal(result.primary_window.used_percent, 100);
+    assert.ok(Math.abs(result.secondary_window.used_percent - 12.505) < 1e-9);
+    assert.equal(result.secondary_window.reset_at, "2027-01-22T00:00:00.000Z");
+  });
 });
 
 describe("fetchKiroLimits", () => {
@@ -3321,6 +3336,8 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
   const darwinPtyUsage = [
     "/usr/bin/script", "-q", "/dev/null", "/opt/kiro-cli", "chat", "--no-interactive", "/usage",
   ];
+  // Every read below runs as on a Mac, so the lookup probe is the Mac's.
+  const kiroProbe = "which";
 
   async function fetchKiroVersion(version, ...usageResults) {
     const calls = [];
@@ -3328,7 +3345,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
       now,
       platform: "darwin",
       commandRunner(command, args) {
-        if (command === binaryProbe) return { status: 0, stdout: "/opt/kiro-cli\n" };
+        if (command === kiroProbe) return { status: 0, stdout: "/opt/kiro-cli\n" };
         if (command === "/opt/kiro-cli" && args[0] === "--version") {
           return { status: 0, stdout: `kiro-cli ${version}\n` };
         }
@@ -3345,6 +3362,50 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     assert.deepEqual(calls, [[...darwinPtyUsage, "--v2"]]);
     assert.equal(result.error, null);
     assert.equal(result.plan_name, "KIRO PRO");
+  });
+
+  it("finds kiro-cli outside PATH, as an app started from the Finder has to (#1245)", async (t) => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-local-bin-"));
+    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+    const kiroCli = path.join(home, ".local", "bin", "kiro-cli");
+    fs.mkdirSync(path.dirname(kiroCli), { recursive: true });
+    fs.writeFileSync(kiroCli, "");
+    const calls = [];
+
+    const result = await fetchKiroLimits({
+      now,
+      platform: "darwin",
+      home,
+      commandRunner(command, args) {
+        // Nothing on the PATH an app inherits from the Finder.
+        if (command === kiroProbe) return { status: 1, stdout: "" };
+        calls.push([command, ...args]);
+        if (command === kiroCli && args[0] === "--version") {
+          return { status: 0, stdout: "kiro-cli 3.10.0\n" };
+        }
+        return { status: 0, stdout: kiro371UsageOutput };
+      },
+    });
+
+    assert.deepEqual(calls[0], [kiroCli, "--version"]);
+    assert.deepEqual(calls[1], ["/usr/bin/script", "-q", "/dev/null", kiroCli, "chat", "--no-interactive", "/usage", "--v2"]);
+    assert.equal(result.error, null);
+    assert.equal(result.plan_name, "KIRO PRO");
+  });
+
+  it("still says only that Kiro is installed when kiro-cli is nowhere", async (t) => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-nowhere-"));
+    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+    const result = await fetchKiroLimits({
+      now,
+      platform: "darwin",
+      home,
+      commandRunner() {
+        return { status: 1, stdout: "" };
+      },
+    });
+
+    assert.deepEqual(result, { configured: false });
   });
 
   for (const [status, stream, diagnostic] of [
@@ -3420,7 +3481,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
       );
       const commandRunner = (command, args) => {
         calls.push({ command, args });
-        if (command === binaryProbe) {
+        if (command === kiroProbe) {
           return { status: 0, stdout: "/opt/kiro-cli\n", stderr: "" };
         }
         if (command === "/opt/kiro-cli" && args[0] === "--version") {
@@ -3479,7 +3540,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     const calls = [];
     const commandRunner = (command, args) => {
       calls.push({ command, args });
-      if (command === binaryProbe) {
+      if (command === kiroProbe) {
         return { status: 0, stdout: "/opt/kiro-cli\n", stderr: "" };
       }
       if (command === "/opt/kiro-cli" && args[0] === "--version") {
@@ -3511,7 +3572,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     assert.equal(result.error, null);
     assert.equal(result.plan_name, "KIRO PRO");
     assert.deepEqual(calls.map(({ command, args }) => [command, ...args]), [
-      [binaryProbe, "kiro-cli"],
+      [kiroProbe, "kiro-cli"],
       ["/opt/kiro-cli", "--version"],
       ["/opt/kiro-cli", "chat", "--no-interactive", "/usage"],
       darwinPtyUsage,
