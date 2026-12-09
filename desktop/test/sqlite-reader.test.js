@@ -185,3 +185,153 @@ test("readSqliteFirstValue trims string values and closes node:sqlite DB", () =>
   assert.equal(value, "token");
   assert.equal(closed, true);
 });
+
+// A node:sqlite whose statement can be iterated, as the real one can, over
+// given rows; it notes whether the database was closed.
+function fakeNodeSqlite(rows) {
+  const state = { closed: false, iterated: 0 };
+  const requireFn = (name) => {
+    assert.equal(name, "node:sqlite");
+    return {
+      DatabaseSync: class FakeDatabaseSync {
+        prepare() {
+          return {
+            all() {
+              throw new Error("a runtime with the iterator must not read everything at once");
+            },
+            iterate: function* iterate() {
+              for (const row of rows) {
+                state.iterated += 1;
+                yield row;
+              }
+            },
+          };
+        }
+
+        close() {
+          state.closed = true;
+        }
+      },
+    };
+  };
+  return { requireFn, state };
+}
+
+const noCli = () => {
+  throw new Error("spawn sqlite3 ENOENT");
+};
+
+const bigRows = () => [
+  { data: "a".repeat(1_000_000) },
+  { data: "b".repeat(1_000_000) },
+  { data: "c".repeat(1_000_000) },
+];
+
+test("node:sqlite fallback hands back a result that fits the row budget whole", () => {
+  resetSqliteReaderWarningsForTests();
+  const dbPath = tempDbPath();
+  let stderr = "";
+  const sqlite = fakeNodeSqlite(bigRows());
+  const rows = readSqliteJsonRows(dbPath, "SELECT data FROM t", {
+    execFileSync: noCli,
+    requireFn: sqlite.requireFn,
+    maxResultBytes: 7_000_000,
+    stderr: { write(chunk) { stderr += chunk; } },
+  });
+
+  assert.deepEqual(rows.map((row) => row.data[0]), ["a", "b", "c"]);
+  assert.equal(sqlite.state.closed, true);
+  assert.equal(stderr, "");
+});
+
+test("node:sqlite fallback stops a result over the row budget instead of exhausting memory, and says it once", () => {
+  resetSqliteReaderWarningsForTests();
+  const dbPath = tempDbPath();
+  let stderr = "";
+  const sqlite = fakeNodeSqlite(bigRows());
+  const options = {
+    label: "OpenCode",
+    env: {},
+    execFileSync: noCli,
+    requireFn: sqlite.requireFn,
+    // Room for the first row alone; the second one is over.
+    maxResultBytes: 2_500_000,
+    stderr: { write(chunk) { stderr += chunk; } },
+  };
+
+  assert.deepEqual(readSqliteJsonRows(dbPath, "SELECT data FROM t", options), []);
+  assert.equal(sqlite.state.closed, true, "the database is closed on the way out");
+  assert.equal(sqlite.state.iterated, 2, "the read stops at the first row over the budget");
+  assert.match(stderr, /Cannot read the whole OpenCode SQLite database at once\. the result is larger than 2 MB of row data/);
+
+  assert.deepEqual(readSqliteJsonRows(dbPath, "SELECT data FROM t", options), []);
+  assert.equal(stderr.split("Cannot read the whole").length - 1, 1, "said once per database");
+});
+
+test("a result over the row budget is thrown when the caller asks for read failures", () => {
+  resetSqliteReaderWarningsForTests();
+  const dbPath = tempDbPath();
+  const sqlite = fakeNodeSqlite(bigRows());
+
+  assert.throws(
+    () => readSqliteJsonRows(dbPath, "SELECT data FROM t", {
+      execFileSync: noCli,
+      requireFn: sqlite.requireFn,
+      maxResultBytes: 2_500_000,
+      throwOnReadFailure: true,
+    }),
+    (error) => {
+      assert.match(error.message, /Cannot read local SQLite database at .*: spawn sqlite3 ENOENT; the result is larger than 2 MB/);
+      assert.equal(error.nodeSqliteError?.code, "SQLITE_RESULT_TOO_LARGE");
+      return true;
+    },
+  );
+  assert.equal(sqlite.state.closed, true);
+});
+
+test("readSqliteJsonRowsAsync keeps the same row budget in its node:sqlite fallback", async () => {
+  resetSqliteReaderWarningsForTests();
+  const dbPath = tempDbPath();
+  let stderr = "";
+  const sqlite = fakeNodeSqlite(bigRows());
+  const rows = await readSqliteJsonRowsAsync(dbPath, "SELECT data FROM t", {
+    async execFile() {
+      throw new Error("spawn sqlite3 ENOENT");
+    },
+    requireFn: sqlite.requireFn,
+    maxResultBytes: 2_500_000,
+    stderr: { write(chunk) { stderr += chunk; } },
+  });
+
+  assert.deepEqual(rows, []);
+  assert.equal(sqlite.state.closed, true);
+  assert.match(stderr, /Cannot read the whole local SQLite database at once/);
+});
+
+test("with a real node:sqlite, a database larger than the budget fails as this database's failure", (t) => {
+  let DatabaseSync;
+  try {
+    ({ DatabaseSync } = require("node:sqlite"));
+  } catch (_error) {
+    t.skip("this runtime has no node:sqlite");
+    return;
+  }
+  resetSqliteReaderWarningsForTests();
+  const dbPath = tempDbPath();
+  t.after(() => fs.rmSync(path.dirname(dbPath), { recursive: true, force: true }));
+  const payload = "x".repeat(10_000);
+  const writer = new DatabaseSync(dbPath);
+  writer.exec("CREATE TABLE t (payload TEXT)");
+  const insert = writer.prepare("INSERT INTO t (payload) VALUES (?)");
+  for (let index = 0; index < 200; index += 1) insert.run(payload);
+  writer.close();
+
+  const options = { execFileSync: noCli, throwOnReadFailure: true };
+  const whole = readSqliteJsonRows(dbPath, "SELECT payload FROM t", { ...options, maxResultBytes: 10_000_000 });
+  assert.equal(whole.length, 200);
+
+  assert.throws(
+    () => readSqliteJsonRows(dbPath, "SELECT payload FROM t", { ...options, maxResultBytes: 1_000_000 }),
+    (error) => error.nodeSqliteError?.code === "SQLITE_RESULT_TOO_LARGE",
+  );
+});

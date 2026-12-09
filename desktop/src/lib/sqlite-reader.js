@@ -1,5 +1,6 @@
 const cp = require("node:child_process");
 const fssync = require("node:fs");
+const v8 = require("node:v8");
 const { promisify } = require("node:util");
 
 const warnedSqliteReadFailures = new Set();
@@ -64,15 +65,79 @@ function isNodeSqliteUnavailable(err) {
   );
 }
 
-function readSqliteRowsWithNode(dbPath, sql, { requireFn }) {
+const MIB = 1024 * 1024;
+
+// The node:sqlite fallback has no output limit of its own: `.all()` places
+// every row in the JavaScript heap at once. A database of a few gigabytes
+// (OpenCode's, after some months) then ends the process with an out-of-memory
+// error, and with it the whole sync and the progress of every other source,
+// again on every launch (upstream #1241). The read stops at a budget tied to
+// the heap it runs in instead, and fails as this one database's failure. The
+// budget is far above what a real read needs; the report's whole backlog was a
+// few hundred messages once it was read in slices.
+function nodeSqliteRowBudgetBytes() {
+  let heapLimitBytes = 0;
+  try {
+    heapLimitBytes = Number(v8.getHeapStatistics().heap_size_limit) || 0;
+  } catch (_error) {
+    heapLimitBytes = 0;
+  }
+  if (!Number.isFinite(heapLimitBytes) || heapLimitBytes <= 0) heapLimitBytes = 2 * 1024 * MIB;
+  return Math.min(512 * MIB, Math.max(128 * MIB, Math.floor(heapLimitBytes / 8)));
+}
+
+// An upper bound of what a row takes as a JavaScript value: twice its text
+// (UTF-16), buffers as they are, a little for everything else.
+function sqliteRowBytes(row) {
+  let bytes = 16;
+  for (const [key, value] of Object.entries(row)) {
+    bytes += key.length * 2 + 8;
+    if (typeof value === "string") bytes += value.length * 2;
+    else if (Buffer.isBuffer(value)) bytes += value.length;
+    else if (value && typeof value === "object") bytes += 64;
+  }
+  return bytes;
+}
+
+function warnSqliteResultTooLarge({ dbPath, label, error, stderr }) {
+  const key = `too-large:${label || "SQLite"}:${dbPath || ""}`;
+  if (warnedSqliteReadFailures.has(key)) return;
+  warnedSqliteReadFailures.add(key);
+
+  const out = stderr && typeof stderr.write === "function" ? stderr : process.stderr;
+  out.write(
+    `[tokentracker] Cannot read the whole ${label || "local"} SQLite database at once. ${formatError(error)} Path: ${dbPath}\n`,
+  );
+}
+
+function readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes }) {
   const { DatabaseSync } = requireFn("node:sqlite");
   if (typeof DatabaseSync !== "function") {
     throw new Error("node:sqlite DatabaseSync is unavailable");
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });
   try {
-    const rows = db.prepare(sql).all();
-    return Array.isArray(rows) ? rows : [];
+    const statement = db.prepare(sql);
+    // A runtime without the iterator is read as before.
+    if (typeof statement.iterate !== "function") {
+      const rows = statement.all();
+      return Array.isArray(rows) ? rows : [];
+    }
+    const budgetBytes = Number.isFinite(maxResultBytes) ? maxResultBytes : nodeSqliteRowBudgetBytes();
+    const rows = [];
+    let bytes = 0;
+    for (const row of statement.iterate()) {
+      bytes += sqliteRowBytes(row);
+      if (bytes > budgetBytes) {
+        const error = new Error(
+          `the result is larger than ${Math.round(budgetBytes / MIB)} MB of row data, so the read was stopped`,
+        );
+        error.code = "SQLITE_RESULT_TOO_LARGE";
+        throw error;
+      }
+      rows.push(row);
+    }
+    return rows;
   } finally {
     db.close();
   }
@@ -101,9 +166,12 @@ function readSqliteJsonRows(dbPath, sql, options = {}) {
 
   let nodeSqliteError = null;
   try {
-    return readSqliteRowsWithNode(dbPath, sql, { requireFn });
+    return readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes: options.maxResultBytes });
   } catch (err) {
     nodeSqliteError = err;
+    if (err?.code === "SQLITE_RESULT_TOO_LARGE") {
+      warnSqliteResultTooLarge({ dbPath, label, error: err, stderr: options.stderr });
+    }
   }
 
   if (isSqliteCliUnavailable(cliError) && isNodeSqliteUnavailable(nodeSqliteError)) {
@@ -168,9 +236,12 @@ async function readSqliteJsonRowsAsync(dbPath, sql, options = {}) {
 
   let nodeSqliteError = null;
   try {
-    return readSqliteRowsWithNode(dbPath, sql, { requireFn });
+    return readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes: options.maxResultBytes });
   } catch (err) {
     nodeSqliteError = err;
+    if (err?.code === "SQLITE_RESULT_TOO_LARGE") {
+      warnSqliteResultTooLarge({ dbPath, label, error: err, stderr: options.stderr });
+    }
   }
 
   if (isSqliteCliUnavailable(cliError) && isNodeSqliteUnavailable(nodeSqliteError)) {
