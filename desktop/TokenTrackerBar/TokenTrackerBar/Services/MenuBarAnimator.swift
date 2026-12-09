@@ -122,7 +122,9 @@ final class MenuBarAnimator {
         cancelBlink()
 
         switch iconStyle {
-        case .static:
+        // With no icon in the menu bar the plain one is still what the other
+        // surfaces (the island, the widgets) read from here.
+        case .static, .noIcon:
             setButtonImage(fallbackIcon)
         case .clawd:
             applyClawd()

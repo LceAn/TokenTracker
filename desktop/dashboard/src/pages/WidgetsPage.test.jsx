@@ -207,4 +207,34 @@ describe("WidgetsPage menu bar configurator", () => {
       value: false,
     });
   });
+
+  it("offers a menu bar with the numbers alone, and saves that as none", async () => {
+    const user = userEvent.setup();
+    const bridge = installNativeBridge({
+      showStats: true,
+      menuBarIconStyle: "static",
+      menuBarItems: ["todayTokens"],
+      menuBarMaxItems: 2,
+      menuBarAvailableItems: [
+        { id: "todayTokens", label: "Today Tokens", shortLabel: "Tokens", category: "tokens" },
+      ],
+    });
+
+    render(<WidgetsPage />);
+    act(() => bridge.pushSettings());
+
+    const style = await screen.findByRole("combobox", { name: copy("settings.menubar.iconStyle") });
+    expect(style).toHaveTextContent(copy("settings.menubar.iconStyle.static"));
+
+    await act(async () => {
+      await user.click(style);
+    });
+    const listbox = await screen.findByRole("listbox");
+    await act(async () => {
+      await user.click(within(listbox).getByRole("option", { name: copy("settings.menubar.iconStyle.none") }));
+    });
+
+    expect(style).toHaveTextContent(copy("settings.menubar.iconStyle.none"));
+    expect(bridge.messages).toContainEqual({ type: "setSetting", key: "menuBarIconStyle", value: "none" });
+  });
 });

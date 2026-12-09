@@ -487,6 +487,7 @@
   "settings.menubar.iconStyle.cat": "Chat",
   "settings.menubar.iconStyle.pet": "Mon compagnon",
   "settings.menubar.iconStyle.static": "Statique",
+  "settings.menubar.iconStyle.none": "Aucune",
   "pet.menubar.title": "Courir dans la barre des menus",
   "pet.menubar.hint": "Votre compagnon remplace l'icône de la barre des menus et sprinte quand vos outils IA consomment des tokens.",
   "settings.menubar.toastOnReset": "Notification à la réinitialisation des limites",

@@ -20,6 +20,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 界面新增法语（上游 v1.5.44 带来的）。本分支自己加的内容（设置里的各个子页、更新内容等）还没有法语文案，这些地方显示英文。
 - 桌宠显示 Claude Code 此刻在做什么：等你回复、思考、执行命令、写代码、读文件。
 - 本地模型的用量也能统计：`ollama-proxy enable` 让 Ollama 经过一个本地代理，记下每个模型的 token 数；运行 `init` 时，装了 MLX-LM 的 Python 环境会装上一个只记录模型名和 token 数的小钩子。两者都只记模型名和数量，不记对话内容。
+- macOS 的「菜单栏图标」多了「无图标」一项（上游 #1227）：菜单栏只显示用量和额度的数字，前面的角色不再占位置，点击照常打开面板。灵动岛和小组件里的角色不变。
 
 #### 改进
 
@@ -73,6 +74,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The interface speaks French (brought by upstream v1.5.44). What this fork added on its own (the Settings sub-pages, the release notes and so on) has no French text yet and shows English there.
 - The desktop pet shows what Claude Code is doing right now: waiting for you, thinking, running a command, writing code, reading a file.
 - Local models are counted too: `ollama-proxy enable` sends Ollama through a local proxy that notes each model's tokens, and `init` drops a small hook into each Python environment that has MLX-LM, which notes model names and token counts. Both record names and counts only, never the conversation.
+- The macOS menu bar icon gains a None choice (upstream #1227): the menu bar shows the usage and quota numbers with no character in front of them, and still opens the panel when clicked. The character in the Dynamic Island and the widgets is unchanged.
 
 #### Improved
 

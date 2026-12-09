@@ -453,7 +453,8 @@ final class StatusBarController: NSObject {
             let compositeImage = makeDisplayMenuBarImage(
                 icon: animator?.currentImage ?? button.image,
                 textImage: textLayer.image,
-                textWidth: textLayer.width
+                textWidth: textLayer.width,
+                showsIcon: animator?.iconStyle.showsCharacterInMenuBar ?? true
             )
 
             button.title = ""
@@ -766,7 +767,12 @@ final class StatusBarController: NSObject {
         return (image, imageWidth)
     }
 
-    private func makeDisplayMenuBarImage(icon: NSImage?, textImage: NSImage, textWidth: CGFloat) -> NSImage {
+    private func makeDisplayMenuBarImage(
+        icon: NSImage?,
+        textImage: NSImage,
+        textWidth: CGFloat,
+        showsIcon: Bool = true
+    ) -> NSImage {
         let iconTrailingPadding: CGFloat = 6
 
         // Respect the icon's own aspect ratio: Clawd frames are 22×22 but the
@@ -775,15 +781,17 @@ final class StatusBarController: NSObject {
             guard let icon, icon.size.width > 0, icon.size.height > 0 else { return menuBarIconSize }
             return icon.size
         }()
-        let iconWidth = iconSize.width
-        let textOriginX = iconWidth + iconTrailingPadding
+        // With no character in front of the stats its slot is left out
+        // altogether, not left empty: the numbers start at the left edge.
+        let iconWidth = showsIcon ? iconSize.width : 0
+        let textOriginX = iconWidth > 0 ? iconWidth + iconTrailingPadding : 0
         let totalWidth = ceil(textOriginX + textWidth)
         let imageSize = NSSize(width: totalWidth, height: menuBarHeight)
 
         let image = NSImage(size: imageSize, flipped: false) { [weak self] _ in
             guard let self else { return false }
 
-            if let icon {
+            if showsIcon, let icon {
                 let iconRect = NSRect(
                     origin: NSPoint(x: 0, y: floor((self.menuBarHeight - iconSize.height) / 2)),
                     size: iconSize
@@ -1520,6 +1528,7 @@ final class StatusBarController: NSObject {
         case .cat: return Strings.iconStyleCat
         case .pet: return Strings.iconStyleMyPet
         case .static: return Strings.iconStyleStatic
+        case .noIcon: return Strings.iconStyleNone
         }
     }
 

@@ -7,6 +7,10 @@ enum MenuBarIconStyle: String, CaseIterable {
     case bot
     case pet
     case `static`
+    /// No character before the stats: the numbers alone, for a menu bar that
+    /// is short of room. Nothing animates, and the item still opens the panel.
+    /// (Not `none`: next to an optional style, `.none` would read as "no style".)
+    case noIcon = "none"
 
     static let defaultsKey = "MenuBarIconStyle"
     /// Legacy bool key from the pre-0.81 "Animated icon" toggle.
@@ -27,6 +31,13 @@ enum MenuBarIconStyle: String, CaseIterable {
 
     static func setCurrent(_ style: MenuBarIconStyle, defaults: UserDefaults = .standard) {
         defaults.set(style.rawValue, forKey: defaultsKey)
+    }
+
+    /// Whether the stats in the menu bar start with this style's character.
+    /// Only `.noIcon` leaves it out; the other surfaces (the island, the
+    /// widgets) keep theirs.
+    var showsCharacterInMenuBar: Bool {
+        self != .noIcon
     }
 }
 
@@ -77,7 +88,7 @@ enum MenuBarRunnerPace {
             case .syncing: return 1.0 / 24.0
             case .sprinting: return 1.0 / 24.0
             }
-        case .clawd, .static:
+        case .clawd, .static, .noIcon:
             return 0.15
         }
     }

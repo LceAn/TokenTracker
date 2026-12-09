@@ -34,6 +34,15 @@ final class MenuBarIconStyleTests: XCTestCase {
         XCTAssertEqual(MenuBarIconStyle.current(defaults: defaults), .clawd)
     }
 
+    /// The dashboard sends "none" for the style that shows the numbers alone.
+    func testNoIconStyleIsStoredAsNoneAndLeavesTheCharacterOut() {
+        XCTAssertEqual(MenuBarIconStyle(rawValue: "none"), .noIcon)
+        XCTAssertFalse(MenuBarIconStyle.noIcon.showsCharacterInMenuBar)
+        for style in MenuBarIconStyle.allCases where style != .noIcon {
+            XCTAssertTrue(style.showsCharacterInMenuBar, "\(style.rawValue) starts with its character")
+        }
+    }
+
     // MARK: - Legacy "Animated icon" toggle migration
 
     func testLegacyAnimationDisabledMigratesToStatic() {

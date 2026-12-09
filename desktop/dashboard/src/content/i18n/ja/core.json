@@ -423,6 +423,7 @@
   "settings.menubar.iconStyle.cat": "ネコ",
   "settings.menubar.iconStyle.pet": "マイペット",
   "settings.menubar.iconStyle.static": "静的",
+  "settings.menubar.iconStyle.none": "アイコンなし",
   "pet.menubar.title": "メニューバーで走らせる",
   "pet.menubar.hint": "ペットがメニューバーアイコンの代わりになり、AIツールがトークンを消費している間は全力疾走します。",
   "settings.menubar.toastOnReset": "リセット時に通知を表示",

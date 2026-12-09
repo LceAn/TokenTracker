@@ -479,7 +479,9 @@ function MenuBarDisplayCard() {
     return { slot, currentValue, options, item };
   });
 
-  const iconStyles = ["clawd", "bot", "cat", "pet", "static"];
+  // "none" (macOS from this version on) shows the numbers without a character
+  // in front of them.
+  const iconStyles = ["clawd", "bot", "cat", "pet", "static", "none"];
   const iconStyle = iconStyles.includes(settings?.menuBarIconStyle)
     ? settings.menuBarIconStyle
     : "clawd";
@@ -522,6 +524,7 @@ function MenuBarDisplayCard() {
             { value: "cat", label: copy("settings.menubar.iconStyle.cat") },
             { value: "pet", label: copy("settings.menubar.iconStyle.pet") },
             { value: "static", label: copy("settings.menubar.iconStyle.static") },
+            { value: "none", label: copy("settings.menubar.iconStyle.none") },
           ]}
           onChange={(next) => setSetting("menuBarIconStyle", next)}
         />
