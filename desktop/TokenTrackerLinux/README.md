@@ -22,7 +22,7 @@ GTK3, WebKitGTK (including the `WebKitWebProcess` / `WebKitNetworkProcess`
 helpers) and appindicator, so it runs on any reasonably current glibc distro
 with no package manager and no GUI dependencies. Download
 `TokenTracker-linux-x86_64.AppImage` from the
-[latest release](https://github.com/xiufengsun/TokenTracker/releases/latest),
+[latest release](https://github.com/LceAn/TokenTracker/releases/latest),
 then:
 
 ```bash

@@ -279,6 +279,9 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
 // Only there when there is something to install: a permanent changelog entry
 // made the footer look busy and said nothing. Without an update the release
 // notes are still reachable from About.
+// The version on it is the one from the last check, kept for hours: opening
+// the sheet asks GitHub again, so a release newer than the one named shows up
+// right there instead of a day later.
 function UpdatesPill({ collapsed, glassChrome = false }) {
   const { update, openUpdates, enabled } = useUpdates();
   // Off means off: no pill even when a release is waiting.
@@ -287,7 +290,7 @@ function UpdatesPill({ collapsed, glassChrome = false }) {
   return (
     <button
       type="button"
-      onClick={() => openUpdates()}
+      onClick={() => openUpdates({ refresh: true })}
       title={label}
       aria-label={label}
       className={cn(

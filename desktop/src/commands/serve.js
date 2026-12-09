@@ -10,6 +10,7 @@ const { ensurePricingLoaded } = require("../lib/pricing");
 const { serveStaticFile } = require("../lib/static-server");
 const { openInBrowser } = require("../lib/browser-auth");
 const { maybeShowStarCta } = require("../lib/star-cta");
+const { prewarmWslProbeCache } = require("../lib/wsl-probe");
 
 const DEFAULT_PORT = 7680;
 // Windows Delivery Optimization (DoSvc) listens on 0.0.0.0:7680 on virtually
@@ -221,6 +222,12 @@ async function cmdServe(argv) {
     }
   }
 
+  // Finding the WSL roots runs wsl.exe, which boots a stopped distro first —
+  // seconds, synchronously, inside whichever request needs a root first. The
+  // answer saved after the last probe is read back instead, and only a due or
+  // missing one is probed, now, while nothing waits on it.
+  prewarmWslProbeCache({ trackerDir });
+
   // A large Windows runtime copy can take tens of seconds. Health probes and
   // the dashboard must already work while maintenance is in progress.
   try {
@@ -239,8 +246,11 @@ async function cmdServe(argv) {
   if (opts.sync && !needsFirstRunSetup) {
     process.stdout.write("Syncing local data...\n");
     try {
-      const { cmdSync } = require("./sync");
-      await cmdSync(["--auto"]);
+      // In a child process, like the periodic sync below: run here, its
+      // parsers would hold this process, and every request with it, as long
+      // as they work.
+      const { runSyncChild } = require("./sync-child");
+      await runSyncChild(["--auto"]);
       process.stdout.write("Sync done.\n");
     } catch (e) {
       process.stdout.write(`Sync warning: ${e?.message || e}\n`);

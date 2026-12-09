@@ -468,6 +468,7 @@
   "achievements.badge.night_owl.desc": "자정부터 새벽 6시 사이에 코딩하세요.",
   "achievements.signin.action": "로그인",
   "achievements.scope.local": "로컬",
+  "achievements.scope.account": "프로젝트·올빼미 배지는 클라우드 동기화가 켜져 있는 동안 계정을 따라갑니다. 같은 계정으로 로그인한 모든 기기에서 가장 좋은 결과가 표시됩니다.",
   "achievements.page.suggest": "새 배지 아이디어가 있나요?",
   "achievements.page.suggest_link": "GitHub에서 제안하기",
   "dashboard.context_breakdown.empty_grok": "선택한 기간에 Grok Build 활동이 없습니다.",

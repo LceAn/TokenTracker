@@ -117,7 +117,7 @@ describe("useUsageLimits", () => {
 
     // Mount fetch reads the server cache (no forced upstream refresh).
     expect(getUsageLimits).toHaveBeenCalledTimes(1);
-    expect(getUsageLimits).toHaveBeenCalledWith({ devinEnabled: false, hiddenProviders: [] });
+    expect(getUsageLimits).toHaveBeenCalledWith({ snapshotFirst: true, devinEnabled: false, hiddenProviders: [] });
     expect(result.current.data?.codex.reset_credits).toEqual(freshLimits.codex.reset_credits);
     expect(publishUsageLimitsPreloadState).toHaveBeenCalledWith(freshLimits, {
       source: "page-load",
@@ -156,7 +156,7 @@ describe("useUsageLimits", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(getUsageLimits).toHaveBeenCalledTimes(1);
-    expect(getUsageLimits).toHaveBeenCalledWith({ devinEnabled: false, hiddenProviders: [] });
+    expect(getUsageLimits).toHaveBeenCalledWith({ snapshotFirst: true, devinEnabled: false, hiddenProviders: [] });
     expect(result.current.data).toEqual(freshLimits);
     expect(result.current.data?.codex.reset_credits).toEqual(freshLimits.codex.reset_credits);
     expect(result.current.error).toBeNull();
@@ -293,6 +293,148 @@ describe("useUsageLimits", () => {
   });
 });
 
+describe("useUsageLimits when the server answers a payload still being fetched", () => {
+  // What the local API answers when the providers take longer than a moment:
+  // the payload saved after the last round, marked as not the fresh one.
+  const savedLimits = { ...existingLimits, revalidating: true };
+  const nonForcing = { snapshotFirst: true, devinEnabled: false, hiddenProviders: [] };
+
+  beforeEach(() => {
+    vi.mocked(getUsageLimits).mockReset();
+    vi.mocked(publishUsageLimitsPreloadState).mockReset();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows the saved payload at once, without the mark, and asks again until a settled one arrives", async () => {
+    vi.mocked(getUsageLimits)
+      .mockResolvedValueOnce(savedLimits as never)
+      .mockResolvedValue(freshLimits);
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true, publishToPreloadCache: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+
+    // On screen now, as it was saved — the mark is not a provider row.
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isRevalidating).toBe(true);
+    expect(result.current.data).toEqual(existingLimits);
+    expect(result.current.data).not.toHaveProperty("revalidating");
+    // It is not handed to the next page as a settled payload.
+    expect(publishUsageLimitsPreloadState).not.toHaveBeenCalled();
+    expect(getUsageLimits).toHaveBeenCalledTimes(1);
+    expect(getUsageLimits).toHaveBeenLastCalledWith(nonForcing);
+
+    // Nothing more is asked before the moment to ask again has come.
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(1);
+
+    // Then the settled payload is asked for, shown and published.
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+    expect(getUsageLimits).toHaveBeenLastCalledWith(nonForcing);
+    expect(result.current.isRevalidating).toBe(false);
+    expect(result.current.data).toEqual(freshLimits);
+    expect(publishUsageLimitsPreloadState).toHaveBeenCalledWith(freshLimits, { source: "page-load" });
+
+    // A settled payload ends the asking.
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the forced read to the refresh button, and that read ends the asking", async () => {
+    vi.mocked(getUsageLimits)
+      .mockResolvedValueOnce(savedLimits as never)
+      .mockResolvedValue(freshLimits);
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(result.current.data).toEqual(existingLimits);
+
+    await act(async () => { await result.current.refresh(); });
+
+    expect(getUsageLimits).toHaveBeenLastCalledWith({ refresh: true, devinEnabled: false, hiddenProviders: [] });
+    expect(result.current.data).toEqual(freshLimits);
+    expect(result.current.isRevalidating).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not let an ask due during a manual refresh make that refresh stale", async () => {
+    let finishManual: (value: unknown) => void;
+    vi.mocked(getUsageLimits)
+      .mockResolvedValueOnce(savedLimits as never)
+      .mockReturnValueOnce(new Promise((resolve) => { finishManual = resolve; }));
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(result.current.data).toEqual(existingLimits);
+
+    // The button is pressed while the saved payload is still owed a fresh
+    // one, and the moment to ask again passes while that read is under way.
+    let pending!: Promise<unknown>;
+    act(() => { pending = result.current.refresh(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+    expect(result.current.isRevalidating).toBe(true);
+
+    // The refresh's own answer still counts.
+    await act(async () => { finishManual(freshLimits); await pending; });
+    expect(await pending).toEqual(freshLimits);
+    expect(result.current.data).toEqual(freshLimits);
+    expect(result.current.isRevalidating).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps asking for the fresh payload when the manual refresh fails", async () => {
+    vi.mocked(getUsageLimits)
+      .mockResolvedValueOnce(savedLimits as never)
+      .mockRejectedValueOnce(new Error("server went away"))
+      .mockResolvedValue(freshLimits);
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(result.current.data).toEqual(existingLimits);
+
+    await act(async () => { await result.current.refresh(); });
+    expect(result.current.error).toBe("server went away");
+    expect(result.current.data).toEqual(existingLimits);
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_600); });
+    expect(result.current.data).toEqual(freshLimits);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("stops asking after the providers have had their say, keeping the saved payload", async () => {
+    vi.mocked(getUsageLimits).mockResolvedValue(savedLimits as never);
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true, publishToPreloadCache: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    for (let round = 0; round < 25; round += 1) {
+      await act(async () => { await vi.advanceTimersByTimeAsync(1_600); });
+    }
+
+    // The first read, then one more per still-fetching answer, up to the bound.
+    expect(getUsageLimits).toHaveBeenCalledTimes(21);
+    expect(result.current.isRevalidating).toBe(false);
+    expect(result.current.data).toEqual(existingLimits);
+    expect(publishUsageLimitsPreloadState).not.toHaveBeenCalled();
+  });
+
+  it("stops asking and reports when a read fails, keeping the saved payload on screen", async () => {
+    vi.mocked(getUsageLimits)
+      .mockResolvedValueOnce(savedLimits as never)
+      .mockRejectedValueOnce(new Error("server went away"));
+    const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+
+    expect(getUsageLimits).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toBe("server went away");
+    expect(result.current.data).toEqual(existingLimits);
+    expect(result.current.isRevalidating).toBe(false);
+  });
+});
+
 describe("useUsageLimits Devin opt-in selection", () => {
   const devinLimits = {
     ...freshLimits,
@@ -317,7 +459,7 @@ describe("useUsageLimits Devin opt-in selection", () => {
     const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(getUsageLimits).toHaveBeenCalledWith({ devinEnabled: true, hiddenProviders: [] });
+    expect(getUsageLimits).toHaveBeenCalledWith({ snapshotFirst: true, devinEnabled: true, hiddenProviders: [] });
     expect(result.current.data?.devin.configured).toBe(true);
     expect(result.current.data?.devin.primary_window?.used_percent).toBe(40);
   });
@@ -334,7 +476,7 @@ describe("useUsageLimits Devin opt-in selection", () => {
     });
 
     await waitFor(() => expect(result.current.data?.devin.configured).toBe(true));
-    expect(getUsageLimits).toHaveBeenLastCalledWith({ devinEnabled: true, hiddenProviders: [] });
+    expect(getUsageLimits).toHaveBeenLastCalledWith({ snapshotFirst: true, devinEnabled: true, hiddenProviders: [] });
   });
 
   it("turning the switch off drops retained Devin rows before the refetch lands", async () => {
@@ -352,7 +494,7 @@ describe("useUsageLimits Devin opt-in selection", () => {
     // Retained Devin rows are gone immediately, without waiting for the network.
     expect(result.current.data?.devin).toEqual({ configured: false });
     await waitFor(() => expect(result.current.data).toEqual(existingLimits));
-    expect(getUsageLimits).toHaveBeenLastCalledWith({ devinEnabled: false, hiddenProviders: [] });
+    expect(getUsageLimits).toHaveBeenLastCalledWith({ snapshotFirst: true, devinEnabled: false, hiddenProviders: [] });
   });
 
   it("a response in flight when the switch turns off cannot republish Devin", async () => {
@@ -366,7 +508,7 @@ describe("useUsageLimits Devin opt-in selection", () => {
 
     const { result } = renderHook(() => useUsageLimits({ initialRefresh: true }));
     await waitFor(() =>
-      expect(getUsageLimits).toHaveBeenCalledWith({ devinEnabled: true, hiddenProviders: [] }),
+      expect(getUsageLimits).toHaveBeenCalledWith({ snapshotFirst: true, devinEnabled: true, hiddenProviders: [] }),
     );
 
     await act(async () => {
@@ -464,6 +606,7 @@ describe("useUsageLimits visibility gating (issue 956)", () => {
     // Devin is excluded: its opt-in flag remains the single gating fact, so a
     // default profile still sends no hidden list at all.
     expect(getUsageLimits).toHaveBeenCalledWith({
+      snapshotFirst: true,
       devinEnabled: false,
       hiddenProviders: ["claude", "zcode"],
     });
@@ -482,6 +625,7 @@ describe("useUsageLimits visibility gating (issue 956)", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(getUsageLimits).toHaveBeenCalledWith({
+      snapshotFirst: true,
       devinEnabled: false,
       hiddenProviders: ["claude"],
     });
@@ -515,6 +659,7 @@ describe("useUsageLimits visibility gating (issue 956)", () => {
 
     await waitFor(() =>
       expect(getUsageLimits).toHaveBeenLastCalledWith({
+        snapshotFirst: true,
         devinEnabled: false,
         hiddenProviders: ["claude"],
       }),

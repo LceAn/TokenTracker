@@ -318,14 +318,29 @@ describe("UpdatesDialog right after an update", () => {
     }));
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("checkbox", { name: "updates.fresh.dontShow" }));
-    await user.click(screen.getByRole("button", { name: "updates.gotIt" }));
+    await user.click(screen.getByRole("button", { name: "updates.fresh.dontShow" }));
 
     expect(setPreference).toHaveBeenCalledWith("whatsNew", false);
     expect(closeUpdates).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves the preference alone when the box is not ticked", async () => {
+  it("keeps the two ways out still under the notes, one at each end", () => {
+    const current = release("v2.1.0", BILINGUAL);
+    renderDialog(history({ currentVersion: "2.1.0", fresh: { from: "2.0.0", release: current }, closeUpdates: vi.fn() }));
+
+    const left = screen.getByRole("button", { name: "updates.fresh.dontShow" });
+    const right = screen.getByRole("button", { name: "updates.gotIt" });
+    const bar = right.parentElement;
+    expect(bar).toHaveClass("justify-between");
+    expect(bar.firstElementChild).toBe(left);
+    expect(bar.lastElementChild).toBe(right);
+    // Under the notes, not above them.
+    const notes = entries();
+    expect(notes[notes.length - 1].compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(dialog().querySelector('[role="dialog"], [data-base-ui-dialog-popup], .overflow-y-auto')?.parentElement).toHaveClass("flex-col");
+  });
+
+  it("leaves the preference alone when it is only closed", async () => {
     const setPreference = vi.fn();
     const current = release("v2.1.0", BILINGUAL);
     renderDialog(history({

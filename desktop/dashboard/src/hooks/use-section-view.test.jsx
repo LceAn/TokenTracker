@@ -50,7 +50,51 @@ const view = () => screen.getByTestId("view").textContent;
 const address = () => screen.getByTestId("address").textContent;
 const choose = (name) => screen.getByRole("button", { name });
 
+// The same hook for pages that live under another one: with no view in the
+// address the parent shows its own page, so their default has to be named.
+function PagesUnderAnother() {
+  const { view, selectView } = useSectionView(VIEWS, { defaultView: "second", named: true });
+  const location = useLocation();
+  return (
+    <>
+      <output data-testid="view">{view}</output>
+      <output data-testid="address">{location.pathname + location.search}</output>
+      {CHOICES.filter(({ pick }) => pick).map(({ name, pick }) => (
+        <button key={name} type="button" onClick={() => selectView(pick)}>{name}</button>
+      ))}
+    </>
+  );
+}
+
+function mountNested(entry) {
+  return render(
+    <MemoryRouter initialEntries={[entry]}>
+      <PagesUnderAnother />
+    </MemoryRouter>,
+  );
+}
+
 afterEach(cleanup);
+
+describe("useSectionView for pages under another one", () => {
+  it("reads its default page when the address names none, without writing it", () => {
+    mountNested("/settings?section=about");
+
+    expect(view()).toBe("second");
+    expect(address()).toBe("/settings?section=about");
+  });
+
+  it("names its default page in the address when it is chosen", async () => {
+    mountNested("/settings?section=about&view=third");
+
+    await act(async () => {
+      await userEvent.setup().click(choose("second"));
+    });
+
+    expect(view()).toBe("second");
+    expect(address()).toBe("/settings?section=about&view=second");
+  });
+});
 
 describe("useSectionView", () => {
   it("shows the first page of a section when the address names none", () => {

@@ -1600,6 +1600,7 @@ achievements.badge.night_owl.name,dashboard,*,AchievementsSection,night_owl_name
 achievements.badge.night_owl.desc,dashboard,*,BadgeDetailModal,night_owl_desc,"Code in the small hours between midnight and 6 AM.",,active
 achievements.signin.action,dashboard,AchievementsPage,AchievementsPage,signin_action,"Sign in",,active
 achievements.scope.local,dashboard,*,AchievementsSection,scope_local,"Local",,active
+achievements.scope.account,dashboard,*,AchievementsSection,scope_account,Project and night-owl badges follow your account while cloud sync is on: every device signed in to it shows the best any of them has done.,,active
 achievements.page.suggest,dashboard,AchievementsPage,AchievementsPage,suggest,"Have an idea for a new badge?",,active
 achievements.page.suggest_link,dashboard,AchievementsPage,AchievementsPage,suggest_link,"Suggest it on GitHub",,active
 sessions.card.title,dashboard,DashboardPage,SessionInsightsCard,title,"Session efficiency",,active
@@ -2355,6 +2356,30 @@ settings.local_data.error.too_many_devices,settings,SettingsPage,LocalDataSectio
 settings.local_data.error.unknown_device,settings,SettingsPage,LocalDataSection,unknown_device,This imported source is no longer available.,,active
 settings.local_data.error.transfer_failed,settings,SettingsPage,LocalDataSection,transfer_failed,"Transfer failed. Check the file and local app, then try again.",,active
 settings.local_data.local_history_only,dashboard,DashboardPage,LocalDataSection,local_history_only,"Offline snapshots omit session records. Select this device for context breakdown; project, session and outcome analyses always use this device's records.",,active
+settings.local_data.wsl.title,settings,SettingsPage,WslSourcesCard,title,WSL (Linux inside Windows),,active
+settings.local_data.wsl.scope,settings,SettingsPage,WslSourcesCard,scope,"AI tools installed in a WSL distro keep their logs in there. TokenTracker asks WSL which distros exist and who uses each one to find them, and asking wakes a stopped distro — so the answer is kept and reused.",,active
+settings.local_data.wsl.enable,settings,SettingsPage,WslSourcesCard,enable,Look for AI tools inside WSL,,active
+settings.local_data.wsl.interval,settings,SettingsPage,WslSourcesCard,interval,Check the list again,,active
+settings.local_data.wsl.interval.every_start,settings,SettingsPage,WslSourcesCard,interval.every_start,On every start,,active
+settings.local_data.wsl.interval.hours6,settings,SettingsPage,WslSourcesCard,interval.hours6,Every 6 hours,,active
+settings.local_data.wsl.interval.day,settings,SettingsPage,WslSourcesCard,interval.day,Every day,,active
+settings.local_data.wsl.interval.week,settings,SettingsPage,WslSourcesCard,interval.week,Every week,,active
+settings.local_data.wsl.interval.manual,settings,SettingsPage,WslSourcesCard,interval.manual,Only when I click,,active
+settings.local_data.wsl.interval_hint,settings,SettingsPage,WslSourcesCard,interval_hint,A stopped distro is never woken for this. It is checked once it is running.,,active
+settings.local_data.wsl.checked_at,settings,SettingsPage,WslSourcesCard,checked_at,Last checked: {{time}},,active
+settings.local_data.wsl.never_checked,settings,SettingsPage,WslSourcesCard,never_checked,Not checked yet,,active
+settings.local_data.wsl.check_now,settings,SettingsPage,WslSourcesCard,check_now,Check now,,active
+settings.local_data.wsl.checking,settings,SettingsPage,WslSourcesCard,checking,Checking…,,active
+settings.local_data.wsl.check_hint,settings,SettingsPage,WslSourcesCard,check_hint,"Asks every distro, stopped ones included, so it can take a moment.",,active
+settings.local_data.wsl.empty,settings,SettingsPage,WslSourcesCard,empty,No WSL distro on this computer.,,active
+settings.local_data.wsl.error,settings,SettingsPage,WslSourcesCard,error,The last check failed: {{error}},,active
+settings.local_data.wsl.env_mode,settings,SettingsPage,WslSourcesCard,env_mode,"An environment variable (TOKENTRACKER_WSL_MODE) decides whether WSL is used, so these settings do not apply.",,active
+settings.local_data.wsl.default_tag,settings,SettingsPage,WslSourcesCard,default_tag,default,,active
+settings.local_data.wsl.state.running,settings,SettingsPage,WslSourcesCard,state.running,Running,,active
+settings.local_data.wsl.state.stopped,settings,SettingsPage,WslSourcesCard,state.stopped,Stopped,,active
+settings.local_data.wsl.user,settings,SettingsPage,WslSourcesCard,user,user {{user}},,active
+settings.local_data.wsl.user_pending,settings,SettingsPage,WslSourcesCard,user_pending,not asked yet: checked once it runs,,active
+settings.local_data.wsl.user_unknown,settings,SettingsPage,WslSourcesCard,user_unknown,user not found,,active
 leaderboard.profile_modal.window.lifetime,dashboard,LeaderboardProfileModal,StatCards,lifetime,"Totals: all time. Active days, daily average and breakdowns: {{from}} to {{to}}.",,active
 leaderboard.profile_modal.window.period,dashboard,LeaderboardProfileModal,StatCards,period,Stats: {{from}} to {{to}}.,,active
 leaderboard.profile_modal.window.average,dashboard,LeaderboardProfileModal,StatCards,average,"Window cost divided by {{days}} calendar days, including days without usage.",,active
@@ -2416,7 +2441,7 @@ settings.plans.title,ui,SettingsPage,FeatureGuide,title,Compare the three ways t
 settings.plans.subtitle,ui,SettingsPage,FeatureGuide,subtitle,"Local apps, this community cloud, and the original project's cloud, side by side.",,active
 settings.plans.capability,ui,SettingsPage,FeatureGuide,capability,Capability,,active
 settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"One program, three ways to run it. The local apps are free and need no account; the community cloud is this instance, also free; the official cloud is run by the original author and may charge.",,active
-settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"As of v2.1.1. The official cloud's plans and prices are set by the original project, not by this fork.",,active
+settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,The official cloud's plans and prices are set by the original project, not by this fork. This table ships with the app and is checked and updated with every release.,,active
 settings.plans.value.yes,ui,SettingsPage,FeatureGuide,yes,Included,,active
 settings.plans.value.partial,ui,SettingsPage,FeatureGuide,partial,Partly,,active
 settings.plans.value.no,ui,SettingsPage,FeatureGuide,no,Not available,,active
@@ -2449,6 +2474,10 @@ settings.plans.item.test,ui,SettingsPage,FeatureGuide,test,Connection test befor
 settings.plans.item.channel,ui,SettingsPage,FeatureGuide,channel,Choose the update channel (Windows),,active
 settings.plans.item.deploy,ui,SettingsPage,FeatureGuide,deploy,Self-host package and deploy tooling,,active
 settings.plans.item.achievements,ui,SettingsPage,FeatureGuide,item_achievements,Achievements and badges,,active
+settings.plans.item.avatar,ui,SettingsPage,FeatureGuide,item_avatar,Custom profile picture,,active
+settings.plans.item.prices,ui,SettingsPage,FeatureGuide,item_prices,Model prices reference table,,active
+settings.plans.item.notes,ui,SettingsPage,FeatureGuide,item_notes,"Every version's notes, under About",,active
+settings.plans.item.sidebar,ui,SettingsPage,FeatureGuide,item_sidebar,"Show, hide and reorder sidebar pages",,active
 settings.about.view.pulls,ui,SettingsPage,PullRequestsPage,pulls,Pull requests,,active
 settings.about.view.roadmap,ui,SettingsPage,AboutSection,view_roadmap,Roadmap,,active
 settings.roadmap.next,ui,SettingsPage,RoadmapPage,next,Next version: {{version}},,active
@@ -2484,6 +2513,9 @@ settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
 settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account,,active
 settings.section.account.profile,ui,SettingsPage,SettingsPage,profile,Profile,,active
+settings.account.view.label,ui,SettingsPage,AccountSection,view_label,Profile pages,,active
+settings.account.view.account,ui,SettingsPage,AccountSection,view_account,Account,,active
+settings.account.view.profile,ui,SettingsPage,AccountSection,view_profile,Public profile,,active
 settings.nav.group.other,ui,SettingsPage,SettingsPage,other,Other,,active
 limits.provider.customCredits,ui,*,CustomCredits,customCredits,Custom credit service,,active
 limits.customCredits.setup,ui,*,CustomCredits,setup,Connect a usage gateway that reports credits by model. Its API key stays on this device.,,active

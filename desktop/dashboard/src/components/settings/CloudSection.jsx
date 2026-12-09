@@ -26,23 +26,31 @@ function StandaloneCloudSection({ active }) {
   return <CloudSettingsSection settings={settings} active={active} />;
 }
 
-// Cloud has three pages, chosen at the top: which server to talk to, the
-// account and its devices on it, and the tools that go with the account. The
-// server page exists only where servers can be switched — the desktop app,
-// which has the local service for it; served by a server itself, the page has
-// none to switch to. The section opens on the account: the links into Cloud
-// from the billing pages and the prompts all lead to what it shows.
-const SERVER_VIEW = "server";
-const ACCOUNT_VIEW = "account";
-const TOOLS_VIEW = "tools";
-const VIEWS = [SERVER_VIEW, ACCOUNT_VIEW, TOOLS_VIEW];
-const VIEWS_WITHOUT_SERVER = [ACCOUNT_VIEW, TOOLS_VIEW];
+// Cloud is one of the pages of the Profile section, and has three pages of
+// its own under that: which server to talk to, the account and its devices on
+// it, and the tools that go with the account. The server page exists only
+// where servers can be switched — the desktop app, which has the local service
+// for it; served by a server itself, the page has none to switch to. The page
+// opens on the account: the links into Cloud from the billing pages and the
+// prompts all lead to what it shows.
+//
+// The pages are named in the address like any other, in the same `view=` as
+// the section's own pages, so each of them can be linked to.
+export const CLOUD_VIEW = "cloud";
+const SERVER_VIEW = "cloud-server";
+const TOOLS_VIEW = "cloud-tools";
+/** Every page Cloud has, its own page first. */
+export const CLOUD_VIEWS = [CLOUD_VIEW, SERVER_VIEW, TOOLS_VIEW];
+const VIEWS_WITHOUT_SERVER = [CLOUD_VIEW, TOOLS_VIEW];
 const VIEW_OPTIONS = [
   { id: SERVER_VIEW, label: "settings.cloud.view.server" },
-  { id: ACCOUNT_VIEW, label: "settings.cloud.view.account" },
+  { id: CLOUD_VIEW, label: "settings.cloud.view.account" },
   { id: TOOLS_VIEW, label: "settings.cloud.view.tools" },
 ];
 const VIEW_OPTIONS_WITHOUT_SERVER = VIEW_OPTIONS.slice(1);
+
+/** Whether a view of the Profile section is one of Cloud's pages. */
+export const isCloudView = (view) => CLOUD_VIEWS.includes(view);
 
 function CloudSettingsSection({ settings, active }) {
   // One request for the whole section: the picker on the server page and the
@@ -51,7 +59,7 @@ function CloudSettingsSection({ settings, active }) {
   const instance = useInstanceSettings();
   const hasServerPage = instance.available || instance.loading;
   const hosted = instance.available && Boolean(instance.config.preset);
-  const { view, selectView } = useSectionView(hasServerPage ? VIEWS : VIEWS_WITHOUT_SERVER, { defaultView: ACCOUNT_VIEW });
+  const { view, selectView } = useSectionView(hasServerPage ? CLOUD_VIEWS : VIEWS_WITHOUT_SERVER, { named: true });
   const tabs = (
     <SectionTabs
       ariaLabel="settings.cloud.view.label"
@@ -80,10 +88,13 @@ function CloudSettingsSection({ settings, active }) {
       </div>
     );
   }
+  // The card has an account page and a tools page; Cloud's own page is the
+  // account's.
+  const cardView = view === TOOLS_VIEW ? "tools" : "account";
   return (
     <div className="space-y-4">
       {tabs}
-      <CloudMembershipCard showTitle={false} active={active} hosted={hosted} view={view}
+      <CloudMembershipCard showTitle={false} active={active} hosted={hosted} view={cardView}
         syncControl={settings.showLocalCloudSync ? <CloudSyncRow settings={settings} /> : null} />
     </div>
   );

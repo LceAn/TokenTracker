@@ -468,6 +468,7 @@
   "achievements.badge.night_owl.desc": "深夜 0 時から朝 6 時の間にコードを書く。",
   "achievements.signin.action": "サインイン",
   "achievements.scope.local": "ローカル",
+  "achievements.scope.account": "プロジェクト系と夜型バッジは、クラウド同期がオンの間はアカウントに従います。同じアカウントでサインインしたどの端末でも、端末の中で最も良い結果が表示されます。",
   "achievements.page.suggest": "新しいバッジのアイデアがある?",
   "achievements.page.suggest_link": "GitHub で提案する",
   "dashboard.context_breakdown.empty_grok": "選択した期間に Grok Build のアクティビティがありません。",

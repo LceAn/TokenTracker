@@ -326,7 +326,9 @@ describe("AppLayout update button", () => {
 
     await act(async () => user.click(button));
 
+    // The pill names the version of the last check; the sheet asks again.
     expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
+    expect(updatesMock.openUpdates).toHaveBeenCalledWith({ refresh: true });
   });
 
   it("keeps the icon, and drops the version name, in the collapsed sidebar", async () => {

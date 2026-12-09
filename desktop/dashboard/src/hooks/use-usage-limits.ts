@@ -45,6 +45,27 @@ function withoutHiddenProviders(
   return changed ? (next as unknown as UsageLimitsData) : value;
 }
 
+/**
+ * The local API answers the payload it saved after the last round when the
+ * providers take longer than a moment, marked `revalidating: true`, and keeps
+ * fetching behind it. The mark is this hook's cue to ask again shortly; it is
+ * taken off here so no component ever sees it as part of the data.
+ */
+function splitRevalidating(
+  value: UsageLimitsData | null,
+): { data: UsageLimitsData | null; revalidating: boolean } {
+  if (!value || typeof value !== "object" || !("revalidating" in value)) {
+    return { data: value, revalidating: false };
+  }
+  const { revalidating, ...data } = value as UsageLimitsData & { revalidating?: boolean };
+  return { data: (data as UsageLimitsData) ?? null, revalidating: revalidating === true };
+}
+
+// How soon to ask again for a payload that was still being fetched, and how
+// many times at most: the server's provider round is bounded well below this.
+const REVALIDATE_POLL_MS = 1_500;
+const REVALIDATE_MAX_POLLS = 20;
+
 type CodexLimitWindow = {
   readonly used_percent: number;
   readonly reset_at?: number;
@@ -88,6 +109,8 @@ type CodexUsageLimits = {
 
 interface UsageLimitsData {
   fetched_at: string;
+  /** Set by the local API on a payload that was still being fetched; removed by the hook. */
+  revalidating?: boolean;
   claude: { configured: boolean; error?: string | null; plan_label?: string | null; auth_action_required?: string | null; five_hour?: { utilization: number; resets_at?: string }; seven_day?: { utilization: number; resets_at?: string }; seven_day_opus?: { utilization: number; resets_at?: string } | null; extra_usage?: { is_enabled: boolean; monthly_limit?: number | null; used_credits?: number | null; currency?: string | null } | null };
   codex: CodexUsageLimits;
   cursor: { configured: boolean; error?: string | null; plan_label?: string | null; membership_type?: string | null; primary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null; secondary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null; tertiary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null; quaternary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null };
@@ -239,6 +262,10 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
   // republish rows the user has since hidden.
   const hiddenKey = hiddenProviders.join(",");
   const beginRequest = useLatestRequestGuard([devinSelected, hiddenKey, localEnabled]);
+  // How many answers in a row were payloads still being fetched (see below).
+  const [revalidateTick, setRevalidateTick] = useState(0);
+  // Manual refreshes under way (see refresh): a poll must not supersede them.
+  const manualRefreshInFlightRef = useRef(0);
 
   // Re-read the saved selection when limits preferences change. Same-window
   // toggles and native-mirror writes arrive via LIMITS_PREFS_CHANGED_EVENT;
@@ -288,6 +315,7 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
   const refresh = useCallback(async (): Promise<UsageLimitsData | null> => {
     if (!localEnabled) return null;
     const isCurrent = beginRequest();
+    manualRefreshInFlightRef.current += 1;
     try {
       const res = await getUsageLimits({
         refresh: true,
@@ -301,12 +329,17 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
       setError(null);
       setIsLoading(false);
       publishSuccessfulState(next, "manual-refresh");
+      setRevalidateTick(0);
       return next;
     } catch (err) {
       if (!isCurrent()) return null;
       setError((err as Error)?.message || String(err));
       setIsLoading(false);
+      // The saved payload on screen is still owed a fresh one: keep asking.
+      setRevalidateTick((tick) => (tick > 0 ? tick + 1 : tick));
       return null;
+    } finally {
+      manualRefreshInFlightRef.current -= 1;
     }
   }, [applyHidden, beginRequest, currentHidden, localEnabled, publishSuccessfulState]);
 
@@ -316,23 +349,49 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
     try {
       // Non-forcing read: serve from the server's cache rather than hitting
       // upstream providers, mirroring the mount fetch (forcing on every focus
-      // is what tripped Claude's OAuth usage endpoint rate limit).
+      // is what tripped Claude's OAuth usage endpoint rate limit). When the
+      // fresh payload is not ready yet, the server answers the one it saved
+      // after the last round and keeps fetching; that one is shown now and
+      // asked for again shortly.
       const res = await getUsageLimits({
+        snapshotFirst: true,
         devinEnabled: isDevinProviderSelected(),
         hiddenProviders: currentHidden(),
       });
       if (!isCurrent()) return;
-      const nextData = res && typeof res === "object" ? res as UsageLimitsData : null;
+      const { data: nextData, revalidating } = splitRevalidating(res && typeof res === "object" ? res as UsageLimitsData : null);
+      setRevalidateTick((tick) => (revalidating ? tick + 1 : 0));
       setData(withoutHiddenProviders(nextData, applyHidden()));
       setError(null);
       setIsLoading(false);
-      publishSuccessfulState(nextData, "page-load");
+      // One still being fetched is not what the next page should start from.
+      if (!revalidating) publishSuccessfulState(nextData, "page-load");
     } catch (err) {
       if (!isCurrent()) return;
       setError((err as Error)?.message || String(err));
       setIsLoading(false);
+      // A failed ask ends the asking; the refresh button is the way back.
+      setRevalidateTick(0);
     }
   }, [applyHidden, beginRequest, currentHidden, localEnabled, publishSuccessfulState]);
+
+  // Ask again for a payload that was still being fetched. The tick counts such
+  // answers, so each one schedules one more ask until a settled one arrives
+  // (or the providers have had their say). The reader is read through a ref: a
+  // selection change gives it a new identity, which must not restart the clock.
+  const revalidateReader = useRef(refreshFromServerCache);
+  revalidateReader.current = refreshFromServerCache;
+  useEffect(() => {
+    if (!localEnabled || revalidateTick === 0 || revalidateTick > REVALIDATE_MAX_POLLS) return undefined;
+    if (typeof window === "undefined") return undefined;
+    const timer = setTimeout(() => {
+      // A manual refresh under way brings its own answer, and starting a read
+      // now would make that one stale.
+      if (manualRefreshInFlightRef.current > 0) return;
+      void revalidateReader.current();
+    }, REVALIDATE_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [localEnabled, revalidateTick]);
 
   useEffect(() => {
     if (!localEnabled || typeof window === "undefined") return;
@@ -393,14 +452,16 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
         // a live upstream call on every navigation — that repeated forcing is what tripped
         // Claude's OAuth usage endpoint rate limit. Only the manual refresh() forces upstream.
         const res = await getUsageLimits({
+          snapshotFirst: true,
           devinEnabled: isDevinProviderSelected(),
           hiddenProviders: currentHidden(),
         });
         if (!isCurrent()) return;
-        const nextData = res && typeof res === "object" ? res as UsageLimitsData : null;
+        const { data: nextData, revalidating } = splitRevalidating(res && typeof res === "object" ? res as UsageLimitsData : null);
+        setRevalidateTick((tick) => (revalidating ? tick + 1 : 0));
         setData(withoutHiddenProviders(nextData, applyHidden()));
         setError(null);
-        publishSuccessfulState(nextData, "page-load");
+        if (!revalidating) publishSuccessfulState(nextData, "page-load");
       } catch (err) {
         if (!isCurrent()) return;
         setError((err as Error)?.message || String(err));
@@ -410,5 +471,8 @@ export function useUsageLimits(options?: UseUsageLimitsOptions) {
     })();
   }, [beginRequest, hasInitialState, initialRefresh, localEnabled, publishSuccessfulState]);
 
-  return { data, error, isLoading, refresh };
+  // True while what is on screen is a payload that was still being fetched.
+  const isRevalidating = revalidateTick > 0 && revalidateTick <= REVALIDATE_MAX_POLLS;
+
+  return { data, error, isLoading, refresh, isRevalidating };
 }

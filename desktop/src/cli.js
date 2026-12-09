@@ -1,13 +1,18 @@
-const { cmdInit } = require("./commands/init");
-const { cmdSync } = require("./commands/sync");
-const { cmdStatus } = require("./commands/status");
-const { cmdDiagnostics } = require("./commands/diagnostics");
-const { cmdDoctor } = require("./commands/doctor");
-const { cmdUninstall } = require("./commands/uninstall");
-const { cmdServe } = require("./commands/serve");
-const { cmdDeviceLogin } = require("./commands/device-login");
-const { cmdWrapped } = require("./commands/wrapped");
-const { cmdSessions } = require("./commands/sessions");
+// A command's module is loaded when that command runs. The dashboard's server
+// has no use for the installer's or the status command's code, and on a slow
+// disk every module counts towards the time before the dashboard answers.
+const commands = {
+  serve: () => require("./commands/serve").cmdServe,
+  init: () => require("./commands/init").cmdInit,
+  sync: () => require("./commands/sync").cmdSync,
+  status: () => require("./commands/status").cmdStatus,
+  diagnostics: () => require("./commands/diagnostics").cmdDiagnostics,
+  doctor: () => require("./commands/doctor").cmdDoctor,
+  uninstall: () => require("./commands/uninstall").cmdUninstall,
+  "device-login": () => require("./commands/device-login").cmdDeviceLogin,
+  wrapped: () => require("./commands/wrapped").cmdWrapped,
+  sessions: () => require("./commands/sessions").cmdSessions,
+};
 
 async function run(argv) {
   // Best-effort Sentry init (no-op without DSN / when telemetry opted out).
@@ -24,7 +29,7 @@ async function run(argv) {
 
   // No args → launch dashboard
   if (!command) {
-    await cmdServe(argv);
+    await commands.serve()(argv);
     return;
   }
 
@@ -39,40 +44,10 @@ async function run(argv) {
     return;
   }
 
-  switch (command) {
-    case "serve":
-      await cmdServe(rest);
-      return;
-    case "init":
-      await cmdInit(rest);
-      return;
-    case "sync":
-      await cmdSync(rest);
-      return;
-    case "status":
-      await cmdStatus(rest);
-      return;
-    case "diagnostics":
-      await cmdDiagnostics(rest);
-      return;
-    case "doctor":
-      await cmdDoctor(rest);
-      return;
-    case "uninstall":
-      await cmdUninstall(rest);
-      return;
-    case "device-login":
-      await cmdDeviceLogin(rest);
-      return;
-    case "wrapped":
-      await cmdWrapped(rest);
-      return;
-    case "sessions":
-      await cmdSessions(rest);
-      return;
-    default:
-      throw new Error(`Unknown command: ${command}`);
+  if (!Object.hasOwn(commands, command)) {
+    throw new Error(`Unknown command: ${command}`);
   }
+  await commands[command]()(rest);
 }
 
 function printHelp() {

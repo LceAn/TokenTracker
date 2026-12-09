@@ -484,6 +484,7 @@
   "achievements.badge.night_owl.desc": "Programmiere in den frühen Stunden zwischen Mitternacht und 6 Uhr.",
   "achievements.signin.action": "Anmelden",
   "achievements.scope.local": "Lokal",
+  "achievements.scope.account": "Projekt- und Nachteulen-Abzeichen folgen bei eingeschalteter Cloud-Synchronisation deinem Konto: Auf jedem damit angemeldeten Gerät steht das beste Ergebnis aller Geräte.",
   "achievements.page.suggest": "Eine Idee für ein neues Abzeichen?",
   "achievements.page.suggest_link": "Auf GitHub vorschlagen",
   "dashboard.context_breakdown.empty_grok": "Keine Grok-Build-Aktivität im ausgewählten Zeitraum.",

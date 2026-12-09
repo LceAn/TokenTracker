@@ -23,10 +23,12 @@ export function pickAvatarUrl(user) {
 // avatars.githubusercontent.com) intermittently fail to load even when they
 // render fine in Safari. Route them through the local CLI server, which fetches
 // via Node and serves the bytes as same-origin — that path is reliable.
-// On Vercel (no local server) we keep the original URL.
+// On Vercel (no local server) we keep the original URL. A picture chosen on
+// the settings page is carried inside the profile as the image itself: it
+// needs no relay, and the proxy only takes http(s).
 function resolveAvatarSrc(url) {
   if (!url) return null;
-  if (!isNativeApp()) return url;
+  if (!isNativeApp() || url.startsWith("data:")) return url;
   return `/api/avatar-proxy?url=${encodeURIComponent(url)}`;
 }
 

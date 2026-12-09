@@ -128,7 +128,10 @@ export function LimitsPage() {
     if (!backed || backed.size === 0) return hidden;
     return hidden.filter((id) => !backed.has(id));
   }, [prefs.showSubscriptions]);
-  const { data: usageLimits, error, isLoading, refresh } = useUsageLimits(
+  // `isRevalidating`: what is on screen is the payload saved after the last
+  // round and a fresh one is still coming — the icon turns, the button stays
+  // clickable so a forced refresh is never blocked behind it.
+  const { data: usageLimits, error, isLoading, refresh, isRevalidating } = useUsageLimits(
     preloadedUsageLimits
       ? { initialRefresh: true, initialState: preloadedUsageLimits, publishToPreloadCache: true, getHiddenProviders }
       : { initialRefresh: true, publishToPreloadCache: true, getHiddenProviders },
@@ -253,7 +256,7 @@ export function LimitsPage() {
                 title={copy("limits.page.refresh")}
                 className="shrink-0 inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-oai-gray-200 dark:border-oai-gray-800 text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-100 dark:hover:bg-oai-gray-800 hover:text-oai-black dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden />
+                <RefreshCw className={`h-4 w-4 ${isRefreshing || isRevalidating ? "animate-spin" : ""}`} aria-hidden />
               </button>
               <Popover.Root open={subscriptionsOpen} onOpenChange={setSubscriptionsOpen}>
                 <Popover.Trigger

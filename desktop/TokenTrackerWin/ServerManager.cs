@@ -742,7 +742,13 @@ internal sealed class ServerManager : IDisposable
         TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
-        var delayMs = 200;
+        // The embedded server listens about a second after launch. The former
+        // 200 ms → 2 s backoff slept past that: on a launch from the host log
+        // the server was up at +1.2 s, and with that schedule the next probe
+        // was not due before +3.0 s. A short interval costs one refused
+        // loopback connection per try (1–5 ms) and notices the server as soon
+        // as it is there.
+        var delayMs = 100;
         while (DateTime.UtcNow < deadline)
         {
             if (_stopping || !IsCurrentServerProcess(expectedProcess)) return false;
@@ -754,7 +760,7 @@ internal sealed class ServerManager : IDisposable
                 return true;
             if (_stopping || !IsCurrentServerProcess(expectedProcess)) return false;
             await Task.Delay(delayMs);
-            delayMs = Math.Min(delayMs * 2, 2000);
+            delayMs = Math.Min(delayMs * 2, 250);
         }
         return false;
     }

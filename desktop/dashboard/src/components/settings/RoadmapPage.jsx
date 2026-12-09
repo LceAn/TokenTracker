@@ -6,7 +6,7 @@ import { REPO_URL } from "../../lib/release-repo";
 import { ReleaseNotes } from "../updates/ReleaseNotes.jsx";
 import { SectionCard } from "./Controls.jsx";
 
-// The fourth page of About: what the next version will hold, read from the
+// A page of About: what the next version will hold, read from the
 // roadmap the build carries, so it is there offline and says what the
 // maintainer committed to. The words are the file's own; the page only
 // titles the two sections and links to the file.

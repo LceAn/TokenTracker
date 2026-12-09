@@ -7,6 +7,7 @@ import { LocaleProvider } from "./ui/foundation/LocaleProvider.jsx";
 import { CurrencyProvider } from "./ui/foundation/CurrencyProvider.jsx";
 import { TokenFormatProvider } from "./ui/foundation/TokenFormatProvider.jsx";
 import App from "./App.jsx";
+import { getCopyLocale, loadCopyLocale } from "./lib/copy";
 import { initAnalytics } from "./lib/analytics.js";
 import { initSentry } from "./lib/sentry.js";
 import { DashboardRouteError } from "./components/DashboardRouteError.jsx";
@@ -29,18 +30,24 @@ const router = createBrowserRouter([
   },
 ]);
 
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <LocaleProvider>
-      <TokenFormatProvider>
-        <CurrencyProvider>
-          <InsforgeAuthProvider>
-            <AccountViewProvider>
-              <RouterProvider router={router} />
-            </AccountViewProvider>
-          </InsforgeAuthProvider>
-        </CurrencyProvider>
-      </TokenFormatProvider>
-    </LocaleProvider>
-  </React.StrictMode>,
-);
+// Nothing renders before the page's language is in memory. For English and
+// Simplified Chinese that is this same tick; one of the other four is a chunk
+// that started loading with the entry (lib/copy) and is waited for here, so
+// the first frame is already in the reader's language.
+loadCopyLocale(getCopyLocale()).then(() => {
+  createRoot(document.getElementById("root")).render(
+    <React.StrictMode>
+      <LocaleProvider>
+        <TokenFormatProvider>
+          <CurrencyProvider>
+            <InsforgeAuthProvider>
+              <AccountViewProvider>
+                <RouterProvider router={router} />
+              </AccountViewProvider>
+            </InsforgeAuthProvider>
+          </CurrencyProvider>
+        </TokenFormatProvider>
+      </LocaleProvider>
+    </React.StrictMode>,
+  );
+});

@@ -12,9 +12,14 @@ import { useSearchParams } from "react-router-dom";
  *
  * @param {string[]} views - the views this section has, its default first
  *   unless `defaultView` says otherwise.
+ * @param {object} [options]
+ * @param {string} [options.defaultView=views[0]]
+ * @param {boolean} [options.named=false] - write the default into the address
+ *   too. For pages that live under another one: with no view in the address
+ *   the parent shows its own page, so the default here has to be named.
  * @returns {{ view: string, selectView: (next: string) => void }}
  */
-export function useSectionView(views, { defaultView = views[0] } = {}) {
+export function useSectionView(views, { defaultView = views[0], named = false } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("view");
   const view = views.includes(requested) ? requested : defaultView;
@@ -23,7 +28,7 @@ export function useSectionView(views, { defaultView = views[0] } = {}) {
       setSearchParams(
         (current) => {
           const params = new URLSearchParams(current);
-          if (!views.includes(next) || next === defaultView) {
+          if (!views.includes(next) || (!named && next === defaultView)) {
             params.delete("view");
           } else {
             params.set("view", next);
@@ -33,7 +38,7 @@ export function useSectionView(views, { defaultView = views[0] } = {}) {
         { replace: true },
       );
     },
-    [defaultView, setSearchParams, views],
+    [defaultView, named, setSearchParams, views],
   );
   return { view, selectView };
 }

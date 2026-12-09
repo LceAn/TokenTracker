@@ -2,20 +2,9 @@ import copyRegistry from "virtual:tokentracker-copy-registry";
 import zhCore from "../content/i18n/zh/core.json";
 import zhDashboard from "../content/i18n/zh/dashboard.json";
 import zhMarketing from "../content/i18n/zh/marketing.json";
-import zhTwCore from "../content/i18n/zh-TW/core.json";
-import zhTwDashboard from "../content/i18n/zh-TW/dashboard.json";
-import zhTwMarketing from "../content/i18n/zh-TW/marketing.json";
-import jaCore from "../content/i18n/ja/core.json";
-import jaDashboard from "../content/i18n/ja/dashboard.json";
-import jaMarketing from "../content/i18n/ja/marketing.json";
-import koCore from "../content/i18n/ko/core.json";
-import koDashboard from "../content/i18n/ko/dashboard.json";
-import koMarketing from "../content/i18n/ko/marketing.json";
-import deCore from "../content/i18n/de/core.json";
-import deDashboard from "../content/i18n/de/dashboard.json";
-import deMarketing from "../content/i18n/de/marketing.json";
 import {
   DE_LOCALE,
+  EN_LOCALE,
   getInitialLocalePreference,
   normalizeResolvedLocale,
   resolvePreferredLocale,
@@ -25,41 +14,69 @@ import {
   ZH_TW_LOCALE,
 } from "./locale";
 
-const LOCALE_REGISTRIES: Record<string, TranslationRegistry> = {
+type AnyRecord = Record<string, any>;
+type TranslationRegistry = Record<string, string>;
+
+// English (the registry above) and Simplified Chinese are part of the entry
+// chunk: they are what this fork's pages are read in. The other four languages
+// are about 560 KB of catalog that every start would otherwise download, parse
+// and keep in memory for a language the reader may never pick, so each is a
+// chunk of its own (./copy-catalogs), fetched the moment it becomes the page's
+// language. copy() stays synchronous: a language counts as present once its
+// catalog is in memory, and answers in English until then.
+const registries: Record<string, TranslationRegistry> = {
   [ZH_CN_LOCALE]: {
     ...zhCore,
     ...zhDashboard,
     ...zhMarketing,
   },
-  [ZH_TW_LOCALE]: {
-    ...zhTwCore,
-    ...zhTwDashboard,
-    ...zhTwMarketing,
-  },
-  [JA_LOCALE]: {
-    ...jaCore,
-    ...jaDashboard,
-    ...jaMarketing,
-  },
-  [KO_LOCALE]: {
-    ...koCore,
-    ...koDashboard,
-    ...koMarketing,
-  },
-  [DE_LOCALE]: {
-    ...deCore,
-    ...deDashboard,
-    ...deMarketing,
-  },
 };
 
-type AnyRecord = Record<string, any>;
-type TranslationRegistry = Record<string, string>;
+const catalogLoaders: Record<string, () => Promise<{ default: TranslationRegistry }>> = {
+  [ZH_TW_LOCALE]: () => import("./copy-catalogs/zh-TW.js"),
+  [JA_LOCALE]: () => import("./copy-catalogs/ja.js"),
+  [KO_LOCALE]: () => import("./copy-catalogs/ko.js"),
+  [DE_LOCALE]: () => import("./copy-catalogs/de.js"),
+};
+
+const catalogLoads = new Map<string, Promise<void>>();
 
 let currentLocale = resolvePreferredLocale(getInitialLocalePreference());
 
+export function isCopyLocaleLoaded(locale: any): boolean {
+  const normalized = normalizeResolvedLocale(locale);
+  return normalized === EN_LOCALE || Object.hasOwn(registries, normalized);
+}
+
+/**
+ * Makes sure a language's catalog is in memory. Settles at once for English,
+ * Simplified Chinese and a language already fetched. A catalog that could not
+ * be loaded is asked for again by the next call; until it arrives the page
+ * stays in English.
+ */
+export function loadCopyLocale(locale: any): Promise<void> {
+  const normalized = normalizeResolvedLocale(locale);
+  if (isCopyLocaleLoaded(normalized)) return Promise.resolve();
+  const pending = catalogLoads.get(normalized);
+  if (pending) return pending;
+  const loader = catalogLoaders[normalized];
+  if (!loader) return Promise.resolve();
+  const load = loader()
+    .then((module) => {
+      registries[normalized] = module.default;
+    })
+    .catch(() => {
+      /* English is the fallback; the next call asks again */
+    })
+    .finally(() => {
+      catalogLoads.delete(normalized);
+    });
+  catalogLoads.set(normalized, load);
+  return load;
+}
+
 function getLocaleRegistry() {
-  return (LOCALE_REGISTRIES[currentLocale] || {}) as TranslationRegistry;
+  return registries[currentLocale] || ({} as TranslationRegistry);
 }
 
 function getTranslatedText(key: any) {
@@ -81,6 +98,7 @@ function normalizeText(text: any) {
 
 export function setCopyLocale(locale: any) {
   currentLocale = normalizeResolvedLocale(locale);
+  loadCopyLocale(currentLocale);
 }
 
 // The resolved locale that copy() is currently translating into. Mirrors the
@@ -101,3 +119,7 @@ export function copy(key: any, params?: AnyRecord) {
   const text = getTranslatedText(normalizedKey) || baseText || normalizedKey;
   return interpolate(normalizeText(text), params);
 }
+
+// The page's language is known before anything renders; a language that is not
+// part of the entry starts loading now, so main.jsx is not what asks for it.
+loadCopyLocale(currentLocale);

@@ -272,6 +272,28 @@ describe("LimitsPage", () => {
     expect(screen.getByRole("button", { name: "Refresh limits" })).toBeEnabled();
   });
 
+  it("turns the refresh icon while a saved payload is being replaced, and stays clickable", () => {
+    useUsageLimitsMock.mockImplementation(() => ({
+      data: apiLimits,
+      error: null,
+      isLoading: false,
+      refresh: refreshLimitsMock,
+      isRevalidating: true,
+    }));
+
+    render(
+      <MemoryRouter>
+        <LimitsPage />
+      </MemoryRouter>,
+    );
+
+    // The saved payload is on screen and a fresh one is coming on its own;
+    // the button that asks for one right now must not be locked behind it.
+    const button = screen.getByRole("button", { name: "Refresh limits" });
+    expect(button).toBeEnabled();
+    expect(button.querySelector("svg")).toHaveClass("animate-spin");
+  });
+
   it("flags a partial refresh when a provider still reports an error after refreshing", async () => {
     // A fresh fetched_at with a provider-level error must not read as
     // "limits updated": that row came back from the backend broken.

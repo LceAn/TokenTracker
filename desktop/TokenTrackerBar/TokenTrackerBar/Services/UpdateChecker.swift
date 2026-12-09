@@ -6,7 +6,9 @@ final class UpdateChecker {
 
     static let shared = UpdateChecker()
 
-    private let releaseURL: String = "https://github.com/xiufengsun/TokenTracker/releases/latest"
+    /// The fork's releases: the page this app's DMGs are published on (the
+    /// dashboard's update check reads the same ones).
+    private let releaseURL: String = "https://github.com/LceAn/TokenTracker/releases/latest"
 
     /// Observable status for menu item display
     private(set) var statusText: String? = nil {

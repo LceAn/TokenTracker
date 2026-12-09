@@ -406,6 +406,16 @@ function failManual(message, warn, parts) {
   return { ok: false, error: message };
 }
 
+// Whether this Node makes its own fetch() follow HTTP_PROXY / HTTPS_PROXY /
+// NO_PROXY: only when the process was started with NODE_USE_ENV_PROXY=1, and
+// only from the versions named above swapOwnedDispatcher.
+function nodeFollowsEnvProxy(env, nodeVersion = process.versions.node) {
+  if (env.NODE_USE_ENV_PROXY !== "1") return false;
+  const [major, minor] = String(nodeVersion).split(".").map(Number);
+  if (major === 22) return minor >= 21;
+  return major > 24 || (major === 24 && minor >= 5);
+}
+
 function applyUndiciProxyIfNeeded({
   env = process.env,
   setGlobalDispatcher,
@@ -415,17 +425,26 @@ function applyUndiciProxyIfNeeded({
   warn,
   platform = process.platform,
   commandRunner = cp.spawnSync,
+  nodeVersion = process.versions.node,
 } = {}) {
   const normalized = normalizeProxyConfig(proxyConfig);
-  const parts = loadUndiciParts({ setGlobalDispatcher, ProxyAgent, Agent });
+  // undici is about a hundred modules, close to half of the time between the
+  // server starting and its first answer on a slow disk. It is loaded where a
+  // dispatcher is installed, and nowhere else.
+  let parts = null;
+  const dispatcherParts = () => {
+    parts = parts || loadUndiciParts({ setGlobalDispatcher, ProxyAgent, Agent });
+    return parts;
+  };
 
   if (isDeclaredManual(proxyConfig) && normalized.mode !== "manual") {
-    return failManual(normalized.reason || "invalid manual proxy config", warn, parts);
+    return failManual(normalized.reason || "invalid manual proxy config", warn, dispatcherParts());
   }
 
   if (normalized.mode === "off") {
-    if (typeof parts.setter !== "function") return null;
-    installDirectAgent(parts);
+    const off = dispatcherParts();
+    if (typeof off.setter !== "function") return null;
+    installDirectAgent(off);
     lastManualApplyError = null;
     return null;
   }
@@ -435,36 +454,52 @@ function applyUndiciProxyIfNeeded({
   const manual = normalized.mode === "manual";
 
   if (manual && !proxyUrl) {
-    return failManual("invalid manual proxy config", warn, parts);
+    return failManual("invalid manual proxy config", warn, dispatcherParts());
   }
 
   if (!proxyUrl) {
-    if (ownedDispatcher) installDirectAgent(parts);
+    if (ownedDispatcher) installDirectAgent(dispatcherParts());
     lastManualApplyError = null;
     return null;
   }
 
-  if (typeof parts.setter !== "function") {
-    return manual ? failManual("undici dispatcher is unavailable", warn, parts) : null;
+  // Node is already sending every request through this proxy: it was started
+  // with NODE_USE_ENV_PROXY=1 and the proxy is the environment's own. A second
+  // dispatcher for it would only cost the undici load. (One installed earlier,
+  // for a manual proxy say, is still replaced below.)
+  if (
+    !manual &&
+    !ownedDispatcher &&
+    resolved.source === "env" &&
+    /^https?:\/\//i.test(proxyUrl) &&
+    nodeFollowsEnvProxy(env, nodeVersion)
+  ) {
+    lastManualApplyError = null;
+    return { ok: true, proxyUrl };
+  }
+
+  const ready = dispatcherParts();
+  if (typeof ready.setter !== "function") {
+    return manual ? failManual("undici dispatcher is unavailable", warn, ready) : null;
   }
 
   let dispatcher;
   try {
-    dispatcher = createProxyDispatcher(proxyUrl, parts);
+    dispatcher = createProxyDispatcher(proxyUrl, ready);
   } catch (error) {
     const message = proxyErrorMessage(error, "Could not construct the proxy dispatcher");
-    return manual ? failManual(message, warn, parts) : null;
+    return manual ? failManual(message, warn, ready) : null;
   }
   if (!dispatcher) {
-    return manual ? failManual("failed to construct proxy dispatcher", warn, parts) : null;
+    return manual ? failManual("failed to construct proxy dispatcher", warn, ready) : null;
   }
 
   try {
-    swapOwnedDispatcher(parts.setter, dispatcher);
+    swapOwnedDispatcher(ready.setter, dispatcher);
   } catch (error) {
     closeDispatcherQuietly(dispatcher);
     const message = proxyErrorMessage(error, "Could not install the proxy dispatcher");
-    return manual ? failManual(message, warn, parts) : null;
+    return manual ? failManual(message, warn, ready) : null;
   }
 
   lastManualApplyError = null;
@@ -478,6 +513,7 @@ module.exports = {
   resolveSystemProxyEnv,
   relaunchWithProxyEnvIfNeeded,
   applyUndiciProxyIfNeeded,
+  nodeFollowsEnvProxy,
   createProxyDispatcher,
   readPersistedProxyConfig,
   resolveEffectiveProxySource,

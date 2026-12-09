@@ -471,6 +471,9 @@ for (const operation of ["list", "whoami"]) {
     // same graph, including negative caches populated by default providers.
     runtime = scopedModules(runtimeOptions);
     fail = true;
+    // The answer saved after the last run would spare this sync the probe
+    // (lib/wsl-probe): take it away, so that the timeout is really met.
+    fs.rmSync(path.join(tracker, "wsl-probe.json"), { force: true });
     const failed = await sync();
     assert.ok(injectedCalls > 0);
     assert.equal(failed.cursor_commits, 0);

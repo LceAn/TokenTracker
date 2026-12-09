@@ -481,6 +481,7 @@
   "achievements.badge.night_owl.desc": "在午夜至清晨六點間寫程式。",
   "achievements.signin.action": "登入",
   "achievements.scope.local": "本機",
+  "achievements.scope.account": "專案與夜貓子徽章在開著「雲同步」時跟著帳號走：同一帳號登入的每台裝置上，顯示的都是其中最好的結果。",
   "achievements.page.suggest": "有新成就的點子?",
   "achievements.page.suggest_link": "前往 GitHub 提交建議",
   "dashboard.projects.sources_more": "+{{n}}",

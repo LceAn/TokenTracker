@@ -30,7 +30,7 @@ fn provider_status_pages_leave_the_window() {
         "https://status.openai.com/",
         "https://status.cursor.com/",
         "https://www.githubstatus.com/",
-        "https://github.com/xiufengsun/TokenTracker",
+        "https://github.com/LceAn/TokenTracker",
     ] {
         assert!(!is_internal_url(&url(external)), "{external}");
     }

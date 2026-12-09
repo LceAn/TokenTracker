@@ -94,11 +94,15 @@ test("the Windows app's About link and installer lead to the fork", () => {
   assertLinks(read("TokenTrackerWin/installer/TokenTracker.iss"), "TokenTrackerWin/installer/TokenTracker.iss", { must: [FORK] });
 });
 
-test("the macOS app's GitHub links and star count lead to the fork", () => {
+test("the macOS app's GitHub links, star count and updater lead to the fork", () => {
   for (const file of [
     "TokenTrackerBar/TokenTrackerBar/Services/NativeBridge.swift",
     "TokenTrackerBar/TokenTrackerBar/Services/StatusBarController.swift",
     "TokenTrackerBar/TokenTrackerBar/Views/DynamicIslandView.swift",
+    // The app's own update check. Left on the original project's releases it
+    // called 2.1.1 the latest version while this fork was on 2.2.0.
+    "TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift",
+    "TokenTrackerBar/TokenTrackerBar/Services/UpdateChecker.swift",
   ]) {
     assertLinks(read(file), file, { must: [FORK] });
   }

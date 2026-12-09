@@ -302,13 +302,21 @@ export function UsageOverview({
   }, []);
   const showAnimatedSummary = summaryCounterValue != null && !isCompactSummary;
   // Keep the selected period chip in view when the tab strip scrolls
-  // horizontally on narrow screens.
+  // horizontally on narrow screens. Done at the next frame, when the page's
+  // layout is there for the paint: asked for from the effect instead, the
+  // browser had to lay the whole dashboard out a second time on every mount,
+  // in the middle of startup. A strip that does not overflow is left alone.
   const tablistRef = useRef(null);
   useEffect(() => {
-    const el = tablistRef.current?.querySelector('[aria-selected="true"]');
-    if (el && typeof el.scrollIntoView === "function") {
+    const tablist = tablistRef.current;
+    if (!tablist) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const el = tablist.querySelector('[aria-selected="true"]');
+      if (!el || typeof el.scrollIntoView !== "function") return;
+      if (tablist.scrollWidth <= tablist.clientWidth) return;
       el.scrollIntoView({ block: "nearest", inline: "center" });
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [period]);
   // Nothing is expanded by default; every card toggles open/closed.
   const [expandedProvider, setExpandedProvider] = useState(null);

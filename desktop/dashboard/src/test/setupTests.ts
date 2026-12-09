@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { JSDOM } from "jsdom";
+import { loadCopyLocale } from "../lib/copy";
+import { DE_LOCALE, JA_LOCALE, KO_LOCALE, ZH_TW_LOCALE } from "../lib/locale";
 
 // Node 26 ships an experimental global `localStorage` that is undefined
 // unless --localstorage-file is provided, and it shadows the one jsdom
@@ -14,3 +16,8 @@ Object.defineProperty(globalThis, "localStorage", {
   value: storage,
   configurable: true,
 });
+
+// Four languages are chunks outside the entry and load on demand in the built
+// app (lib/copy). Tests switch language with plain synchronous calls, so their
+// catalogs are brought in before the first test runs and are always at hand.
+await Promise.all([ZH_TW_LOCALE, JA_LOCALE, KO_LOCALE, DE_LOCALE].map((locale) => loadCopyLocale(locale)));

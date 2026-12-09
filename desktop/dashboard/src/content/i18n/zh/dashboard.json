@@ -497,6 +497,7 @@
   "achievements.badge.night_owl.desc": "在午夜至清晨六点间写代码。",
   "achievements.signin.action": "登录",
   "achievements.scope.local": "本地",
+  "achievements.scope.account": "项目与夜猫子徽章在开着「云同步」时跟着账号走：同一账号登录的每台设备上，显示的都是其中最好的结果。",
   "achievements.page.suggest": "有新成就的点子?",
   "achievements.page.suggest_link": "去 GitHub 提交建议",
   "dashboard.projects.sources_more": "+{{n}}",

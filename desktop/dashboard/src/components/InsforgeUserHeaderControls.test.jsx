@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InsforgeUserHeaderControls, isCurrentProAccount, pickAvatarUrl } from "./InsforgeUserHeaderControls.jsx";
 
 const mocks = vi.hoisted(() => ({
-  auth: {}, request: vi.fn(), navigate: vi.fn(), login: vi.fn(), backend: "hosted-instance", official: true,
+  auth: {}, request: vi.fn(), navigate: vi.fn(), login: vi.fn(), backend: "hosted-instance", official: true, native: false,
 }));
 vi.mock("../contexts/InsforgeAuthContext.jsx", () => ({ useInsforgeAuth: () => mocks.auth }));
 vi.mock("../contexts/LoginModalContext.jsx", () => ({ useLoginModal: () => ({ openLoginModal: mocks.login }) }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => mocks.navigate }));
 vi.mock("../hooks/useLocale.js", () => ({ useLocale: () => {} }));
-vi.mock("../lib/native-bridge.js", () => ({ isNativeApp: () => false }));
+vi.mock("../lib/native-bridge.js", () => ({ isNativeApp: () => mocks.native === true }));
 vi.mock("../lib/cloud-billing", () => ({ cloudBillingRequest: mocks.request }));
 vi.mock("../lib/insforge-config", () => ({
   getInsforgeInstanceFingerprint: () => mocks.backend,
@@ -48,6 +48,19 @@ describe("which picture is shown", () => {
     expect(pickAvatarUrl({ user_metadata: { picture: "https://provider.example/p.png" } })).toBe("https://provider.example/p.png");
     expect(pickAvatarUrl({ profile: { avatar_url: "   " } })).toBeNull();
     expect(pickAvatarUrl(null)).toBeNull();
+  });
+
+  it.each([
+    ["data:image/webp;base64,AAAA", "data:image/webp;base64,AAAA"],
+    ["https://provider.example/p.png", "/api/avatar-proxy?url=https%3A%2F%2Fprovider.example%2Fp.png"],
+  ])("in the desktop app, %s is shown as %s", (url, src) => {
+    mocks.native = true;
+    mocks.auth.user = { id: "fixture-owner", user_metadata: { avatar_url: url } };
+    const view = render(<InsforgeUserHeaderControls variant="sidebar" />);
+    // A picture chosen on the settings page is the image itself: it must not be
+    // sent to the relay, which only takes http(s) and would answer 400.
+    expect(view.container.querySelector("img")).toHaveAttribute("src", src);
+    expect(screen.queryByText("AL")).toBeNull();
   });
 });
 

@@ -83,7 +83,8 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
     if (!user || typeof user !== "object") return null;
     const meta = (user as any).user_metadata || {};
     const prof = (user as any).profile || {};
-    const u = meta.avatar_url || meta.picture || prof.avatar_url || (user as any).avatar_url;
+    // The picture picked in the settings page wins over the provider's.
+    const u = prof.avatar_url || meta.avatar_url || meta.picture || (user as any).avatar_url;
     return typeof u === "string" && u.trim() ? u.trim() : null;
   }, [insforge?.user]);
 

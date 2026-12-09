@@ -67,6 +67,33 @@ describe("FeatureGuide", () => {
     expect(within(cells[2]).getByText("settings.plans.value.no")).toBeInTheDocument();
   });
 
+  // What 2.2.0 and 2.2.1 added, so that the table is not a version behind.
+  it.each(["prices", "notes", "sidebar"])("lists %s as this fork's, there without the official cloud", (itemId) => {
+    renderGuide();
+    const cells = within(rowFor(itemId)).getAllByRole("cell");
+    expect(within(cells[0]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.no")).toBeInTheDocument();
+  });
+
+  it("keeps a custom picture with the account, away from the apps on their own and from the official cloud", () => {
+    renderGuide();
+    const cells = within(rowFor("avatar")).getAllByRole("cell");
+    expect(within(cells[0]).getByText("settings.plans.value.no")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.no")).toBeInTheDocument();
+  });
+
+  it("gives the badges partly where only the ones a device works out itself are there", () => {
+    renderGuide();
+    const cells = within(rowFor("achievements")).getAllByRole("cell");
+    // Three of the fifteen badges are worked out on the device; the other
+    // twelve are worked out on the official cloud.
+    expect(within(cells[0]).getByText("settings.plans.value.partial")).toBeInTheDocument();
+    expect(within(cells[1]).getByText("settings.plans.value.partial")).toBeInTheDocument();
+    expect(within(cells[2]).getByText("settings.plans.value.yes")).toBeInTheDocument();
+  });
+
   it("explains the marks in a legend", () => {
     renderGuide();
     // The legend is the strip that names all three marks; a row of the table

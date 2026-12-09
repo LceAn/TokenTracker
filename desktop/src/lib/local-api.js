@@ -3952,6 +3952,80 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       return true;
     }
 
+    // --- WSL discovery (Windows) ---
+    // Where the AI tools keep their sessions inside WSL distros is found with
+    // wsl.exe, which boots a stopped distro. The answer is kept in a file next
+    // to the queue (lib/wsl-probe). GET shows it; POST with action "refresh"
+    // probes again, and with action "configure" changes the policy kept on
+    // config.json. Both need local-auth.
+    if (p === "/functions/tokentracker-wsl-probe") {
+      const wsl = require("./wsl-probe");
+      const method = String(req.method || "GET").toUpperCase();
+      if (method === "GET") {
+        json(res, wsl.getWslProbeState({ trackerDir: trackerDataDir }));
+        return true;
+      }
+      if (method !== "POST" && method !== "PUT") {
+        json(res, { error: "Method Not Allowed" }, 405);
+        return true;
+      }
+      if (!isAuthorizedLocalMutation(req)) {
+        json(res, { ok: false, error: "Unauthorized" }, 401);
+        return true;
+      }
+      let body = {};
+      try {
+        body = await readJsonBody(req);
+      } catch {
+        json(res, { ok: false, error: "invalid JSON" }, 400);
+        return true;
+      }
+      const action = typeof body?.action === "string" ? body.action : "";
+      if (action === "refresh") {
+        // A distro that has to boot first takes seconds: bound the wait so
+        // the request always answers.
+        const state = await wsl.refreshWslProbe({ manual: true, budgetMs: 55_000, trackerDir: trackerDataDir });
+        json(res, { ok: true, ...state });
+        return true;
+      }
+      if (action === "configure") {
+        const previous = wsl.readWslProbePolicy(trackerDataDir);
+        const parsed = wsl.parseWslProbePolicyPayload({ ...previous, ...body });
+        if (!parsed.ok) {
+          json(res, { ok: false, error: parsed.error }, 400);
+          return true;
+        }
+        const { writeFileAtomic, chmod600IfPossible } = require("./fs");
+        const configPath = path.join(trackerDataDir, "config.json");
+        try {
+          await withConfigLock(async () => {
+            let current = {};
+            try {
+              current = JSON.parse(fs.readFileSync(configPath, "utf8")) || {};
+            } catch {
+              current = {};
+            }
+            current.wsl = parsed.value;
+            await writeFileAtomic(configPath, JSON.stringify(current, null, 2));
+            await chmod600IfPossible(configPath);
+          });
+        } catch (error) {
+          json(res, { ok: false, error: error?.message || "failed to save the WSL setting" }, 500);
+          return true;
+        }
+        wsl.setWslProbePolicy(parsed.value);
+        // Turned back on after it was off: find what is there now, behind the
+        // answer. Changing only the interval starts nothing.
+        if (parsed.value.enabled && previous.enabled === false) {
+          void wsl.refreshWslProbe({ background: true, trackerDir: trackerDataDir }).catch(() => {});
+        }
+        json(res, { ok: true, ...wsl.getWslProbeState({ trackerDir: trackerDataDir }) });
+        return true;
+      }
+      json(res, { ok: false, error: "action must be refresh or configure" }, 400);
+      return true;
+    }
+
     // --- cloud instance target (official cloud vs self-hosted InsForge) ---
     // Persisted on config.json next to the queue. GET is unauthenticated so the
     // settings page can probe availability; POST requires local-auth. Saving
@@ -4738,7 +4812,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
 
     // --- usage-limits ---
     if (p === "/functions/tokentracker-usage-limits") {
-      const { getUsageLimits, resetUsageLimitsCache, normalizeHiddenProviders } = require("./usage-limits");
+      const { getUsageLimits, resetUsageLimitsCache, normalizeHiddenProviders, publicUsageLimitsSnapshot } = require("./usage-limits");
       try {
         // Devin quota is opt-in (Settings > Usage & Limits > Providers). An
         // explicit devin=1 without local authentication is rejected before any
@@ -4765,7 +4839,17 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         if (forceRefresh) {
           resetUsageLimitsCache();
         }
-        const data = await getUsageLimits({
+        // Only the dashboard asks this way (snapshot=1): answer with the last
+        // payload that was saved when the providers take longer than a moment,
+        // and keep fetching behind it. Native pollers and widgets keep waiting
+        // for the fresh answer, as before.
+        const { snapshotSelectionKey, saveUsageLimitsSnapshot, readUsageLimitsSnapshot, snapshotFirst } = require("./usage-limits-snapshot");
+        const snapshotKey = snapshotSelectionKey({
+          devinEnabled,
+          hiddenProviders,
+          allowCustomCredits: localAuthorized,
+        });
+        const limitsOptions = {
           home: os.homedir(),
           trackerDir: trackerDataDir,
           env: process.env,
@@ -4778,9 +4862,22 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           // rows, but cannot read the custom gateway config or poll its API.
           allowCustomCredits: localAuthorized,
           hiddenProviders,
-        });
-        const { publicUsageLimitsSnapshot } = require("./usage-limits");
-        json(res, publicUsageLimitsSnapshot(data));
+        };
+        const saveForNextTime = (payload) => {
+          if (payload) saveUsageLimitsSnapshot({ trackerDir: trackerDataDir, key: snapshotKey, data: payload });
+        };
+        let payload;
+        if (!forceRefresh && url.searchParams.get("snapshot") === "1") {
+          payload = (await snapshotFirst({
+            fetchFresh: () => getUsageLimits(limitsOptions).then((data) => publicUsageLimitsSnapshot(data)),
+            readSaved: () => readUsageLimitsSnapshot({ trackerDir: trackerDataDir, key: snapshotKey }),
+            onFresh: saveForNextTime,
+          })).data;
+        } else {
+          payload = publicUsageLimitsSnapshot(await getUsageLimits(limitsOptions));
+          saveForNextTime(payload);
+        }
+        json(res, payload);
       } catch (e) {
         json(res, { error: e?.message || "Unknown error" }, 500);
       }

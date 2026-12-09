@@ -204,6 +204,7 @@ function readRegistry() {
 
 function saveRegistry(registry) {
   writeJson(registryPath(), registry);
+  installedSkillsCache = null;
 }
 
 function sanitizePathSegment(value) {
@@ -290,6 +291,45 @@ function readSkillMetadata(markdown, fallbackName) {
   };
 }
 
+// listInstalledSkills() reads every SKILL.md under every agent's skills tree,
+// which is ~0.8 s of synchronous I/O for ~950 skills — the local server
+// answers nothing else meanwhile. The list is therefore kept in memory, and a
+// later call only rebuilds when something it depends on has changed: the
+// registry, the directories that were walked and the marker files that were
+// read, compared by size and mtime without reading a file. While a discovery
+// runs, the stat calls it makes anyway are also fed to `statSink`.
+let installedSkillsCache = null;
+let statSink = null;
+
+// "size\0mtime" for a regular file, else "missing".
+function fileStatKey(file) {
+  try {
+    const stat = fs.statSync(file);
+    return stat.isFile() ? `${stat.size}\0${stat.mtimeMs}` : "missing";
+  } catch (_e) {
+    return "missing";
+  }
+}
+
+// "mtime" for a directory, else "missing". On every supported filesystem a
+// directory's mtime changes when an entry is added, removed or renamed.
+function directoryStatKey(dir) {
+  try {
+    const stat = fs.statSync(dir);
+    return stat.isDirectory() ? `${stat.mtimeMs}` : "missing";
+  } catch (_e) {
+    return "missing";
+  }
+}
+
+// `kind` is "m" for a marker file or "d" for a walked directory. With
+// statSink.keys set, the entry is also kept for the per-call comparison.
+function feedStat(kind, target, stat) {
+  const key = kind === "m" ? `${stat.size}\0${stat.mtimeMs}` : `${stat.mtimeMs}`;
+  statSink.hash.update(`${kind}\0${target}\0${key}\n`);
+  if (statSink.keys) statSink.keys.push(`${kind}\0${target}\0${key}`);
+}
+
 // Skills are marked by SKILL.md (canonical) or skill.md (legacy). Discovery uses
 // a case-insensitive regex, so detection/adoption MUST accept both spellings —
 // otherwise a lowercase skill.md installs but is invisible to the unmanaged scan
@@ -298,7 +338,10 @@ function findSkillMarker(dir) {
   for (const name of ["SKILL.md", "skill.md"]) {
     const candidate = path.join(dir, name);
     try {
-      if (fs.statSync(candidate).isFile()) return candidate;
+      const stat = fs.statSync(candidate);
+      if (!stat.isFile()) continue;
+      if (statSink) feedStat("m", candidate, stat);
+      return candidate;
     } catch (_e) {
       // not present under this spelling
     }
@@ -308,7 +351,7 @@ function findSkillMarker(dir) {
 
 const MAX_LOCAL_SKILL_SCAN_DEPTH = 3;
 
-function scanSkillDirectories(rootDir, { maxDepth = MAX_LOCAL_SKILL_SCAN_DEPTH } = {}) {
+function scanSkillDirectories(rootDir, { maxDepth = MAX_LOCAL_SKILL_SCAN_DEPTH, withMarkers = false } = {}) {
   const found = [];
   const walk = (dir, relDir = "", depth = 0) => {
     let entries = [];
@@ -317,14 +360,25 @@ function scanSkillDirectories(rootDir, { maxDepth = MAX_LOCAL_SKILL_SCAN_DEPTH }
     } catch (_e) {
       return;
     }
+    // Only the agents' own skills trees are re-checked call by call, so only
+    // there is the directory itself worth a stat (the plugin caches are simply
+    // walked again on revalidation).
+    if (statSink?.keys) {
+      try {
+        feedStat("d", dir, fs.statSync(dir));
+      } catch (_e) {
+        // removed between the listing and the stat
+      }
+    }
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       if (!entry.isDirectory() && !entry.isSymbolicLink()) continue;
       if (!entry.name || entry.name.startsWith(".")) continue;
       const rel = relDir ? `${relDir}/${entry.name}` : entry.name;
       const full = path.join(dir, entry.name);
-      if (findSkillMarker(full)) {
-        found.push(rel);
+      const marker = findSkillMarker(full);
+      if (marker) {
+        found.push(withMarkers ? { rel, marker } : rel);
         continue;
       }
       // Direct symlinked skills are accepted above, but symlinked group folders
@@ -385,7 +439,7 @@ function inventorySkillFromMarker({
 // Walk only far enough to find a directory literally named "skills", then use
 // the bounded skill scanner below it. We never traverse node_modules, hidden
 // metadata directories, or symlinked group directories.
-function scanPluginInventoryRoot({ root, targetId }) {
+function collectPluginInventoryMarkers({ root, targetId }) {
   const found = [];
   const walk = (dir, depth = 0) => {
     let entries = [];
@@ -410,20 +464,9 @@ function scanPluginInventoryRoot({ root, targetId }) {
             ? beforeSkills.slice(0, -1)
             : beforeSkills;
         const sourceName = packageParts.join("/") || beforeSkills.join("/") || null;
-        for (const directory of scanSkillDirectories(full, { maxDepth: 5 })) {
-          const marker = findSkillMarker(path.join(full, directory));
-          if (!marker) continue;
-          const sourceKey = sourceName || "plugin";
-          const id = `inventory:${targetId}:plugin:${sourceKey}:${directory}`;
-          const skill = inventorySkillFromMarker({
-            marker,
-            directory,
-            id,
-            targetId,
-            scope: "plugin",
-            sourceName,
-          });
-          if (skill) found.push(skill);
+        const sourceKey = sourceName || "plugin";
+        for (const { rel: directory, marker } of scanSkillDirectories(full, { maxDepth: 5, withMarkers: true })) {
+          found.push({ marker, directory, sourceKey, sourceName, targetId });
         }
         continue;
       }
@@ -434,30 +477,20 @@ function scanPluginInventoryRoot({ root, targetId }) {
   return found;
 }
 
-function listInventorySkills() {
-  const sources = [
-    {
-      root: path.join(resolveCodexHome(), "plugins", "cache"),
-      targetId: "codex",
-    },
-    {
-      root: path.join(os.homedir(), ".claude", "plugins", "cache"),
-      targetId: "claude",
-    },
-    {
-      root: path.join(resolveZcodeHome(), "cli", "plugins", "cache"),
-      targetId: "zcode",
-    },
-  ];
-  const byId = new Map();
-  for (const source of sources) {
-    const skills = scanPluginInventoryRoot(source);
-    // Later (normally newer, lexically sorted cache version) copies replace an
-    // older version with the same stable plugin+skill identity.
-    for (const skill of skills) byId.set(skill.id.toLowerCase(), skill);
-  }
-  return Array.from(byId.values());
-}
+const INVENTORY_SOURCES = () => [
+  {
+    root: path.join(resolveCodexHome(), "plugins", "cache"),
+    targetId: "codex",
+  },
+  {
+    root: path.join(os.homedir(), ".claude", "plugins", "cache"),
+    targetId: "claude",
+  },
+  {
+    root: path.join(resolveZcodeHome(), "cli", "plugins", "cache"),
+    targetId: "zcode",
+  },
+];
 
 const HASH_IGNORE = new Set([".git", ".DS_Store", "Thumbs.db", ".gitignore"]);
 
@@ -724,6 +757,7 @@ async function discoverSkills({ force = false } = {}) {
 function removePath(targetPath) {
   if (!fs.existsSync(targetPath) && !isSymlink(targetPath)) return;
   fs.rmSync(targetPath, { recursive: true, force: true });
+  installedSkillsCache = null;
 }
 
 function isSymlink(targetPath) {
@@ -779,6 +813,7 @@ function copyDir(source, dest) {
     force: true,
     ...(process.platform === "win32" ? { filter: () => true } : {}),
   });
+  installedSkillsCache = null;
 }
 
 function removeEmptyAncestors(startDir, stopDir) {
@@ -811,6 +846,7 @@ function syncSkillToTarget(directory, targetId) {
       copyDir(source, dest);
     }
   }
+  installedSkillsCache = null;
 }
 
 function removeSkillFromTarget(directory, targetId) {
@@ -822,6 +858,7 @@ function removeSkillFromTarget(directory, targetId) {
     removePath(targetPath);
     removeEmptyAncestors(path.dirname(targetPath), baseDir);
   }
+  installedSkillsCache = null;
 }
 
 function scanTargetSkill(directory, targetId) {
@@ -852,9 +889,43 @@ function classifyTargetSkill(directory, targetId) {
   return state;
 }
 
-function listInstalledSkills() {
-  purgeExpiredTrash();
-  const registry = readRegistry();
+// How long the plugin caches — hundreds of directories that are walked
+// exhaustively — go before the walk below runs again.
+const INSTALLED_SKILLS_REVALIDATE_MS = 30_000;
+
+// The registry and every scanned root: ~15 stats. Every write this module
+// makes goes through removePath(), copyDir(), saveRegistry(), syncSkillToTarget()
+// or removeSkillFromTarget(), and each of those clears the cache.
+function quickInstalledSkillsKey() {
+  const hash = crypto.createHash("sha256");
+  hash.update(fileStatKey(registryPath()));
+  for (const target of Object.values(TARGETS)) {
+    for (const dir of targetDirs(target)) hash.update(directoryStatKey(dir));
+  }
+  for (const source of INVENTORY_SOURCES()) hash.update(directoryStatKey(source.root));
+  return hash.digest("hex");
+}
+
+// False when a marker file or a walked directory under the agents' own skills
+// trees changed since the list was built.
+function installedSkillsTreesUnchanged(cached) {
+  for (const entry of cached.keys) {
+    const separator = entry.indexOf("\0", 2);
+    const target = entry.slice(2, separator);
+    const current = entry.startsWith("m") ? fileStatKey(target) : directoryStatKey(target);
+    if (current !== entry.slice(separator + 1)) return false;
+  }
+  return true;
+}
+
+// One walk of everything the list depends on: the registry, each managed
+// skill's per-agent state, every directory walked and every marker file the
+// scans come across. It yields a digest — an identical digest means the cached
+// list is still current — and the markers themselves, so a rebuild reads files
+// without walking again.
+function discoverInstalledSkills(registry) {
+  const hash = crypto.createHash("sha256");
+  const keys = [];
   const managed = registry.skills
     .filter((skill) => !skill.trashedAt)
     .map((skill) => {
@@ -863,6 +934,7 @@ function listInstalledSkills() {
       const targets = [];
       for (const id of Object.keys(TARGETS)) {
         let state = classifyTargetSkill(skill.directory, id);
+        hash.update(`managed\0${skill.directory}\0${id}\0${state}\n`);
         // Registry says it should be synced here, but disk lost it → orphan.
         if (state === "off" && intended.has(id)) state = "orphan";
         targetStates[id] = state;
@@ -871,45 +943,102 @@ function listInstalledSkills() {
       return { ...skill, managed: true, targets, targetStates };
     });
 
-  const managedDirs = new Set(managed.map((skill) => skill.directory.toLowerCase()));
-  const unmanaged = new Map();
-  for (const target of Object.values(TARGETS)) {
-    for (const dir of targetDirs(target)) {
-      for (const directory of scanSkillDirectories(dir)) {
-        if (!directory || managedDirs.has(directory.toLowerCase())) continue;
-        const skillPath = findSkillMarker(path.join(dir, directory));
-        if (!skillPath) continue;
-        const metadata = readSkillMetadata(fs.readFileSync(skillPath, "utf8"), installNameFromDirectory(directory) || directory);
-        const key = directory.toLowerCase();
-        if (!unmanaged.has(key)) {
-          unmanaged.set(key, {
-            id: `local:${directory}`,
-            key: `local:${directory}`,
-            name: metadata.name,
-            description: metadata.description,
-            directory,
-            readmeUrl: null,
-            repoOwner: null,
-            repoName: null,
-            repoBranch: null,
-            installedAt: null,
-            managed: false,
-            targets: [],
-            // Complete map (all agents default "off") so the frontend can trust
-            // targetStates as the single source of truth — same shape as managed.
-            targetStates: Object.fromEntries(Object.keys(TARGETS).map((id) => [id, "off"])),
-            targetPaths: {},
-          });
-        }
-        const skill = unmanaged.get(key);
-        if (!skill.targets.includes(target.id)) skill.targets.push(target.id);
-        skill.targetStates[target.id] = "synced";
-        if (!skill.targetPaths[target.id]) skill.targetPaths[target.id] = path.join(dir, directory);
+  const markers = [];
+  const inventory = [];
+  try {
+    statSink = { hash, keys };
+    hash.update(`registry\0${fileStatKey(registryPath())}\n`);
+    for (const target of Object.values(TARGETS)) {
+      for (const dir of targetDirs(target)) {
+        hash.update(`root\0${dir}\n`);
+        for (const found of scanSkillDirectories(dir, { withMarkers: true })) markers.push({ target, dir, ...found });
       }
     }
+    statSink = { hash, keys: null };
+    for (const source of INVENTORY_SOURCES()) {
+      hash.update(`root\0${source.root}\n`);
+      inventory.push(...collectPluginInventoryMarkers(source));
+    }
+  } finally {
+    statSink = null;
+  }
+  return { fingerprint: hash.digest("hex"), managed, markers, inventory, keys };
+}
+
+function listInstalledSkills() {
+  purgeExpiredTrash();
+  const registry = readRegistry();
+  const cached = installedSkillsCache;
+  if (cached
+    && Date.now() - cached.checkedAt < INSTALLED_SKILLS_REVALIDATE_MS
+    && cached.rootsKey === quickInstalledSkillsKey()
+    && installedSkillsTreesUnchanged(cached)) {
+    // Callers get their own rows, so the cached ones cannot be edited in place.
+    return cached.list.map((skill) => structuredClone(skill));
+  }
+  const discovery = discoverInstalledSkills(registry);
+  const list = cached && cached.fingerprint === discovery.fingerprint
+    ? cached.list
+    : buildInstalledSkills(discovery);
+  installedSkillsCache = {
+    rootsKey: quickInstalledSkillsKey(),
+    fingerprint: discovery.fingerprint,
+    keys: discovery.keys,
+    list,
+    checkedAt: Date.now(),
+  };
+  return list.map((skill) => structuredClone(skill));
+}
+
+function buildInstalledSkills({ managed, markers, inventory }) {
+  const managedDirs = new Set(managed.map((skill) => skill.directory.toLowerCase()));
+  const unmanaged = new Map();
+  for (const { target, dir, rel: directory, marker: skillPath } of markers) {
+    if (!directory || managedDirs.has(directory.toLowerCase())) continue;
+    const metadata = readSkillMetadata(fs.readFileSync(skillPath, "utf8"), installNameFromDirectory(directory) || directory);
+    const key = directory.toLowerCase();
+    if (!unmanaged.has(key)) {
+      unmanaged.set(key, {
+        id: `local:${directory}`,
+        key: `local:${directory}`,
+        name: metadata.name,
+        description: metadata.description,
+        directory,
+        readmeUrl: null,
+        repoOwner: null,
+        repoName: null,
+        repoBranch: null,
+        installedAt: null,
+        managed: false,
+        targets: [],
+        // Complete map (all agents default "off") so the frontend can trust
+        // targetStates as the single source of truth — same shape as managed.
+        targetStates: Object.fromEntries(Object.keys(TARGETS).map((id) => [id, "off"])),
+        targetPaths: {},
+      });
+    }
+    const skill = unmanaged.get(key);
+    if (!skill.targets.includes(target.id)) skill.targets.push(target.id);
+    skill.targetStates[target.id] = "synced";
+    if (!skill.targetPaths[target.id]) skill.targetPaths[target.id] = path.join(dir, directory);
   }
 
-  return [...managed, ...unmanaged.values(), ...listInventorySkills()].sort((a, b) => {
+  // Later (normally newer, lexically sorted cache version) copies replace an
+  // older version with the same stable plugin+skill identity.
+  const byId = new Map();
+  for (const { marker, directory, sourceKey, sourceName, targetId } of inventory) {
+    const skill = inventorySkillFromMarker({
+      marker,
+      directory,
+      id: `inventory:${targetId}:plugin:${sourceKey}:${directory}`,
+      targetId,
+      scope: "plugin",
+      sourceName,
+    });
+    if (skill) byId.set(skill.id.toLowerCase(), skill);
+  }
+
+  return [...managed, ...unmanaged.values(), ...byId.values()].sort((a, b) => {
     const byName = a.name.localeCompare(b.name);
     if (byName !== 0) return byName;
     return String(a.id || a.key || "").localeCompare(String(b.id || b.key || ""));

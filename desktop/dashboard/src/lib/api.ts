@@ -591,6 +591,40 @@ export async function getUserBadges({ accessToken, userId }: AnyRecord = {}) {
   });
 }
 
+/**
+ * The three device-computed badges (project_hopper / project_devotion /
+ * night_owl) as the signed-in account keeps them: the best any of its devices
+ * reported. Signed-in only — the edge function verifies the token itself.
+ *
+ * `{ achievements: [{ id, tier, metric_value, achieved, updated_at }] }`.
+ * An instance deployed from a bundle without the function answers 404
+ * ("Function not found"); the error carries `status` and `reason`, and the
+ * caller falls back to the device's own badges.
+ */
+export async function getAccountDeviceBadges({ accessToken }: AnyRecord = {}) {
+  if (isMockEnabled()) return { achievements: [] };
+  return fetchInsforgeFunction("tokentracker-device-badges", {
+    accessToken,
+    method: "GET",
+    cache: "no-store",
+  });
+}
+
+/**
+ * Report this device's three badges and get the account's merged ones back,
+ * in the same shape as getAccountDeviceBadges. Only id, tier, metric_value and
+ * achieved travel — never the thresholds, the project behind a badge or a
+ * serial number. The merge only ever moves a badge forward.
+ */
+export async function pushAccountDeviceBadges({ accessToken, achievements }: AnyRecord = {}) {
+  if (isMockEnabled()) return { achievements: [] };
+  return fetchInsforgeFunction("tokentracker-device-badges", {
+    accessToken,
+    method: "POST",
+    body: { achievements: Array.isArray(achievements) ? achievements : [] },
+  });
+}
+
 function mockLikeCount(userId: string | undefined | null) {
   if (!userId) return 0;
   let hash = 0;
@@ -835,10 +869,23 @@ export async function getUsageMonthly({
 }
 
 export async function getUsageLimits(
-  opts: { refresh?: boolean; devinEnabled?: boolean; hiddenProviders?: readonly string[] } = {},
+  opts: {
+    refresh?: boolean;
+    /** Ask for the payload the server saved last time when the fresh one is not ready yet. */
+    snapshotFirst?: boolean;
+    devinEnabled?: boolean;
+    hiddenProviders?: readonly string[];
+  } = {},
 ) {
   const params: AnyRecord = opts?.refresh ? { refresh: "1" } : {};
   const options: AnyRecord = {};
+  // With snapshot=1 the local API answers the payload it saved after the last
+  // round at once when the providers take longer than a moment, and keeps
+  // fetching behind it. Such a payload carries `revalidating: true`; the hook
+  // that asks this way takes that flag off before the data goes anywhere.
+  if (opts?.snapshotFirst === true && !opts?.refresh && isLocalhostHost()) {
+    params.snapshot = "1";
+  }
   // Devin quota is opt-in: devin=1 is honored by the local API only together
   // with the loopback auth header, so the flag alone can never trigger a
   // credential read. Away from the local backend (e.g. the hosted site) there

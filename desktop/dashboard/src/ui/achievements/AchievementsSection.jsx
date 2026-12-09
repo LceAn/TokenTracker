@@ -1,4 +1,4 @@
-import { HardDrive } from "lucide-react";
+import { HardDrive, MonitorSmartphone } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import React from "react";
 import { copy } from "../../lib/copy";
@@ -21,11 +21,17 @@ import { tierName, TIER_PALETTE } from "./tier-palette";
  * animateIn: staggered rise-and-settle entrance for the standalone page (the
  * profile modal opens with its own transition — a second entrance there would
  * double-animate). Disabled under prefers-reduced-motion.
+ *
+ * deviceBadgeScope: how the badges a device computes for itself (scope
+ * "local") are marked. "local", the default: this device's alone. "account":
+ * signed in, with the account's answer in use — the best any of its devices
+ * did, the same on all of them.
  */
 export function AchievementsSection({
   achievements,
   isOwn = false,
   scope,
+  deviceBadgeScope = "local",
   onSelect,
   size = "xl",
   columns = "default",
@@ -34,6 +40,9 @@ export function AchievementsSection({
 }) {
   const reducedMotion = useReducedMotion();
   const animated = animateIn && !reducedMotion;
+  // The badges a device computes are marked as this device's own, or as the
+  // account's once its answer is in use.
+  const shared = deviceBadgeScope === "account";
   const byId = new Map();
   for (const a of Array.isArray(achievements) ? achievements : []) {
     if (a && a.id) byId.set(a.id, a);
@@ -114,11 +123,15 @@ export function AchievementsSection({
               </span>
               {entry.scope === "local" && (
                 <span
-                  title={copy("achievements.page.local_note")}
-                  aria-label={copy("achievements.scope.local")}
+                  title={shared ? copy("achievements.scope.account") : copy("achievements.page.local_note")}
+                  aria-label={shared ? copy("achievements.scope.account") : copy("achievements.scope.local")}
                   className="inline-flex shrink-0 text-oai-gray-400 dark:text-oai-gray-500"
                 >
-                  <HardDrive size={11} strokeWidth={2} aria-hidden />
+                  {shared ? (
+                    <MonitorSmartphone size={11} strokeWidth={2} aria-hidden />
+                  ) : (
+                    <HardDrive size={11} strokeWidth={2} aria-hidden />
+                  )}
                 </span>
               )}
             </span>

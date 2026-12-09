@@ -4,7 +4,7 @@ import { copy } from "../../lib/copy";
 import { PLAN_COLUMNS, PLAN_GROUPS, PLAN_VALUES } from "../../lib/plan-comparison";
 import { SectionCard } from "./Controls.jsx";
 
-// The feature guide, the second page of About: the three ways to run Token
+// The feature guide, a page of About: the three ways to run Token
 // Tracker side by side, one row per capability. It reads like a plan
 // comparison on purpose — the question it answers is "does this one have it",
 // and a check, a half mark or a dash answers that faster than a paragraph.

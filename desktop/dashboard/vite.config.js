@@ -1376,6 +1376,11 @@ export default defineConfig(({ mode, command }) => {
   if (fallbackVersion) {
     define["import.meta.env.VITE_UPSTREAM_VERSION"] = JSON.stringify(fallbackVersion);
   }
+  // Vercel's analytics and speed-insights beacons ask for /_vercel/*/script.js,
+  // which only a Vercel deployment serves; from any other host (the desktop
+  // app, this fork's own site) the request returns the page's HTML instead.
+  // Vercel sets VERCEL=1 while building there, and only then are they loaded.
+  define["import.meta.env.VITE_VERCEL_DEPLOYMENT"] = JSON.stringify(process.env.VERCEL === "1" ? "1" : "");
 
   // Build inputs. The Windows and Linux apps' floating-pet page (pet.html) is an
   // OPT-IN extra entry, enabled only when TOKENTRACKER_BUILD_PET=1 (set by the

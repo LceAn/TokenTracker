@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
-import { useAchievements } from "../hooks/use-achievements.js";
+import { useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "../hooks/use-achievements.js";
 import { getUserBadges } from "../lib/api";
 import { copy } from "../lib/copy";
 import { ISSUES_URL } from "../lib/config";
@@ -106,17 +106,38 @@ function GridSkeleton() {
 }
 
 export default function AchievementsPage() {
+  const auth = useInsforgeAuth();
   const local = useAchievements();
   const cloud = useOwnCloudBadges();
+  const mockEnabled = isMockEnabled();
+  const { signedIn, userId } = resolveCloudBadgeIdentity({
+    authLoading: auth?.loading,
+    authEnabled: auth?.enabled,
+    authUserId: auth?.user?.id,
+    mockEnabled,
+  });
+  // Signed in, the three badges this device computes are the account's. The
+  // mock has no account to ask. What this device reports of them follows the
+  // cloud sync switch, as every usage metric does.
+  const cloudSyncOn = useCloudSyncPreference();
+  const account = useAccountDeviceBadges({
+    signedIn: signedIn && !mockEnabled,
+    userId,
+    getAccessToken: auth?.getAccessToken,
+    local,
+    cloudSyncOn,
+  });
   const [selectedBadge, setSelectedBadge] = useState(null);
-  const loading = local.status === "loading" || !cloud.settled;
+  // The wall waits for the account's badges too: shown the device's own three
+  // first, it would recolor and reorder a moment later.
+  const loading = local.status === "loading" || !cloud.settled || !account.settled;
 
   // One merged wall — users think in badges, not in where a badge is
   // computed. Cloud and local records never share ids, so a flat concat is a
   // clean merge; the grid orders earned first, locked tail after.
   const merged = useMemo(
-    () => [...(cloud.achievements || []), ...(local.achievements || [])],
-    [cloud.achievements, local.achievements],
+    () => [...(cloud.achievements || []), ...(account.achievements || [])],
+    [cloud.achievements, account.achievements],
   );
   const earnedCount = useMemo(
     () => merged.filter((b) => (b?.tier || 0) >= 1).length,
@@ -136,7 +157,11 @@ export default function AchievementsPage() {
                 {copy("achievements.page.title")}
               </h1>
               <p className="mt-1.5 text-sm text-oai-gray-500 dark:text-oai-gray-400">
-                {copy("achievements.page.local_note")}
+                {/* With the account's badges in use, the three are no longer
+                    this device's alone, and the note under the title says so. */}
+                {account.scope === "account"
+                  ? copy("achievements.scope.account")
+                  : copy("achievements.page.local_note")}
               </p>
             </div>
             {!loading && (
@@ -176,6 +201,7 @@ export default function AchievementsPage() {
               <AchievementsSection
                 achievements={merged}
                 isOwn
+                deviceBadgeScope={account.scope}
                 columns="wide"
                 size="lg"
                 animateIn

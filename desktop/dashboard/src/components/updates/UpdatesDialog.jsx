@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight, ExternalLink, X } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
@@ -14,8 +14,11 @@ const CLOSE_CLASS =
   "inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-oai-gray-500 transition-colors hover:bg-oai-gray-100 hover:text-oai-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oai-gray-500 dark:text-oai-gray-400 dark:hover:bg-oai-gray-800 dark:hover:text-oai-white";
 const CARD_CLASS =
   "mt-3 flex flex-col gap-3 rounded-lg border border-oai-gray-200 bg-oai-gray-50 p-3 dark:border-oai-gray-800 dark:bg-oai-gray-900/50";
+// The sheet is a column: the notes scroll inside it, and what stands under
+// them stays in view.
 const POPUP_CLASS =
-  "relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-oai-gray-200 dark:bg-oai-gray-950 dark:ring-oai-gray-800";
+  "relative flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-oai-gray-200 dark:bg-oai-gray-950 dark:ring-oai-gray-800";
+const SCROLL_CLASS = "min-h-0 flex-1 overflow-y-auto overscroll-contain p-6";
 
 /**
  * What is new, in three shapes. With an update to install it is the sheet
@@ -39,10 +42,6 @@ export function UpdatesDialog({ updates: provided = null }) {
   const open = provided ? provided.open : updates.open;
   const { loading, failed, checkedAt, releases, update, since, currentVersion, fresh } = updates;
   const locale = getCopyLocale();
-  // Ticked in the "what changed" sheet: from then on it stays closed after an
-  // update. The same switch is in Settings, under About → Updates.
-  const [dontShow, setDontShow] = useState(false);
-
   useEffect(() => {
     if (!inline || !open) {
       return undefined;
@@ -61,8 +60,11 @@ export function UpdatesDialog({ updates: provided = null }) {
     return null;
   }
 
-  const close = () => {
-    if (dontShow) updates.preferences?.set?.("whatsNew", false);
+  const close = () => updates.closeUpdates?.();
+  // The same switch as in Settings, under About → Updates: from then on the
+  // sheet stays closed after an update.
+  const neverAgain = () => {
+    updates.preferences?.set?.("whatsNew", false);
     updates.closeUpdates?.();
   };
   const mode = fresh ? "fresh" : update ? "update" : "history";
@@ -95,7 +97,8 @@ export function UpdatesDialog({ updates: provided = null }) {
       : copy("updates.recent");
 
   const body = (
-    <div data-settings-panel="cloud" className="min-w-0">
+    <>
+    <div data-settings-panel="cloud" className={`${SCROLL_CLASS} min-w-0`}>
       <div className="mb-3 flex min-h-11 items-center justify-between gap-4">
         <Title id={titleId} className="min-w-0 text-lg font-semibold text-oai-black dark:text-oai-white">
           {title}
@@ -115,27 +118,11 @@ export function UpdatesDialog({ updates: provided = null }) {
       <p className={`text-xs ${MUTED_CLASS}`}>{subtitle}</p>
 
       {mode === "fresh" && (
-        <div className="mt-3 space-y-3">
-          <p className="flex items-center gap-2 text-sm tabular-nums text-oai-gray-800 dark:text-oai-gray-200">
-            <span className={MUTED_CLASS}>{fresh.from}</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-oai-gray-400" aria-hidden />
-            <span className="font-semibold">{currentVersion || copy("updates.unknownVersion")}</span>
-          </p>
-          <label className="flex items-center gap-2 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-            <input
-              type="checkbox"
-              checked={dontShow}
-              onChange={(event) => setDontShow(event.target.checked)}
-              className="h-3.5 w-3.5 rounded border-oai-gray-300 text-oai-black focus:ring-oai-brand-500 dark:border-oai-gray-600"
-            />
-            {copy("updates.fresh.dontShow")}
-          </label>
-          <div>
-            <Button size="sm" onClick={close}>
-              {copy("updates.gotIt")}
-            </Button>
-          </div>
-        </div>
+        <p className="mt-3 flex items-center gap-2 text-sm tabular-nums text-oai-gray-800 dark:text-oai-gray-200">
+          <span className={MUTED_CLASS}>{fresh.from}</span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-oai-gray-400" aria-hidden />
+          <span className="font-semibold">{currentVersion || copy("updates.unknownVersion")}</span>
+        </p>
       )}
       {mode === "update" && (
         <div className={CARD_CLASS}>
@@ -176,6 +163,19 @@ export function UpdatesDialog({ updates: provided = null }) {
         </div>
       )}
     </div>
+    {/* The two ways out of "what is new", each in its own corner of the sheet:
+        never again on the left, simply closed on the right. */}
+    {mode === "fresh" && (
+      <div className="flex items-center justify-between gap-3 border-t border-oai-gray-200 px-6 py-4 dark:border-oai-gray-800">
+        <Button size="sm" variant="ghost" className="text-oai-gray-500 hover:text-oai-black dark:text-oai-gray-400 dark:hover:text-white" onClick={neverAgain}>
+          {copy("updates.fresh.dontShow")}
+        </Button>
+        <Button size="sm" onClick={close}>
+          {copy("updates.gotIt")}
+        </Button>
+      </div>
+    )}
+    </>
   );
 
   if (inline) {

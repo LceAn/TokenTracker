@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChevronDown, ChevronUp, GripHorizontal, Settings2, ArrowUpRight, Check, X } from "lucide-react";
-import { copy, setCopyLocale } from "./lib/copy";
+import { copy, isCopyLocaleLoaded, loadCopyLocale, setCopyLocale } from "./lib/copy";
 import { desktopQuotaRows, selectQuotaRows, mergeQuotaSnapshot, quotaPeriodLabel, quotaResetCountdown, quotaRunout } from "./lib/desktop-quota.js";
 import { limitProviderName } from "./lib/limits-providers.js";
 import "./quota.css";
@@ -19,6 +19,9 @@ export function QuotaWidget() {
       if (event.data?.type !== "quota:context") return;
       setCopyLocale(event.data.locale);
       setContext(previous => ({ ...event.data, limits: mergeQuotaSnapshot(previous.limits, event.data.limits) }));
+      // Four languages are not part of the entry chunk (lib/copy). One of them
+      // shows English for the moment its catalog takes to arrive, then again.
+      if (!isCopyLocaleLoaded(event.data.locale)) loadCopyLocale(event.data.locale).then(() => setContext(previous => ({ ...previous })));
     };
     window.chrome?.webview?.addEventListener("message", receive);
     send("quota:ready");

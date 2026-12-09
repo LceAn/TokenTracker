@@ -16,6 +16,7 @@ const {
   pickWin32Path,
   normalizeWslMode,
   resetWslProbeCache,
+  prewarmWslProbeCache,
 } = require("../src/lib/wsl-probe");
 
 test("parseWslListVerbose parses distros, default marker and version column", () => {
@@ -311,4 +312,78 @@ test("resetWslProbeCache clears module-level cache", () => {
 
   // resetWslProbeCache should not throw
   assert.doesNotThrow(() => resetWslProbeCache());
+});
+
+describe("prewarmWslProbeCache", () => {
+  const list = "  NAME    STATE    VERSION\n  Debian  Stopped  1\n* Ubuntu  Running  2\n";
+  function fakeWsl(users, { failList = false, failUser = null, list: rawList = list } = {}) {
+    const calls = [];
+    const execFile = (file, args, options, callback) => {
+      calls.push(`${file} ${args.join(" ")} (${options.encoding})`);
+      setImmediate(() => {
+        if (args[0] === "-l") callback(failList ? new Error("wsl unavailable") : null, rawList);
+        else callback(args[1] === failUser ? new Error("distro did not start") : null, `${users[args[1]] || ""}\n`);
+      });
+    };
+    return { execFile, calls };
+  }
+  const win32 = (execFile, env = {}) => prewarmWslProbeCache({ platform: "win32", env, execFile });
+
+  test("lists the distros and looks up each user asynchronously, once per process", async (t) => {
+    resetWslProbeCache();
+    t.after(() => resetWslProbeCache());
+    const { execFile, calls } = fakeWsl({ Ubuntu: "alice", Debian: "bob" });
+
+    assert.deepEqual(await win32(execFile), { distros: 2, users: ["Ubuntu", "Debian"] });
+    assert.deepEqual(calls, [
+      "wsl.exe -l -v (utf16le)",
+      "wsl.exe -d Ubuntu -e whoami (utf8)",
+      "wsl.exe -d Debian -e whoami (utf8)",
+    ]);
+    // The synchronous readers now answer from the caches instead of wsl.exe.
+    assert.deepEqual(probeWslDistros(), [
+      { name: "Ubuntu", version: 2, isDefault: true },
+      { name: "Debian", version: 1, isDefault: false },
+    ]);
+    const ubuntuHome = "\\\\wsl$\\Ubuntu\\home\\alice\\.app";
+    assert.equal(discoverWslHome(".app", { existsSync: (candidate) => candidate === ubuntuHome }), ubuntuHome);
+
+    assert.deepEqual(await win32(execFile), { distros: 2, users: ["Ubuntu", "Debian"] });
+    assert.equal(calls.length, 3, "a second call does not run wsl.exe again");
+  });
+
+  test("a step that fails caches nothing, so the synchronous probe retries it", async (t) => {
+    resetWslProbeCache();
+    t.after(() => resetWslProbeCache());
+    const slowDistro = fakeWsl(
+      { Ubuntu: "alice", Debian: "bob", Fedora: "carol" },
+      {
+        failUser: "Debian",
+        list: `${list}  Fedora  Stopped  2\n`,
+      },
+    );
+    assert.deepEqual(await win32(slowDistro.execFile), { distros: 3, users: ["Ubuntu"] });
+    assert.equal(slowDistro.calls.length, 3, "the distros after the failed one are left for the synchronous probe");
+    assert.equal(probeWslDistros().length, 3, "the distro list that succeeded is kept");
+
+    resetWslProbeCache();
+    const noList = fakeWsl({}, { failList: true });
+    assert.deepEqual(await win32(noList.execFile), { distros: 0, users: [] });
+    assert.deepEqual(noList.calls, ["wsl.exe -l -v (utf16le)"], "no user lookup follows a failed list");
+  });
+
+  test("does nothing off Windows or when WSL probing is off", async () => {
+    const { execFile, calls } = fakeWsl({ Ubuntu: "alice" });
+    assert.deepEqual(
+      await prewarmWslProbeCache({ platform: "linux", env: {}, execFile }),
+      { distros: 0, users: [] },
+    );
+    resetWslProbeCache();
+    assert.deepEqual(
+      await prewarmWslProbeCache({ platform: "win32", env: { TOKENTRACKER_WSL_MODE: "native-only" }, execFile }),
+      { distros: 0, users: [] },
+    );
+    assert.deepEqual(calls, []);
+    resetWslProbeCache();
+  });
 });

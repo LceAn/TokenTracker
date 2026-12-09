@@ -6,7 +6,7 @@ import { useForkPulls } from "../../hooks/use-fork-pulls.js";
 import { Badge } from "../../ui/components/Badge.jsx";
 import { SectionCard } from "./Controls.jsx";
 
-// The third page of About: everything this fork has proposed to the original
+// A page of About: everything this fork has proposed to the original
 // project, in one table. It used to sit under the feature list; on its own it
 // can show every pull request rather than only the ones a feature points at.
 

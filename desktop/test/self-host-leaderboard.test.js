@@ -341,12 +341,14 @@ test("the leaderboard's tables and functions are reached through the server role
 test("an instance installed up to the account links gains the leaderboard on its next run, with its users on the board at once",async()=>{
   const db=await platform();
   try {
-    // What the earlier installer left: its sixteen steps, each run once and recorded by its checksum.
+    // What the earlier installer left: every step up to the account links,
+    // each run once and recorded by its checksum.
     const all=manifest.steps();
-    assert.equal(all.at(-1).id,"17-self-host-leaderboard");
+    const board=all.findIndex(step=>step.id==="17-self-host-leaderboard");
+    assert.ok(board>0);
     await db.exec(`CREATE TABLE public.tokentracker_self_host_installations(
       step text PRIMARY KEY,checksum text NOT NULL,installed_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
-    for(const step of all.slice(0,-1)) {
+    for(const step of all.slice(0,board)) {
       await db.exec(step.sql);
       await db.query("INSERT INTO tokentracker_self_host_installations(step,checksum) VALUES($1,$2)",[step.id,createHash("sha256").update(step.sql).digest("hex")]);
     }
@@ -355,7 +357,7 @@ test("an instance installed up to the account links gains the leaderboard on its
     await db.query("INSERT INTO auth.users(id,email,profile) VALUES($1,'ada@older.example','{\"name\":\"\"}')",[owner]);
     await db.query("INSERT INTO tokentracker_devices(id,user_id,device_name,machine_id) VALUES($1,$2,'Old host','machine-1')",[device,owner]);
     await db.query("INSERT INTO tokentracker_hourly(user_id,device_id,hour_start,source,model,input_tokens,cached_input_tokens,cache_creation_input_tokens,output_tokens,reasoning_output_tokens,total_tokens,conversations) VALUES($1,$2,'2026-09-01T00:00:00Z','codex','gpt-6',80,0,0,0,0,80,1)",[owner,device]);
-    // The next run of the installer adds the one step and touches none of the others.
+    // The next run of the installer adds the steps after them, and touches none of the others.
     await install(db);
     assert.equal((await db.query("SELECT count(*)::int n FROM tokentracker_self_host_installations")).rows[0].n,all.length);
     assert.equal((await db.query("SELECT total_tokens FROM tokentracker_hourly WHERE user_id=$1",[owner])).rows[0].total_tokens,80);
@@ -384,10 +386,12 @@ test("the board's two functions are built from upstream's profile function and t
     const [list,profile,switcher]=await Promise.all(["tokentracker-leaderboard","tokentracker-leaderboard-profile","tokentracker-public-visibility"]
       .map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     for(const code of [list,profile,switcher])assert.ok(code.startsWith("module.exports = async function(req)"));
-    // The three are the last of the eighteen, so an instance that had the first fifteen keeps their order.
-    assert.deepEqual(built.functions.slice(-3).map(func=>[func.slug,func.public]),
-      [["tokentracker-public-visibility",true],["tokentracker-leaderboard",true],["tokentracker-leaderboard-profile",true]]);
-    assert.equal(built.functions.length,18);
+    // The three follow the fifteen, so an instance that had those keeps their
+    // order; the device badges, which are private, follow the three.
+    assert.deepEqual(built.functions.slice(-4).map(func=>[func.slug,func.public]),
+      [["tokentracker-public-visibility",true],["tokentracker-leaderboard",true],["tokentracker-leaderboard-profile",true],
+       ["tokentracker-device-badges",false]]);
+    assert.equal(built.functions.length,19);
     assert.equal(built.functions.filter(func=>func.public).length,5);
     // Everything upstream's profile function defines before its handler is in front of both: the pricing above all.
     const upstream=await fs.readFile(path.join(manifest.root,manifest.leaderboardHelpersSource),"utf8");

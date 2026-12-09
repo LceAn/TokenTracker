@@ -12,12 +12,15 @@
 // Values: "yes", "partial", "no". Anything the local apps cannot do without a
 // cloud is "no" there, and a cloud-only addition is "no" in the other two.
 //
-// Checked against the two clouds (updated 2026-12-09 after upgrading the hosted
-// instance to the 18-function 2.2.0 bundle): the hosted instance serves the
-// leaderboard, public profile pages and visibility toggle, while README SVG
-// badges and achievements remain official-cloud only. What the fork's own apps
-// do (the last group) is there for whoever uses those apps, so it holds for the
-// community column too.
+// The table ships inside the app, so it is only ever as new as the build: a
+// capability the fork adds gets its row here in the same version, and the
+// footnote says that instead of naming a version that goes stale.
+//
+// Checked against the two clouds (last on 2026-12-09, for 2.2.1): the hosted
+// instance serves the leaderboard, public profile pages and visibility toggle,
+// while README SVG badges and the twelve cloud-computed badges remain
+// official-cloud only. What the fork's own apps do (the last group) is there
+// for whoever uses those apps, so it holds for the community column too.
 
 export const PLAN_COLUMNS = [
   { id: "local", label: "settings.plans.column.local", hint: "settings.plans.column.localHint" },
@@ -54,7 +57,12 @@ export const PLAN_GROUPS = [
       row("leaderboard", { local: "no", community: "yes", official: "yes" }),
       // Profile pages work on the hosted instance; README SVG badges are still official-only.
       row("profile", { local: "no", community: "partial", official: "yes" }),
-      row("achievements", { local: "no", community: "no", official: "yes" }),
+      // A picture of the reader's own, cropped square, kept with the account.
+      row("avatar", { local: "no", community: "yes", official: "no" }),
+      // Three badges are worked out on the device itself, and from 2.2.1 on
+      // kept per account so every device of that account shows them; the
+      // other twelve are worked out on the official cloud.
+      row("achievements", { local: "partial", community: "partial", official: "yes" }),
     ],
   },
   {
@@ -66,6 +74,10 @@ export const PLAN_GROUPS = [
       row("test", { local: "yes", community: "yes", official: "no" }),
       row("channel", { local: "yes", community: "yes", official: "no" }),
       row("deploy", { local: "no", community: "yes", official: "no" }),
+      // Read from what the build carries, so there with no server and no account.
+      row("prices", { local: "yes", community: "yes", official: "no" }),
+      row("notes", { local: "yes", community: "yes", official: "no" }),
+      row("sidebar", { local: "yes", community: "yes", official: "no" }),
     ],
   },
 ];

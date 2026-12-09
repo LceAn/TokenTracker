@@ -32,6 +32,9 @@ const privateFunctions = [
   "tokentracker-account-monthly","tokentracker-account-heatmap","tokentracker-account-model-breakdown",
   "tokentracker-account-devices","tokentracker-billing","tokentracker-official-link",
   "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile",
+  // Last, so that an instance which had the eighteen keeps their order too:
+  // the badges a device computes, shared across the devices of an account.
+  "tokentracker-device-badges",
 ];
 // The browser calls these directly, with no server of its own in between: the
 // device sign-in's two, the board and its profile pages, read by anyone, and
@@ -105,6 +108,10 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // The instance's own leaderboard, the profile pages it leads to and the
     // switch that takes a user off it. Appended like the two before it.
     {id:"17-self-host-leaderboard",sql:readOwn("leaderboard.sql")},
+    // The badges each device computes, kept per account so that every device
+    // signed in to it shows the best any of them has done. Appended like the
+    // three before it: an installed step is never edited.
+    {id:"18-self-host-device-badges",sql:readOwn("device-badges.sql")},
   ];
 }
 module.exports={root,read,functionSql,privateFunctions,publicFunctions,leaderboardFunctions,

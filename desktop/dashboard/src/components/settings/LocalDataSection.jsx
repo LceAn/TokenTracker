@@ -7,6 +7,7 @@ import { SectionCard, SettingsRow } from "./Controls.jsx";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { localUsageAction, readLocalUsageDevices, LOCAL_USAGE_CHANGED_EVENT, LOCAL_USAGE_MAX_BYTES } from "../../lib/local-usage-transfer";
 import { saveLocalUsageExport } from "../../lib/native-bridge";
+import { WslSourcesCard } from "./WslSourcesCard.jsx";
 
 const ERROR_CODES = new Set(["invalid_snapshot", "self_import", "snapshot_conflict", "preview_changed",
   "transfer_busy", "legacy_imports", "invalid_queue", "invalid_state", "identity_unavailable", "too_many_devices", "unknown_device"]);
@@ -154,6 +155,7 @@ export function LocalDataSection({ active = true }) {
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => setRemoving("")}>{copy("settings.local_data.cancel")}</Button>
           </div> : <Button variant="secondary" size="sm" disabled={busy} onClick={() => setRemoving(device.machine_id)}>{copy("settings.local_data.remove")}</Button>} />)}
       </SectionCard>
+      <WslSourcesCard />
       {error && <LocalDataNotice tone="error">{error}</LocalDataNotice>}
       {status && <LocalDataNotice>{status}</LocalDataNotice>}
     </div>

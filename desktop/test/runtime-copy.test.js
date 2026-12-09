@@ -96,3 +96,81 @@ test("refresh preserves runtime dependency symlinks", async (t) => {
   assert.equal((await fs.lstat(path.join(to, "src", "linked.js"))).isSymbolicLink(), true);
   assert.equal(await fs.readFile(path.join(to, "src", "linked.js"), "utf8"), "module.exports = 1;");
 });
+
+// --- several files at a time ---
+
+// Wraps one fs/promises function for the length of a test.
+async function withPatched(t, name, wrapper) {
+  const original = fs[name];
+  fs[name] = wrapper(original);
+  t.after(() => { fs[name] = original; });
+}
+
+test("refresh compares the files of a runtime several at a time, within one bound for the whole tree", async (t) => {
+  const { from, to } = await fixture(t);
+  for (let i = 0; i < 120; i += 1) {
+    const dir = path.join(from, "src", `mod-${i % 6}`);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, `file-${i}.js`), `module.exports = ${i};`);
+  }
+  await copyRuntimeTree(from, to);
+
+  // Every unchanged file is read on both sides; count how many reads overlap.
+  let active = 0;
+  let most = 0;
+  let reads = 0;
+  await withPatched(t, "readFile", (readFile) => async (...args) => {
+    active += 1;
+    most = Math.max(most, active);
+    reads += 1;
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return await readFile(...args);
+    } finally {
+      active -= 1;
+    }
+  });
+
+  await copyRuntimeTree(from, to);
+
+  // package.json, src/cli.js and the 120 files: both sides of each.
+  assert.equal(reads, 244);
+  assert.ok(most > 1, `reads should overlap, at most ${most} at a time`);
+  assert.ok(most <= 24, `no more than the bound at a time, saw ${most}`);
+});
+
+test("one entry that fails does not stop the others, and its failure is the one reported", async (t) => {
+  const { from, to } = await fixture(t);
+  const realCopyFile = fs.copyFile;
+  await fs.writeFile(path.join(from, "good.js"), "good");
+  await fs.writeFile(path.join(from, "locked.js"), "locked");
+  await withPatched(t, "copyFile", (copyFile) => async (src, dest) => {
+    if (String(dest).endsWith("locked.js")) throw Object.assign(new Error("synthetic copy failure"), { code: "EACCES" });
+    return copyFile(src, dest);
+  });
+
+  await assert.rejects(copyRuntimeTree(from, to), /synthetic copy failure/);
+
+  // Every other entry still got its turn.
+  assert.equal(await fs.readFile(path.join(to, "good.js"), "utf8"), "good");
+  assert.equal(await fs.readFile(path.join(to, "src", "cli.js"), "utf8"), "module.exports = 1;");
+  // And the next refresh, with the obstacle gone, brings the missing file.
+  fs.copyFile = realCopyFile;
+  await copyRuntimeTree(from, to);
+  assert.equal(await fs.readFile(path.join(to, "locked.js"), "utf8"), "locked");
+});
+
+test("a tree with more folders open at once than the bound still finishes", { timeout: 30_000 }, async (t) => {
+  const { from, to } = await fixture(t);
+  // 60 folders each waiting on a chain of their own: more waiters than turns.
+  for (let i = 0; i < 60; i += 1) {
+    const dir = path.join(from, "deep", `a-${i}`, `b-${i}`, `c-${i}`);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, "leaf.js"), `module.exports = ${i};`);
+  }
+
+  await copyRuntimeTree(from, to);
+  await copyRuntimeTree(from, to);
+
+  assert.equal(await fs.readFile(path.join(to, "deep", "a-59", "b-59", "c-59", "leaf.js"), "utf8"), "module.exports = 59;");
+});

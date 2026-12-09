@@ -1,5 +1,5 @@
 // Puts the built self-host functions, and the secrets they read, on an InsForge
-// instance through its management API, so the eighteen uploads do not have to
+// instance through its management API, so the nineteen uploads do not have to
 // be done by hand. The admin key comes from a file or from the environment, so
 // it never appears on a command line or in a shell history.
 //
@@ -44,7 +44,7 @@ function client(api,key,fetchImpl) {
 
 // InsForge allows 15 function writes in five minutes — a default an instance
 // can raise — and answers one more with a 429 that says how long the window
-// still has to run. Eighteen functions fill a window and reach into the next,
+// still has to run. Nineteen functions fill a window and reach into the next,
 // so the script waits for as long as a window can last rather than for a
 // number of tries: as long as the answer asks, and half a minute when it asks
 // for nothing.

@@ -31,16 +31,25 @@ import {
 // lazy() would otherwise throw past the outer ErrorBoundary and blank the
 // whole app. Telemetry/modals must never have that power.
 const nullComponent = () => null;
-const Analytics = lazy(() =>
-  import("@vercel/analytics/react")
-    .then((m) => ({ default: m.Analytics }))
-    .catch(() => ({ default: nullComponent })),
-);
-const SpeedInsights = lazy(() =>
-  import("@vercel/speed-insights/react")
-    .then((m) => ({ default: m.SpeedInsights }))
-    .catch(() => ({ default: nullComponent })),
-);
+// The two Vercel beacons put /_vercel/*/script.js on the page, and only a
+// Vercel deployment serves those: anywhere else (the desktop app, another
+// host) each request comes back as the page's own HTML and throws. The build
+// says whether it ran on Vercel; only there are the beacons loaded at all.
+const onVercel = import.meta.env.VITE_VERCEL_DEPLOYMENT === "1";
+const Analytics = onVercel
+  ? lazy(() =>
+      import("@vercel/analytics/react")
+        .then((m) => ({ default: m.Analytics }))
+        .catch(() => ({ default: nullComponent })),
+    )
+  : nullComponent;
+const SpeedInsights = onVercel
+  ? lazy(() =>
+      import("@vercel/speed-insights/react")
+        .then((m) => ({ default: m.SpeedInsights }))
+        .catch(() => ({ default: nullComponent })),
+    )
+  : nullComponent;
 const LoginModal = lazy(() =>
   import("./components/LoginModal.jsx")
     .then((m) => ({ default: m.LoginModal }))
