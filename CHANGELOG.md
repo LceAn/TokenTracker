@@ -43,6 +43,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - macOS 的桌面小组件遵循「显示已用 / 显示剩余」的设置。
 - Antigravity 菜单栏指标的名称有了各语言的文案。
 - 桌宠贴图读到一半中断时，本地服务不再跟着出错。
+- Kiro：从「访达」或登录项启动的 macOS 程序找不到装在 `~/.local/bin` 这类目录里的 `kiro-cli`，额度卡片只剩本地统计。现在会去常见的安装目录里找它，和其它命令行工具一样。用量里带千位分隔符的数字（如 `1,250.50`）也读对了。
+- Qoder：会话文件列得出来却读不了时（上游 #1242：macOS 27 上程序读 `~/.qoder` 被系统拒绝），以前会把已有的用量当成已删除而清零。现在读不到的文件按「没看到」处理，原来的数字保留，同步日志里写明有几份文件读不了。
 
 ### 升级
 
@@ -93,6 +95,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The macOS desktop widget follows the Used / Remaining display setting.
 - The Antigravity menu bar metrics are named in every language.
 - When the pet's spritesheet cannot be read to the end, the local server no longer fails with it.
+- Kiro: the macOS app started from the Finder or as a login item could not find a kiro-cli installed in ~/.local/bin or a directory like it, so its card showed the local count alone. It is looked for in the usual install directories now, like the other command-line tools. Amounts with thousands separators (1,250.50) are read correctly as well.
+- Qoder: when its session files could be listed but not read (upstream #1242: the app on macOS 27 is refused every read in ~/.qoder), what was missing was taken for deleted and the totals were zeroed. A file that cannot be read now counts as not seen: the earlier numbers stay, and the sync log says how many files could not be read.
 
 ### Upgrading
 

@@ -435,6 +435,23 @@ function warnProviderParseFailure(label, err, opts, { force = false } = {}) {
   process.stderr.write(`${label} sync: ${err && err.message ? err.message : err}\n`);
 }
 
+// A provider whose session files could be listed but not all read keeps its
+// earlier usage instead of retracting what it cannot see (see
+// parseQoderNewIncremental). Said in an automatic run too, because of
+// #1242: the macOS app could not read a file in ~/.qoder and nothing told
+// the reader why the numbers stood still.
+function warnUnreadableSessionFiles(label, parsed, total, opts) {
+  const unreadable = Number(parsed?.filesUnreadable) || 0;
+  if (!unreadable) return;
+  const code = parsed.firstReadErrorCode ? ` (${parsed.firstReadErrorCode})` : "";
+  warnProviderParseFailure(
+    label,
+    new Error(`${unreadable} of ${total} session files could not be read${code}; earlier usage was kept`),
+    opts,
+    { force: true },
+  );
+}
+
 function mergeParseResult(total, next) {
   return {
     recordsProcessed: total.recordsProcessed + next.recordsProcessed,
@@ -1623,6 +1640,7 @@ async function cmdSync(argv, context = {}) {
             sourceKey: "qoder",
             cursorKey: "qoderNew",
           });
+          warnUnreadableSessionFiles("Qoder (new)", parsed, sessionFiles.length, opts);
           qoderResult = {
             recordsProcessed: qoderResult.recordsProcessed + (parsed.messagesProcessed || 0),
             eventsAggregated: qoderResult.eventsAggregated + (parsed.eventsAggregated || 0),
@@ -1713,6 +1731,7 @@ async function cmdSync(argv, context = {}) {
               sourceKey: "qoder-cn",
               cursorKey: "qoderCnNew",
             });
+            warnUnreadableSessionFiles("Qoder CN (new)", parsed, sessionFiles.length, opts);
             qoderCnResult = {
               recordsProcessed: qoderCnResult.recordsProcessed + (parsed.messagesProcessed || 0),
               eventsAggregated: qoderCnResult.eventsAggregated + (parsed.eventsAggregated || 0),

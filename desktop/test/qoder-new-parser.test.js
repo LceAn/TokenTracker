@@ -870,6 +870,110 @@ test("deleting a main row retracts its activity without leaving a phantom bucket
   }
 });
 
+// #1242: the macOS app could list ~/.qoder/projects while every read in it
+// failed with EPERM, and each sync then took "not seen" for "deleted". A
+// directory of the file's name fails the read on every platform, as EPERM did.
+const qoderUsage = { credits: 1, billable: false, input_tokens: 0, output_tokens: 0 };
+// The rows below all fall in one half-hour bucket, and a queue row is that
+// bucket as it stands after the sync, so the last row is the current count.
+const qoderConversations = (queuePath) => {
+  const rows = queueRows(queuePath).filter((r) => r.source === "qoder");
+  return rows[rows.length - 1].conversation_count;
+};
+
+test("session files that cannot be read keep the earlier usage instead of retracting it (#1242)", async (t) => {
+  const tmp = tempDir();
+  const { queuePath } = tempQueue();
+  t.after(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(path.dirname(queuePath), { recursive: true, force: true });
+  });
+  const first = path.join(tmp, "proj", "sess1.jsonl");
+  const second = path.join(tmp, "proj", "sess2.jsonl");
+  writeJsonl(first, [
+    qRec(qoderUsage, { id: "a", ts: "2026-09-10T08:00:00.000Z" }),
+    qRec(qoderUsage, { id: "b", ts: "2026-09-10T08:05:00.000Z" }),
+  ]);
+  writeJsonl(second, [qRec(qoderUsage, { id: "c", ts: "2026-09-10T08:10:00.000Z", sessionId: "sess-2" })]);
+  const cursors = {};
+  const parse = (sessionFiles) => parseQoderNewIncremental({
+    sessionFiles, cursors, queuePath, sourceKey: "qoder", cursorKey: "qoderNew",
+  });
+
+  const learned = await parse([first, second]);
+  assert.equal(learned.filesUnreadable, 0);
+  assert.equal(learned.firstReadErrorCode, null);
+  assert.equal(Object.keys(cursors.qoderNew.messages).length, 3);
+  const queueBefore = fs.readFileSync(queuePath, "utf8");
+  assert.equal(qoderConversations(queuePath), 3);
+
+  for (const file of [first, second]) {
+    fs.rmSync(file);
+    fs.mkdirSync(file);
+  }
+  const outage = await parse([first, second]);
+
+  assert.equal(outage.filesUnreadable, 2);
+  assert.equal(outage.firstReadErrorCode, "EISDIR");
+  assert.equal(outage.eventsAggregated, 0, "nothing is added and nothing is taken back");
+  assert.equal(Object.keys(cursors.qoderNew.messages).length, 3, "the cursor keeps every row");
+  assert.equal(fs.readFileSync(queuePath, "utf8"), queueBefore, "no row is queued");
+  assert.equal(qoderConversations(queuePath), 3);
+});
+
+test("while one session file cannot be read, a new row in another still lands (#1242)", async (t) => {
+  const tmp = tempDir();
+  const { queuePath } = tempQueue();
+  t.after(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(path.dirname(queuePath), { recursive: true, force: true });
+  });
+  const first = path.join(tmp, "proj", "sess1.jsonl");
+  const second = path.join(tmp, "proj", "sess2.jsonl");
+  writeJsonl(first, [qRec(qoderUsage, { id: "a", ts: "2026-09-10T08:00:00.000Z" })]);
+  const cursors = {};
+  const parse = (sessionFiles) => parseQoderNewIncremental({
+    sessionFiles, cursors, queuePath, sourceKey: "qoder", cursorKey: "qoderNew",
+  });
+  await parse([first]);
+  assert.equal(qoderConversations(queuePath), 1);
+
+  fs.rmSync(first);
+  fs.mkdirSync(first);
+  writeJsonl(second, [qRec(qoderUsage, { id: "c", ts: "2026-09-10T08:10:00.000Z", sessionId: "sess-2" })]);
+  const partial = await parse([first, second]);
+
+  assert.equal(partial.filesUnreadable, 1);
+  assert.equal(partial.eventsAggregated, 1, "the new row");
+  assert.equal(Object.keys(cursors.qoderNew.messages).length, 2, "the old row and the new one");
+  assert.equal(qoderConversations(queuePath), 2);
+});
+
+test("a session file that is gone retracts its rows as before", async (t) => {
+  const tmp = tempDir();
+  const { queuePath } = tempQueue();
+  t.after(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(path.dirname(queuePath), { recursive: true, force: true });
+  });
+  const file = path.join(tmp, "proj", "sess1.jsonl");
+  writeJsonl(file, [qRec(qoderUsage, { id: "a", ts: "2026-09-10T08:00:00.000Z" })]);
+  const cursors = {};
+  const parse = () => parseQoderNewIncremental({
+    sessionFiles: [file], cursors, queuePath, sourceKey: "qoder", cursorKey: "qoderNew",
+  });
+  await parse();
+  assert.equal(qoderConversations(queuePath), 1);
+
+  // Listed, and gone by the time it is read: a removal, not a refused read.
+  fs.rmSync(file);
+  const gone = await parse();
+
+  assert.equal(gone.filesUnreadable, 0);
+  assert.equal(Object.keys(cursors.qoderNew.messages).length, 0);
+  assert.equal(qoderConversations(queuePath), 0);
+});
+
 test("streamed rewrites of one message id count once and restate on change", async (t) => {
   const tmp = tempDir();
   const { queuePath } = tempQueue();

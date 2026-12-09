@@ -7451,12 +7451,27 @@ async function parseQoderNewIncremental({
   // Build current snapshot from all JSONL files
   const currentByKey = new Map();
   const fileCount = files.length;
+  // A session file that is listed but cannot be read is not an empty file.
+  // While any is unreadable the snapshot is incomplete, and what is missing
+  // from it may simply be in one of those files: the pass below that
+  // retracts rows no longer found then leaves earlier usage as it is, instead
+  // of taking "not seen" for "deleted" and zeroing the source. (#1242: the
+  // macOS app could list ~/.qoder/projects while every read in it failed
+  // with EPERM, and each sync wiped the Qoder totals the CLI had restored.)
+  // ENOENT is different: the file went away between listing and reading,
+  // which is a genuine removal and retracts as before.
+  let filesUnreadable = 0;
+  let firstReadErrorCode = null;
   for (let fileIdx = 0; fileIdx < files.length; fileIdx++) {
     const filePath = files[fileIdx];
     let raw;
     try {
       raw = await fs.readFile(filePath, "utf8");
-    } catch (_e) {
+    } catch (error) {
+      if (error?.code !== "ENOENT") {
+        filesUnreadable += 1;
+        firstReadErrorCode = firstReadErrorCode || error?.code || "unknown";
+      }
       continue;
     }
     // Separator-agnostic: WSL installs are walked over \\wsl$ UNC paths where
@@ -7573,9 +7588,12 @@ async function parseQoderNewIncremental({
   let eventsAggregated = 0;
 
   // Subtract contributions that disappeared or changed
+  const inventoryComplete = filesUnreadable === 0;
   for (const [key, prev] of Object.entries(qoderState.messages)) {
     if (!key.startsWith("jsonl:")) continue;
     const cur = currentByKey.get(key);
+    // Not found, and some file could not be read: it may be in that file.
+    if (!cur && !inventoryComplete) continue;
     const unchanged = cur
       && totalsKey(prev.totals) === totalsKey(cur.totals)
       && prev.bucketStart === cur.bucketStart
@@ -7662,7 +7680,14 @@ async function parseQoderNewIncremental({
     projectState.updatedAt = updatedAt;
     cursors.projectHourly = projectState;
   }
-  return { messagesProcessed, eventsAggregated, bucketsQueued, projectBucketsQueued };
+  return {
+    messagesProcessed,
+    eventsAggregated,
+    bucketsQueued,
+    projectBucketsQueued,
+    filesUnreadable,
+    firstReadErrorCode,
+  };
 }
 
 // ── Claude Science (Anthropic's local research workbench, issue #246) ──
