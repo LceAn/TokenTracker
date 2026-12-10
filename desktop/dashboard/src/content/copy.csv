@@ -2270,6 +2270,11 @@ sessions.summary.scope_help,ui,SessionsPage,UsageInsights,scope_help,About these
 sessions.col.session,ui,SessionsPage,UsageInsights,session,Session / project,,active
 sessions.col.speed,ui,SessionsPage,UsageInsights,speed,Speed,,active
 sessions.col.actions,ui,SessionsPage,UsageInsights,actions,Actions,,active
+sessions.col.model,ui,SessionsPage,UsageInsights,model,Model,,active
+sessions.col.sessions,ui,SessionsPage,UsageInsights,sessions,Sessions,,active
+sessions.models.title,ui,SessionsPage,UsageInsights,title,By model,,active
+sessions.models.count,ui,SessionsPage,UsageInsights,count,"{{count}} models",,active
+sessions.models.note,ui,SessionsPage,UsageInsights,note,"Tokens and cost follow the filters above. Speed is estimated the same way as the Estimated speed figure and describes each session as a whole. A model without a timed request shows no speed.",,active
 sessions.detail.consumption,ui,SessionsPage,UsageInsights,consumption,Usage and cost,,active
 sessions.detail.pricing_details,ui,SessionsPage,UsageInsights,pricing_details,Pricing details,,active
 sessions.detail.identifiers,ui,SessionsPage,UsageInsights,identifiers,Session identifiers,,active

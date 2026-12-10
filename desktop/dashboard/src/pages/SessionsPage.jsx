@@ -1,5 +1,5 @@
 import React, { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronRight, Copy, Info, RefreshCw, Search, X as XIcon } from "lucide-react";
+import { Calendar, ChevronDown, ChevronRight, Copy, Info, RefreshCw, Search, X as XIcon } from "lucide-react";
 import { Input, Select } from "../ui/components";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { SearchableSelect } from "../ui/components/SearchableSelect.jsx";
@@ -16,7 +16,7 @@ import { useCurrency } from "../hooks/useCurrency";
 import { useLocale } from "../hooks/useLocale";
 import { isLocalDashboardHost } from "../lib/host-mode";
 import { isMockEnabled } from "../lib/mock-data";
-import { groupSessions, overlapsSessionDates, parseSessionFilters, scopeSessionsToRange, sessionDayKey, sessionModelKey, sessionModels, sortSessions, summarizeSessions } from "../lib/sessions-insights";
+import { groupSessions, overlapsSessionDates, parseSessionFilters, scopeSessionsToRange, sessionDayKey, sessionModelKey, sessionModels, sortSessions, summarizeSessionModels, summarizeSessions } from "../lib/sessions-insights";
 import { SessionDetailModal } from "../ui/dashboard/components/SessionDetailModal.jsx";
 import { SessionPerformance } from "../ui/dashboard/components/SessionPerformance.jsx";
 import { UsageDataDetails } from "../ui/dashboard/components/UsageDataDetails.jsx";
@@ -433,6 +433,60 @@ function ThreadModelUsage({ sessions, selectedModel, onSelect }) {
   );
 }
 
+// Tokens, cost and estimated speed per model for the sessions the filters
+// select. Collapsed by default, like the model ranking on the Usage page: the
+// list stays the first thing on the page and the rows are one click away.
+function SessionModelsBreakdown({ rows, currency, rate }) {
+  const [open, setOpen] = useState(false);
+  const tableId = useId();
+  return (
+    <section className="mb-6 rounded-lg border border-oai-gray-200 dark:border-oai-gray-800">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls={open ? tableId : undefined}
+        aria-label={`${copy("sessions.models.title")} (${copy("sessions.models.count", { count: rows.length })})`}
+        className="flex w-full items-center gap-2 px-4 py-3 text-left"
+      >
+        <span className="text-sm font-medium text-oai-black dark:text-oai-white">{copy("sessions.models.title")}</span>
+        <span className="text-xs tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{copy("sessions.models.count", { count: rows.length })}</span>
+        <ChevronDown size={14} aria-hidden className={cn("ml-auto shrink-0 text-oai-gray-400 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+      </button>
+      {open ? (
+        <div id={tableId} className="px-4 pb-4">
+          <p className="mb-3 text-[11px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">{copy("sessions.models.note")}</p>
+          <table className="w-full text-sm">
+            <caption className="sr-only">{copy("sessions.models.title")}</caption>
+            <thead>
+              <tr className="text-left text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                <th scope="col" className="pb-2 font-medium">{copy("sessions.col.model")}</th>
+                <th scope="col" className="pb-2 text-right font-medium">{copy("sessions.col.sessions")}</th>
+                <th scope="col" className="pb-2 text-right font-medium">{copy("sessions.col.tokens")}</th>
+                <th scope="col" className="pb-2 text-right font-medium">{copy("sessions.col.cost")}</th>
+                <th scope="col" className="pb-2 text-right font-medium">{copy("sessions.col.speed")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-t border-oai-gray-100 dark:border-oai-gray-800">
+                  <th scope="row" className="max-w-64 truncate py-2 pr-3 font-normal">{row.label}</th>
+                  <td className="py-2 text-right tabular-nums">{formatCompactNumber(row.sessions)}</td>
+                  <td className="py-2 text-right tabular-nums">{formatCompactNumber(row.tokens)}</td>
+                  <td className="py-2 text-right tabular-nums">
+                    {row.costIsPartial && row.cost === 0 ? copy("dashboard.cost_breakdown.unpriced_label") : <>{row.costIsPartial ? "≥" : ""}{formatUsdCurrency(row.cost, { currency, rate })}</>}
+                  </td>
+                  <td className="py-2 text-right tabular-nums"><SessionPerformance performance={row.performance} />{row.performance.estimated_tokens_per_second == null ? "—" : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function SessionsPage() {
   const [initialFilters] = useState(() => parseSessionFilters(window.location.search));
   const [data, setData] = useState(null);
@@ -614,6 +668,10 @@ export function SessionsPage() {
   }, [scopedSessions, sourceFilter, projectFilter, modelFilter, rangeFilter, customFrom, customTo, deferredQuery]);
 
   const summary = useMemo(() => summarizeSessions(filtered), [filtered]);
+  const modelRows = useMemo(() => summarizeSessionModels(filtered), [filtered]);
+  // One model only repeats the figures of the summary strip, so the table
+  // needs two.
+  const showModelRows = modelRows.length > 1;
   const partialUsage = filtered.some((session) => session.usage_is_incomplete);
 
   const grouped = useMemo(() => {
@@ -827,6 +885,9 @@ export function SessionsPage() {
                 </div>
               </dl>
             </section>
+          ) : null}
+          {!isLoading && data && showModelRows ? (
+            <SessionModelsBreakdown rows={modelRows} currency={currency} rate={rate} />
           ) : null}
 
 
