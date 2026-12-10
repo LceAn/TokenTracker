@@ -992,6 +992,60 @@ describe("getUsageLimits", () => {
     }
   });
 
+  it("names the Codex account a reading belongs to, and does not serve another account's old reading", async () => {
+    resetUsageLimitsCache();
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-limits-codex-account-"));
+    const liveRead = (usedPercent) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        rate_limit: {
+          primary_window: { used_percent: usedPercent, limit_window_seconds: 18000, reset_at: 1_900_000_000 },
+          secondary_window: { used_percent: 34, limit_window_seconds: 604800, reset_at: 1_900_600_000 },
+        },
+      }),
+    });
+    const failedRead = () => ({ ok: false, status: 500, json: async () => ({}) });
+    const limitsWith = (codexAnswer) => getUsageLimits({
+      home: tmp,
+      platform: "linux",
+      providerTimeoutMs: 2000,
+      securityRunner: inactiveRunner,
+      commandRunner: inactiveRunner,
+      fetchImpl(url) {
+        if (url === CODEX_WHAM_USAGE_URL) return Promise.resolve(codexAnswer());
+        return pendingUnlessCodexReset(url);
+      },
+    });
+    try {
+      writeCodexAuth(tmp, "plus", { account_id: "acc-first" });
+      const live = await limitsWith(() => liveRead(70));
+      assert.equal(live.codex.error, null);
+      assert.equal(live.codex.account_id, "acc-first");
+
+      // Same account, live read failing: the reading kept on disk is served,
+      // and still says whose it is.
+      resetUsageLimitsCache();
+      const stale = await limitsWith(failedRead);
+      assert.equal(stale.codex.error, null);
+      assert.equal(stale.codex.stale, true);
+      assert.equal(stale.codex.account_id, "acc-first");
+
+      // Another account is signed in now and its live read fails. The windows
+      // kept on disk are the first account's: they are not this account's.
+      resetUsageLimitsCache();
+      writeCodexAuth(tmp, "plus", { account_id: "acc-second" });
+      const switched = await limitsWith(failedRead);
+      assert.equal(switched.codex.configured, true);
+      assert.equal(switched.codex.stale, undefined);
+      assert.equal(switched.codex.primary_window, undefined);
+      assert.ok(switched.codex.error);
+    } finally {
+      resetUsageLimitsCache();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it("maps Codex Spark windows by duration when their slots are reversed", async () => {
     resetUsageLimitsCache();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-limits-codex-spark-reversed-"));

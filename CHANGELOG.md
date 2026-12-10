@@ -47,6 +47,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Kiro：从「访达」或登录项启动的 macOS 程序找不到装在 `~/.local/bin` 这类目录里的 `kiro-cli`，额度卡片只剩本地统计。现在会去常见的安装目录里找它，和其它命令行工具一样。用量里带千位分隔符的数字（如 `1,250.50`）也读对了。
 - Qoder：会话文件列得出来却读不了时（上游 #1242：macOS 27 上程序读 `~/.qoder` 被系统拒绝），以前会把已有的用量当成已删除而清零。现在读不到的文件按「没看到」处理，原来的数字保留，同步日志里写明有几份文件读不了。
 - 一个特别大的本地数据库（上游 #1241：用了几个月的 OpenCode，几个 GB）读到一半会把同步进程撑爆内存，所有工具这一次的进度一起丢失，下次启动重来。现在读到的数据超过内存预算时就停下，只让这一个来源报错，其余照常完成，日志里写明原因。
+- macOS 菜单栏程序里，切换 Codex（ChatGPT）账号后不再弹出「额度已重置」的提示和撒花（上游 #1110）：以前新账号的额度窗口重置时间和用量都与旧账号不同，会被当成刚刚重置的窗口。现在额度结果里带着它属于哪个账号，换账号后的第一次读数只当作新账号的起点。换成别的账号以后，登录过期或读取失败时也不再拿上一个账号留下来的旧读数顶替。
 
 ### 升级
 
@@ -61,6 +62,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ### 已知限制
 
 - 另外十二枚成就由服务端按排行榜数据算出来，仍只在官方云上有。
+- macOS 的两处改动（菜单栏图标的「无图标」、切换 Codex 账号不再触发重置提示）只经过 CI 上的编译和单元测试，还没有人在真机上看过效果。
 
 ---
 
@@ -101,6 +103,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Kiro: the macOS app started from the Finder or as a login item could not find a kiro-cli installed in ~/.local/bin or a directory like it, so its card showed the local count alone. It is looked for in the usual install directories now, like the other command-line tools. Amounts with thousands separators (1,250.50) are read correctly as well.
 - Qoder: when its session files could be listed but not read (upstream #1242: the app on macOS 27 is refused every read in ~/.qoder), what was missing was taken for deleted and the totals were zeroed. A file that cannot be read now counts as not seen: the earlier numbers stay, and the sync log says how many files could not be read.
 - One very large local database (upstream #1241: OpenCode after some months, a few GB) could run the sync out of memory halfway, losing what every tool had gathered in that run, over again at the next launch. A read now stops at a memory budget: that one source reports an error, the rest finish as usual, and the log says why.
+- In the macOS menu bar app, switching the Codex (ChatGPT) account no longer brings up the reset notice and confetti (upstream #1110): the new account's windows have other reset times and other usage, which used to pass for a window that had just rolled over. The limits result now says which account it belongs to, and the first reading after a switch is only the new account's starting point. After a switch, a sign-in that ran out or a failed read no longer puts the earlier account's old reading in its place either.
 
 ### Upgrading
 
@@ -115,6 +118,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ### Known limitations
 
 - The other twelve achievements are worked out server-side from leaderboard data and remain on the official cloud only.
+- Two macOS changes (the None choice of the menu bar icon, and no reset notice on switching the Codex account) are compiled and unit-tested in CI only; nobody has watched them work on a Mac yet.
 
 ## [2.2.0] — 2026-12-09 · 上游 v1.5.42
 

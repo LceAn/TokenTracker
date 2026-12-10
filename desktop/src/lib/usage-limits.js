@@ -3746,6 +3746,10 @@ const codexLimitsCache = createLimitsCache({
   maxAgeMs: CODEX_LIMITS_CACHE_MAX_AGE_MS,
   fields: {
     plan_type: "string",
+    // The ChatGPT account the reading belongs to, so the stale fallback does
+    // not serve one account's windows under the next one
+    // (xiufengsun/TokenTracker#1110).
+    account_id: "string",
     reset_credits: { write: (record) => record?.reset_credits || null, read: (raw) => raw?.reset_credits ?? null },
   },
   windowKeys: ["primary_window", "secondary_window", "credit_window", "spark_primary_window", "spark_secondary_window"],
@@ -5078,6 +5082,10 @@ async function fetchUsageLimitsUncached({
       // data-age label uniformly (see the Claude live-success block).
       stale: false,
       cached_at: new Date(nowMs).toISOString(),
+      // Which account this is. It is the value sent as the ChatGPT-Account-Id
+      // header, not a secret, and it lets a client tell a switch of accounts
+      // from a window that rolled over (xiufengsun/TokenTracker#1110).
+      ...(codexAccountId ? { account_id: codexAccountId } : {}),
     };
     writeCodexLimitsCache(codex, { home, nowMs });
   } else if (codexRefreshRequiresReauth) {
@@ -5094,7 +5102,11 @@ async function fetchUsageLimitsUncached({
     // rate-limit cooldown, so a slow network shows up here often). Serve the last successful
     // read so the bars stay visible instead of a red error, mirroring the Claude stale path.
     const cached = readCodexLimitsCache({ home, nowMs });
-    if (cached) {
+    // A reading kept under another ChatGPT account is not this account's
+    // (xiufengsun/TokenTracker#1110). One from before the field existed names no
+    // account and is served as before.
+    const cachedOfAnotherAccount = Boolean(cached?.account_id && codexAccountId && cached.account_id !== codexAccountId);
+    if (cached && !cachedOfAnotherAccount) {
       codex = cached;
     } else {
       codex = { configured: true, error: codexResult?.reason?.message || "Unknown error" };
