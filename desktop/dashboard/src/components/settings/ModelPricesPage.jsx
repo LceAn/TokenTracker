@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { SectionCard } from "./Controls.jsx";
+import { PricingRulesCard } from "./PricingRulesCard.jsx";
 
-// A reference, not an editor: the prices the app charges usage with, taken from
-// the same LiteLLM snapshot the CLI bundles. It loads when the page opens and
-// nothing else pulls it in; the table is capped, so a search is how you find a
-// model among a couple of thousand.
+// The built-in price table, and above it the prices the user sets. The table
+// is a reference: what the app charges usage with, taken from the same LiteLLM
+// snapshot the CLI bundles. It loads when the page opens and nothing else
+// pulls it in; the table is capped, so a search is how you find a model among
+// a couple of thousand.
 
 const SHOWN = 80;
 const MONEY = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -56,6 +58,7 @@ export function ModelPricesPage({ active = true } = {}) {
 
   return (
     <div className="space-y-4">
+      <PricingRulesCard active={active} />
       <SectionCard
         title={copy("settings.prices.title")}
         subtitle={copy("settings.prices.subtitle", { count: models.length })}

@@ -2593,7 +2593,7 @@ settings.instance.option.customHint,ui,SettingsPage,InstancePicker,opt_custom_hi
 settings.section.prices,ui,SettingsPage,ModelPricesPage,prices,Model prices,,active
 settings.section.prices.description,ui,SettingsPage,ModelPricesPage,description,The rate card usage is priced with,,active
 settings.prices.title,ui,SettingsPage,ModelPricesPage,title,Model prices,,active
-settings.prices.subtitle,ui,SettingsPage,ModelPricesPage,subtitle,"{{count}} models, read only. Prices are per million tokens.",,active
+settings.prices.subtitle,ui,SettingsPage,ModelPricesPage,subtitle,{{count}} models from the built-in table. Prices are per million tokens.,,active
 settings.prices.search,ui,SettingsPage,ModelPricesPage,search,Search a model or provider,,active
 settings.prices.column.model,ui,SettingsPage,ModelPricesPage,model,Model,,active
 settings.prices.column.input,ui,SettingsPage,ModelPricesPage,input,Input,,active
@@ -2604,6 +2604,39 @@ settings.prices.error,ui,SettingsPage,ModelPricesPage,error,The price table coul
 settings.prices.empty,ui,SettingsPage,ModelPricesPage,empty,No model matches that.,,active
 settings.prices.capped,ui,SettingsPage,ModelPricesPage,capped,Showing the first {{shown}} of {{total}}; narrow the search to see others.,,active
 settings.prices.note,ui,SettingsPage,ModelPricesPage,note,"Source: the LiteLLM snapshot the app bundles, {{date}}.",,active
+settings.prices.rules.title,ui,SettingsPage,PricingRulesCard,title,Your own prices,,active
+settings.prices.rules.subtitle,ui,SettingsPage,PricingRulesCard,subtitle,They apply on this device only and are an estimate: the cloud account views and the leaderboard compute with the built-in table.,,active
+settings.prices.rules.empty,ui,SettingsPage,PricingRulesCard,empty,"No rule yet. Add one for a model that shows as unpriced, or that you pay another price for.",,active
+settings.prices.rules.any_tool,ui,SettingsPage,PricingRulesCard,any_tool,Any tool,,active
+settings.prices.rules.price_as,ui,SettingsPage,PricingRulesCard,price_as,Price as {{model}},,active
+settings.prices.rules.times,ui,SettingsPage,PricingRulesCard,times,Cost × {{factor}},,active
+settings.prices.rules.column.cache_write,ui,SettingsPage,PricingRulesCard,cache_write,Cache write,,active
+settings.prices.rules.remove,ui,SettingsPage,PricingRulesCard,remove,Remove the rule for {{model}},,active
+settings.prices.rules.no_effect,ui,SettingsPage,PricingRulesCard,no_effect,"The built-in table has no price for {{model}}, so this rule changes nothing.",,active
+settings.prices.rules.file_error,ui,SettingsPage,PricingRulesCard,file_error,"The saved rules file is not valid, so none of its rules are used. Saving from this page replaces it.",,active
+settings.prices.rules.file_error_rule,ui,SettingsPage,PricingRulesCard,file_error_rule,"Rule {{n}} of the saved rules file is not valid, so none of its rules are used. Saving from this page replaces it.",,active
+settings.prices.rules.form.title,ui,SettingsPage,PricingRulesCard,form_title,Add a rule,,active
+settings.prices.rules.form.tool,ui,SettingsPage,PricingRulesCard,form_tool,Tool,,active
+settings.prices.rules.form.model,ui,SettingsPage,PricingRulesCard,form_model,Model id,,active
+settings.prices.rules.form.model_placeholder,ui,SettingsPage,PricingRulesCard,form_model_placeholder,"As it shows in usage, e.g. gpt-6.2-sol-example-gateway",,active
+settings.prices.rules.form.kind,ui,SettingsPage,PricingRulesCard,form_kind,What it costs,,active
+settings.prices.rules.form.kind_alias,ui,SettingsPage,PricingRulesCard,form_kind_alias,Price of another model,,active
+settings.prices.rules.form.kind_rates,ui,SettingsPage,PricingRulesCard,form_kind_rates,Prices I set,,active
+settings.prices.rules.form.kind_multiplier,ui,SettingsPage,PricingRulesCard,form_kind_multiplier,Multiplier,,active
+settings.prices.rules.form.alias,ui,SettingsPage,PricingRulesCard,form_alias,Price it as,,active
+settings.prices.rules.form.alias_placeholder,ui,SettingsPage,PricingRulesCard,form_alias_placeholder,A model id the built-in table knows,,active
+settings.prices.rules.form.rates_hint,ui,SettingsPage,PricingRulesCard,form_rates_hint,US dollars per million tokens. Leave a field empty if it is not charged.,,active
+settings.prices.rules.form.multiplier,ui,SettingsPage,PricingRulesCard,form_multiplier,Multiplier,,active
+settings.prices.rules.form.multiplier_hint,ui,SettingsPage,PricingRulesCard,form_multiplier_hint,"1 is the computed cost. 0.5 is half of it, 2 is twice.",,active
+settings.prices.rules.form.submit,ui,SettingsPage,PricingRulesCard,form_submit,Add rule,,active
+settings.prices.rules.error.model,ui,SettingsPage,PricingRulesCard,error_model,Enter the model id.,,active
+settings.prices.rules.error.alias,ui,SettingsPage,PricingRulesCard,error_alias,Enter the model id to price it as.,,active
+settings.prices.rules.error.alias_same,ui,SettingsPage,PricingRulesCard,error_alias_same,The model to price it as must be another one.,,active
+settings.prices.rules.error.rates,ui,SettingsPage,PricingRulesCard,error_rates,"Prices must be 0 or more, in US dollars per million tokens.",,active
+settings.prices.rules.error.multiplier,ui,SettingsPage,PricingRulesCard,error_multiplier,The multiplier must be between 0.01 and 100.,,active
+settings.prices.rules.error.duplicate,ui,SettingsPage,PricingRulesCard,error_duplicate,There is already a rule for this model in this tool.,,active
+settings.prices.rules.error.no_token_price,ui,SettingsPage,PricingRulesCard,error_no_token_price,"{{tool}} runs its models locally or on a subscription, so its usage has no per-token price.",,active
+settings.prices.rules.error.save,ui,SettingsPage,PricingRulesCard,error_save,The rules could not be saved. Try again.,,active
 settings.cloud.view.label,ui,SettingsPage,CloudSection,view_label,Cloud pages,,active
 settings.cloud.view.server,ui,SettingsPage,CloudSection,view_server,Server,,active
 settings.cloud.view.account,ui,SettingsPage,CloudSection,view_account,Account & devices,,active
