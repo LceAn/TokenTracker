@@ -205,6 +205,10 @@ const {
   ensurePricingLoaded,
   getPricingRevision,
   getModelPricingInfo,
+  setUserPricingDirectory,
+  reloadUserPricing,
+  getUserPricingRules,
+  validateUserPricingRules,
 } = require("./pricing");
 
 const {
@@ -1473,6 +1477,8 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
   let relayCookies = new Map();
   const localAuthToken = crypto.randomBytes(24).toString("hex");
   const trackerDataDir = isolatedTrackerDataDir || path.dirname(qp);
+  // Prices the user set are kept in this directory, beside config.json.
+  setUserPricingDirectory(trackerDataDir);
   const cursorLogin = require("./cursor-login").createCursorLogin({ trackerDir: trackerDataDir });
   const cookiePath = path.join(trackerDataDir, "relay-cookies.json");
   const localSyncDeviceTokenStore = createCloudDeviceTokenStore(path.join(trackerDataDir, "cloud-device-token.json"));
@@ -4172,6 +4178,86 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           return true;
         }
         json(res, { ok: true, ...describe() });
+        return true;
+      }
+      json(res, { error: "Method Not Allowed" }, 405);
+      return true;
+    }
+
+    // --- prices the user set (xiufengsun/TokenTracker#1194, #1118) ---
+    // A list of rules in pricing-overrides.json, beside config.json: an id the
+    // built-in tables do not know, priced as another model or at four rates of
+    // the user's, or a model's computed cost times a factor. GET is open like
+    // the instance config, so the page can list them; POST replaces the whole
+    // list and needs local-auth. They hold on this device only: the cloud
+    // account views and the leaderboard price with the built-in tables.
+    if (p === "/functions/tokentracker-pricing-config") {
+      const { writeFileAtomic, chmod600IfPossible } = require("./fs");
+      const userOverrides = require("./pricing/user-overrides");
+      const overridesPath = path.join(trackerDataDir, userOverrides.FILE_NAME);
+      const describe = async () => {
+        reloadUserPricing();
+        // The tools this device has usage for, for the page's list.
+        let sources = [];
+        try {
+          sources = [...new Set((await readQueueData(qp)).flatMap((row) => (row?.source ? [String(row.source)] : [])))].sort();
+        } catch { /* nothing to list the tools from */ }
+        const { rules, error, errorIndex } = getUserPricingRules();
+        return {
+          ok: true,
+          rules: rules.map((rule) => {
+            // Asked to price under its own tool, or under each tool seen here
+            // when it is for every tool: a rule with no price to give — an
+            // alias the tables do not know, a multiplier on an id they do not
+            // price — changes nothing, and the page says which id.
+            const under = rule.source === "*" ? sources.slice(0, 40) : [rule.source];
+            const effective = (under.length ? under : [null])
+              .some((source) => getModelPricingInfo(rule.model, { source }).source === "user");
+            return effective ? rule : { ...rule, note: rule.alias || rule.model };
+          }),
+          error,
+          errorIndex,
+          sources,
+        };
+      };
+      const method = String(req.method || "GET").toUpperCase();
+      if (method === "GET") {
+        json(res, await describe());
+        return true;
+      }
+      if (method === "POST" || method === "PUT") {
+        if (!isAuthorizedLocalMutation(req)) {
+          json(res, { ok: false, error: "Unauthorized" }, 401);
+          return true;
+        }
+        let body = {};
+        try {
+          body = JSON.parse((await readBodyLimited(req, 512 * 1024)).toString("utf8"));
+        } catch {
+          json(res, { ok: false, error: "invalid JSON" }, 400);
+          return true;
+        }
+        const validated = validateUserPricingRules(body?.rules);
+        if (!validated.ok) {
+          const { code, index, field, source } = validated;
+          json(res, { ok: false, error: code, index: index ?? null, field: field ?? null, source: source ?? null }, 400);
+          return true;
+        }
+        // Read-modify-write under the shared config lock, like the instance
+        // config above: the rules replace the file's and its other fields
+        // stay, two saves cannot interleave, and a failed write is a JSON 500.
+        try {
+          await withConfigLock(async () => {
+            await writeFileAtomic(overridesPath,
+              userOverrides.serializeUserPricingFile(userOverrides.readUserPricingDocument(overridesPath), validated.rules),
+              { mode: 0o600 });
+            await chmod600IfPossible(overridesPath);
+          });
+        } catch (error) {
+          json(res, { ok: false, error: error?.message || "failed to save the pricing rules" }, 500);
+          return true;
+        }
+        json(res, await describe());
         return true;
       }
       json(res, { error: "Method Not Allowed" }, 405);
