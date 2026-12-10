@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAccessTokenReady, resolveAuthAccessToken } from "../lib/auth-token";
-import { formatDateLocal, formatDateUTC } from "../lib/date-range";
+import { formatDateLocal, formatDateUTC, timeWindowCacheKey } from "../lib/date-range";
 import { isMockEnabled } from "../lib/mock-data";
 import { getLocalDayKey, getTimeZoneCacheKey } from "../lib/timezone";
 import {
@@ -28,6 +28,8 @@ export function useTrendData({
   period,
   from,
   to,
+  fromTime,
+  toTime,
   months = DEFAULT_MONTHS,
   cacheKey,
   timeZone,
@@ -43,6 +45,9 @@ export function useTrendData({
 }: any = {}) {
   const useCloud = Boolean(accountView && accountAccessToken);
   const scopeKey = useCloud ? "cloud" : "local";
+  // A custom range may be narrowed by a time of day; only the local CLI reads
+  // it (see use-usage-data), and only the daily grain is asked for a range.
+  const timeKey = useCloud ? "" : timeWindowCacheKey(fromTime, toTime);
   const [rows, setRows] = useState<any[]>([]);
   const [range, setRange] = useState<{ from?: any; to?: any }>(() => ({ from, to }));
   const [source, setSource] = useState<string>("edge");
@@ -84,7 +89,7 @@ export function useTrendData({
       const toKey = to || "today";
       return `tokentracker.trend.${cacheKey}.${scopeKey}.${host}.monthly.${months}.${toKey}.${tzKey}.${deviceScope}`;
     }
-    const rangeKey = `${from || ""}.${to || ""}`;
+    const rangeKey = `${from || ""}.${to || ""}${timeKey}`;
     return `tokentracker.trend.${cacheKey}.${scopeKey}.${host}.daily.${rangeKey}.${tzKey}.${deviceScope}`;
   })();
 
@@ -132,6 +137,8 @@ export function useTrendData({
     mode,
     from,
     to,
+    fromTime,
+    toTime,
     months,
     scopeKey,
     accessToken,
@@ -231,6 +238,7 @@ export function useTrendData({
           accessToken: tokenForFetch,
           from,
           to,
+          ...(useCloud ? {} : { fromTime, toTime }),
           device: deviceId,
           timeZone,
           tzOffsetMinutes,
@@ -352,6 +360,8 @@ export function useTrendData({
     accessToken,
     baseUrl,
     from,
+    fromTime,
+    toTime,
     mockEnabled,
     guestAllowed,
     cacheAllowed,

@@ -20,6 +20,7 @@ import { expandHeatmapCompact } from "./heatmap-compact";
 import { dataBaseUrlFor, functionUrlFor, fetchFunctionResponse } from "./function-url";
 import { CLOUDFLARE_API_URL, OFFICIAL_INSFORGE_URL } from "./insforge-deployment-config.mjs";
 import { clearCloudPromptFailure, recordCloudPromptFailure } from "./cloud-prompt-policy.js";
+import { normalizeTimeOfDay } from "./date-range";
 
 type AnyRecord = Record<string, any>;
 
@@ -279,9 +280,25 @@ function buildFilterParams({ source, model, device }: AnyRecord = {}) {
   return params;
 }
 
+// A time of day (from_time / to_time) narrows a day range to the half-hour
+// buckets inside it. Only the local CLI reads these: on the deployed site the
+// usage calls go to the cloud aggregates, which take day keys, so the times
+// are left out there rather than sent and ignored.
+function buildTimeWindowParams({ fromTime, toTime }: AnyRecord = {}) {
+  const params: AnyRecord = {};
+  if (!isLocalhostHost()) return params;
+  const fromTimeOfDay = normalizeTimeOfDay(fromTime);
+  const toTimeOfDay = normalizeTimeOfDay(toTime);
+  if (fromTimeOfDay) params.from_time = fromTimeOfDay;
+  if (toTimeOfDay) params.to_time = toTimeOfDay;
+  return params;
+}
+
 export async function getUsageSummary({
   from,
   to,
+  fromTime,
+  toTime,
   source,
   model,
   device,
@@ -296,12 +313,14 @@ export async function getUsageSummary({
   const tzParams = buildTimeZoneParams({ timeZone, tzOffsetMinutes });
   const filterParams = buildFilterParams({ source, model, device });
   const rollingParams = rolling ? { rolling: "1" } : {};
-  return fetchLocalJson(PATHS.usageSummary, { from, to, ...filterParams, ...tzParams, ...rollingParams }, { accessToken });
+  return fetchLocalJson(PATHS.usageSummary, { from, to, ...filterParams, ...tzParams, ...rollingParams, ...buildTimeWindowParams({ fromTime, toTime }) }, { accessToken });
 }
 
 export async function getProjectUsageSummary({
   from,
   to,
+  fromTime,
+  toTime,
   source,
   limit,
   timeZone,
@@ -317,13 +336,15 @@ export async function getProjectUsageSummary({
   if (from) params.from = from;
   if (to) params.to = to;
   if (limit != null) params.limit = String(limit);
-  return fetchLocalJson(PATHS.projectUsageSummary, params);
+  return fetchLocalJson(PATHS.projectUsageSummary, { ...params, ...buildTimeWindowParams({ fromTime, toTime }) });
 }
 
 export async function getProjectUsageDetail({
   projectKey,
   from,
   to,
+  fromTime,
+  toTime,
   timeZone,
   tzOffsetMinutes,
 }: AnyRecord = {}) {
@@ -334,7 +355,7 @@ export async function getProjectUsageDetail({
   const params: AnyRecord = { project_key: projectKey, ...tzParams };
   if (from) params.from = from;
   if (to) params.to = to;
-  return fetchLocalJson(PATHS.projectUsageDetail, params);
+  return fetchLocalJson(PATHS.projectUsageDetail, { ...params, ...buildTimeWindowParams({ fromTime, toTime }) });
 }
 
 /**
@@ -726,6 +747,8 @@ export async function triggerLocalSync({
 export async function getUsageModelBreakdown({
   from,
   to,
+  fromTime,
+  toTime,
   source,
   device,
   timeZone,
@@ -737,7 +760,7 @@ export async function getUsageModelBreakdown({
   }
   const tzParams = buildTimeZoneParams({ timeZone, tzOffsetMinutes });
   const filterParams = buildFilterParams({ source, device });
-  return fetchLocalJson(PATHS.usageModelBreakdown, { from, to, ...filterParams, ...tzParams }, { accessToken });
+  return fetchLocalJson(PATHS.usageModelBreakdown, { from, to, ...filterParams, ...tzParams, ...buildTimeWindowParams({ fromTime, toTime }) }, { accessToken });
 }
 
 // Opt-in quality-per-dollar / Effective-Tokens lens. Reads the optional
@@ -812,6 +835,8 @@ export async function getUsageCategoryBreakdown({
 export async function getUsageDaily({
   from,
   to,
+  fromTime,
+  toTime,
   source,
   model,
   device,
@@ -824,7 +849,7 @@ export async function getUsageDaily({
   }
   const tzParams = buildTimeZoneParams({ timeZone, tzOffsetMinutes });
   const filterParams = buildFilterParams({ source, model, device });
-  return fetchLocalJson(PATHS.usageDaily, { from, to, ...filterParams, ...tzParams }, { accessToken });
+  return fetchLocalJson(PATHS.usageDaily, { from, to, ...filterParams, ...tzParams, ...buildTimeWindowParams({ fromTime, toTime }) }, { accessToken });
 }
 
 export async function getUsageHourly({

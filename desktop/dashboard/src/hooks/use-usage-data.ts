@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isAccessTokenReady, resolveAuthAccessToken } from "../lib/auth-token";
-import { formatDateLocal, formatDateUTC } from "../lib/date-range";
+import { formatDateLocal, formatDateUTC, timeWindowCacheKey } from "../lib/date-range";
 import { isMockEnabled } from "../lib/mock-data";
 import { getLocalDayKey, getTimeZoneCacheKey } from "../lib/timezone";
 import {
@@ -23,6 +23,8 @@ export function useUsageData({
   guestAllowed = false,
   from,
   to,
+  fromTime,
+  toTime,
   includeDaily = true,
   includeSummary = true,
   cacheKey,
@@ -37,6 +39,10 @@ export function useUsageData({
 }: any = {}) {
   const useCloud = Boolean(accountView && accountAccessToken);
   const scopeKey = useCloud ? "cloud" : "local";
+  // A time of day narrows what the local CLI returns. The cloud aggregates
+  // take day keys only, so an account view never asks for one and never gets
+  // its own cache entries for it.
+  const timeKey = useCloud ? "" : timeWindowCacheKey(fromTime, toTime);
   const [daily, setDaily] = useState<any[]>([]);
   const [summary, setSummary] = useState<any | null>(null);
   const [rolling, setRolling] = useState<any | null>(null);
@@ -56,7 +62,7 @@ export function useUsageData({
       ? includeSummary ? "daily-summary" : "daily-only"
       : "summary";
     const tzKey = getTimeZoneCacheKey({ timeZone, offsetMinutes: tzOffsetMinutes });
-    return `tokentracker.usage.${cacheKey}.${scopeKey}.${host}.${from}.${to}.${dataKey}.${tzKey}.${deviceScope}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
+    return `tokentracker.usage.${cacheKey}.${scopeKey}.${host}.${from}.${to}${timeKey}.${dataKey}.${tzKey}.${deviceScope}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
   })();
 
   // Wipe state when the scope flips so the previously-rendered local data
@@ -121,6 +127,8 @@ export function useUsageData({
     baseUrl,
     from,
     to,
+    fromTime,
+    toTime,
     includeDaily,
     includeSummary,
     scopeKey,
@@ -159,6 +167,7 @@ export function useUsageData({
     const dailyFetcher = useCloud ? fetchCloudUsageDaily : getUsageDaily;
     const summaryFetcher = useCloud ? fetchCloudUsageSummary : getUsageSummary;
     const tokenForFetch = useCloud ? cloudToken : resolvedToken;
+    const timeParams = useCloud ? {} : { fromTime, toTime };
     setLoading(true);
     setError(null);
     try {
@@ -172,6 +181,7 @@ export function useUsageData({
               accessToken: tokenForFetch,
               from,
               to,
+              ...timeParams,
               device: deviceId,
               timeZone,
               tzOffsetMinutes,
@@ -181,6 +191,7 @@ export function useUsageData({
               accessToken: tokenForFetch,
               from,
               to,
+              ...timeParams,
               device: deviceId,
               timeZone,
               tzOffsetMinutes,
@@ -196,6 +207,7 @@ export function useUsageData({
             accessToken: tokenForFetch,
             from,
             to,
+            ...timeParams,
             device: deviceId,
             timeZone,
             tzOffsetMinutes,
@@ -207,6 +219,7 @@ export function useUsageData({
           accessToken: tokenForFetch,
           from,
           to,
+          ...timeParams,
           device: deviceId,
           timeZone,
           tzOffsetMinutes,
@@ -235,6 +248,7 @@ export function useUsageData({
             accessToken: tokenForFetch,
             from,
             to,
+            ...timeParams,
             device: deviceId,
             timeZone,
             tzOffsetMinutes,
@@ -314,6 +328,8 @@ export function useUsageData({
     accessToken,
     baseUrl,
     from,
+    fromTime,
+    toTime,
     includeDaily,
     includeSummary,
     mockEnabled,

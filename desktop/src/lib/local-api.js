@@ -282,22 +282,26 @@ function timeZoneContextKey({ timeZone, offsetMinutes } = {}) {
 // builds the from/to day-range predicate. Callers compute each row's day
 // key ONCE (rowDayKey constructs an Intl.DateTimeFormat per call — the
 // dominant per-row cost) and reuse it for both the range check and any
-// day bucketing.
+// day bucketing. An optional time of day (from_time/to_time) narrows the
+// same predicate to the buckets that start inside it.
 async function readProjectUsageContext(qp, url) {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const timeZoneContext = getTimeZoneContext(url);
   const hasRange = Boolean(from || to);
+  const timeWindow = getUsageTimeWindow(url, timeZoneContext);
   const dayInRange = (day) => {
     if (!hasRange) return true;
     if (!day) return false;
     return (!from || day >= from) && (!to || day <= to);
   };
+  const timeInRange = (row) => !timeWindow || rowInTimeWindow(row, timeWindow);
+  const rowInRange = (row) => dayInRange(rowDayKey(row, timeZoneContext)) && timeInRange(row);
   const projectQueuePath = path.join(path.dirname(qp), "project.queue.jsonl");
   const projectRows = (await readProjectQueueData(projectQueuePath)).filter(
     (row) => row.project_key !== CLAUDE_MEM_OBSERVER_PROJECT_KEY,
   );
-  return { from, to, timeZoneContext, hasRange, dayInRange, projectRows };
+  return { from, to, timeZoneContext, hasRange, dayInRange, timeInRange, rowInRange, projectRows };
 }
 
 // Same signature-based caching as readQueueData: the project-usage endpoints
@@ -750,6 +754,94 @@ function formatPartsDayKey(parts) {
   return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+// ---------------------------------------------------------------------------
+// Optional time of day on a day range
+// ---------------------------------------------------------------------------
+// from_time / to_time (HH:mm, in the request's zone) narrow a from/to day range
+// to the half-hour buckets that START inside [from + from_time, to + to_time).
+// An absent start is 00:00 and an absent end runs to the end of the `to` day.
+// The day range still applies on top, so a window never widens it. Requests
+// without both parameters get null and keep the cached whole-day path.
+
+// "HH:mm" from <input type="time">, as minutes after midnight.
+function parseTimeOfDayParam(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return null;
+  const minutes = Number(match[1]) * 60 + Number(match[2]);
+  return minutes < 24 * 60 ? minutes : null;
+}
+
+function isDayKey(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) &&
+    new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+}
+
+// UTC instant of a wall-clock minute of a day key in the request's zone. With
+// no zone the day keys are UTC too (rowDayKey), so the wall time is the instant.
+// An IANA zone needs the offset in effect at the result: each pass moves by the
+// difference between the wanted clock time and the one read back. A time that a
+// clock change makes missing or ambiguous settles on one of its neighbours.
+function zonedDayMinuteMs(day, minutes, timeZoneContext) {
+  const wall = Date.parse(`${day}T00:00:00Z`) + minutes * 60_000;
+  if (!timeZoneContext || (!timeZoneContext.timeZone && !Number.isFinite(timeZoneContext.offsetMinutes))) {
+    return wall;
+  }
+  let instant = wall;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const parts = getZonedParts(new Date(instant), timeZoneContext);
+    if (!parts) return NaN;
+    const reading = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    if (reading === wall) return instant;
+    instant += wall - reading;
+  }
+  return instant;
+}
+
+function shiftDayKey(day, delta) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+// { startMs, endMs } (end exclusive) or null when no usable time was sent.
+// A time whose own day key is missing or malformed is ignored; a malformed
+// time is ignored as well, so such a request reads as whole days.
+function getUsageTimeWindow(url, timeZoneContext) {
+  const from = isDayKey(url.searchParams.get("from")) ? url.searchParams.get("from") : "";
+  const to = isDayKey(url.searchParams.get("to")) ? url.searchParams.get("to") : "";
+  const fromTime = from ? parseTimeOfDayParam(url.searchParams.get("from_time")) : null;
+  const toTime = to ? parseTimeOfDayParam(url.searchParams.get("to_time")) : null;
+  if (fromTime === null && toTime === null) return null;
+  return {
+    startMs: from ? zonedDayMinuteMs(from, fromTime || 0, timeZoneContext) : -Infinity,
+    endMs: to ? zonedDayMinuteMs(toTime === null ? shiftDayKey(to, 1) : to, toTime || 0, timeZoneContext) : Infinity,
+  };
+}
+
+function rowInTimeWindow(row, timeWindow) {
+  const ms = Date.parse(row.hour_start);
+  return Number.isFinite(ms) && ms >= timeWindow.startMs && ms < timeWindow.endMs;
+}
+
+async function rowsInTimeWindow(rows, timeWindow) {
+  const out = [];
+  let processed = 0;
+  for (const row of rows) {
+    if (++processed % AGGREGATION_BATCH_ROWS === 0) await yieldToRequests();
+    if (rowInTimeWindow(row, timeWindow)) out.push(row);
+  }
+  return out;
+}
+
+// Day aggregates for the buckets inside a time window. The window is a
+// per-request slice, so nothing is cached; like aggregateByDay, a pricing
+// refresh during the pass restarts it rather than mixing two revisions.
+async function aggregateWindowByDay(rows, timeZoneContext, timeWindow) {
+  const pricingRevision = getPricingRevision();
+  const daily = await buildDailyAggregates(await rowsInTimeWindow(rows, timeWindow), timeZoneContext);
+  return pricingRevision === getPricingRevision() ? daily : aggregateWindowByDay(rows, timeZoneContext, timeWindow);
+}
+
 async function aggregateHourlyByDay(rows, dayKey, timeZoneContext) {
   const byHour = new Map();
   let processed = 0;
@@ -807,8 +899,15 @@ async function buildUsageSummaryPayload(rows, url) {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const timeZoneContext = getTimeZoneContext(url);
+  const timeWindow = getUsageTimeWindow(url, timeZoneContext);
   const allDaily = await aggregateByDay(rows, timeZoneContext);
-  const daily = allDaily.filter((d) => d.day >= from && d.day <= to);
+  // The rolling figures below always cover whole days. A time window narrows
+  // the range totals by aggregating just its buckets, uncached: the same days
+  // stay cached for every request that does not narrow them.
+  const rangeDaily = timeWindow
+    ? await aggregateWindowByDay(rows, timeZoneContext, timeWindow)
+    : allDaily;
+  const daily = rangeDaily.filter((d) => d.day >= from && d.day <= to);
   const totals = daily.reduce(
     (acc, r) => {
       acc.total_tokens += r.total_tokens;
@@ -871,7 +970,11 @@ async function buildUsageDailyPayload(rows, url) {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const timeZoneContext = getTimeZoneContext(url);
-  const daily = (await aggregateByDay(rows, timeZoneContext)).filter((d) => d.day >= from && d.day <= to);
+  const timeWindow = getUsageTimeWindow(url, timeZoneContext);
+  const allDaily = timeWindow
+    ? await aggregateWindowByDay(rows, timeZoneContext, timeWindow)
+    : await aggregateByDay(rows, timeZoneContext);
+  const daily = allDaily.filter((d) => d.day >= from && d.day <= to);
   return { from, to, data: daily };
 }
 
@@ -937,6 +1040,7 @@ async function buildUsageModelBreakdownPayload(rows, url) {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const timeZoneContext = getTimeZoneContext(url);
+  const timeWindow = getUsageTimeWindow(url, timeZoneContext);
   const pricingRevision = getPricingRevision();
   const bySource = new Map();
   let processed = 0;
@@ -945,6 +1049,7 @@ async function buildUsageModelBreakdownPayload(rows, url) {
     if (!row.hour_start) continue;
     const day = rowDayKey(row, timeZoneContext);
     if (day < from || day > to) continue;
+    if (timeWindow && !rowInTimeWindow(row, timeWindow)) continue;
     const src = row.source || "unknown";
     const mdl = row.model || "unknown";
     if (!bySource.has(src))
@@ -1035,6 +1140,7 @@ async function buildUsageMonthlyPayload(rows, url) {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const timeZoneContext = getTimeZoneContext(url);
+  const timeWindow = getUsageTimeWindow(url, timeZoneContext);
   const byMonth = new Map();
   let processed = 0;
   for (const row of rows) {
@@ -1042,6 +1148,7 @@ async function buildUsageMonthlyPayload(rows, url) {
     if (!row.hour_start) continue;
     const day = rowDayKey(row, timeZoneContext);
     if (!day || day < from || day > to) continue;
+    if (timeWindow && !rowInTimeWindow(row, timeWindow)) continue;
     const month = day.slice(0, 7);
     if (!byMonth.has(month))
       byMonth.set(month, { month, total_tokens: 0, billable_total_tokens: 0, input_tokens: 0, output_tokens: 0, cached_input_tokens: 0, cache_creation_input_tokens: 0, reasoning_output_tokens: 0, conversation_count: 0 });
@@ -1985,6 +2092,10 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       const next = new URL(url.href);
       for (const [key, value] of Object.entries(params)) next.searchParams.set(key, value);
       if (utc) { next.searchParams.delete("tz"); next.searchParams.delete("tz_offset_minutes"); }
+      // The cloud aggregate covers whole days. A time of day sent to the
+      // account view must not narrow only this device's half of the merge.
+      next.searchParams.delete("from_time");
+      next.searchParams.delete("to_time");
       return next;
     };
     const isDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -2314,7 +2425,12 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           const from = url.searchParams.get("from") || "";
           const to = url.searchParams.get("to") || "";
           const context = getTimeZoneContext(url);
-          const inRange = (row) => { const day = rowDayKey(row, context); return day && (!from || day >= from) && (!to || day <= to); };
+          const timeWindow = getUsageTimeWindow(url, context);
+          const inRange = (row) => {
+            const day = rowDayKey(row, context);
+            return day && (!from || day >= from) && (!to || day <= to) &&
+              (!timeWindow || rowInTimeWindow(row, timeWindow));
+          };
           json(res, await localUsage.devices(await readQueueData(qp), inRange));
         } else if (req.method === "POST") {
           const body = JSON.parse((await readBodyLimited(req, LOCAL_USAGE_MAX_BYTES + 4096)).toString("utf8"));
@@ -3426,7 +3542,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       const limit = Number.isFinite(limitParam) && limitParam > 0
         ? Math.min(Math.floor(limitParam), PROJECT_USAGE_MAX_ENTRIES)
         : PROJECT_USAGE_MAX_ENTRIES;
-      const { timeZoneContext, hasRange, dayInRange, projectRows } =
+      const { rowInRange, projectRows } =
         await readProjectUsageContext(qp, url);
 
       const aggregateEntries = async (rows, keyOf, refOf) => {
@@ -3434,7 +3550,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         let processed = 0;
         for (const row of rows) {
           if (++processed % AGGREGATION_BATCH_ROWS === 0) await yieldToRequests();
-          if (hasRange && !dayInRange(rowDayKey(row, timeZoneContext))) continue;
+          if (!rowInRange(row)) continue;
           const key = keyOf(row);
           if (!byKey.has(key)) {
             byKey.set(key, {
@@ -3519,7 +3635,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         json(res, { error: "missing_project_key" }, 400);
         return true;
       }
-      const { from, to, timeZoneContext, dayInRange, projectRows } =
+      const { from, to, timeZoneContext, dayInRange, timeInRange, projectRows } =
         await readProjectUsageContext(qp, url);
 
       const emptyMeasures = () => ({
@@ -3554,7 +3670,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       for (const row of projectRows) {
         if (++processed % AGGREGATION_BATCH_ROWS === 0) await yieldToRequests();
         const day = rowDayKey(row, timeZoneContext);
-        if (!dayInRange(day)) continue;
+        if (!dayInRange(day) || !timeInRange(row)) continue;
         rangeTotalTokens += Number(row.total_tokens || 0);
         if (row.project_key !== projectKey) continue;
         if (!projectRef && row.project_ref) projectRef = row.project_ref;
