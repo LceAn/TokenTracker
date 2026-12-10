@@ -225,6 +225,8 @@ describe("WidgetsPage menu bar configurator", () => {
 
     const style = await screen.findByRole("combobox", { name: copy("settings.menubar.iconStyle") });
     expect(style).toHaveTextContent(copy("settings.menubar.iconStyle.static"));
+    const character = () => document.querySelector('img[src="/clawd/mini/idle-tight.svg"]');
+    expect(character()).not.toBeNull();
 
     await act(async () => {
       await user.click(style);
@@ -236,5 +238,29 @@ describe("WidgetsPage menu bar configurator", () => {
 
     expect(style).toHaveTextContent(copy("settings.menubar.iconStyle.none"));
     expect(bridge.messages).toContainEqual({ type: "setSetting", key: "menuBarIconStyle", value: "none" });
+    // The preview above the setting shows the numbers without the character,
+    // as the menu bar will.
+    expect(character()).toBeNull();
+  });
+
+  it("keeps the character in the preview when the menu bar shows no numbers", async () => {
+    const bridge = installNativeBridge({
+      showStats: false,
+      menuBarIconStyle: "none",
+      menuBarItems: ["todayTokens"],
+      menuBarMaxItems: 2,
+      menuBarAvailableItems: [
+        { id: "todayTokens", label: "Today Tokens", shortLabel: "Tokens", category: "tokens" },
+      ],
+    });
+
+    render(<WidgetsPage />);
+    act(() => bridge.pushSettings());
+
+    expect(await screen.findByRole("combobox", { name: copy("settings.menubar.iconStyle") })).toHaveTextContent(
+      copy("settings.menubar.iconStyle.none"),
+    );
+    // Nothing to show but the character: the item stays something to click.
+    expect(document.querySelector('img[src="/clawd/mini/idle-tight.svg"]')).not.toBeNull();
   });
 });
