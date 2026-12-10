@@ -104,14 +104,19 @@ test("the menu bar icon styles offered by the dashboard all exist in Swift", () 
     swift.indexOf("static let defaultsKey"),
   );
   assert.ok(enumBody.length > 0, "MenuBarIconStyle must keep its cases above defaultsKey");
-  const cases = [...enumBody.matchAll(/^\s+case `?([a-z]+)`?$/gm)].map((entry) => entry[1]);
-  assert.deepEqual([...offered].sort(), [...cases].sort());
+  // A case may carry a raw value (`case noIcon = "none"`, as "none" cannot be a
+  // case name next to an optional style): the dashboard sends the raw value,
+  // and the pattern arms below use the case name.
+  const cases = [...enumBody.matchAll(/^\s+case `?([a-zA-Z]+)`?(?: = "([a-z]+)")?$/gm)]
+    .map((entry) => ({ name: entry[1], raw: entry[2] || entry[1] }));
+  assert.deepEqual([...offered].sort(), cases.map((entry) => entry.raw).sort());
 
   // Every style must have a pacing entry, or the animator falls back silently.
   const pace = swift.slice(swift.indexOf("static func frameInterval"));
   for (const style of offered) {
     // Styles may share a case arm, e.g. `case .clawd, .static:`.
-    assert.match(pace, new RegExp(`case [^\\n]*\\.\`?${style}\`?[,:]`),
+    const caseName = cases.find((entry) => entry.raw === style).name;
+    assert.match(pace, new RegExp(`case [^\\n]*\\.\`?${caseName}\`?[,:]`),
       `${style} has no frameInterval entry`);
   }
 });
