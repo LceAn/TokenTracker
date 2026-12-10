@@ -965,6 +965,16 @@ test("account view adds usage the daily upload window has not sent yet (#1132)",
   });
 });
 
+test("account view keeps whole days when a time of day is sent with the request", async () => {
+  // The cloud aggregate takes day keys only. Narrowing this device's pending
+  // rows would subtract the old half over whole days and add the new half over
+  // a window, so the pending row would vanish instead of being added.
+  assert.deepEqual(await readDailyWithPendingRow({ query: "&from_time=09:00&to_time=10:00" }), {
+    fallback: undefined,
+    days: { "2026-11-17": 120, "2026-11-18": 500 },
+  });
+});
+
 test("account view adds nothing while the cloud baseline of the upload cursor is unknown", async () => {
   // A cursor a repair reset (or one written before the baseline existed) may
   // sit behind rows the cloud already holds; adding them would double them.
