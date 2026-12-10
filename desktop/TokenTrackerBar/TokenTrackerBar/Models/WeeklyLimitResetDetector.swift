@@ -336,12 +336,12 @@ extension UsageLimitsResponse {
     }
 
     /// The account each provider's readings belong to, where the response says.
-    /// Only Codex names it today (`account_id`, the same value it sends as the
-    /// `ChatGPT-Account-Id` header). A provider left out is judged by its numbers
-    /// alone, as before.
+    /// Only Codex names it today (`account_key`, a name the server derives from
+    /// the account, not the id itself). A provider left out is judged by its
+    /// numbers alone, as before.
     func limitWindowIdentities() -> [String: String] {
         var out: [String: String] = [:]
-        if let accountId = codex.accountId, !accountId.isEmpty { out["codex"] = accountId }
+        if let accountKey = codex.accountKey, !accountKey.isEmpty { out["codex"] = accountKey }
         return out
     }
 }

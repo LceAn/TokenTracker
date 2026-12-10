@@ -3737,6 +3737,14 @@ function writeClaudeLimitsCache(limits, { home, nowMs = Date.now() } = {}) {
 }
 
 
+// A name for a ChatGPT account that is not the account id. The limits payload
+// says which account a reading belongs to — a client tells a switch of
+// accounts from a window that rolled over by it
+// (xiufengsun/TokenTracker#1110) — without handing the id itself to the page.
+function codexAccountKey(accountId) {
+  return crypto.createHash("sha256").update(`codex-account:${accountId}`).digest("hex").slice(0, 32);
+}
+
 // Codex windows carry `reset_at` as unix seconds (not an ISO string). A window
 // whose reset has already passed is stale data, not a usable fallback, so drop
 // it; windows without a reset stamp are kept — the cached_at max-age gate
@@ -3747,10 +3755,10 @@ const codexLimitsCache = createLimitsCache({
   maxAgeMs: CODEX_LIMITS_CACHE_MAX_AGE_MS,
   fields: {
     plan_type: "string",
-    // The ChatGPT account the reading belongs to, so the stale fallback does
-    // not serve one account's windows under the next one
-    // (xiufengsun/TokenTracker#1110).
-    account_id: "string",
+    // The account the reading belongs to, under its name from codexAccountKey,
+    // so the stale fallback does not serve one account's windows under the
+    // next one.
+    account_key: "string",
     reset_credits: { write: (record) => record?.reset_credits || null, read: (raw) => raw?.reset_credits ?? null },
   },
   windowKeys: ["primary_window", "secondary_window", "credit_window", "spark_primary_window", "spark_secondary_window"],
@@ -5101,10 +5109,10 @@ async function fetchUsageLimitsUncached({
       // data-age label uniformly (see the Claude live-success block).
       stale: false,
       cached_at: new Date(nowMs).toISOString(),
-      // Which account this is. It is the value sent as the ChatGPT-Account-Id
-      // header, not a secret, and it lets a client tell a switch of accounts
-      // from a window that rolled over (xiufengsun/TokenTracker#1110).
-      ...(codexAccountId ? { account_id: codexAccountId } : {}),
+      // Which account this is, under a name of its own and not the id: it lets
+      // a client tell a switch of accounts from a window that rolled over
+      // (xiufengsun/TokenTracker#1110).
+      ...(codexAccountId ? { account_key: codexAccountKey(codexAccountId) } : {}),
     };
     writeCodexLimitsCache(codex, { home, nowMs });
   } else if (codexRefreshRequiresReauth) {
@@ -5124,7 +5132,9 @@ async function fetchUsageLimitsUncached({
     // A reading kept under another ChatGPT account is not this account's
     // (xiufengsun/TokenTracker#1110). One from before the field existed names no
     // account and is served as before.
-    const cachedOfAnotherAccount = Boolean(cached?.account_id && codexAccountId && cached.account_id !== codexAccountId);
+    const cachedOfAnotherAccount = Boolean(
+      cached?.account_key && codexAccountId && cached.account_key !== codexAccountKey(codexAccountId),
+    );
     if (cached && !cachedOfAnotherAccount) {
       codex = cached;
     } else {

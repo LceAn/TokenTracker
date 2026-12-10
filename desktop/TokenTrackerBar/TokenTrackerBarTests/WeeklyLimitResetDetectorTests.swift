@@ -158,14 +158,14 @@ final class WeeklyLimitResetDetectorTests: XCTestCase {
           "gemini": { "configured": false, "error": null },
           "kiro": { "configured": false, "error": null },
           "antigravity": { "configured": false, "error": null },
-          "codex": { "configured": true, "error": null, "account_id": "acc-7" }
+          "codex": { "configured": true, "error": null, "account_key": "acc-7" }
         }
         """
         let response = try JSONDecoder().decode(UsageLimitsResponse.self, from: Data(json.utf8))
         XCTAssertEqual(response.limitWindowIdentities(), ["codex": "acc-7"])
 
         // Without the field nothing is claimed about the account.
-        let plain = json.replacingOccurrences(of: ", \"account_id\": \"acc-7\"", with: "")
+        let plain = json.replacingOccurrences(of: ", \"account_key\": \"acc-7\"", with: "")
         let without = try JSONDecoder().decode(UsageLimitsResponse.self, from: Data(plain.utf8))
         XCTAssertTrue(without.limitWindowIdentities().isEmpty)
     }

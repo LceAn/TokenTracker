@@ -992,7 +992,7 @@ describe("getUsageLimits", () => {
     }
   });
 
-  it("names the Codex account a reading belongs to, and does not serve another account's old reading", async () => {
+  it("names the Codex account a reading belongs to without its id, and does not serve another account's old reading", async () => {
     resetUsageLimitsCache();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-limits-codex-account-"));
     const liveRead = (usedPercent) => ({
@@ -1021,7 +1021,10 @@ describe("getUsageLimits", () => {
       writeCodexAuth(tmp, "plus", { account_id: "acc-first" });
       const live = await limitsWith(() => liveRead(70));
       assert.equal(live.codex.error, null);
-      assert.equal(live.codex.account_id, "acc-first");
+      // A name of the account's own, and not the account id: the payload goes
+      // to the page, which has no use for the id itself.
+      assert.match(String(live.codex.account_key), /^[0-9a-f]{32}$/);
+      assert.ok(!JSON.stringify(live).includes("acc-first"), "the payload must not carry the account id");
 
       // Same account, live read failing: the reading kept on disk is served,
       // and still says whose it is.
@@ -1029,7 +1032,7 @@ describe("getUsageLimits", () => {
       const stale = await limitsWith(failedRead);
       assert.equal(stale.codex.error, null);
       assert.equal(stale.codex.stale, true);
-      assert.equal(stale.codex.account_id, "acc-first");
+      assert.equal(stale.codex.account_key, live.codex.account_key);
 
       // Another account is signed in now and its live read fails. The windows
       // kept on disk are the first account's: they are not this account's.
