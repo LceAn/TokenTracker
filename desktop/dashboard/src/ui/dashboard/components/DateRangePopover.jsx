@@ -4,6 +4,9 @@ import { format } from "date-fns";
 import { enUS, zhCN, zhTW, ja, ko } from "date-fns/locale";
 import { Button } from "../../components";
 import { copy, getCopyLocale } from "../../../lib/copy";
+import { isTimeRangeValid, normalizeTimeOfDay } from "../../../lib/date-range";
+
+const TIME_INPUT_CLASS = "h-10 w-[7.5rem] rounded-md border border-oai-gray-200 bg-white px-2 text-sm text-oai-black outline-none focus:ring-2 focus:ring-oai-brand-500 dark:border-oai-gray-700 dark:bg-oai-gray-900 dark:text-oai-white sm:h-8";
 
 // Map the dashboard's resolved locale to a date-fns locale object so the
 // calendar (month captions + weekday headers) and the in-popover date summary
@@ -37,8 +40,23 @@ export function formatDateShort(dateStr, locale) {
 /**
  * Calendar-based date range picker content.
  * Renders two months side-by-side with range selection.
+ *
+ * With `showTimes` the range can also carry a start and an end time
+ * (xiufengsun/TokenTracker#1073). Both are optional: left empty, the range
+ * begins at 00:00 and runs to the end of the last day, as it always did.
+ * `onApply` then receives a third argument, { fromTime, toTime }.
  */
-export function DateRangePopover({ from, to, onApply, onCancel, numberOfMonths = 2 }) {
+export function DateRangePopover({
+  from,
+  to,
+  fromTime = "",
+  toTime = "",
+  showTimes = false,
+  timeZoneLabel = "",
+  onApply,
+  onCancel,
+  numberOfMonths = 2,
+}) {
   const initialRange = useMemo(() => {
     const result = { from: undefined, to: undefined };
     if (from) {
@@ -53,17 +71,39 @@ export function DateRangePopover({ from, to, onApply, onCancel, numberOfMonths =
   }, [from, to]);
 
   const [range, setRange] = useState(initialRange);
+  // A time input reports "" until its time is complete, so the raw value is
+  // kept while typing and read as a clock time on use.
+  const [startTime, setStartTime] = useState(() => normalizeTimeOfDay(fromTime));
+  const [endTime, setEndTime] = useState(() => normalizeTimeOfDay(toTime));
 
   const dateLocale = getDateFnsLocale(getCopyLocale());
 
+  const fromStr = range?.from ? format(range.from, "yyyy-MM-dd") : "";
+  const toStr = range?.to ? format(range.to, "yyyy-MM-dd") : fromStr;
+  const timesValid = !showTimes || isTimeRangeValid({ from: fromStr, to: toStr, fromTime: startTime, toTime: endTime });
+
   const handleApply = () => {
     if (!range?.from) return;
-    const fromStr = format(range.from, "yyyy-MM-dd");
-    const toStr = range.to ? format(range.to, "yyyy-MM-dd") : fromStr;
-    onApply?.(fromStr, toStr);
+    if (!showTimes) {
+      onApply?.(fromStr, toStr);
+      return;
+    }
+    onApply?.(fromStr, toStr, { fromTime: normalizeTimeOfDay(startTime), toTime: normalizeTimeOfDay(endTime) });
   };
 
   const hasSelection = !!range?.from;
+  const dayLabel = (day, time) => {
+    const label = format(day, "MMM d, yyyy", { locale: dateLocale });
+    return showTimes && time ? `${label}, ${time}` : label;
+  };
+  // One day with times reads as a single clock span ("Dec 10, 2026, 09:00 — 17:00").
+  const rangeLabel = !range?.from
+    ? ""
+    : range.to && range.to.getTime() !== range.from.getTime()
+      ? `${dayLabel(range.from, startTime)} — ${dayLabel(range.to, endTime)}`
+      : `${dayLabel(range.from, startTime)}${
+          showTimes && endTime ? ` — ${endTime}` : ""
+        }`;
 
   return (
     <div className="p-4">
@@ -104,19 +144,57 @@ export function DateRangePopover({ from, to, onApply, onCancel, numberOfMonths =
           months: { position: "relative" },
         }}
       />
+      {showTimes && (
+        <div className="mt-3 border-t border-oai-gray-200 pt-3 dark:border-oai-gray-700">
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-xs font-medium text-oai-gray-700 dark:text-oai-gray-300">
+              {copy("usage.overview.time_legend")}
+            </legend>
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+              <label className="block">
+                <span className="mb-1 block text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                  {copy("usage.overview.time_start")}
+                </span>
+                <input
+                  type="time"
+                  value={startTime}
+                  onChange={(event) => setStartTime(event.target.value)}
+                  className={TIME_INPUT_CLASS}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                  {copy("usage.overview.time_end")}
+                </span>
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(event) => setEndTime(event.target.value)}
+                  className={TIME_INPUT_CLASS}
+                />
+              </label>
+            </div>
+          </fieldset>
+          <p className="mt-2 text-[11px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
+            {copy("usage.overview.time_grain_note", { zone: timeZoneLabel })}
+          </p>
+          {!timesValid ? (
+            <p role="alert" className="mt-1 text-[11px] leading-snug text-red-600 dark:text-red-400">
+              {copy("usage.overview.time_invalid")}
+            </p>
+          ) : null}
+        </div>
+      )}
       <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-oai-gray-200 dark:border-oai-gray-700">
         {hasSelection && range.from && (
           <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400 mr-auto">
-            {format(range.from, "MMM d, yyyy", { locale: dateLocale })}
-            {range.to && range.to.getTime() !== range.from.getTime()
-              ? ` — ${format(range.to, "MMM d, yyyy", { locale: dateLocale })}`
-              : ""}
+            {rangeLabel}
           </span>
         )}
         <Button variant="secondary" size="sm" onClick={onCancel}>
           {copy("shared.action.cancel")}
         </Button>
-        <Button variant="primary" size="sm" onClick={handleApply} disabled={!hasSelection}>
+        <Button variant="primary" size="sm" onClick={handleApply} disabled={!hasSelection || !timesValid}>
           {copy("shared.action.apply")}
         </Button>
       </div>

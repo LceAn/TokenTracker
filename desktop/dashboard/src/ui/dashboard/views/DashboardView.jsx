@@ -145,6 +145,11 @@ export function DashboardView(props) {
     setSelectedPeriod,
     customFrom,
     customTo,
+    customFromTime,
+    customToTime,
+    showTimePicker,
+    timeWindowApplies,
+    usageTimeZoneLabel,
     onCustomRangeApply,
     customRangeOpen,
     onCustomRangeOpenChange,
@@ -341,6 +346,11 @@ export function DashboardView(props) {
               onOpenShare={screenshotMode ? null : onOpenShare}
               customFrom={customFrom}
               customTo={customTo}
+              customFromTime={customFromTime}
+              customToTime={customToTime}
+              showTimePicker={showTimePicker}
+              timeWindowApplies={timeWindowApplies}
+              timeZoneLabel={usageTimeZoneLabel}
               onCustomRangeApply={onCustomRangeApply}
               customRangeOpen={customRangeOpen}
               onCustomRangeOpenChange={onCustomRangeOpenChange}
