@@ -32,6 +32,8 @@ async function request({ action, ...values } = {}, retry = true) {
 }
 
 export function localUsageAction(action, values = {}) { return request({ action, ...values }); }
-export function readLocalUsageDevices({ from, to, timeZone, tzOffsetMinutes } = {}) {
-  return request({ from, to, tz: timeZone, tz_offset_minutes: tzOffsetMinutes });
+// fromTime / toTime ("HH:mm") narrow the same half-hour buckets as the usage
+// endpoints; empty values are left out of the query.
+export function readLocalUsageDevices({ from, to, fromTime, toTime, timeZone, tzOffsetMinutes } = {}) {
+  return request({ from, to, from_time: fromTime, to_time: toTime, tz: timeZone, tz_offset_minutes: tzOffsetMinutes });
 }

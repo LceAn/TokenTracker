@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAccessTokenReady, resolveAuthAccessToken } from "../lib/auth-token";
+import { timeWindowCacheKey } from "../lib/date-range";
 import { isMockEnabled } from "../lib/mock-data";
 import { getTimeZoneCacheKey } from "../lib/timezone";
 import { fetchCloudUsageModelBreakdown, getUsageModelBreakdown } from "../lib/api";
@@ -11,6 +12,8 @@ export function useUsageModelBreakdown({
   guestAllowed = false,
   from,
   to,
+  fromTime,
+  toTime,
   cacheKey,
   timeZone,
   tzOffsetMinutes,
@@ -22,6 +25,8 @@ export function useUsageModelBreakdown({
 }: any = {}) {
   const useCloud = Boolean(accountView && accountAccessToken);
   const scopeKey = useCloud ? "cloud" : "local";
+  // Only the local CLI narrows a range by time of day (see use-usage-data).
+  const timeKey = useCloud ? "" : timeWindowCacheKey(fromTime, toTime);
   const [breakdown, setBreakdown] = useState<any | null>(null);
   const [source, setSource] = useState<string>("edge");
   const [loading, setLoading] = useState(false);
@@ -34,8 +39,8 @@ export function useUsageModelBreakdown({
     if (!cacheKey) return null;
     const host = safeHost(baseUrl) || "default";
     const tzKey = getTimeZoneCacheKey({ timeZone, offsetMinutes: tzOffsetMinutes });
-    return `tokentracker.modelBreakdown.${cacheKey}.${scopeKey}.${host}.${from}.${to}.${tzKey}.${deviceId || "all"}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
-  }, [baseUrl, cacheKey, deviceId, from, scopeKey, timeZone, to, tzOffsetMinutes, useCloud, accountRevision]);
+    return `tokentracker.modelBreakdown.${cacheKey}.${scopeKey}.${host}.${from}.${to}${timeKey}.${tzKey}.${deviceId || "all"}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
+  }, [baseUrl, cacheKey, deviceId, from, scopeKey, timeZone, timeKey, to, tzOffsetMinutes, useCloud, accountRevision]);
 
   const readCache = useCallback(() => {
     if (!storageKey || typeof window === "undefined") return null;
@@ -78,6 +83,8 @@ export function useUsageModelBreakdown({
     baseUrl,
     from,
     to,
+    fromTime,
+    toTime,
     scopeKey,
     accessToken,
     accountAccessToken,
@@ -128,6 +135,7 @@ export function useUsageModelBreakdown({
         accessToken: tokenForFetch,
         from,
         to,
+        ...(useCloud ? {} : { fromTime, toTime }),
         device: deviceId,
         timeZone,
         tzOffsetMinutes,
@@ -167,6 +175,8 @@ export function useUsageModelBreakdown({
     accessToken,
     baseUrl,
     from,
+    fromTime,
+    toTime,
     mockEnabled,
     guestAllowed,
     cacheAllowed,

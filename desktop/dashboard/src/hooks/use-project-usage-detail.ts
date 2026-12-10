@@ -10,6 +10,8 @@ export function useProjectUsageDetail({
   projectKey,
   from,
   to,
+  fromTime,
+  toTime,
   timeZone,
   tzOffsetMinutes,
 }: any = {}) {
@@ -17,7 +19,7 @@ export function useProjectUsageDetail({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mockEnabled = isMockEnabled();
-  const beginRequest = useLatestRequestGuard([projectKey, from, to, timeZone, tzOffsetMinutes, mockEnabled]);
+  const beginRequest = useLatestRequestGuard([projectKey, from, to, fromTime, toTime, timeZone, tzOffsetMinutes, mockEnabled]);
 
   useEffect(() => {
     const isCurrent = beginRequest();
@@ -30,7 +32,7 @@ export function useProjectUsageDetail({
     setLoading(true);
     setData(null);
     setError(null);
-    getProjectUsageDetail({ projectKey, from, to, timeZone, tzOffsetMinutes })
+    getProjectUsageDetail({ projectKey, from, to, fromTime, toTime, timeZone, tzOffsetMinutes })
       .then((res) => {
         if (!isCurrent()) return;
         setData(res || null);
@@ -43,7 +45,7 @@ export function useProjectUsageDetail({
       .finally(() => {
         if (isCurrent()) setLoading(false);
       });
-  }, [projectKey, from, to, timeZone, tzOffsetMinutes, mockEnabled, beginRequest]);
+  }, [projectKey, from, to, fromTime, toTime, timeZone, tzOffsetMinutes, mockEnabled, beginRequest]);
 
   return { data, loading, error };
 }

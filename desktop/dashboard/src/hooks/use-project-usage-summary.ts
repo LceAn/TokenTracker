@@ -13,6 +13,8 @@ export function useProjectUsageSummary({
   accessToken,
   from,
   to,
+  fromTime,
+  toTime,
   source,
   timeZone,
   tzOffsetMinutes,
@@ -31,6 +33,8 @@ export function useProjectUsageSummary({
     accessToken,
     from,
     to,
+    fromTime,
+    toTime,
     source,
     timeZone,
     tzOffsetMinutes,
@@ -56,6 +60,8 @@ export function useProjectUsageSummary({
         limit: FETCH_LIMIT,
         from,
         to,
+        fromTime,
+        toTime,
         source,
         timeZone,
         tzOffsetMinutes,
@@ -70,7 +76,7 @@ export function useProjectUsageSummary({
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [accessToken, baseUrl, from, mockEnabled, source, timeZone, to, tzOffsetMinutes, isLocalMode, beginRequest]);
+  }, [accessToken, baseUrl, from, fromTime, toTime, mockEnabled, source, timeZone, to, tzOffsetMinutes, isLocalMode, beginRequest]);
 
   useEffect(() => {
     // 本地模式跳过 token 检查

@@ -12,6 +12,8 @@ import { readLocalUsageDevices, LOCAL_USAGE_CHANGED_EVENT } from "../lib/local-u
 export function useAccountDevices({
   from,
   to,
+  fromTime,
+  toTime,
   timeZone,
   tzOffsetMinutes,
   accountView = false,
@@ -21,7 +23,10 @@ export function useAccountDevices({
 }: any = {}) {
   const local = localView && !accountView && isLocalDashboardHost();
   const enabled = Boolean(local || (accountView && accountAccessToken));
-  const localScope = local ? JSON.stringify([from, to, timeZone, tzOffsetMinutes]) : null;
+  // The scope key covers every value a local read depends on, the time of day
+  // included, so totals fetched for a narrowed range are not shown as ready
+  // under whole days. Cloud device totals take day keys only.
+  const localScope = local ? JSON.stringify([from, to, fromTime, toTime, timeZone, tzOffsetMinutes]) : null;
   const [verifiedLocalScope, setVerifiedLocalScope] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [devices, setDevices] = useState<any[]>([]);
@@ -36,6 +41,8 @@ export function useAccountDevices({
     local,
     from,
     to,
+    fromTime,
+    toTime,
     timeZone,
     tzOffsetMinutes,
     accountAccessToken,
@@ -58,7 +65,7 @@ export function useAccountDevices({
       const token = local ? null : await resolveAuthAccessToken(accountAccessToken);
       if (!isCurrent()) return;
       const res = local
-        ? await readLocalUsageDevices({ from, to, timeZone, tzOffsetMinutes })
+        ? await readLocalUsageDevices({ from, to, fromTime, toTime, timeZone, tzOffsetMinutes })
         : await fetchAccountDevices({ from, to, timeZone, tzOffsetMinutes, accessToken: token });
       if (!isCurrent()) return;
       setDevices(Array.isArray(res?.devices) ? res.devices : []);
@@ -73,7 +80,7 @@ export function useAccountDevices({
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [enabled, local, localScope, accountAccessToken, from, to, timeZone, tzOffsetMinutes, accountRevision, beginRequest]);
+  }, [enabled, local, localScope, accountAccessToken, from, to, fromTime, toTime, timeZone, tzOffsetMinutes, accountRevision, beginRequest]);
 
   useEffect(() => {
     if (!local) return;
