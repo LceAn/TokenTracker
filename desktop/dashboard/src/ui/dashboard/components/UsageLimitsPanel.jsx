@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AlertCircle, ChevronDown, Gift, Globe, Clock as ClockIcon, Infinity as InfinityIcon } from "lucide-react";
+import { AlertCircle, ChevronDown, Gift, Globe, Clock as ClockIcon, Infinity as InfinityIcon, UserRound } from "lucide-react";
 import { FadeIn } from "../../foundation/FadeIn.jsx";
 import { copy, getCopyLocale } from "../../../lib/copy";
 import { LIMIT_DISPLAY_MODES } from "../../../hooks/use-limits-display-prefs.js";
@@ -1012,6 +1012,75 @@ function ZcodeOtherRegionSection({ data, mode, now }) {
   );
 }
 
+// Another Codex account on this machine (xiufengsun/TokenTracker#1163): one
+// of the Codex homes listed under scanRoots.codex, read with the same usage
+// call as the account of the row and only read. Its sign-in is never
+// refreshed, so an expired one is reported here instead of being renewed.
+// Open by default: the point of the section is to see every account at once.
+function CodexExtraAccountSection({ account, mode, now }) {
+  const [open, setOpen] = useState(true);
+  const title = account.plan_label
+    ? copy("limits.codex.extra_accounts.account_title", { name: account.label, plan: account.plan_label })
+    : account.label;
+  const rows = PROVIDER_LIMIT_SPECS.codex.windows(account)
+    .filter((s) => s.window)
+    .map((s) => ({ spec: s, mode, pace: paceForSpec(s, mode, now) }));
+  return (
+    <div data-codex-extra-account={account.label}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={(event) => { event.stopPropagation(); setOpen((value) => !value); }}
+        onKeyDown={(event) => event.stopPropagation()}
+        className="flex w-full items-center gap-1.5 rounded text-xs text-oai-gray-500 transition-colors hover:text-oai-gray-800 dark:text-oai-gray-400 dark:hover:text-oai-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+      >
+        <UserRound size={13} aria-hidden />
+        <span className="min-w-0 truncate" title={title}>{title}</span>
+        <ChevronDown size={13} aria-hidden className={`ml-auto transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open ? (
+        account.error ? (
+          <StatusLine tone="error">
+            {account.auth_action_required === "reauth"
+              ? copy("limits.codex.extra_accounts.sign_in_expired")
+              : account.error}
+          </StatusLine>
+        ) : (
+          <LimitWindowSection
+            rows={rows}
+            mode={mode}
+            extra={renderProviderExtra(PROVIDER_LIMIT_SPECS.codex.extra, account)}
+          />
+        )
+      ) : null}
+    </div>
+  );
+}
+
+function CodexExtraAccountsSection({ accounts, mode, now }) {
+  const list = [];
+  for (const account of Array.isArray(accounts) ? accounts : []) {
+    if (account && typeof account === "object" && typeof account.label === "string") list.push(account);
+  }
+  if (list.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-t border-oai-gray-200/60 pt-2 dark:border-oai-gray-800" data-codex-extra-accounts="">
+      <div className="text-[10.5px] font-medium uppercase tracking-wide text-oai-gray-400 dark:text-oai-gray-500">
+        {copy("limits.codex.extra_accounts.title")}
+      </div>
+      {list.map((account) => (
+        <CodexExtraAccountSection key={account.label} account={account} mode={mode} now={now} />
+      ))}
+    </div>
+  );
+}
+
+// The Codex row carries the other accounts whatever state the primary one is
+// in: signed in, failed, or not signed in at all.
+function codexExtraAccounts(id, data, mode, now) {
+  return id === "codex" ? <CodexExtraAccountsSection accounts={data?.extra_accounts} mode={mode} now={now} /> : null;
+}
+
 function renderConfiguredProvider(id, data, title, mode, expanded, onToggle, badge = null, subscription = null, now = Date.now(), onKeySaved = null) {
   const spec = PROVIDER_LIMIT_SPECS[id];
   if (!spec) return null;
@@ -1055,6 +1124,7 @@ function renderConfiguredProvider(id, data, title, mode, expanded, onToggle, bad
       {id === "zcode" && data.other_region ? (
         <ZcodeOtherRegionSection data={data.other_region} mode={mode} now={now} />
       ) : null}
+      {codexExtraAccounts(id, data, mode, now)}
     </ToolGroup>
   );
 }
@@ -1134,6 +1204,7 @@ function renderProviderGroup(id, data, mode, expanded, onToggle, subscription = 
         {id === "agentPlan" ? <SetupHint title={copy("limits.agentPlan.setupHint.title")}><ArkAgentPlanSetupHint /></SetupHint> : null}
         {id === "devin" ? <SetupHint title={copy("limits.devin.setupHint.title")}><DevinSetupHint /></SetupHint> : null}
         {id === "deepseek" ? <SetupHint title={copy("limits.deepseek.setupHint.title")}><DeepseekSetupHint onSaved={onKeySaved} /></SetupHint> : null}
+        {codexExtraAccounts(id, data, mode, now)}
       </>,
       expanded,
       onToggle,
@@ -1171,6 +1242,7 @@ function renderProviderGroup(id, data, mode, expanded, onToggle, subscription = 
         {id === "codingPlan" ? <SetupHint title={copy("limits.codingPlan.setupHint.title")}><ArkCodingPlanSetupHint /></SetupHint> : null}
         {id === "agentPlan" ? <SetupHint title={copy("limits.agentPlan.setupHint.title")}><ArkAgentPlanSetupHint /></SetupHint> : null}
         {id === "devin" ? <SetupHint title={copy("limits.devin.setupHint.title")}><DevinSetupHint /></SetupHint> : null}
+        {codexExtraAccounts(id, data, mode, now)}
       </>,
       expanded,
       onToggle,

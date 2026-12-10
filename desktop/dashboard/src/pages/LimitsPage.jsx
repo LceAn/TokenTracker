@@ -42,8 +42,8 @@ function formatRefreshedAt(iso) {
  * when the backend served cached rows or a provider errored, so the notice
  * grades the payload instead of trusting the timestamp: "updated" only when
  * every provider row is fresh and error-free, "partial" when any row still
- * reports an error, a stale cache, a disk-cache source, or a failed ZCode
- * extras endpoint (reset cards / Start Plan).
+ * reports an error, a stale cache, a disk-cache source, or a failed extra
+ * of a row (a ZCode reset-cards / Start Plan endpoint, another Codex account).
  */
 function describeRefreshOutcome(data) {
   const providers = Object.entries(data || {}).filter(
@@ -53,9 +53,12 @@ function describeRefreshOutcome(data) {
   const errored = providers.filter(([, provider]) => Boolean(provider.error));
   // ZCode folds reset cards and Start Plan grants into its row from separate
   // endpoints; their failures don't set the row-level error but the refresh
-  // still didn't bring every quota up to date.
+  // still didn't bring every quota up to date. The Codex row carries the
+  // other Codex accounts of the machine the same way.
   const extrasErrored = providers.some(([, provider]) =>
-    Boolean(provider.start_plan?.error) || Boolean(provider.reset_credits?.error));
+    Boolean(provider.start_plan?.error) || Boolean(provider.reset_credits?.error)
+    || (Array.isArray(provider.extra_accounts)
+      && provider.extra_accounts.some((account) => Boolean(account?.error))));
   const cached = providers.filter(([, provider]) =>
     provider.provenance?.stale === true
     || provider.provenance?.source === "disk-cache",
