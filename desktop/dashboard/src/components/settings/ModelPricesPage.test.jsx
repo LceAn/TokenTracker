@@ -65,6 +65,9 @@ async function openPage() {
 
 const posts = (calls) => calls.filter((call) => call.url === RULES_PATH && call.method === "POST");
 const submitButton = () => screen.getByRole("button", { name: `${KEY}.form.submit` });
+// Typing without the pause between keys. The whole suite runs many files at
+// once, and the form below is typed into a dozen times.
+const fastUser = () => userEvent.setup({ delay: null });
 
 describe("ModelPricesPage", () => {
   beforeEach(() => {
@@ -166,7 +169,7 @@ describe("ModelPricesPage", () => {
   it("adds a rule for a tool and a model, priced as another model", async () => {
     const calls = serve({ rules: [] });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.click(screen.getByRole("combobox", { name: `${KEY}.form.tool` }));
@@ -202,7 +205,7 @@ describe("ModelPricesPage", () => {
   it("adds a rule with the user's own rates, a field left empty being 0", async () => {
     const calls = serve({ rules: [] });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.click(screen.getByRole("button", { name: `${KEY}.form.kind_rates` }));
@@ -231,7 +234,7 @@ describe("ModelPricesPage", () => {
   it("adds a multiplier", async () => {
     const calls = serve({ rules: [] });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.click(screen.getByRole("button", { name: `${KEY}.form.kind_multiplier` }));
@@ -247,7 +250,7 @@ describe("ModelPricesPage", () => {
   it("removes a rule, sending the list without it", async () => {
     const calls = serve();
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.click(screen.getByRole("button", { name: `${KEY}.remove:{"model":"qwen3.8-max-preview"}` }));
@@ -261,10 +264,10 @@ describe("ModelPricesPage", () => {
     expect(screen.getByText("gpt-6.2-sol-example-gateway")).toBeInTheDocument();
   });
 
-  it("says what is wrong with a rule in words, and sends nothing", async () => {
+  it("says what is wrong with an alias rule in words, and sends nothing", async () => {
     const calls = serve({ rules: [RATES] });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
     const model = () => screen.getByLabelText(`${KEY}.form.model`);
     const alert = () => screen.getByRole("alert");
 
@@ -297,11 +300,20 @@ describe("ModelPricesPage", () => {
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.duplicate`);
 
-    // A rate below zero.
+    expect(posts(calls)).toHaveLength(0);
+  });
+
+  it("says what is wrong with a price and with a multiplier, and sends nothing", async () => {
+    const calls = serve({ rules: [] });
+    await openPage();
+    const user = fastUser();
+    const alert = () => screen.getByRole("alert");
+
     await act(async () => {
-      await user.clear(model());
-      await user.type(model(), "another-model");
+      await user.type(screen.getByLabelText(`${KEY}.form.model`), "another-model");
     });
+
+    // A rate below zero.
     await act(async () => {
       await user.click(screen.getByRole("button", { name: `${KEY}.form.kind_rates` }));
     });
@@ -327,7 +339,7 @@ describe("ModelPricesPage", () => {
   it("says why the server refused, in words", async () => {
     const calls = serve({ rules: [], refuse: { error: "no_token_price", source: "lmstudio" } });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.type(screen.getByLabelText(`${KEY}.form.model`), "llama-3.1");
@@ -342,7 +354,7 @@ describe("ModelPricesPage", () => {
   it("says when the server refused for a reason it has no sentence for", async () => {
     serve({ rules: [], refuse: { error: "too_many", index: 200 } });
     await openPage();
-    const user = userEvent.setup();
+    const user = fastUser();
 
     await act(async () => {
       await user.type(screen.getByLabelText(`${KEY}.form.model`), "m");
