@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.1] — 2026-12-10 · 上游 v1.5.44
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.1
+
 ### 这一版有什么
 
 #### 新增
@@ -21,6 +25,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 桌宠显示 Claude Code 此刻在做什么：等你回复、思考、执行命令、写代码、读文件。
 - 本地模型的用量也能统计：`ollama-proxy enable` 让 Ollama 经过一个本地代理，记下每个模型的 token 数；运行 `init` 时，装了 MLX-LM 的 Python 环境会装上一个只记录模型名和 token 数的小钩子。两者都只记模型名和数量，不记对话内容。
 - macOS 的「菜单栏图标」多了「无图标」一项（上游 #1227）：菜单栏只显示用量和额度的数字，前面的角色不再占位置，点击照常打开面板。灵动岛和小组件里的角色不变。
+- 「设置 → 模型价格」新增「自定义价格」（上游 #1194、#1118）：内置价格表不认识的型号（例如经过中转、名字后面多了一段后缀的 GPT-6.2）以前显示为「未定价」，现在可以给它加一条规则。规则按工具和模型保存（也可以选「任意工具」），可以是「按另一个模型的价格」，或者「自己填价格」：输入、输出、缓存读取、缓存写入四个单价（美元 / 每百万 token，不收费的留空）。
+- 同一处还可以给某个工具的某个模型设「倍率」：1 是算出来的费用，0.5 是一半，2 是两倍；菜单栏和托盘里的数字也跟着变。这些价格只在本机生效，并且只是估算：云端账号视图和排行榜仍按内置价格表计算。规则保存在本机的一个文件里（`pricing-overrides.json`，和 `config.json` 在同一个目录），也可以手工编辑；文件内容不对时整份不生效，页面上会说明是哪一条。
+- 「用量」页的自定义日期范围可以再填开始时间和结束时间，比如只看某一天的 14:00 到 18:00（上游 #1073）。用量按半小时一段记录，某一段的开始时间落在所填范围内才计入；不填时间时和以前一样按整天计算。填了时间后，总量、每日明细、模型明细、每日趋势、项目明细和本机设备统计都按这一段计算。活动热力图、7 天和 30 天的数字、「性价比」和「会话洞察」卡片仍按整天计算；切到「账号级」视图时也按整天计算，页面上有文字说明。
+- 「会话」页的汇总条下面多了一个可展开的「按模型」表（匹配到的模型有两个以上时才出现）：当前筛选结果里每个模型有多少个会话、多少 token、花了多少钱、速度多少（token/秒）。速度和「估算速度」用同一种算法，只来自有计时的请求；没有计时数据的模型显示「—」。
+- 「额度」页的 Codex 卡片同时显示本机其它 Codex 账号的限额（上游 #1163）：在 `~/.tokentracker/tracker/config.json` 的 `scanRoots.codex` 里列出的目录，凡是登录过的，各占一栏，写着目录名、套餐、5 小时和每周的额度与重置时间，点栏目标题可以收起。这些账号只读取：不刷新登录、不改任何文件、不上传。某个账号登录过期或一时读不到时，只在它那一栏提示，其余账号照常显示。
 
 #### 改进
 
@@ -63,6 +72,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - 另外十二枚成就由服务端按排行榜数据算出来，仍只在官方云上有。
 - macOS 的两处改动（菜单栏图标的「无图标」、切换 Codex 账号不再触发重置提示）只经过 CI 上的编译和单元测试，还没有人在真机上看过效果。
+- 其它 Codex 账号这一项还没有管理界面：要显示哪些账号，现在是在配置文件的 `scanRoots.codex` 里列目录，账号显示为目录名。
 
 ---
 
@@ -77,6 +87,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The desktop pet shows what Claude Code is doing right now: waiting for you, thinking, running a command, writing code, reading a file.
 - Local models are counted too: `ollama-proxy enable` sends Ollama through a local proxy that notes each model's tokens, and `init` drops a small hook into each Python environment that has MLX-LM, which notes model names and token counts. Both record names and counts only, never the conversation.
 - The macOS menu bar icon gains a None choice (upstream #1227): the menu bar shows the usage and quota numbers with no character in front of them, and still opens the panel when clicked. The character in the Dynamic Island and the widgets is unchanged.
+- Settings → Model prices has a new "Your own prices" section (upstream #1194, #1118). A model the built-in table does not know (a GPT-6.2 id with a gateway suffix, for example) used to show as "Unpriced"; it can now get a rule. A rule is kept per tool and model ("Any tool" works too) and is either "Price of another model" or "Prices I set": four rates of your own, input, output, cache read and cache write, in US dollars per million tokens (a field left empty is not charged).
+- The same place takes a "Multiplier" for one model under one tool: 1 is the computed cost, 0.5 is half of it, 2 is twice, and the number in the menu bar and in the tray follows. These prices hold on this device only and are an estimate: the cloud account views and the leaderboard still compute with the built-in table. The rules are kept in a file on this device (`pricing-overrides.json`, beside `config.json`) and may be edited by hand; a file that is not valid is not used at all, and the page says which rule is at fault.
+- The custom date range on the Usage page can now take a start time and an end time, for example 14:00 to 18:00 on one day only (upstream #1073). Usage is recorded in half-hour steps, and a step counts when it starts inside the time range; with no time filled in, the range covers whole days as before. With times set, the totals, the per-day table, the model breakdown, the daily trend, the project list and its detail window, and this device's device totals count just that span. The activity map, the 7-day and 30-day figures and the "Quality per dollar" and "Session insights" cards still cover whole days; the account-wide view does too and says so on the page.
+- The Sessions page has a collapsible "By model" table under its summary strip (shown when two or more models match): for each model in the current filter, how many sessions used it, how many tokens, how much it cost and how fast it was (tokens per second). The speed is computed like the "Estimated speed" figure and only from requests that have a timing; a model without one shows "—".
+- The Codex card on the Limits page now shows the limits of the other Codex accounts on this computer side by side (upstream #1163). Every folder listed under `scanRoots.codex` in `~/.tokentracker/tracker/config.json` that is signed in gets its own block with the folder's name, the plan, and the 5-hour and weekly limits with their reset times; a block's title folds it away. Those accounts are only read: no sign-in is refreshed, no file is changed and nothing is uploaded. When one of them has expired or cannot be read just then, only its own block says so and the others still show.
 
 #### Improved
 
@@ -119,6 +134,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - The other twelve achievements are worked out server-side from leaderboard data and remain on the official cloud only.
 - Two macOS changes (the None choice of the menu bar icon, and no reset notice on switching the Codex account) are compiled and unit-tested in CI only; nobody has watched them work on a Mac yet.
+- The other Codex accounts have no screen of their own yet: which ones show is the `scanRoots.codex` list of the config file, and an account is named after its folder.
 
 ## [2.2.0] — 2026-12-09 · 上游 v1.5.42
 
