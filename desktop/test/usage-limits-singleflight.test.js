@@ -4,7 +4,9 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { saveConfig } = require("../src/lib/custom-credits");
-const kiroProbe = `${process.platform === "win32" ? "where" : "which"} kiro-cli`;
+// The counting tests below give `platform: "linux"`, so the probe is `which`
+// whatever this machine runs.
+const kiroProbe = "which kiro-cli";
 
 const {
   getUsageLimits,
