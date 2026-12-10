@@ -70,9 +70,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 已知限制
 
-- 另外十二枚成就由服务端按排行榜数据算出来，仍只在官方云上有。
+- 另外十二枚成就由服务端按排行榜数据算出来，仍只在官方云上有；排行榜上的点赞和 README SVG 徽章也是。
 - macOS 的两处改动（菜单栏图标的「无图标」、切换 Codex 账号不再触发重置提示）只经过 CI 上的编译和单元测试，还没有人在真机上看过效果。
 - 其它 Codex 账号这一项还没有管理界面：要显示哪些账号，现在是在配置文件的 `scanRoots.codex` 里列目录，账号显示为目录名。
+- 和之前一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- 装了搜狗输入法的 Windows 上：退出后 `TokenTracker.exe` 可能在后台短暂停留不到一分钟才退出（输入法模块自身收尾所致），不影响窗口、托盘或数据。
 
 ---
 
@@ -132,9 +134,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### Known limitations
 
-- The other twelve achievements are worked out server-side from leaderboard data and remain on the official cloud only.
+- The other twelve achievements are worked out server-side from leaderboard data and remain on the official cloud only; so do likes on the leaderboard and README SVG badges.
 - Two macOS changes (the None choice of the menu bar icon, and no reset notice on switching the Codex account) are compiled and unit-tested in CI only; nobody has watched them work on a Mac yet.
 - The other Codex accounts have no screen of their own yet: which ones show is the `scanRoots.codex` list of the config file, and an account is named after its folder.
+- As before, the macOS and Linux packages are built on GitHub's runners and have not been run by hand on a real Mac or Linux desktop.
+- On Windows with Sogou Pinyin installed, `TokenTracker.exe` may linger in the background for up to a minute after quitting while the IME module finishes shutting down; the window, tray, and usage data are unaffected.
 
 ## [2.2.0] — 2026-12-09 · 上游 v1.5.42
 
