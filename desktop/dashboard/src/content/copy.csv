@@ -963,6 +963,9 @@ limits.codex_credits.detail,ui,LimitsPage,UsageLimitsPanel,codex_credits_detail,
 limits.codex_reset_bank.title,ui,LimitsPage,UsageLimitsPanel,codex_reset_bank_title,"Resets",,active
 limits.codex_reset_bank.row_label,ui,LimitsPage,UsageLimitsPanel,codex_reset_bank_row_label,"Reset {{index}}",,active
 limits.codex_reset_bank.count_only,ui,LimitsPage,UsageLimitsPanel,codex_reset_bank_count_only,"Reset Bank: {{count}} available · expiry unavailable",,active
+limits.codex.extra_accounts.title,ui,LimitsPage,UsageLimitsPanel,codex_extra_accounts_title,Other accounts,,active
+limits.codex.extra_accounts.account_title,ui,LimitsPage,UsageLimitsPanel,codex_extra_accounts_account_title,"{{name}} · {{plan}}",,active
+limits.codex.extra_accounts.sign_in_expired,ui,LimitsPage,UsageLimitsPanel,codex_extra_accounts_sign_in_expired,"Sign-in expired. Sign in to Codex once from this account's folder, then refresh.",,active
 limits.label.gemini_pro,ui,LimitsPage,UsageLimitsPanel,gemini_pro,"Pro",,active
 limits.label.gemini_flash,ui,LimitsPage,UsageLimitsPanel,gemini_flash,"Flash",,active
 limits.label.gemini_lite,ui,LimitsPage,UsageLimitsPanel,gemini_lite,"Lite",,active

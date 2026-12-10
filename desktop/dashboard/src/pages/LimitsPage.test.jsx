@@ -366,6 +366,47 @@ describe("LimitsPage", () => {
     expect(screen.queryByText(/Limits updated/)).not.toBeInTheDocument();
   });
 
+  it("flags a partial refresh when one of the other Codex accounts failed to read", async () => {
+    // The other Codex accounts ride inside the Codex row (issue 1163): one
+    // that timed out leaves the row itself error-free, but the refresh still
+    // did not bring every account up to date.
+    const accounts = [
+      { configured: true, label: "codex-work", error: null, primary_window: { used_percent: 12 } },
+      { configured: true, label: "codex-spare", error: "Codex usage request timed out." },
+    ];
+    refreshLimitsMock.mockResolvedValueOnce({
+      ...apiLimits,
+      codex: { configured: true, error: null, extra_accounts: accounts },
+      fetched_at: "2026-12-10T02:30:00.000Z",
+    });
+
+    render(
+      <MemoryRouter>
+        <LimitsPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh limits" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/some data still comes from cache or failed to update/)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Limits updated/)).not.toBeInTheDocument();
+
+    // With every other account read, the notice is the ordinary one.
+    refreshLimitsMock.mockResolvedValueOnce({
+      ...apiLimits,
+      codex: { configured: true, error: null, extra_accounts: accounts.slice(0, 1) },
+      fetched_at: "2026-12-10T02:31:00.000Z",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh limits" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Limits updated/)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/some data still comes from cache/)).not.toBeInTheDocument();
+  });
+
   it("shows failure feedback and keeps the previous data when the manual refresh fails", async () => {
     // Mirror the real hook contract: a failed refresh sets error, applies
     // nothing, and resolves null.
