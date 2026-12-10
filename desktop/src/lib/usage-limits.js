@@ -19,6 +19,7 @@ const {
   refreshCodexTokens,
   persistRefreshedAuth,
 } = require("./codex-token-refresh");
+const { readCodexExtraAccounts } = require("./codex-extra-accounts");
 const {
   isCursorInstalled,
   extractCursorAuth,
@@ -4709,6 +4710,24 @@ async function fetchUsageLimitsUncached({
   // (#956).
   const hiddenSentinel = Promise.resolve({ configured: false });
   const hiddenSettled = Promise.resolve({ status: "fulfilled", value: { configured: false } });
+  // The other Codex accounts of this machine (xiufengsun/TokenTracker#1163):
+  // the homes listed under config.scanRoots.codex, read beside the round
+  // under the round's own timeout. No provider slot ever awaits them, so
+  // they cannot slow the primary account down, and a hidden Codex reads
+  // none of their credentials.
+  const codexExtraAccountsRead = hiddenSet.has("codex")
+    ? Promise.resolve([])
+    : readCodexExtraAccounts({
+      home,
+      env,
+      trackerDir,
+      fetchImpl: providerFetch,
+      fetchUsage: fetchCodexUsageLimits,
+      providerTimeoutMs,
+      primaryAccountId: codexAccountId,
+      primaryAuthPath: codexAuth?.authPath || null,
+      nowMs,
+    }).catch(() => []);
   const [claudeResult, codexResult, cursor, kimi, gemini, kiro, antigravity, copilot, grok, zcode, opencodeGoRaw, qoder, qoderCn, codingPlan, agentPlan, commandCodeRaw, devinRaw, workbuddy, workbuddyAi, deepseek, customCredits, claudeServiceStatus] = await Promise.all([
     claudeToken && !freshClaudeCache && !claudeRetryAtMs
       ? withProviderTimeout(fetchClaudeUsageLimits(claudeToken, { fetchImpl: providerFetch, maxAttempts: 1 }), "Claude", providerTimeoutMs).then(
@@ -5099,6 +5118,20 @@ async function fetchUsageLimitsUncached({
     } else {
       codex = { configured: true, error: codexResult?.reason?.message || "Unknown error" };
     }
+  }
+
+  // The other Codex accounts ride on the Codex row as `extra_accounts`
+  // (xiufengsun/TokenTracker#1163). The row above is left as it is, so the
+  // primary account — and its disk cache, written before this — do not
+  // change. The group started with the round under the same timeout, so
+  // waiting for it here can only matter when one of them hangs, and then no
+  // longer than a hung Codex read already could.
+  const codexExtraAccounts = await codexExtraAccountsRead;
+  if (codexExtraAccounts.length > 0) {
+    codex = {
+      ...codex,
+      extra_accounts: codexExtraAccounts.map((account) => withPlanLabel(account, account.plan_type, "Codex")),
+    };
   }
 
   // OpenCode Go: persist last successful windows so a transient timeout/5xx
