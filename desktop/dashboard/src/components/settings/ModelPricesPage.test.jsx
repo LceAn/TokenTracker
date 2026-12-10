@@ -36,7 +36,7 @@ const RATES = { source: "*", model: "qwen3.8-max-preview", input: 2, output: 6, 
 const TIMES = { source: "claude", model: "claude-sonnet-4-5", multiplier: 0.1 };
 const KEY = "settings.prices.rules";
 
-const json = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+const json = (body, status = 200) => ({ ok: status < 300 && status >= 200, status, json: async () => body });
 
 // A local server that answers the price table and the rules route. A POST
 // replaces the saved list unless `refuse` is given.
