@@ -15,6 +15,7 @@ const {
   buildLitellmPerMillionMap,
 } = require("./matcher");
 const { loadLitellmData } = require("./litellm-fetcher");
+const userOverrides = require("./user-overrides");
 
 const ZERO_PRICING = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
 const PI_SUBSCRIPTION_SOURCES = new Set([
@@ -72,6 +73,18 @@ const state = {
   lastRefreshAttempt: 0,
   fetchedAt: null,
   refreshFailed: false,
+  // Rules the user saved (see user-overrides.js): empty until the local API
+  // server names the tracker directory, which is when the file is read.
+  userRules: {
+    path: null,
+    rules: [],
+    byKey: new Map(),
+    // What was read last: the file's stamp, and why it was ignored if it was.
+    stamp: null,
+    error: null,
+    errorIndex: null,
+    checkedAt: 0,
+  },
 };
 
 function defaultCachePath() {
@@ -161,6 +174,151 @@ function getPricingRevision() {
   return state.revision;
 }
 
+// ---------------------------------------------------------------------------
+// Prices the user set (see user-overrides.js)
+// ---------------------------------------------------------------------------
+
+// How often a price lookup looks at the rules file again, so rules edited by
+// hand, or saved by another server process, apply without a restart.
+const USER_RULES_CHECK_INTERVAL_MS = 5000;
+
+// Sources whose usage has no per-token price by construction: models run on
+// this machine, turns a subscription pays for, local model runtimes. A saved
+// rule never prices them, so a rule for every tool cannot put a price tag on a
+// local model that shares a public model's name.
+function hasNoTokenPrice(sourceKey) {
+  return LOCAL_INFERENCE_SOURCES.has(sourceKey) || PI_SUBSCRIPTION_SOURCES.has(sourceKey)
+    || sourceKey === "ollama" || sourceKey === "mlx";
+}
+
+// The local API server names the tracker directory, where the rules file lies
+// beside config.json. Until then no file is read at all (tests, CLI commands).
+function setUserPricingDirectory(trackerDir) {
+  const slot = state.userRules;
+  const next = trackerDir ? path.join(trackerDir, userOverrides.FILE_NAME) : null;
+  if (next === slot.path) return;
+  Object.assign(slot, { path: next, rules: [], byKey: new Map(), stamp: null, error: null, errorIndex: null, checkedAt: 0 });
+  state.revision += 1;
+  state.negativeCache.clear();
+}
+
+// Reads the rules file. A file that changed prices everything again: every
+// cache keyed on the revision is dropped. One that did not, or holds the same
+// rules as before, leaves the revision alone.
+function reloadUserPricing() {
+  const slot = state.userRules;
+  slot.checkedAt = Date.now();
+  if (!slot.path) return;
+  const read = userOverrides.readUserPricingFile(slot.path, { hasNoTokenPrice });
+  if (read.stamp === slot.stamp) return;
+  slot.stamp = read.stamp;
+  slot.error = read.error;
+  slot.errorIndex = read.index;
+  if (JSON.stringify(read.rules) === JSON.stringify(slot.rules)) return;
+  slot.rules = read.rules;
+  slot.byKey = new Map(read.rules.map((rule) => [userOverrides.ruleKey(rule.source, rule.model), rule]));
+  state.revision += 1;
+  state.negativeCache.clear();
+}
+
+// The rules in effect, as copies, and why the file was ignored if it was.
+function getUserPricingRules() {
+  const slot = state.userRules;
+  return { rules: slot.rules.map((rule) => ({ ...rule })), error: slot.error, errorIndex: slot.errorIndex };
+}
+
+// What the settings page sends: the whole list, replacing the file's.
+function validateUserPricingRules(input) {
+  return userOverrides.normalizeRules(input, { hasNoTokenPrice });
+}
+
+// Looks at the rules file once the interval has passed, so a price lookup is
+// the only trigger a file edited by hand needs.
+function refreshUserRulesIfDue() {
+  if (state.userRules.path && Date.now() - state.userRules.checkedAt >= USER_RULES_CHECK_INTERVAL_MS) {
+    reloadUserPricing();
+  }
+}
+
+// The rule for one model under one source: the tool's own rule first, then one
+// for every tool. Null when there is none, which is every lookup until the
+// server names the file.
+function lookupUserRule(model, sourceKey) {
+  const slot = state.userRules;
+  if (!slot.path) return null;
+  refreshUserRulesIfDue();
+  if (slot.byKey.size === 0 || hasNoTokenPrice(sourceKey)) return null;
+  const modelKey = String(model).trim().toLowerCase();
+  return slot.byKey.get(userOverrides.ruleKey(sourceKey || "", modelKey))
+    || slot.byKey.get(userOverrides.ruleKey("*", modelKey)) || null;
+}
+
+function negativeCacheKey(lookupSource, model) {
+  return lookupSource ? `${lookupSource}\0${model}` : model;
+}
+
+// The built-in tables' price for one model id, with the speed-tier promotion
+// settled. Price the recorded bucket, not today's date, across the GPT-6.2
+// launch promotion. Undated model displays use the currently effective
+// multiplier.
+function builtInPrice(model, lookupSource, opts) {
+  const result = lookupPricing(model, {
+    curated: curatedOverrides,
+    litellm: state.litellmPerMillionMap,
+    source: lookupSource,
+  });
+  if (!result.hit) return result;
+  const value = result.value;
+  const at = typeof opts === "object" ? opts.at : undefined;
+  const parsed = at == null ? NaN : Date.parse(at);
+  const timestamp = Number.isFinite(parsed) ? parsed : Date.now();
+  if (value.ultrafast_promotion_ends_at &&
+      timestamp >= Date.parse(value.ultrafast_promotion_ends_at)) {
+    return { ...result, value: { ...value, ultrafast_multiplier: value.ultrafast_regular_multiplier } };
+  }
+  return result;
+}
+
+// A saved rule's price for one model id, in the built-in lookup's shape with
+// source "user". Null when there is no rule, or when it has nothing to say: an
+// alias the tables do not know, a multiplier on a model they do not price. The
+// id is then priced as if there were no rule.
+function userPrice(model, lookupSource, opts) {
+  const rule = lookupUserRule(model, lookupSource);
+  if (!rule) return null;
+  if (rule.alias) {
+    // A miss is remembered like any other, so a rule that names an unknown id
+    // does not walk the whole LiteLLM map again for every row.
+    const aliasKey = negativeCacheKey(lookupSource, rule.alias);
+    if (state.negativeCache.has(aliasKey)) return null;
+    const target = builtInPrice(rule.alias, lookupSource, opts);
+    if (!target.hit) {
+      state.negativeCache.add(aliasKey);
+      return null;
+    }
+    return { ...target, source: "user" };
+  }
+  if (rule.multiplier !== undefined) {
+    if (state.negativeCache.has(negativeCacheKey(lookupSource, model))) return null;
+    const base = builtInPrice(model, lookupSource, opts);
+    if (!base.hit) return null;
+    // Every cost is a sum of rates times tokens, so scaling the four rates is
+    // scaling the cost. Rounded to where a price is printed.
+    const scale = (rate) => (rate == null ? rate : Math.round(rate * rule.multiplier * 1e10) / 1e10);
+    const value = base.value;
+    return { ...base, source: "user", value: {
+      ...value,
+      input: scale(value.input),
+      output: scale(value.output),
+      cache_read: scale(value.cache_read),
+      cache_write: scale(value.cache_write),
+    } };
+  }
+  const rates = {};
+  for (const field of userOverrides.RATE_FIELDS) rates[field] = rule[field];
+  return { hit: true, source: "user", value: rates };
+}
+
 function getModelPricing(model, opts = {}) {
   if (!model) return ZERO_PRICING;
   let lookupSource = null;
@@ -169,30 +327,16 @@ function getModelPricing(model, opts = {}) {
   } else if (typeof opts.source === "string") {
     lookupSource = opts.source.toLowerCase();
   }
-  const cacheKey = lookupSource ? `${lookupSource}\0${model}` : model;
-  if (state.negativeCache.has(cacheKey)) {
+  const cacheKey = negativeCacheKey(lookupSource, model);
+  // A price the user set comes first, before an id the tables gave up on.
+  const user = userPrice(model, lookupSource, opts);
+  if (!user && state.negativeCache.has(cacheKey)) {
     if (state.refreshOptions) void refreshPricing();
     return ZERO_PRICING;
   }
 
-  const result = lookupPricing(model, {
-    curated: curatedOverrides,
-    litellm: state.litellmPerMillionMap,
-    source: lookupSource,
-  });
-  if (result.hit) {
-    const value = result.value;
-    // Price the recorded bucket, not today's date, across the GPT-6.2 launch
-    // promotion. Undated model displays use the currently effective multiplier.
-    const at = typeof opts === "object" ? opts.at : undefined;
-    const parsed = at == null ? NaN : Date.parse(at);
-    const timestamp = Number.isFinite(parsed) ? parsed : Date.now();
-    if (value.ultrafast_promotion_ends_at &&
-        timestamp >= Date.parse(value.ultrafast_promotion_ends_at)) {
-      return { ...value, ultrafast_multiplier: value.ultrafast_regular_multiplier };
-    }
-    return value;
-  }
+  const result = user || builtInPrice(model, lookupSource, opts);
+  if (result.hit) return result.value;
 
   state.negativeCache.add(cacheKey);
   if (state.refreshOptions) void refreshPricing();
@@ -207,7 +351,14 @@ const pricingInfoCache = { revision: -1, entries: new Map() };
 // Preserve matcher provenance: a known zero rate is free, a missing model is
 // unpriced. Both return zero dollars, but they mean different things in the UI.
 function getModelPricingInfo(model, opts = {}) {
-  if (hasUnknownBackendCost(opts)) return { status: "unpriced", source: null, ...ZERO_PRICING };
+  // Before the cache below is read: new rules are a new revision, which
+  // empties it.
+  refreshUserRulesIfDue();
+  // A price the user set covers the custom-gateway part too, so the row gets
+  // the same card as any other row of its model.
+  if (hasUnknownBackendCost(opts) && !rowHasUserPrice(opts)) {
+    return { status: "unpriced", source: null, ...ZERO_PRICING };
+  }
   const source = typeof opts === "string" ? opts : opts.source;
   const sourceKey = typeof source === "string" ? source.toLowerCase() : null;
   if (pricingInfoCache.revision !== state.revision) {
@@ -227,13 +378,19 @@ function getModelPricingInfo(model, opts = {}) {
 }
 
 function computeModelPricingInfo(model, opts, sourceKey) {
-  if (sourceKey === "cursor" && /^grok-bot-(default|automation|cua)$/i.test(String(model).trim())) {
-    return { status: "unpriced", source: "cursor_subscription", ...ZERO_PRICING };
+  // A price the user set speaks for the model, wherever its usage went. Without
+  // one, usage that went through a custom gateway has a cost nobody knows.
+  const user = userPrice(model, sourceKey, opts);
+  if (!user) {
+    if (hasUnknownBackendCost(opts)) return { status: "unpriced", source: null, ...ZERO_PRICING };
+    if (sourceKey === "cursor" && /^grok-bot-(default|automation|cua)$/i.test(String(model).trim())) {
+      return { status: "unpriced", source: "cursor_subscription", ...ZERO_PRICING };
+    }
   }
   if (LOCAL_INFERENCE_SOURCES.has(sourceKey) || PI_SUBSCRIPTION_SOURCES.has(sourceKey)) {
     return { status: "free", source: LOCAL_INFERENCE_SOURCES.has(sourceKey) ? "local_inference" : "subscription", ...ZERO_PRICING };
   }
-  const result = lookupPricing(model, {
+  const result = user || lookupPricing(model, {
     curated: curatedOverrides,
     litellm: state.litellmPerMillionMap,
     source: sourceKey,
@@ -411,6 +568,13 @@ function speedTierSubsetCost(row, prefix, pricing, ctx) {
   return tierBase + tierLong;
 }
 
+// Whether a saved rule prices the row's model under its source, at the row's
+// time. Asked only of rows with a custom-gateway part.
+function rowHasUserPrice(row) {
+  const source = typeof row?.source === "string" ? row.source.toLowerCase() : null;
+  return userPrice(row?.model, source, { source, at: row?.hour_start || row?.timestamp }) !== null;
+}
+
 // Same formula and Codex/every-code reasoning-folding rule as the previous
 // computeRowCost in src/lib/local-api.js. Moved here so vite mock + local
 // server share one source of truth.
@@ -427,7 +591,9 @@ function computeRowCost(row) {
       ...Object.fromEntries(Object.entries(coverage.unreported_tokens).map(([key, value]) => [key, Math.min(value, Math.max(0, Number(row[key]) || 0))])) };
     return coverage.reported_usd + (coverage.missing_events > 0 ? computeRowCost(unreported) : 0);
   }
-  if (hasUnknownBackendCost(row)) {
+  // A price the user set for the model covers the whole row, the part that went
+  // through a custom gateway included: the user is saying what that costs.
+  if (hasUnknownBackendCost(row) && !rowHasUserPrice(row)) {
     // Existing totals without provenance retain their historical estimate. Only
     // the custom-gateway subset is excluded from model pricing.
     const priced = { ...row, backend_usage: undefined };
@@ -603,6 +769,12 @@ module.exports = {
   MODEL_PRICING,
   ZERO_PRICING,
   OPENAI_LONG_CONTEXT_INPUT_THRESHOLD,
+  // Prices the user set: the local API server names the directory, lists the
+  // rules for the settings page, and checks what the page sends.
+  setUserPricingDirectory,
+  reloadUserPricing,
+  getUserPricingRules,
+  validateUserPricingRules,
   // Internal hooks for tests.
   __getStateForTests: () => state,
 };
