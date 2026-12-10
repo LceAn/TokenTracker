@@ -131,6 +131,53 @@ export function aggregateSessionPerformance(sessions) {
   return total;
 }
 
+// Per-model rows for the sessions shown, ranked by tokens. A session counts
+// once per model it used. Speed is weighted like the overall figure (timed
+// output over timed duration); a model without a timed request has none
+// rather than a speed borrowed from elsewhere.
+export function summarizeSessionModels(sessions) {
+  const seen = new Set();
+  const rows = new Map();
+  for (const session of sessions) {
+    if (seen.has(session.session_hash)) continue;
+    seen.add(session.session_hash);
+    const counted = new Set();
+    for (const usage of sessionModels(session)) {
+      const key = sessionModelKey(usage.model);
+      if (!key || counted.has(key)) continue;
+      counted.add(key);
+      const row = rows.get(key) || {
+        key, label: usage.model.trim(), sessions: 0, tokens: 0, cost: 0, costIsPartial: false,
+        estimated_output_tokens: 0, estimated_duration_ms: 0, estimated_request_count: 0,
+      };
+      const performance = usage.performance || {};
+      const duration = finiteValue(performance.estimated_duration_ms);
+      const output = finiteValue(performance.estimated_output_tokens);
+      const count = finiteValue(performance.estimated_request_count);
+      if (duration > 0 && output > 0 && count > 0) {
+        row.estimated_output_tokens += output;
+        row.estimated_duration_ms += duration;
+        row.estimated_request_count += count;
+      }
+      row.sessions += 1;
+      row.tokens += finiteValue(usage.total_tokens);
+      row.cost += finiteValue(usage.cost_usd);
+      row.costIsPartial = row.costIsPartial || Boolean(session.cost_is_partial);
+      rows.set(key, row);
+    }
+  }
+  return [...rows.values()]
+    .map((row) => ({
+      ...row,
+      performance: {
+        estimated_tokens_per_second: row.estimated_duration_ms > 0
+          ? row.estimated_output_tokens * 1000 / row.estimated_duration_ms : null,
+        estimated_request_count: row.estimated_request_count,
+      },
+    }))
+    .sort((a, b) => b.tokens - a.tokens || a.label.localeCompare(b.label));
+}
+
 export function summarizeSessions(sessions) {
   const seen = new Set();
   const distinct = sessions.filter((session) => {

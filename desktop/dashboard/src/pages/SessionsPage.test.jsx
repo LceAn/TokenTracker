@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSessions } from "../lib/sessions-api";
+import { formatCompactNumber } from "../lib/format";
 import { SessionsPage } from "./SessionsPage.jsx";
 import { copy } from "../lib/copy";
 
@@ -971,5 +972,62 @@ describe("SessionsPage", () => {
     expect(help).toHaveFocus();
     expect(await screen.findByText(copy("sessions.summary.scope"))).toHaveAttribute("role", "tooltip");
     expect(getSessions).toHaveBeenCalledTimes(1);
+  });
+
+  it("breaks tokens, cost and estimated speed down by model on request", async () => {
+    const partialRow = {
+      ...zcodeRow, session_hash: "partial-row", title: "Partial row", model: "claude-haiku", performance: undefined,
+      cost_is_partial: true, model_usage: [{ model: "claude-haiku", total_tokens: 5, cost_usd: 0 }],
+    };
+    getSessions.mockResolvedValue({ ...response, sessions: [...response.sessions, zcodeRow, partialRow] });
+    render(<SessionsPage />);
+    await screen.findByText("Fix authentication flow");
+
+    // Collapsed until asked for, like the model ranking on the Usage page.
+    const toggle = screen.getByRole("button", {
+      name: `${copy("sessions.models.title")} (${copy("sessions.models.count", { count: 5 })})`,
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(getSessions).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const table = screen.getByRole("table", { name: copy("sessions.models.title") });
+    expect(screen.getByText(copy("sessions.models.note"))).toBeInTheDocument();
+    const header = within(table).getAllByRole("columnheader").map((cell) => cell.textContent);
+    expect(header).toEqual([
+      copy("sessions.col.model"), copy("sessions.col.sessions"), copy("sessions.col.tokens"),
+      copy("sessions.col.cost"), copy("sessions.col.speed"),
+    ]);
+    const rows = within(table).getAllByRole("row").slice(1);
+    // Ranked by tokens.
+    expect(rows.map((row) => within(row).getByRole("rowheader").textContent)).toEqual([
+      "GLM-5.3", "grok-4.6", "claude-opus-4-8", "gpt-5.6-sol", "claude-haiku",
+    ]);
+    const glmCells = within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent);
+    expect(glmCells[0]).toBe("1");
+    expect(glmCells[1]).toBe(formatCompactNumber(409_000));
+    // Only GLM-5.3 was timed: it alone shows a speed, and with its sample count.
+    expect(glmCells[3]).toBe(copy("sessions.performance.speed", { speed: 100 }));
+    expect(within(rows[0]).getByText(copy("sessions.performance.speed", { speed: 100 }))).toHaveAttribute(
+      "title", `${copy("sessions.performance.samples", { count: 10 })}\n${copy("sessions.performance.method")}`,
+    );
+    expect(within(table).getAllByText(copy("sessions.performance.speed", { speed: 100 }))).toHaveLength(1);
+    for (const row of rows.slice(1)) expect(within(row).getByText("—")).toBeInTheDocument();
+    // Tokens with no published rate read as unpriced, not as free.
+    expect(within(rows[4]).getAllByRole("cell")[2]).toHaveTextContent(copy("dashboard.cost_breakdown.unpriced_label"));
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(getSessions).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the by-model table while a single model matches", async () => {
+    getSessions.mockResolvedValue({ ...response, sessions: [response.sessions[0]] });
+    render(<SessionsPage />);
+    await screen.findByText("Fix authentication flow");
+    expect(screen.queryByRole("button", { name: new RegExp(copy("sessions.models.title")) })).toBeNull();
   });
 });

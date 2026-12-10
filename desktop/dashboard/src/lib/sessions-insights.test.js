@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateSessionPerformance, overlapsSessionDates, parseSessionFilters, scopeSessionsToRange, sessionModels, sortSessions, summarizeSessions } from "./sessions-insights";
+import { aggregateSessionPerformance, overlapsSessionDates, parseSessionFilters, scopeSessionsToRange, sessionModels, sortSessions, summarizeSessionModels, summarizeSessions } from "./sessions-insights";
 
 describe("session statistics", () => {
   it("scopes cross-day tokens, cost and descendant totals using local calendar boundaries", () => {
@@ -76,6 +76,29 @@ describe("session statistics", () => {
     const focused = { session_hash: "focused", model: " TARGET", total_tokens: 200 };
     expect(sortSessions([focused, mixed], "tokens", "Target")).toEqual([mixed, focused]);
     expect(parseSessionFilters("?sort=tokens").sort).toBe("tokens");
+  });
+
+  it("sums tokens, cost and a weighted speed per model and leaves no speed where nothing was timed", () => {
+    const rows = summarizeSessionModels([
+      { session_hash: "a", cost_is_partial: true, model_usage: [
+        { model: "fast", total_tokens: 100, cost_usd: 0.1, performance: { estimated_output_tokens: 1000, estimated_duration_ms: 10_000, estimated_request_count: 2 } },
+        { model: "slow", total_tokens: 300, cost_usd: 0.5 } ] },
+      { session_hash: "a", model_usage: [{ model: "fast", total_tokens: 900 }] },
+      { session_hash: "b", model_usage: [
+        { model: "FAST ", total_tokens: 200, cost_usd: 0.2, performance: { estimated_output_tokens: 100, estimated_duration_ms: 10_000, estimated_request_count: 1 } },
+        { model: "slow", total_tokens: 50, cost_usd: 0.1, performance: { estimated_output_tokens: 100, estimated_duration_ms: 0, estimated_request_count: 1 } },
+        { model: "fast", total_tokens: 7 }] },
+      { session_hash: "old", model: "old", total_tokens: 1000, cost_usd: 1, performance: { estimated_output_tokens: 500, estimated_duration_ms: 5000, estimated_request_count: 1 } },
+    ]);
+    expect(rows.map((row) => row.key)).toEqual(["old", "slow", "fast"]);
+    expect(rows[0]).toMatchObject({ label: "old", sessions: 1, tokens: 1000, costIsPartial: false, performance: { estimated_tokens_per_second: 100, estimated_request_count: 1 } });
+    // The same name in different spellings is one model; a session counts once for it.
+    expect(rows[2]).toMatchObject({ label: "fast", sessions: 2, tokens: 300, costIsPartial: true, performance: { estimated_tokens_per_second: 55, estimated_request_count: 3 } });
+    expect(rows[2].cost).toBeCloseTo(0.3);
+    // A model whose timing is missing or zero shows no speed instead of one made up.
+    expect(rows[1]).toMatchObject({ label: "slow", sessions: 2, tokens: 350, costIsPartial: true, performance: { estimated_tokens_per_second: null, estimated_request_count: 0 } });
+    expect(rows[1].cost).toBeCloseTo(0.6);
+    expect(summarizeSessionModels([])).toEqual([]);
   });
 });
 
