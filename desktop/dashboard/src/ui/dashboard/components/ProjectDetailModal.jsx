@@ -129,10 +129,20 @@ function ProjectDetailModalContent({ entry, query = {}, onClose }) {
     projectKey,
     from: query.from,
     to: query.to,
+    fromTime: query.fromTime,
+    toTime: query.toTime,
     timeZone: query.timeZone,
     tzOffsetMinutes: query.tzOffsetMinutes,
   });
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
+  // The dashboard's range may be narrowed by a time of day; the title shows
+  // the window the figures were read from.
+  const queryFromTime = typeof query.fromTime === "string" ? query.fromTime : "";
+  const queryToTime = typeof query.toTime === "string" ? query.toTime : "";
+  const rangeLabel =
+    data?.from && data?.to
+      ? `${data.from}${queryFromTime ? ` ${queryFromTime}` : ""} – ${data.to}${queryToTime ? ` ${queryToTime}` : ""}`
+      : null;
 
   const handleClose = React.useCallback(() => setIsClosing(true), []);
   const handleAnimationEnd = (e) => {
@@ -241,9 +251,9 @@ function ProjectDetailModalContent({ entry, query = {}, onClose }) {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono text-zinc-400 dark:text-zinc-500 leading-relaxed">
               <HostIcon host={host} />
-              {host && data?.from && data?.to ? <span>·</span> : null}
-              {data?.from && data?.to ? (
-                <span className="tabular-nums">{data.from} – {data.to}</span>
+              {host && rangeLabel ? <span>·</span> : null}
+              {rangeLabel ? (
+                <span className="tabular-nums">{rangeLabel}</span>
               ) : null}
             </div>
           </div>

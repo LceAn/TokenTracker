@@ -19,7 +19,7 @@ import { useCurrency } from "../hooks/useCurrency.js";
 import { useTokenFormat } from "../hooks/useTokenFormat.js";
 import { TOKEN_FORMAT_MODES } from "../lib/token-format.js";
 import { getDetailsSortColumns, sortDailyRows } from "../lib/daily";
-import { getRangeForPeriod } from "../lib/date-range";
+import { getRangeForPeriod, normalizeTimeOfDay } from "../lib/date-range";
 import { DETAILS_PAGE_SIZE, paginateRows, trimLeadingZeroMonths } from "../lib/details";
 import {
   toDisplayNumber,
@@ -367,6 +367,10 @@ export function DashboardPage({
   const [selectedPeriod, setSelectedPeriod] = useState(trendReturn?.period ?? "month");
   const [customFrom, setCustomFrom] = useState(trendReturn?.from ?? null);
   const [customTo, setCustomTo] = useState(trendReturn?.to ?? null);
+  // A custom range may be narrowed by a time of day ("HH:mm", or "" for
+  // midnight on the first day and the end of the last one).
+  const [customFromTime, setCustomFromTime] = useState(trendReturn?.fromTime ?? "");
+  const [customToTime, setCustomToTime] = useState(trendReturn?.toTime ?? "");
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const period = screenshotMode ? "total" : selectedPeriod;
   const range = useMemo(() => {
@@ -381,6 +385,11 @@ export function DashboardPage({
   }, [mockNow, period, timeZone, tzOffsetMinutes, customFrom, customTo]);
   const from = range.from;
   const to = range.to;
+  // The times narrow the custom range only. Every other period, and the share
+  // image, keeps whole days.
+  const hasCustomRange = period === "custom" && Boolean(customFrom && customTo);
+  const fromTime = hasCustomRange ? customFromTime : "";
+  const toTime = hasCustomRange ? customToTime : "";
 
   const [storedDevice, setSelectedDevice] = useState(null);
   const selectedDevice = storedDevice && (storedDevice.startsWith("local:") !== accountView) ? storedDevice : null;
@@ -398,6 +407,8 @@ export function DashboardPage({
     loading: devicesLoading, revision: localUsageRevision, localReady: localDevicesReady } = useAccountDevices({
     from,
     to,
+    fromTime,
+    toTime,
     timeZone,
     tzOffsetMinutes,
     accountView,
@@ -529,6 +540,8 @@ export function DashboardPage({
     guestAllowed,
     from,
     to,
+    fromTime,
+    toTime,
     includeDaily: period !== "total",
     cacheKey,
     timeZone,
@@ -578,6 +591,8 @@ export function DashboardPage({
     guestAllowed,
     from,
     to,
+    fromTime,
+    toTime,
     cacheKey,
     timeZone,
     tzOffsetMinutes,
@@ -598,6 +613,8 @@ export function DashboardPage({
     accessToken: usageAccessToken,
     from,
     to,
+    fromTime,
+    toTime,
     timeZone,
     tzOffsetMinutes,
   });
@@ -624,6 +641,8 @@ export function DashboardPage({
     period,
     from,
     to,
+    fromTime,
+    toTime,
     months: 24,
     cacheKey,
     timeZone: trendTimeZone,
@@ -805,9 +824,10 @@ export function DashboardPage({
     const chart = event.currentTarget.closest("[data-trend-chart]");
     trendReturnEntry = {
       key: location.key, period: selectedPeriod, from: customFrom, to: customTo,
+      fromTime: customFromTime, toTime: customToTime,
       y: chart?.getBoundingClientRect().top ?? 0,
     };
-  }, [location.key, selectedPeriod, customFrom, customTo]);
+  }, [location.key, selectedPeriod, customFrom, customTo, customFromTime, customToTime]);
 
   useEffect(() => {
     if (!trendReturn || trendReturnEntry !== trendReturn || trendLoading || !trendRowsForDisplay?.length) return;
@@ -932,10 +952,14 @@ export function DashboardPage({
     }
   }, [customFrom, customTo, accountView, publicMode, auth?.userId]);
 
-  const handleCustomRangeApply = useCallback((fromDate, toDate) => {
+  // The third argument carries the optional time of day of the range
+  // ({ fromTime, toTime }); callers that only pick dates leave it out.
+  const handleCustomRangeApply = useCallback((fromDate, toDate, times = {}) => {
     if (accountView && !publicMode) recordCloudPromptIntent(auth?.userId, "history");
     setCustomFrom(fromDate);
     setCustomTo(toDate);
+    setCustomFromTime(normalizeTimeOfDay(times.fromTime));
+    setCustomToTime(normalizeTimeOfDay(times.toTime));
     setSelectedPeriod("custom");
     setCustomRangeOpen(false);
   }, [accountView, publicMode, auth?.userId]);
@@ -962,6 +986,8 @@ export function DashboardPage({
       period || "",
       from || "",
       to || "",
+      fromTime || "",
+      toTime || "",
       todayKey || "",
       selectedDevice || "all",
       timeZone || "",
@@ -973,11 +999,13 @@ export function DashboardPage({
       baseUrl,
       cacheKey,
       from,
+      fromTime,
       period,
       selectedDevice,
       timeZone,
       todayKey,
       to,
+      toTime,
       tzOffsetMinutes,
     ],
   );
@@ -1459,7 +1487,7 @@ export function DashboardPage({
       projectUsageEntries={projectUsageEntries}
       projectUsageLimit={projectUsageLimit}
       setProjectUsageLimit={setProjectUsageLimit}
-      projectDetailQuery={{ from, to, timeZone, tzOffsetMinutes }}
+      projectDetailQuery={{ from, to, fromTime, toTime, timeZone, tzOffsetMinutes }}
       topModels={topModels}
       signedIn={signedIn}
       publicMode={publicMode}
@@ -1487,6 +1515,11 @@ export function DashboardPage({
       setSelectedPeriod={handlePeriodChange}
       customFrom={customFrom}
       customTo={customTo}
+      customFromTime={fromTime}
+      customToTime={toTime}
+      showTimePicker={isLocalMode && !publicMode && !accountView && !mockEnabled}
+      timeWindowApplies={!accountView}
+      usageTimeZoneLabel={timeZoneLabel}
       onCustomRangeApply={handleCustomRangeApply}
       customRangeOpen={customRangeOpen}
       onCustomRangeOpenChange={handleCustomRangeOpenChange}

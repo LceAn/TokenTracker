@@ -888,6 +888,12 @@ usage.overview.antigravity_notice_body,ui,DashboardPage,UsageOverview,antigravit
 usage.overview.devin_notice_title,ui,DashboardPage,UsageOverview,devin_notice_title,"Cost not estimated",,active
 usage.overview.devin_notice_body,ui,DashboardPage,UsageOverview,devin_notice_body,"Devin reports real local token counts, but swe-2, swe-2-high and compactor have no pricing data in this build, so they are excluded from dollar estimates. A $0 figure does not mean the usage was free.",,active
 usage.overview.week_cross_month_hint,ui,DashboardPage,UsageOverview,week_cross_month_hint,"This week spans two calendar months, so its total is not directly comparable with a single month's usage",,active
+usage.overview.time_legend,ui,DashboardPage,DateRangePopover,time_legend,Time of day (optional),,active
+usage.overview.time_start,ui,DashboardPage,DateRangePopover,time_start,Start time,,active
+usage.overview.time_end,ui,DashboardPage,DateRangePopover,time_end,End time,,active
+usage.overview.time_grain_note,ui,DashboardPage,DateRangePopover,time_grain_note,"Usage is recorded in 30-minute steps. A step counts when it starts inside the time range. Times are in {{zone}}.",,active
+usage.overview.time_scope_note,ui,DashboardPage,UsageOverview,time_scope_note,"Times apply to this device only. Account-wide figures keep whole days.",,active
+usage.overview.time_invalid,ui,DashboardPage,DateRangePopover,time_invalid,The end must be after the start.,,active
 limits.panel.title,ui,LimitsPage,UsageLimitsPanel,title,"Usage Limits",,active
 limits.panel.mode_separator,ui,LimitsPage,UsageLimitsPanel,title_separator," · ",,active
 limits.label.cursor_plan,ui,LimitsPage,UsageLimitsPanel,cursor_plan,"Plan",,active

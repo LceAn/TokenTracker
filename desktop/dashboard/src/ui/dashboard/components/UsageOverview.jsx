@@ -256,6 +256,15 @@ export function UsageOverview({
   className = "",
   customFrom,
   customTo,
+  // A custom range may be narrowed by a time of day (fromTime / toTime,
+  // "HH:mm" or ""). `showTimePicker` offers the inputs: only where the local
+  // CLI answers the usage requests. `timeWindowApplies` says whether the
+  // figures on this card follow them; an account view counts whole days.
+  customFromTime = "",
+  customToTime = "",
+  showTimePicker = false,
+  timeWindowApplies = true,
+  timeZoneLabel = "",
   onCustomRangeApply,
   customRangeOpen,
   onCustomRangeOpenChange,
@@ -282,9 +291,16 @@ export function UsageOverview({
     typeof from === "string" &&
     typeof to === "string" &&
     from.slice(0, 7) !== to.slice(0, 7);
+  const hasTimeWindow = Boolean(customFromTime || customToTime);
+  // The range reads with its times where they apply. Where they do not, it
+  // keeps the dates and says so below rather than implying a narrower figure.
+  const endpointLabel = (day, time) => {
+    const label = formatDateShort(day, dateLocale);
+    return time && timeWindowApplies ? `${label}, ${time}` : label;
+  };
   const periodRangeLabel =
     period !== "day" && from && to
-      ? `${formatDateShort(from, dateLocale)} — ${formatDateShort(to, dateLocale)}`
+      ? `${endpointLabel(from, customFromTime)} — ${endpointLabel(to, customToTime)}`
       : null;
   // The digit-by-digit Counter renders at a fixed 72px and would clip on
   // phones. Below sm we drop it and render the plain value, which scales
@@ -461,6 +477,10 @@ export function UsageOverview({
                           <DateRangePopover
                             from={customFrom}
                             to={customTo}
+                            fromTime={customFromTime}
+                            toTime={customToTime}
+                            showTimes={showTimePicker}
+                            timeZoneLabel={timeZoneLabel}
                             onApply={onCustomRangeApply}
                             onCancel={() => onCustomRangeOpenChange?.(false)}
                           />
@@ -579,6 +599,9 @@ export function UsageOverview({
               <span className="tabular-nums">{periodRangeLabel}</span>
               {showCrossMonthHint ? (
                 <span>{copy("usage.overview.week_cross_month_hint")}</span>
+              ) : null}
+              {hasTimeWindow && !timeWindowApplies ? (
+                <span>{copy("usage.overview.time_scope_note")}</span>
               ) : null}
             </div>
           ) : null}

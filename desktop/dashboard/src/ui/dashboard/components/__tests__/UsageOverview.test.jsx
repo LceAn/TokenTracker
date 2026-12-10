@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { copy } from "../../../../lib/copy";
@@ -1149,5 +1149,108 @@ describe("UsageOverview", () => {
     expect(grid.parentElement.contains(noticeRow)).toBe(true);
     expect(grid.parentElement.contains(allModels)).toBe(false);
     expect(noticeRow.compareDocumentPosition(allModels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows the times of a custom range next to its dates", () => {
+    render(
+      <UsageOverview
+        period="custom"
+        periods={[]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="2026-12-01"
+        to="2026-12-07"
+        customFromTime="09:00"
+        customToTime="17:00"
+      />,
+    );
+
+    expect(screen.getByText("Dec 1, 09:00 — Dec 7, 17:00")).toBeVisible();
+    expect(screen.queryByText(copy("usage.overview.time_scope_note"))).toBeNull();
+  });
+
+  it("keeps the dates alone when the custom range has no time", () => {
+    render(
+      <UsageOverview
+        period="custom"
+        periods={[]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="2026-12-01"
+        to="2026-12-07"
+      />,
+    );
+
+    expect(screen.getByText("Dec 1 — Dec 7")).toBeVisible();
+    expect(screen.queryByText(copy("usage.overview.time_scope_note"))).toBeNull();
+  });
+
+  it("keeps the dates and says so where the times do not apply", () => {
+    render(
+      <UsageOverview
+        period="custom"
+        periods={[]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="2026-12-01"
+        to="2026-12-07"
+        customFromTime="09:00"
+        customToTime="17:00"
+        timeWindowApplies={false}
+      />,
+    );
+
+    expect(screen.getByText("Dec 1 — Dec 7")).toBeVisible();
+    expect(screen.getByText(copy("usage.overview.time_scope_note"))).toBeVisible();
+  });
+
+  it("offers the times in the range picker only where the usage requests take them", async () => {
+    const props = {
+      period: "custom",
+      periods: ["month", "custom"],
+      summaryLabel: "Total",
+      summaryValue: "123",
+      fleetData: [],
+      from: "2026-12-01",
+      to: "2026-12-07",
+      customFrom: "2026-12-01",
+      customTo: "2026-12-07",
+      customRangeOpen: true,
+      onCustomRangeOpenChange: () => {},
+    };
+
+    const onCustomRangeApply = vi.fn();
+    const { unmount } = render(
+      <UsageOverview
+        {...props}
+        showTimePicker
+        timeZoneLabel="Asia/Shanghai (UTC+08:00)"
+        onCustomRangeApply={onCustomRangeApply}
+      />,
+    );
+    const startInput = screen.getByLabelText(copy("usage.overview.time_start"));
+    const endInput = screen.getByLabelText(copy("usage.overview.time_end"));
+    expect(
+      screen.getByText(
+        copy("usage.overview.time_grain_note", { zone: "Asia/Shanghai (UTC+08:00)" }),
+      ),
+    ).toBeInTheDocument();
+    fireEvent.change(startInput, { target: { value: "09:00" } });
+    fireEvent.change(endInput, { target: { value: "17:00" } });
+    // The popover's opening transition never ends in jsdom, so the click is
+    // sent straight to the button.
+    fireEvent.click(screen.getByRole("button", { name: copy("shared.action.apply") }));
+    expect(onCustomRangeApply.mock.calls).toEqual([
+      ["2026-12-01", "2026-12-07", { fromTime: "09:00", toTime: "17:00" }],
+    ]);
+    unmount();
+
+    render(<UsageOverview {...props} />);
+    expect(screen.getByRole("button", { name: copy("shared.action.apply") })).toBeInTheDocument();
+    expect(screen.queryByLabelText(copy("usage.overview.time_start"))).toBeNull();
+    expect(screen.queryByLabelText(copy("usage.overview.time_end"))).toBeNull();
   });
 });
