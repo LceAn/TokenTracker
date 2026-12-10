@@ -496,6 +496,16 @@ async function readCodexAuthBundle({ home, env } = {}) {
   }
 }
 
+// readCodexAuthBundle for one explicit Codex home. The other Codex accounts
+// of a machine (xiufengsun/TokenTracker#1163) live in the homes listed under
+// config.scanRoots.codex, not at CODEX_HOME or ~/.codex. Same file and same
+// parsing as the primary account; only the home differs, which is exactly
+// what CODEX_HOME means to the reader above.
+async function readCodexAuthBundleForHome(codexHome) {
+  if (typeof codexHome !== "string" || !codexHome.trim()) return null;
+  return readCodexAuthBundle({ env: { CODEX_HOME: codexHome.trim() } });
+}
+
 module.exports = {
   resolveClaudeKeychainAccount,
   collectLocalSubscriptions,
@@ -505,4 +515,6 @@ module.exports = {
   readClaudeCodeOauthToken,
   readCodexAccessToken,
   readCodexAuthBundle,
+  readCodexAuthBundleForHome,
+  resolveCodexHome,
 };
