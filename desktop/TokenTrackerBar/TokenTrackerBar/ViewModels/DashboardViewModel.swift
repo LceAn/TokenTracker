@@ -1095,7 +1095,8 @@ class DashboardViewModel: ObservableObject {
         let (events, updated) = resetDetector.evaluate(
             readings: limits.limitWindowReadings(),
             snapshot: snapshot,
-            now: Date().timeIntervalSince1970
+            now: Date().timeIntervalSince1970,
+            identities: limits.limitWindowIdentities()
         )
         WeeklyLimitResetDetector.saveSnapshot(updated)
         guard let first = events.first else { return }

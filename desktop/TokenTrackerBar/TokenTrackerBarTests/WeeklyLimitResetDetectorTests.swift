@@ -110,6 +110,66 @@ final class WeeklyLimitResetDetectorTests: XCTestCase {
         XCTAssertTrue(repeatEvents.isEmpty, "within cooldown the same window must not re-fire")
     }
 
+    func testSwitchingAccountsIsNotAReset() {
+        // Upstream #1110: after a switch of Codex accounts the windows carry the new
+        // account's reset times and its lower usage. No time has passed, so that is a
+        // first observation of another account, not a window that rolled over.
+        let (_, baseline) = detector.evaluate(readings: reading(90, resetAt: 5000), snapshot: .init(), now: 1000, identities: ["codex": "acc-1"])
+        let (switched, afterSwitch) = detector.evaluate(readings: reading(0, resetAt: 7000), snapshot: baseline, now: 1100, identities: ["codex": "acc-2"])
+        XCTAssertTrue(switched.isEmpty, "another account's windows must not pass for a reset")
+        XCTAssertEqual(afterSwitch.lastPercent["codex.primary"], 0)
+        XCTAssertEqual(afterSwitch.lastResetAt["codex.primary"], 7000)
+        XCTAssertEqual(afterSwitch.lastIdentity["codex"], "acc-2")
+
+        // Under the new account a real rollover is celebrated as usual.
+        let (_, climbed) = detector.evaluate(readings: reading(60, resetAt: 7000), snapshot: afterSwitch, now: 1200, identities: ["codex": "acc-2"])
+        let (events, _) = detector.evaluate(readings: reading(2, resetAt: 11000), snapshot: climbed, now: 2000, identities: ["codex": "acc-2"])
+        XCTAssertEqual(events.count, 1)
+        XCTAssertEqual(events.first?.previousPercent, 60)
+    }
+
+    func testSameAccountAndUnnamedAccountKeepTheRule() {
+        // The same account before and after: a rollover is a rollover.
+        let (_, baseline) = detector.evaluate(readings: reading(90, resetAt: 5000), snapshot: .init(), now: 1000, identities: ["codex": "acc-1"])
+        let (events, _) = detector.evaluate(readings: reading(4, resetAt: 9000), snapshot: baseline, now: 2000, identities: ["codex": "acc-1"])
+        XCTAssertEqual(events.count, 1)
+
+        // A reading that does not say which account it is is judged by its numbers.
+        let (_, first) = detector.evaluate(readings: reading(90, resetAt: 5000), snapshot: .init(), now: 1000)
+        let (unnamed, _) = detector.evaluate(readings: reading(4, resetAt: 9000), snapshot: first, now: 2000)
+        XCTAssertEqual(unnamed.count, 1)
+    }
+
+    func testLegacySnapshotWithoutIdentityFieldDecodes() throws {
+        let legacy = """
+        { "lastPercent": { "codex.primary": 70 }, "lastResetAt": { "codex.primary": 5000 } }
+        """
+        let snap = try JSONDecoder().decode(WeeklyLimitResetDetector.Snapshot.self, from: Data(legacy.utf8))
+        XCTAssertEqual(snap.lastPercent["codex.primary"], 70)
+        XCTAssertTrue(snap.lastIdentity.isEmpty)
+    }
+
+    func testIdentitiesNameTheCodexAccountWhenTheResponseHasOne() throws {
+        let json = """
+        {
+          "fetched_at": "2026-06-14T00:00:00Z",
+          "claude": { "configured": false, "error": null },
+          "cursor": { "configured": false, "error": null },
+          "gemini": { "configured": false, "error": null },
+          "kiro": { "configured": false, "error": null },
+          "antigravity": { "configured": false, "error": null },
+          "codex": { "configured": true, "error": null, "account_id": "acc-7" }
+        }
+        """
+        let response = try JSONDecoder().decode(UsageLimitsResponse.self, from: Data(json.utf8))
+        XCTAssertEqual(response.limitWindowIdentities(), ["codex": "acc-7"])
+
+        // Without the field nothing is claimed about the account.
+        let plain = json.replacingOccurrences(of: ", \"account_id\": \"acc-7\"", with: "")
+        let without = try JSONDecoder().decode(UsageLimitsResponse.self, from: Data(plain.utf8))
+        XCTAssertTrue(without.limitWindowIdentities().isEmpty)
+    }
+
     func testLegacySnapshotWithoutResetFieldDecodes() throws {
         // Snapshots persisted before `lastResetAt` existed must still decode and keep
         // their percent + cooldown memory instead of being discarded on upgrade.

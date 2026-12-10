@@ -290,6 +290,10 @@ struct CodexLimits: Codable, Equatable {
     /// disk cache (`stale: true`) when the live wham read times out.
     let cachedAt: String?
     let stale: Bool?
+    /// The ChatGPT account the reading belongs to, where the server knows it.
+    /// Another account's windows look like a window that rolled over (other reset
+    /// times, lower usage), so the reset detector goes by this to tell them apart.
+    let accountId: String?
 
     enum CodingKeys: String, CodingKey {
         case configured, error, stale
@@ -301,6 +305,7 @@ struct CodexLimits: Codable, Equatable {
         case sparkSecondaryWindow = "spark_secondary_window"
         case resetCredits = "reset_credits"
         case cachedAt = "cached_at"
+        case accountId = "account_id"
     }
 
     struct ResetCredits: Codable, Equatable {
