@@ -256,14 +256,6 @@ final class ServerManager: ObservableObject {
         process.standardError = FileHandle.nullDevice
         var fallbackEnv = ProcessInfo.processInfo.environment
         fallbackEnv["TOKENTRACKER_APP_SHELL"] = "macos"
-        // The same trust setting as the embedded server above, so limits read
-        // behind a root certificate from the system keychain keep working when
-        // the app falls back to a globally installed CLI.
-        if SystemCATrustPreference.isEnabled() {
-            fallbackEnv["NODE_USE_SYSTEM_CA"] = "1"
-        } else {
-            fallbackEnv.removeValue(forKey: "NODE_USE_SYSTEM_CA")
-        }
         process.environment = fallbackEnv
         attachTerminationHandler(process)
 
