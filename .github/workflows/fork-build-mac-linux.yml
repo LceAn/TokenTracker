@@ -13,6 +13,10 @@ name: fork build (macOS + Linux)
 # the app (MARKETING_VERSION for Xcode, the merged Tauri config for Linux) and
 # points the dashboard at the fork's releases (VITE_RELEASE_REPO). Upstream's
 # version files keep upstream's number; they are only checked against each other.
+#
+# The build jobs work from the tag alone. The test jobs can be pointed at a
+# branch or commit instead (`ref`, with `only: tests` so nothing is built):
+# that is how a fix is tried on both platforms before it has a tag of its own.
 
 on:
   workflow_dispatch:
@@ -27,14 +31,19 @@ on:
         type: boolean
         default: true
       only:
-        description: "Build one platform on its own, for example after a failed check"
+        description: "Build one platform on its own, for example after a failed check; tests runs the test suites and builds nothing"
         required: false
         type: choice
         options:
           - all
           - macos
           - linux
+          - tests
         default: all
+      ref:
+        description: "Branch or commit the test jobs check out instead of the tag, to try a fix before the tag exists"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -51,7 +60,7 @@ jobs:
   # ───────────────────────────── macOS ─────────────────────────────
   macos:
     name: macOS DMG (universal)
-    if: ${{ inputs.only != 'linux' }}
+    if: ${{ inputs.only != 'linux' && inputs.only != 'tests' }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -323,7 +332,7 @@ jobs:
   # ───────────────────────────── Linux ─────────────────────────────
   linux:
     name: Linux packages (AppImage, deb, rpm)
-    if: ${{ inputs.only != 'macos' }}
+    if: ${{ inputs.only != 'macos' && inputs.only != 'tests' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -618,7 +627,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ inputs.ref || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
       - name: Read the fork version from the tagged source
@@ -690,7 +699,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ inputs.ref || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
       - name: Read the fork version from the tagged source

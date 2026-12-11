@@ -169,7 +169,7 @@ curl -sS -X POST \
   --data '{"ref":"main","inputs":{"tag":"v<版本号>","run_tests":true,"only":"all"}}'
 ```
 
-`run_tests` 让两个平台的测试和构建一起跑；`only` 可以只重打一个平台（`macos` 或 `linux`），检查失败重跑时用得上，省得把成功的那一边再跑一遍。
+`run_tests` 让两个平台的测试和构建一起跑；`only` 可以只重打一个平台（`macos` 或 `linux`），检查失败重跑时用得上，省得把成功的那一边再跑一遍。`only` 填 `tests` 时只跑两个平台的测试，什么都不构建；这时可以再给 `ref`（分支或提交），测试检出它而不是标签，`tag` 仍填 `desktop/FORK_VERSION` 在那里写的版本号。发布前想在两个平台上试一个修复，就这样跑。
 
 流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
 
@@ -344,7 +344,7 @@ curl -sS -X POST \
   --data '{"ref":"main","inputs":{"tag":"v<version>","run_tests":true,"only":"all"}}'
 ```
 
-`run_tests` runs the test suites on both platforms alongside the builds. `only` rebuilds a single platform (`macos` or `linux`), which is what a re-run after a failed check wants, so the side that succeeded is not built again.
+`run_tests` runs the test suites on both platforms alongside the builds. `only` rebuilds a single platform (`macos` or `linux`), which is what a re-run after a failed check wants, so the side that succeeded is not built again. With `only` set to `tests` nothing is built and only the test suites run; `ref` then names a branch or commit for them to check out instead of the tag, while `tag` stays the version that `desktop/FORK_VERSION` names there. That is how a fix is tried on both platforms before it has a tag.
 
 The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
 
