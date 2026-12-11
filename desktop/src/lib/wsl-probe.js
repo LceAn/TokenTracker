@@ -631,8 +631,11 @@ function prewarmWslProbeCache(deps = {}) {
   if (platform !== "win32" || !shouldProbeWsl(env)) return Promise.resolve({ distros: 0, users: [] });
   if (_trackerDir != null) {
     if (!_prewarm) {
+      // platform and env go along: judged here, they would be judged again by
+      // refreshWslProbe from this process, and a test that names Windows while
+      // running on Linux or macOS would be told there is nothing to probe.
       _prewarm = refreshWslProbe({
-        atStart: true, background: true, trackerDir: _trackerDir, nowMs: deps.nowMs, execFile: deps.execFile,
+        atStart: true, background: true, trackerDir: _trackerDir, platform, env, nowMs: deps.nowMs, execFile: deps.execFile,
       }).then((state) => ({ distros: state.distros.length, users: [] }));
     }
     return _prewarm;

@@ -211,7 +211,9 @@ test("a distro left alone is asked once it is running, without moving the time o
   assert.deepEqual(idle.calls, ["-l -v"]);
 });
 
-test("a reader that finds the answer due gets it at once and a new one behind it", async () => {
+// The refresh a reader starts goes in with this process's own platform, which
+// is what the server runs under, so there is something to watch on Windows only.
+test("a reader that finds the answer due gets it at once and a new one behind it", { skip: !win32 }, async () => {
   const now = Date.now();
   saveProbe({ probedAtMs: now - 25 * HOUR, distros: [distro("Ubuntu", "running", "alice", { isDefault: true })] });
   const fake = fakeWsl({ list: [["Ubuntu", "running", 2, true]], users: { Ubuntu: "bob" } });
