@@ -672,13 +672,18 @@ jobs:
         working-directory: desktop
         run: npm test
 
+      # Each check runs whatever the ones before it did: they depend on the
+      # checkout and the build alone, and a failure in one must not hide the
+      # result of the other.
       - name: Dashboard test suite
+        if: ${{ !cancelled() }}
         timeout-minutes: 20
         working-directory: desktop/dashboard
         run: npm test
 
       # The same validators as upstream's ci job.
       - name: Validators
+        if: ${{ !cancelled() }}
         working-directory: desktop
         run: |
           set -euo pipefail
@@ -741,12 +746,18 @@ jobs:
         working-directory: desktop
         run: npm test
 
+      # Each check runs whatever the ones before it did. They depend on the
+      # checkout and the build alone, and a failure in one must not hide the
+      # results of the others (a slow dashboard test once kept the app's unit
+      # tests from running at all).
       - name: Dashboard test suite
+        if: ${{ !cancelled() }}
         timeout-minutes: 20
         working-directory: desktop/dashboard
         run: npm test
 
       - name: Validators
+        if: ${{ !cancelled() }}
         working-directory: desktop
         run: |
           set -euo pipefail
@@ -759,17 +770,21 @@ jobs:
           node --test test/architecture-guardrails.test.js
 
       - name: Install xcodegen
+        if: ${{ !cancelled() }}
         run: brew install xcodegen
 
       - name: Generate Xcode project
+        if: ${{ !cancelled() }}
         working-directory: desktop/TokenTrackerBar
         run: xcodegen generate
 
       - name: Patch pbxproj for icon
+        if: ${{ !cancelled() }}
         working-directory: desktop/TokenTrackerBar
         run: ruby scripts/patch-pbxproj-icon.rb
 
       - name: macOS app unit tests
+        if: ${{ !cancelled() }}
         timeout-minutes: 30
         working-directory: desktop/TokenTrackerBar
         run: |
