@@ -173,7 +173,7 @@ curl -sS -X POST \
 
 流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
 
-测试任务里的各项检查各自独立运行，一项失败不会跳过后面的。
+测试任务里的各项检查各自独立运行，一项失败不会跳过后面的。包平时挂在草稿 Release 上；如果 Release 因为构建被 GitHub 暂停而先发了、之后才补包，用 `fork-attach-release-packages.yml` 并把 `published` 打开，它会把包加到已经公开的那个 Release 上。
 
 已知限制：Linux 版不检查更新，有新版本时要手动下载安装包。macOS 版自带的更新检查从 2.2.1 起连的是本分支的发布，地址在 `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`，改地址时同步改 `UpdateReleaseClientTests.swift` 里的常量；2.2.0 及更早的 macOS 版连的还是上游，要手动下载一次 DMG。三个平台的仪表盘都会提示本分支的新版本：有新版本时，侧边栏出现带版本号的「更新」按钮，点开是更新内容。
 
@@ -350,6 +350,6 @@ curl -sS -X POST \
 
 The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
 
-Inside a test job the checks run whatever the ones before them did, so one failure does not skip the rest. 
+Inside a test job the checks run whatever the ones before them did, so one failure does not skip the rest. The packages normally go onto the draft release; when a release went out before its packages existed because GitHub had paused the builds, `fork-attach-release-packages.yml` with `published` set adds them to the release that is public already.
 
 Known limit: the Linux app does not check for updates, so a new version is downloaded by hand. From 2.2.1 on the macOS app's own update check follows this fork's releases; the addresses are in `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`, and when they change so do the constants in `UpdateReleaseClientTests.swift`. The 2.2.0 and earlier macOS apps still follow upstream and need one DMG downloaded by hand. The dashboard on all three platforms does show this fork's new releases, though: when there is one, an update button with its version name appears in the sidebar and opens the notes.

@@ -8,19 +8,29 @@ name: fork attach packages (draft release)
 # already public, changes nothing but the four package assets, and replaces
 # one only when its bytes differ from the build's record.
 #
+# The one way round that is an explicit `published`: a release that went out
+# before its macOS and Linux packages existed (GitHub had paused the fork's
+# builds when v2.2.1 was released) gets them added to it as it stands. The
+# release notes and SHA256SUMS are brought up to date afterwards by hand.
+#
 # The fork's own file; the weekly upstream sync does not touch it.
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Fork release tag (e.g. v2.1.0). Its release must be a draft."
+        description: "Fork release tag (e.g. v2.1.0). Its release must be a draft, or public with `published` set."
         required: true
         type: string
       run_id:
         description: "The 'fork build (macOS + Linux)' run whose packages to attach"
         required: true
         type: string
+      published:
+        description: "The release for the tag is public already, having gone out without these packages: add them to it"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,7 +42,7 @@ env:
 
 jobs:
   attach:
-    name: Attach macOS and Linux packages to the draft
+    name: Attach macOS and Linux packages to the release
     runs-on: ubuntu-latest
     steps:
       - name: Download the packages the build run produced
@@ -51,7 +61,7 @@ jobs:
           ( cd "fork-${{ inputs.tag }}-macos" && grep '  TokenTrackerBar.dmg$' BUILD-INFO.txt | sha256sum -c - )
           ( cd "fork-${{ inputs.tag }}-linux" && grep -E '  TokenTracker-linux-x86_64\.(AppImage|deb|rpm)$' BUILD-INFO.txt | sha256sum -c - )
 
-      - name: Find the draft release for the tag
+      - name: Find the release for the tag, and see that it is the kind asked for
         id: release
         run: |
           set -euo pipefail
@@ -61,12 +71,15 @@ jobs:
           if [ -z "$id" ]; then echo "::error::no release for ${{ inputs.tag }}"; exit 1; fi
           release="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: $GH_ACCEPT" \
             "https://api.github.com/repos/${{ github.repository }}/releases/$id")"
-          if [ "$(jq -r .draft <<<"$release")" != "true" ]; then
-            echo "::error::the release for ${{ inputs.tag }} is not a draft; this only attaches to a draft"
-            exit 1
+          draft="$(jq -r .draft <<<"$release")"
+          if [ "${{ inputs.published }}" = "true" ]; then
+            [ "$draft" = "false" ] || { echo "::error::published was asked for, but the release for ${{ inputs.tag }} is a draft"; exit 1; }
+            echo "release id $id is public, as asked: the packages are added to it"
+          else
+            [ "$draft" = "true" ] || { echo "::error::the release for ${{ inputs.tag }} is not a draft; this only attaches to a draft unless published is set"; exit 1; }
+            echo "draft release id $id"
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
-          echo "draft release id $id"
 
       - name: Attach the four packages
         run: |
