@@ -29,6 +29,10 @@ import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-stars.js";
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
+// The community edition arranges the sidebar its own way, drawn in a file of
+// its own; the SidebarBody below stays as upstream wrote it, for readers who
+// prefer the original look (Settings, Appearance, Sidebar).
+import { LayoutSidebarBody, TopBarBrand } from "./CommunitySidebar.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
@@ -512,7 +516,7 @@ function Sidebar({ collapsed, onToggleCollapsed }) {
         collapsed ? "w-[72px]" : "w-[220px]",
       )}
     >
-      <SidebarBody collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={nativeGlass} />
+      <LayoutSidebarBody collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={nativeGlass} />
     </aside>
   );
 }
@@ -604,7 +608,7 @@ function MobileDrawer({ open, onClose, onDesktopBreakpointClose }) {
         aria-label={copy("nav.aside_label")}
         className="relative w-[260px] max-w-[80vw] flex flex-col bg-oai-white dark:bg-oai-gray-900 border-r border-oai-gray-200 dark:border-oai-gray-800 shadow-2xl"
       >
-        <SidebarBody
+        <LayoutSidebarBody
           collapsed={false}
           showCloseButton
           onClose={onClose}
@@ -631,16 +635,7 @@ function MobileTopBar({ open, onOpenDrawer, menuButtonRef }) {
       >
         <Menu className="h-5 w-5" aria-hidden />
       </IconButton>
-      <Link
-        to="/landing"
-        className="flex items-center gap-2 no-underline hover:opacity-80 transition-opacity"
-        aria-label="Token Tracker"
-      >
-        <img src="/app-icon.png" alt="" width={24} height={24} className="rounded-md" />
-        <span className="text-sm font-semibold text-oai-black dark:text-oai-white">
-          Token Tracker
-        </span>
-      </Link>
+      <TopBarBrand />
       <div className="w-10 shrink-0" aria-hidden />
     </div>
   );
@@ -756,3 +751,8 @@ export function AppLayout({ children }) {
     </div>
   );
 }
+
+// For CommunitySidebar.jsx: upstream's own layout, which stays a choice away
+// under Settings, Appearance, Sidebar, and the pieces of it the community
+// layout draws too, unchanged.
+export { SidebarBody, isActive, NavGroupLabel, NavItem, StarPill, ThemePill, UpdatesPill, utilityPillClass };

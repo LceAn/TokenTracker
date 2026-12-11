@@ -369,6 +369,9 @@ nav.menu,shared,*,Sidebar,nav_menu,"Open navigation menu",,active
 nav.close_menu,shared,*,Sidebar,nav_close_menu,"Close navigation menu",,active
 nav.aside_label,shared,*,Sidebar,aside_label,"Main navigation",,active
 nav.nav_label,shared,*,Sidebar,nav_label,"Primary",,active
+nav.brand.edition,shared,*,Sidebar,brand_edition,Community edition,,active
+nav.brand.label,shared,*,Sidebar,brand_label,{{name}} {{edition}},,active
+nav.brand.title,shared,*,Sidebar,brand_title,"The community edition of Token Tracker: a free fork maintained by the community, built on the original project.",,active
 limits.page.subtitle,ui,LimitsPage,LimitsPage,subtitle,"Rate limits and quota usage across your AI tools.",,active
 limits.settings.toggle_visible,ui,LimitsPage,LimitsSettingsPanel,toggle_visible,"Toggle visibility",,active
 limits.settings.display_mode_label,ui,LimitsPage,LimitsSettingsPanel,display_mode_label,"Usage Display",,active
@@ -2543,6 +2546,10 @@ nav.account,shared,*,Sidebar,account,Account,,active
 nav.show_sidebar,shared,*,Sidebar,show_sidebar,Show sidebar,,active
 settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Show sidebar,,active
 settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on wide windows. Turn it off for a wider page; the button at the bottom left brings it back.,,active
+settings.appearance.sidebar_layout.label,ui,SettingsPage,SidebarLayoutRow,label,Sidebar layout,,active
+settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"The community layout puts the app's icon, the community edition mark, the Star button and updates at the top left, with the account and the theme switch at the bottom. The original layout is the one the original project draws: the account at the top, the theme, update and star buttons at the bottom. Both do the same things, and either can be chosen at any time.",,active
+settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,community,Community,,active
+settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,Original,,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
 settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account,,active
 settings.section.account.profile,ui,SettingsPage,SettingsPage,profile,Profile,,active

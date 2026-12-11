@@ -121,6 +121,8 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 4. 本分支提给上游的修复被上游合并之后，同一个文件两边各有一个版本。上游合并进去的是维护者定稿的那一份，以它为准：整个文件取上游的，再确认本分支没有别的改动留在里面（和上游的文件比一遍就知道）。
 
+5. 侧边栏：社区版的布局在 `desktop/dashboard/src/ui/components/CommunitySidebar.jsx` 和 `SidebarBrand.jsx` 里，是单独的文件。原作者的 `Sidebar.jsx` 里本分支只加了四样：一行 `import`、两处把 `<SidebarBody` 换成 `<LayoutSidebarBody`、手机顶栏里的 `<TopBarBrand />`，和文件末尾一行 `export { … }`。同步时上游对 `Sidebar.jsx` 的改动照常合进来，不要把社区版的布局写回这个文件。上游如果改了导航列表、折叠按钮或抽屉关闭按钮的写法，`CommunitySidebar.test.jsx` 里逐字比对的三个测试会失败：把上游的新写法照抄到 `CommunitySidebar.jsx` 对应的位置就好。
+
 重组之后的第一次同步是 2026-11-28 的 v1.5.29 → v1.5.34：上游的 98 处改动全部自动落位，13 个新增文件进了 `desktop/`，唯一的冲突是 `server/self-host/manifest.cjs`。
 
 第二次是 2026-12-05 的 v1.5.34 → v1.5.42。Cursor 导出诊断和 pi 按后端计价这两组文件按上面第 4 条取了上游的版本；`TokenTrackerWin/Program.cs` 和 `TrayApplicationContext.cs` 两边加的是不同的功能（本分支的 `--quit`、上游的静默启动），手动合成，两个都留。

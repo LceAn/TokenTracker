@@ -1,0 +1,222 @@
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { copy } from "../../lib/copy";
+import { cn } from "../../lib/cn";
+import { useTheme } from "../../hooks/useTheme.js";
+import { useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
+import { RELEASE_REPO } from "../../lib/release-repo";
+import { SidebarBrand } from "./SidebarBrand.jsx";
+import {
+  isActive,
+  NavGroupLabel,
+  NavItem,
+  SidebarBody,
+  StarPill,
+  ThemePill,
+  UpdatesPill,
+  useNavGroups,
+  utilityPillClass,
+} from "./Sidebar.jsx";
+
+// How the community edition arranges the sidebar, in a file of its own so
+// that Sidebar.jsx keeps the layout upstream draws, untouched, right beside
+// it. The two share the pages list, the pills and the account control, and
+// differ only in where each stands:
+//
+//   community: brand at the top left, the project's buttons under it, the
+//     pages, then the account and the theme switch on one row at the bottom.
+//   upstream's: account at the top, pages, then theme, update and star below.
+//
+// Settings, Appearance, Sidebar chooses between them. The drawer's close
+// button and the collapse control are repeated below as upstream draws them,
+// so that file need not change its lines; CommunitySidebar.test.jsx fails
+// when the two drift apart.
+
+const TOGGLE_CLASS = "tt-sidebar-toggle flex shrink-0 items-center justify-center rounded-lg text-oai-gray-500 dark:text-oai-gray-500 hover:bg-oai-gray-200/60 dark:hover:bg-oai-gray-800 hover:text-oai-gray-900 dark:hover:text-oai-gray-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500";
+
+function CloseButton({ buttonRef, onClose }) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onClose}
+      aria-label={copy("nav.close_menu")}
+      title={copy("nav.close_menu")}
+      className={TOGGLE_CLASS}
+    >
+      <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+    </button>
+  );
+}
+
+function CollapseButton({ collapsed, onToggleCollapsed }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggleCollapsed}
+      aria-label={collapsed ? copy("nav.expand") : copy("nav.collapse")}
+      title={collapsed ? copy("nav.expand") : copy("nav.collapse")}
+      aria-expanded={!collapsed}
+      aria-controls="app-sidebar"
+      className={TOGGLE_CLASS}
+    >
+      {collapsed ? (
+        <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      ) : (
+        <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      )}
+    </button>
+  );
+}
+
+// The star as the collapsed rail shows it: the icon alone, where there is
+// no room for the word and the count.
+function RailStar({ glassChrome = false }) {
+  return (
+    <a
+      href={`https://github.com/${RELEASE_REPO}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Star on GitHub"
+      className="tt-sidebar-star inline-flex shrink-0 items-center rounded-full no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+    >
+      <span className={cn(utilityPillClass(glassChrome), "w-8 justify-center px-0")}>
+        <svg height="12" viewBox="0 0 16 16" width="12" className="shrink-0 fill-current">
+          <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" />
+        </svg>
+      </span>
+    </a>
+  );
+}
+
+/**
+ * The sidebar's body in the community edition's arrangement. It takes what
+ * upstream's SidebarBody takes, so the two can stand in for each other.
+ */
+export function CommunitySidebarBody({
+  collapsed,
+  onToggleCollapsed,
+  onItemClick,
+  showCloseButton = false,
+  onClose,
+  closeButtonRef,
+  glassChrome = false,
+}) {
+  const location = useLocation();
+  const pathname = location?.pathname || "/";
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const navGroups = useNavGroups();
+
+  return (
+    <>
+      {/* The brand and the collapse control share the first row, the project's
+          buttons sit under it, and the pages start right after: the top says
+          what this is, and nothing else. */}
+      <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "flex-col gap-0.5")}>
+        <div className={cn("tt-sidebar-brand-row flex w-full items-center", collapsed ? "flex-col" : "gap-1")}>
+          <SidebarBrand
+            collapsed={collapsed}
+            glassChrome={glassChrome}
+            className={!collapsed ? "flex-1" : undefined}
+          />
+          {showCloseButton ? (
+            <CloseButton buttonRef={closeButtonRef} onClose={onClose} />
+          ) : (
+            <CollapseButton collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} />
+          )}
+        </div>
+        {!collapsed && (
+          <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
+            {/* The star first: an update arriving beside it moves nothing. */}
+            <StarPill glassChrome={glassChrome} />
+            <UpdatesPill glassChrome={glassChrome} />
+          </div>
+        )}
+      </div>
+
+      {/* Nav: the pages, as upstream's layout lists them. */}
+      <nav
+        aria-label={copy("nav.nav_label")}
+        className="flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
+      >
+        {navGroups.map((group, groupIdx) => (
+          <div key={group.id} className="flex flex-col">
+            <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <NavItem
+                  key={item.id}
+                  item={item}
+                  collapsed={collapsed}
+                  active={isActive(pathname, location?.search, item)}
+                  onClick={onItemClick}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom: the account and the theme on one row, so the top stays the
+          brand's. Collapsed, the project's buttons join them as icons, the
+          update only while there is one to install. */}
+      <div
+        className={cn(
+          "tt-sidebar-utilities flex shrink-0 items-center px-2 py-2",
+          collapsed ? "flex-col justify-center gap-2" : "gap-2",
+        )}
+      >
+        <div className={cn("min-w-0", !collapsed && "flex-1")}>
+          <InsforgeUserHeaderControls
+            variant="sidebar"
+            collapsed={collapsed}
+            onAfterAction={onItemClick}
+          />
+        </div>
+        <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+        {collapsed && (
+          <>
+            <UpdatesPill collapsed glassChrome={glassChrome} />
+            <RailStar glassChrome={glassChrome} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The body the layout in use draws. It is one component of its own around the
+ * two, so that changing the choice replaces the body whole rather than
+ * changing the hooks a mounted one runs.
+ */
+export function LayoutSidebarBody(props) {
+  const [layout] = useSidebarLayout();
+  return layout === "community" ? <CommunitySidebarBody {...props} /> : <SidebarBody {...props} />;
+}
+
+/**
+ * The phone's top bar names the app the way the sidebar in use does: with the
+ * community edition's mark in the community layout, as upstream drew it
+ * otherwise.
+ */
+export function TopBarBrand() {
+  const [layout] = useSidebarLayout();
+  if (layout === "community") {
+    return <SidebarBrand className="shrink-0" />;
+  }
+  return (
+    <Link
+      to="/landing"
+      className="flex items-center gap-2 no-underline hover:opacity-80 transition-opacity"
+      aria-label={copy("shared.app_name")}
+    >
+      <img src="/app-icon.png" alt="" width={24} height={24} className="rounded-md" />
+      <span className="text-sm font-semibold text-oai-black dark:text-oai-white">
+        {copy("shared.app_name")}
+      </span>
+    </Link>
+  );
+}

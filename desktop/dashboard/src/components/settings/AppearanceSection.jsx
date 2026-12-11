@@ -15,6 +15,7 @@ import { Select } from "../../ui/components";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { SectionTabs } from "./SectionTabs.jsx";
 import { SidebarNavManager } from "./SidebarNavManager.jsx";
+import { SidebarLayoutRow } from "./SidebarLayoutRow.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -258,6 +259,7 @@ export function AppearanceSection() {
                 />
               }
             />
+            <SidebarLayoutRow />
           </SectionCard>
           <SectionCard
             title={copy("settings.appearance.sidebar.items")}

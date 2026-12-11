@@ -24,6 +24,8 @@
 | 超大数据库分段读取 | 一个几个 GB 的本地数据库（例如用了几个月的 OpenCode）现在读到内存预算就停下，只让这一个来源报错，同步的其余部分照常完成；这一项让它按保存的位置分段读完，OpenCode 的用量不再停在那里 | 中 | 计划中 | [上游 #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | 多个 Codex 账号的管理界面 | 额度页已经能并列显示本机的其它 Codex 账号，但账号目录现在要写在配置文件的 `scanRoots.codex` 里；这一项在设置里列出、命名、移除账号，并且能单独刷新某一个 | 中 | 计划中 | [上游 #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | 本分支自己加的内容的法语文案 | 上游 v1.5.44 带来了法语，但本分支自己加的页面和文案（设置里的各个子页、更新内容等）还没有法语文案，这些地方显示英文 | 中 | 计划中 | — |
+| 重复的设备记录可以合并 | 同一台电脑改过名，或者从别的服务器导入过历史时，「用量」页的设备卡片多了一个「合并」：先列出合并的结果，确认后才执行，总计不再把同一段用量算两遍 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
+| 侧边栏的社区版样式 | 左上角是应用图标、「Token Tracker」和「社区版」标识，下面是 Star 和更新按钮，底部一行是账号和主题切换；在「设置 → 外观 → 侧边栏」里可以随时换回原作者的「官方原版」布局，立刻生效 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 
 #### 等外部条件
 
@@ -69,6 +71,8 @@ The follow-up to 2.2.1: the pieces this version left for later. Anything marked 
 | A very large database is read in slices | A local database of a few GB (OpenCode after some months, for example) now stops at a memory budget and fails as that one source, with the rest of the sync finishing as usual; this has it read on in slices from the saved position, so OpenCode usage no longer stops there | M | Planned | [Upstream #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | A settings page for several Codex accounts | The Limits page already shows this computer's other Codex accounts side by side, but the list of them is the `scanRoots.codex` entry of the config file; this lists, names and removes accounts in Settings, and refreshes one of them on its own | M | Planned | [Upstream #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | French text for what the fork added | Upstream v1.5.44 brought French, but the pages and text the fork added on its own (the Settings sub-pages, the release notes and so on) have no French yet and show English there | M | Planned | — |
+| Duplicate device records can be merged | When one machine was renamed, or its history was imported from another server, the device card on the Usage page gains a merge action: it lists what the merge would do first and acts only on confirmation, and the account total no longer counts the same usage twice | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
+| The sidebar's community layout | The top left holds the app's icon, the name Token Tracker and the community edition mark, with the Star and update buttons under it; the bottom row holds the account and the theme switch. Under Settings → Appearance → Sidebar the original project's layout stays a choice away, and takes effect at once | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 
 #### Waiting on something else
 

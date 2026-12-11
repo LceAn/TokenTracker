@@ -17,6 +17,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 「用量」页的设备卡片可以把一条设备记录合并到另一条。同一台电脑改过名、换过身份，或者从别的服务器导入过历史时，会被登记成两条，总计里同一段用量算了两遍。把鼠标放到某一行上点「合并」图标，选要保留的那条，面板会先列出合并的结果：这条记录的全部历史用量里，多少是另一条已经有的（不再重复计算），多少会补进去；点「合并」才执行。规则是按天比较：两条记录同一天都有用量时取较大的那个，不相加；只有旧记录才有的日子原样补入。旧记录随后作废，它手里的上传令牌转给保留的那条。这个操作不能撤销；被去重掉的原样数据留在服务器的一条合并记录里，管理员可以据此恢复。
 - 服务端安装包多了一步（`19-self-host-device-merge`）和一个后端函数 `tokentracker-device-merge`：已有实例重新运行一次安装器、重新部署函数即可获得，现在共 21 步、20 个函数。
 
+#### 改进
+
+- 侧边栏有了「社区版」和「官方原版」两种样式，社区版默认用前者；在「设置 → 外观 → 侧边栏 → 侧边栏样式」里随时可以换，换了立刻生效。社区版样式在左上角放了应用的品牌：图标、「Token Tracker」和一枚「社区版」标识，一眼能认出这是哪个版本。GitHub 的 Star 和有新版本时才出现的更新按钮挪到了品牌下方，打开面板第一眼就能看到；底部那一行是账号和主题切换。官方原版就是原作者的布局，和升级之前一样：账号在顶部，主题、更新和 Star 在底部。侧边栏收起时两种样式都只留图标。手机宽度下，社区版样式的顶栏品牌旁也带着这枚标识，抽屉里也是同样的排法。
+
 ---
 
 ### Changes in this release
@@ -25,6 +29,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - The device card on the Usage page can merge one device record into another. A machine that was renamed or re-identified, or whose history was imported from another server, is registered twice, and the account total counts the same usage twice. Hover a row and click the merge icon, choose the record to keep, and the panel first lists what the merge would do: of all the usage on this record, how much the other one already has (not counted again) and how much will be carried over. Only the Merge button carries it out. Usage is weighed a day at a time: on a day both records have usage the larger counts, never the sum; a day only the old record has is carried over as it is. The old record is then retired, and its upload tokens move to the one kept. It cannot be undone; what was left out stays on the server, whole, in a record of the merge, for an administrator to put back.
 - The server package gains one step (`19-self-host-device-merge`) and one backend function, `tokentracker-device-merge`. An existing instance picks them up by running the installer and the deploy script again: twenty-one steps and twenty functions in all.
+
+#### Improved
+
+- The sidebar has two layouts, Community and Original, and the community edition starts on its own. Either can be chosen at any time under Settings → Appearance → Sidebar → Sidebar layout, and the change shows at once. The community layout opens with the app's brand at the top left: its icon, the name Token Tracker, and a mark that says this is the community edition. The GitHub Star button, and the update button when a release is waiting, sit right under it, where the eye starts, and the bottom row holds the account and the theme switch. The Original layout is the one the original project draws, as before this version: the account at the top, the theme, update and star buttons at the bottom. Collapsed, either keeps icons only. On a phone the brand in the top bar carries the mark too in the community layout, and the drawer is laid out the same way.
 
 ## [2.2.1] — 2026-12-10 · 上游 v1.5.44
 
