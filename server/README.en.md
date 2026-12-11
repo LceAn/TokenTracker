@@ -13,7 +13,7 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 19 backend functions |
+| TokenTracker's application part | installed into InsForge | Tables, permissions and 20 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
@@ -106,7 +106,7 @@ Back in the root of the repository on the build machine:
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-This gives you 19 bundled functions and a manifest, `functions.json`.
+This gives you 20 bundled functions and a manifest, `functions.json`.
 
 The function runtime needs to know one address: where the verification link that device pairing opens should lead. Put it in a small file, `tokentracker.env`:
 
@@ -130,7 +130,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-When it prints `19 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 19 overrun one window by four: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
+When it prints `20 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 20 overrun one window by five: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
@@ -206,7 +206,7 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 19:
+2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 20:
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -248,6 +248,15 @@ Three achievements — Project Hopper, Project Devotion and Night Owl — are co
 - **What answers the app.** The nineteenth function, `tokentracker-device-badges`, reads and merges for the signed-in user alone. A device reports only with the Cloud sync switch on (Settings → Profile → Cloud → Tools & sync), as with any usage metric; with it off, the device only reads.
 - **An instance that is already installed** takes the step by generating and running the install file again, as under "Upgrades" below, then deploying the functions and rebuilding the web dashboard. Until then, the instance answers 404 for the function and the dashboard keeps the three badges on each device alone, as before.
 
+## Merging a device record that is registered twice
+
+A machine that was renamed or re-identified, or whose history was imported from another server (the official cloud, say), is listed twice under the account, and the account total counts the same usage twice. In the web dashboard's device card on the Usage page, hover the old row, click the merge icon and choose the record to keep: the panel first lists what the merge would do, of all the usage on this record, how much the other one already has and how much will be carried over, and only the Merge button carries it out.
+
+- **The rule.** Usage is weighed a day at a time, all sources and models together. On a day both records have usage, the larger counts, never the sum. Where the old record has more than the record kept on such a day, the difference is added, spread over that day's rows in their own proportions. A day only the old record has is moved as it is. So the totals come out the same whichever record is merged into which. An import that holds day totals and no hourly detail gives way, whole, to the hourly history the device itself reports, which is what it is for.
+- **It is for one device.** Two different machines merged would keep only the larger of a day they both worked. Do not merge those.
+- **Afterwards.** The old record is retired, not deleted, and its upload tokens move to the record kept: a client still holding one goes on uploading into the record that remains instead of signing in as a third. A name the account chose for the old record is taken by the record kept, unless that one carries a chosen name already.
+- **It cannot be undone, and it is on record.** Each merge leaves a row in `tokentracker_device_merges`: the two records, the counts, and the rows that were not counted again (`dropped`, kept whole), from which an administrator can put a merge back. No client role can read the table.
+
 ## Day-to-day maintenance
 
 - **Backups.** Keep a database dump, `.env` and the file storage together in one backup, stored away from the server, and actually rehearse a restore. The PostgreSQL tools inside the image may not match the database version; use a `pg_dump` and `pg_restore` of the same version for both.
@@ -255,6 +264,7 @@ Three achievements — Project Hopper, Project Devotion and Night Owl — are co
 - **Upgrading an instance from before 2.1.0.** It has 16 steps and 14 functions. All three parts of the upgrade above are needed: the installer adds steps `15-cloud-order-columns`, which the billing function reads, and `16-official-account-links`; the deploy brings the fifteenth function, `tokentracker-official-link`, which serves the account card; and the rebuilt dashboard carries the Account page that uses it. Until an instance has had all three, linking an official cloud account there fails with an error and nothing else is affected. This fork's own hosted instance has to take this upgrade before the card works on it.
 - **Upgrading an instance from 2.1.2 or earlier.** The install file gains step 17: the tables, the view and the two database functions the leaderboard uses, and an index by time on the usage table (on a very large table, that step holds writes for a moment). Three functions are added: `tokentracker-public-visibility`, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. The rebuilt dashboard carries the leaderboard page and the "Public profile" card. Accounts that already exist need nothing done: after the upgrade they are on the board, and whoever does not want to be turns it off; see "The leaderboard and profile pages".
 - **Upgrading an instance that has step 17.** The install file gains step 18, `18-self-host-device-badges`: the table the device-computed badges are shared through, and the function that merges them. The deploy brings the nineteenth function, `tokentracker-device-badges`. The rebuilt dashboard carries the achievements page that uses it. Until all three are there, those three badges stay on each device alone, and nothing else is affected; see "The badges a device computes".
+- **Upgrading an instance that has step 18.** The install file gains step 19, `19-self-host-device-merge`: the table that records each merge, and the database function that folds one device record into another. The deploy brings the twentieth function, `tokentracker-device-merge`. The rebuilt dashboard carries the merge action in the device card. Until all three are there, the card shows no merge icon and nothing else is affected; see "Merging a device record that is registered twice".
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
 - **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
 
@@ -309,7 +319,7 @@ These are real problems with self-hosting today. This fork documents them; the f
 
 - **The billing endpoint on an instance from before 2.1.0.** With the 16-step installer, `/functions/tokentracker-billing` answered every account read with 503 `billing_operation_failed`: it lists a user's orders with four columns of `tokentracker_cloud_orders` that the installer did not create, so the dashboard could not show the free membership. The 2.1.0 installer adds them (`15-cloud-order-columns`). Checked on 2026-12-01 on a local InsForge v2.3.3: installed from scratch from the 2.1.0 server bundle, and upgraded from the v2.0.0 tag's 16-step schema with the 2.1.0 install file and functions. The endpoint answered 503 before the upgrade and 200 after it, with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
 - **The empty-state install hint still names the official npm package.** With no data yet, the dashboard tells people to run `npx --yes tokentracker-cli init`. That package is published upstream and connects to the official cloud by default. This fork distributes desktop installers; the hint has not been changed, and following it installs the official CLI.
-- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 19 either, so it answers 404 on a self-built instance.
+- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 20 either, so it answers 404 on a self-built instance.
 - **Migrating data from the official cloud can overcount.** For each `(hour_start, source, model)` only the row with the highest `total_tokens` is kept, while the client's `queue.jsonl` is a running snapshot. Take the maximum per key when migrating; do not sum the queue line by line.
 
 The next few come from an earlier self-hosting record, on older code. We did not reproduce them on the current code; they may help when changing the database or the functions:
@@ -327,7 +337,7 @@ The next few come from an earlier self-hosting record, on older code. We did not
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |
 
-One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 48 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 19 that self-hosting needs from there. For the leaderboard's two it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
+One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 49 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 20 that self-hosting needs from there. For the leaderboard's two it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
 
 ## Where requests go: official cloud versus a self-hosted instance
 

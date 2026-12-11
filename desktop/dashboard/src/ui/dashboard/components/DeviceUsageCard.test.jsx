@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DeviceUsageCard } from "./DeviceUsageCard";
+import { formatTokenCount } from "../../../lib/token-format.js";
 
 const devices = [
   { id: "d1", device_name: "MacBook Pro", platform: "darwin", total_tokens: 600 },
@@ -137,5 +138,70 @@ describe("DeviceUsageCard", () => {
 
     expect(screen.getByText("AnythingLLM")).toBeTruthy();
     expect(container.querySelector('img[src="/brand-logos/anythingllm.svg"]')).not.toBeNull();
+  });
+
+  // How the card is put on the page in the tests about merging. The element
+  // is returned from a block, so that no code of the test is read as page
+  // text after it.
+  function element(props) {
+    return (
+      <DeviceUsageCard devices={devices} selectedDeviceId="" onSelectDevice={() => {}} {...props} />
+    );
+  }
+  const mount = (props) => render(element(props));
+
+  it("offers no merge without a handler, or while there is a single device", () => {
+    const { rerender } = mount();
+    expect(screen.queryByLabelText("Merge into another device")).toBeNull();
+    rerender(element({ devices: devices.slice(0, 1), onMergeDevice: () => {} }));
+    expect(screen.queryByLabelText("Merge into another device")).toBeNull();
+    rerender(element({ onMergeDevice: () => {} }));
+    expect(screen.getAllByLabelText("Merge into another device")).toHaveLength(2);
+  });
+
+  it("shows what a merge would do, keeping the device this dashboard runs on, and merges only from its button", async () => {
+    const plan = { ok: true, preview: true, source_tokens: 12645035285, duplicate_tokens: 12645035285, added_tokens: 0, target_tokens: 19833361502 };
+    const onMergeDevice = vi.fn(async (sourceId, targetId, { preview }) => (preview ? plan : { ok: true, preview: false }));
+    mount({ currentDeviceId: "d1", onMergeDevice });
+    // The second row is Mac mini; the record that remains is this device.
+    await userEvent.click(screen.getAllByLabelText("Merge into another device")[1]);
+    expect(await screen.findByText("All-time usage on this device")).toBeTruthy();
+    expect(onMergeDevice).toHaveBeenCalledWith("d2", "d1", { preview: true });
+    const text = document.body.textContent || "";
+    expect(text).toContain(formatTokenCount(12645035285));
+    expect(text).toContain(`After the merge, MacBook Pro holds ${formatTokenCount(19833361502)}.`);
+    // A look is all that was asked for so far: the button is what merges.
+    expect(onMergeDevice).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Merge" }));
+    await waitFor(() => expect(onMergeDevice).toHaveBeenCalledTimes(2));
+    expect(onMergeDevice).toHaveBeenLastCalledWith("d2", "d1", { preview: false });
+    // Merged, the row is a row again.
+    await waitFor(() => expect(screen.queryByText("All-time usage on this device")).toBeNull());
+    expect(screen.getByRole("button", { name: "Filter by device: Mac mini" })).toBeTruthy();
+  });
+
+  it("keeps the device with the most usage when this dashboard's own is not known", async () => {
+    const plan = { ok: true, preview: true, source_tokens: 100, duplicate_tokens: 100, added_tokens: 0, target_tokens: 400 };
+    const onMergeDevice = vi.fn(async () => plan);
+    mount({ onMergeDevice });
+    // MacBook Pro has more than Mac mini, so of the two it is Mac mini that remains.
+    await userEvent.click(screen.getAllByLabelText("Merge into another device")[0]);
+    expect(await screen.findByText("All-time usage on this device")).toBeTruthy();
+    expect(onMergeDevice).toHaveBeenCalledWith("d1", "d2", { preview: true });
+    expect(document.body.textContent || "").toContain(`After the merge, Mac mini holds ${formatTokenCount(400)}.`);
+  });
+
+  it("keeps the merge open and says so when the server does not answer it", async () => {
+    const onMergeDevice = vi.fn(async () => { throw new Error("HTTP 404"); });
+    mount({ onMergeDevice });
+    await userEvent.click(screen.getAllByLabelText("Merge into another device")[0]);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByText(/The merge did not go through/)).toBeTruthy();
+    // Without knowing what it would do, the merge cannot be asked for.
+    expect(screen.getByRole("button", { name: "Merge" }).hasAttribute("disabled")).toBe(true);
+    expect(onMergeDevice).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Filter by device: MacBook Pro" })).toBeTruthy();
   });
 });

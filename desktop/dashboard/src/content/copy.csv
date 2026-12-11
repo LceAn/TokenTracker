@@ -1435,6 +1435,17 @@ dashboard.device_card.clear,dashboard,DashboardPage,DeviceUsageCard,clear,"Clear
 dashboard.device_card.empty,dashboard,DashboardPage,DeviceUsageCard,empty,"No active devices found",,active
 dashboard.device_card.account_scope,dashboard,DashboardPage,DeviceUsageCard,account_scope,"Account-wide",,active
 dashboard.device_card.account_scope_tip,dashboard,DashboardPage,DeviceUsageCard,account_scope_tip,"Synced from the provider's account API — not tied to a single device",,active
+dashboard.device_card.merge_aria,dashboard,DashboardPage,DeviceUsageCard,merge_aria,Merge into another device,,active
+dashboard.device_card.merge_title,dashboard,DashboardPage,DeviceUsageCard,merge_title,Merge “{{name}}” into another device,,active
+dashboard.device_card.merge_keep,dashboard,DashboardPage,DeviceUsageCard,merge_keep,Keep,,active
+dashboard.device_card.merge_source_all,dashboard,DashboardPage,DeviceUsageCard,merge_source_all,All-time usage on this device,,active
+dashboard.device_card.merge_duplicate,dashboard,DashboardPage,DeviceUsageCard,merge_duplicate,"Already counted for the other device, so left out",,active
+dashboard.device_card.merge_added,dashboard,DashboardPage,DeviceUsageCard,merge_added,Carried over to it,,active
+dashboard.device_card.merge_after,dashboard,DashboardPage,DeviceUsageCard,merge_after,"After the merge, {{name}} holds {{total}}.",,active
+dashboard.device_card.merge_rule,dashboard,DashboardPage,DeviceUsageCard,merge_rule,"For one device that was registered twice. On a day both records have usage, the larger one counts, never the sum; a day only this record has is carried over as it is. This record is then retired, and this cannot be undone.",,active
+dashboard.device_card.merge_loading,dashboard,DashboardPage,DeviceUsageCard,merge_loading,Working out what the merge would do…,,active
+dashboard.device_card.merge_error,dashboard,DashboardPage,DeviceUsageCard,merge_error,The merge did not go through. A server that has not been updated yet cannot merge devices.,,active
+dashboard.device_card.merge_confirm,dashboard,DashboardPage,DeviceUsageCard,merge_confirm,Merge,,active
 limits.provider.opencode_go,ui,LimitsPage,UsageLimitsPanel,provider_opencode_go,"OpenCode Go",,active
 limits.label.opencode_go_5h,ui,LimitsPage,UsageLimitsPanel,opencode_go_5h,"5h",,active
 limits.label.opencode_go_weekly,ui,LimitsPage,UsageLimitsPanel,opencode_go_weekly,"Weekly",,active

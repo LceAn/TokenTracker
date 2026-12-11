@@ -387,11 +387,11 @@ test("the board's two functions are built from upstream's profile function and t
       .map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     for(const code of [list,profile,switcher])assert.ok(code.startsWith("module.exports = async function(req)"));
     // The three follow the fifteen, so an instance that had those keeps their
-    // order; the device badges, which are private, follow the three.
-    assert.deepEqual(built.functions.slice(-4).map(func=>[func.slug,func.public]),
+    // order; the device badges and the device merge, which are private, follow the three.
+    assert.deepEqual(built.functions.slice(-5).map(func=>[func.slug,func.public]),
       [["tokentracker-public-visibility",true],["tokentracker-leaderboard",true],["tokentracker-leaderboard-profile",true],
-       ["tokentracker-device-badges",false]]);
-    assert.equal(built.functions.length,19);
+       ["tokentracker-device-badges",false],["tokentracker-device-merge",false]]);
+    assert.equal(built.functions.length,20);
     assert.equal(built.functions.filter(func=>func.public).length,5);
     // Everything upstream's profile function defines before its handler is in front of both: the pricing above all.
     const upstream=await fs.readFile(path.join(manifest.root,manifest.leaderboardHelpersSource),"utf8");

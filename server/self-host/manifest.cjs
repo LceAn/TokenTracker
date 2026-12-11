@@ -35,6 +35,8 @@ const privateFunctions = [
   // Last, so that an instance which had the eighteen keeps their order too:
   // the badges a device computes, shared across the devices of an account.
   "tokentracker-device-badges",
+  // Last for the same reason: one device record folded into another.
+  "tokentracker-device-merge",
 ];
 // The browser calls these directly, with no server of its own in between: the
 // device sign-in's two, the board and its profile pages, read by anyone, and
@@ -112,6 +114,10 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // signed in to it shows the best any of them has done. Appended like the
     // three before it: an installed step is never edited.
     {id:"18-self-host-device-badges",sql:readOwn("device-badges.sql")},
+    // A device record folded into another of the same account: the history
+    // brought over from another server, or a machine that signed in twice.
+    // Appended like the four before it.
+    {id:"19-self-host-device-merge",sql:readOwn("device-merge.sql")},
   ];
 }
 module.exports={root,read,functionSql,privateFunctions,publicFunctions,leaderboardFunctions,

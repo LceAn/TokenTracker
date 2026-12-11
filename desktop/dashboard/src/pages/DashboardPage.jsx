@@ -48,6 +48,7 @@ import {
   invalidateSessionInsightsCache,
   triggerLocalSync,
   renameAccountDevice,
+  mergeAccountDevice,
 } from "../lib/api";
 import { ActivityHeatmap } from "../ui/dashboard/components/ActivityHeatmap.jsx";
 import { DashboardView } from "../ui/dashboard/views/DashboardView.jsx";
@@ -392,6 +393,9 @@ export function DashboardPage({
   const toTime = hasCustomRange ? customToTime : "";
 
   const [storedDevice, setSelectedDevice] = useState(null);
+  // The refresher of everything the page shows, for after a device merge. It
+  // is defined further down, and read from here where the device card is built.
+  const refreshAfterMergeRef = useRef(null);
   const selectedDevice = storedDevice && (storedDevice.startsWith("local:") !== accountView) ? storedDevice : null;
   const [currentDeviceId, setCurrentDeviceId] = useState(() => getCurrentDeviceId());
   useEffect(() => {
@@ -489,6 +493,13 @@ export function DashboardPage({
         const token = await resolveAuthAccessToken(accountAccessToken);
         await renameAccountDevice({ deviceId: id, name, accessToken: token });
         await refreshAccountDevices();
+      } : undefined}
+      onMergeDevice={accountView ? async (sourceId, targetId, { preview } = {}) => {
+        const token = await resolveAuthAccessToken(accountAccessToken);
+        const result = await mergeAccountDevice({ sourceDeviceId: sourceId, targetDeviceId: targetId, preview, accessToken: token });
+        // A merge changes the account's usage along with its devices.
+        if (!preview) await refreshAfterMergeRef.current?.();
+        return result;
       } : undefined}
     />
   ) : null;
@@ -1045,6 +1056,9 @@ export function DashboardPage({
       });
     });
   }, [refreshContextKey, refreshUsageLimits, refreshUsageStats]);
+  useEffect(() => {
+    refreshAfterMergeRef.current = refreshAll;
+  }, [refreshAll]);
 
   // Hold the latest aggregate refresher in a ref so the mount / auto-refresh
   // effects below can call it WITHOUT listing it as a dependency.

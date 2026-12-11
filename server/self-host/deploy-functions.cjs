@@ -1,5 +1,5 @@
 // Puts the built self-host functions, and the secrets they read, on an InsForge
-// instance through its management API, so the nineteen uploads do not have to
+// instance through its management API, so the twenty uploads do not have to
 // be done by hand. The admin key comes from a file or from the environment, so
 // it never appears on a command line or in a shell history.
 //

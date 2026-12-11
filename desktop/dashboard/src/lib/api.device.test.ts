@@ -5,6 +5,7 @@ import {
   getLeaderboard,
   invalidateAccountResponseCache,
   renameAccountDevice,
+  mergeAccountDevice,
 } from "./api";
 
 vi.mock("./insforge-config", () => ({
@@ -95,5 +96,45 @@ describe("api device filter", () => {
 
     expect(after.devices[0].device_name).toBe("M4");
     expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("asks the server what a merge would do, and only a merge that went ahead drops the cached account reads", async () => {
+    const bodies: any[] = [];
+    globalThis.fetch = vi.fn(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.pathname.includes("tokentracker-device-merge")) {
+        const body = JSON.parse(String(init?.body));
+        bodies.push(body);
+        return new Response(JSON.stringify({ ok: true, preview: body.preview === true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ devices: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as any;
+
+    const args = { from: "2026-06-01", to: "2026-06-30", accessToken: JWT };
+    await fetchAccountDevices(args);
+    await mergeAccountDevice({ sourceDeviceId: "old-1", targetDeviceId: "dev-1", preview: true, accessToken: JWT });
+    await fetchAccountDevices(args);
+    // A preview changes nothing, so the read that follows is still answered from the cache.
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+
+    await mergeAccountDevice({ sourceDeviceId: "old-1", targetDeviceId: "dev-1", accessToken: JWT });
+    await fetchAccountDevices(args);
+    // One read, the preview, the merge, and the read the merge made necessary.
+    expect(globalThis.fetch).toHaveBeenCalledTimes(4);
+    expect(bodies).toEqual([
+      { source_device_id: "old-1", target_device_id: "dev-1", preview: true },
+      { source_device_id: "old-1", target_device_id: "dev-1" },
+    ]);
+  });
+
+  it("refuses to merge a device for a signed-out caller", async () => {
+    await expect(mergeAccountDevice({ sourceDeviceId: "old-1", targetDeviceId: "dev-1" })).rejects.toMatchObject({ status: 401 });
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });

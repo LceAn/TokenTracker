@@ -1275,3 +1275,30 @@ export async function renameAccountDevice({ deviceId, name, accessToken }: AnyRe
   invalidateAccountResponseCache();
   return result;
 }
+
+// Fold one device record of the signed-in account into another: for a device
+// that is registered twice, under two names or with a history brought over
+// from another server. The usage both records have is counted once, what only
+// the old one has is carried over, and the old record is retired. The edge
+// function verifies the JWT and the SQL looks both records up under the user
+// it names. With `preview` the server only answers with what this would do.
+export async function mergeAccountDevice({ sourceDeviceId, targetDeviceId, preview = false, accessToken }: AnyRecord = {}) {
+  if (!accessToken || !isValidJwtShape(accessToken)) {
+    const err: any = new Error("Account view requires a signed-in user");
+    err.status = 401;
+    throw err;
+  }
+  const result = await fetchInsforgeFunction("tokentracker-device-merge", {
+    accessToken,
+    method: "POST",
+    body: {
+      source_device_id: sourceDeviceId,
+      target_device_id: targetDeviceId,
+      ...(preview ? { preview: true } : {}),
+    },
+  });
+  // A merge changes the account's usage as well as its device list, so the
+  // reads that follow must not be satisfied by what was cached before it.
+  if (!preview) invalidateAccountResponseCache();
+  return result;
+}

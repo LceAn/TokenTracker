@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
-import { Laptop, Monitor, MonitorSmartphone, Pencil, Check, X } from "lucide-react";
-import { Card } from "../../components";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Laptop, Monitor, MonitorSmartphone, Pencil, Check, X, Merge } from "lucide-react";
+import { Card, Select } from "../../components";
 import { copy } from "../../../lib/copy";
 import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { formatDeviceLabel } from "../../../lib/device-label";
@@ -24,16 +24,29 @@ function isCurrentDevice(device, currentDeviceId) {
   return currentDeviceId === device?.id || device?.isCurrent === true;
 }
 
-export function DeviceUsageCard({ devices = [], accountSources = [], currentDeviceId = "", selectedDeviceId = "", onSelectDevice, onRenameDevice }) {
+export function DeviceUsageCard({ devices = [], accountSources = [], currentDeviceId = "", selectedDeviceId = "", onSelectDevice, onRenameDevice, onMergeDevice }) {
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
   const [editingId, setEditingId] = useState("");
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [errorId, setErrorId] = useState("");
+  // A merge opened on one row: the record that remains, and what the server
+  // says the merge would do. It goes ahead only from the button under them.
+  const [mergeId, setMergeId] = useState("");
+  const [mergeTarget, setMergeTarget] = useState("");
+  const [mergePlan, setMergePlan] = useState(null);
+  const [mergeLoading, setMergeLoading] = useState(false);
+  const [mergeFailed, setMergeFailed] = useState(false);
+  const [merging, setMerging] = useState(false);
+  // The page passes a new handler on every render; the look below must not be
+  // made again for each of them.
+  const mergeRequestRef = useRef(onMergeDevice);
+  useEffect(() => { mergeRequestRef.current = onMergeDevice; }, [onMergeDevice]);
 
   const canRename = typeof onRenameDevice === "function";
   const canSelect = typeof onSelectDevice === "function";
   const anySelected = Boolean(selectedDeviceId);
+  const labelOf = (d) => formatDeviceLabel(d) || copy("dashboard.device_card.unnamed");
 
   // Denominator spans devices AND account-level sources so the card total
   // matches the dashboard total (account-level usage has no device attribution
@@ -51,8 +64,12 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
         .sort((a, b) => (Number(b.total_tokens) || 0) - (Number(a.total_tokens) || 0)),
     [devices, selectedDeviceId],
   );
+  // A record can only be merged where there is another to keep.
+  const canMerge = typeof onMergeDevice === "function" && ranked.length > 1;
+  const mergeSource = mergeId ? ranked.find((device) => device.id === mergeId) : null;
 
   function beginEdit(d) {
+    setMergeId("");
     setErrorId("");
     setEditingId(d.id);
     // Prefill the custom name so it can be tweaked; an auto-named device starts
@@ -83,7 +100,59 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
     }
   }
 
+  function beginMerge(d) {
+    setEditingId("");
+    setErrorId("");
+    // The record that remains is the one this dashboard runs on, when that is
+    // another of the rows; else the one with the most usage.
+    const others = ranked.filter((other) => other.id !== d.id);
+    setMergeTarget((others.find((other) => isCurrentDevice(other, currentDeviceId)) ?? others[0]).id);
+    setMergePlan(null);
+    setMergeFailed(false);
+    setMergeId(d.id);
+  }
+
+  function cancelMerge() {
+    setMergeId("");
+    setMergeTarget("");
+    setMergePlan(null);
+    setMergeFailed(false);
+  }
+
+  // What the server says the merge would do, for the pair as it stands. An
+  // answer that comes after the pair has changed is left alone.
+  useEffect(() => {
+    if (!mergeId || !mergeTarget) return undefined;
+    let current = true;
+    setMergePlan(null);
+    setMergeFailed(false);
+    setMergeLoading(true);
+    mergeRequestRef.current(mergeId, mergeTarget, { preview: true })
+      .then((plan) => { if (current) setMergePlan(plan); })
+      .catch(() => { if (current) setMergeFailed(true); })
+      .finally(() => { if (current) setMergeLoading(false); });
+    return () => { current = false; };
+  }, [mergeId, mergeTarget]);
+
+  async function confirmMerge() {
+    if (merging || !mergePlan) return;
+    setMerging(true);
+    setMergeFailed(false);
+    try {
+      await mergeRequestRef.current(mergeId, mergeTarget, { preview: false });
+      cancelMerge();
+    } catch {
+      setMergeFailed(true);
+    } finally {
+      setMerging(false);
+    }
+  }
+
   const accountRows = accountSources.filter((s) => (Number(s.total_tokens) || 0) > 0);
+  // The record being merged, the records that could remain in its place, and
+  // the one chosen to. The row reads them; only one is open at a time.
+  const mergeTargets = mergeSource ? ranked.filter((other) => other.id !== mergeSource.id) : [];
+  const mergeKept = mergeTargets.find((other) => other.id === mergeTarget) ?? null;
 
   // Empty state (defensive: today the card is only mounted with >= 2 devices).
   if (ranked.length === 0 && accountRows.length === 0) {
@@ -198,69 +267,174 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                 /* Display state: the whole row toggles the filter; rename is a sibling
                    overlay (a button must not nest inside a button — invalid DOM). */
                 <>
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={`${copy("dashboard.device_filter.aria")}: ${name}${isCurrentDevice(d, currentDeviceId) ? ` (${copy("dashboard.device_card.current")})` : ""}`}
-                    onClick={() => onSelectDevice?.(isSelected ? "" : d.id)}
-                    className={`w-full text-left rounded-md px-2 py-1.5 transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-oai-brand/50 ${itemOpacity} ${
-                      isSelected
-                        ? "bg-oai-gray-100/70 dark:bg-oai-gray-800/80 text-oai-black dark:text-oai-white"
-                        : "bg-transparent hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/40 text-oai-black dark:text-oai-white"
-                    }`}
-                  >
-                    {/* Row 1: name (left); usage (right, fades on hover to reveal the rename pencil). */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <PlatformIcon
-                          platform={d.platform}
-                          className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400"
-                        />
-                        <span className="block truncate text-[13px] font-medium text-oai-black dark:text-oai-white" title={name}>
-                          {name}
+                  {mergeId === d.id ? (
+                    <div className="w-full rounded-md px-2 py-2 bg-oai-gray-50/50 dark:bg-oai-gray-900/40">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <PlatformIcon platform={d.platform} className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400" />
+                        <span className="truncate text-xs font-medium text-oai-black dark:text-oai-white">
+                          {copy("dashboard.device_card.merge_title", { name })}
                         </span>
-                        {isCurrentDevice(d, currentDeviceId) && (
-                          <span className="shrink-0 rounded-full bg-oai-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-oai-brand">
-                            {copy("dashboard.device_card.current")}
-                          </span>
-                        )}
-                        {d.imported_at && <span className="shrink-0 whitespace-nowrap text-xs text-oai-gray-500"
-                          title={copy("settings.local_data.snapshot_time", { time: new Date(d.exported_at).toLocaleString() })}>
-                          {copy("settings.local_data.imported_label")}
-                        </span>}
                       </div>
-                      <span
-                        title={formatTokensTooltip(tokens)}
-                        className={`shrink-0 text-[13px] font-semibold tabular-nums text-oai-black dark:text-oai-white transition-opacity duration-150 ${
-                          canRename ? "group-hover:opacity-0" : ""
+
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className="shrink-0 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                          {copy("dashboard.device_card.merge_keep")}
+                        </span>
+                        <Select
+                          value={mergeTarget}
+                          onValueChange={(next) => { if (next) setMergeTarget(next); }}
+                          disabled={merging}
+                          ariaLabel={copy("dashboard.device_card.merge_keep")}
+                          className="h-7 min-w-0 text-xs"
+                          options={mergeTargets.map((other) => ({
+                            value: other.id,
+                            label: labelOf(other) + (isCurrentDevice(other, currentDeviceId) ? ` (${copy("dashboard.device_card.current")})` : ""),
+                          }))}
+                        />
+                      </div>
+
+                      {mergeLoading && (
+                        <p className="mt-2 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                          {copy("dashboard.device_card.merge_loading")}
+                        </p>
+                      )}
+                      {mergeFailed && (
+                        <p role="alert" className="mt-2 text-xs text-red-500 font-medium">
+                          {copy("dashboard.device_card.merge_error")}
+                        </p>
+                      )}
+                      {mergePlan && !mergeLoading && !mergeFailed && (
+                        <>
+                          {/* All-time totals from the server, whichever period the card shows. */}
+                          <dl className="mt-2 space-y-1 text-xs">
+                            {[
+                              [copy("dashboard.device_card.merge_source_all"), mergePlan.source_tokens],
+                              [copy("dashboard.device_card.merge_duplicate"), mergePlan.duplicate_tokens],
+                              [copy("dashboard.device_card.merge_added"), mergePlan.added_tokens],
+                            ].map(([label, value]) => (
+                              <div key={label} className="flex items-baseline justify-between gap-3">
+                                <dt className="min-w-0 text-oai-gray-500 dark:text-oai-gray-400">{label}</dt>
+                                <dd className="shrink-0 font-medium tabular-nums text-oai-black dark:text-oai-white">
+                                  {formatTokens(Number(value) || 0)}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                          {mergeKept && (
+                            <p className="mt-2 text-xs text-oai-black dark:text-oai-white">
+                              {copy("dashboard.device_card.merge_after", {
+                                name: labelOf(mergeKept),
+                                total: formatTokens((Number(mergePlan.target_tokens) || 0) + (Number(mergePlan.added_tokens) || 0)),
+                              })}
+                            </p>
+                          )}
+                        </>
+                      )}
+
+                      <p className="mt-2 text-xs leading-relaxed text-oai-gray-500 dark:text-oai-gray-400">
+                        {copy("dashboard.device_card.merge_rule")}
+                      </p>
+                      <div className="mt-2 flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          disabled={merging}
+                          onClick={cancelMerge}
+                          className="rounded-md px-2 py-1 text-xs font-medium text-oai-gray-500 hover:text-oai-black dark:text-oai-gray-400 dark:hover:text-white disabled:opacity-50 transition-colors"
+                        >
+                          {copy("dashboard.device_card.rename_cancel")}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={merging || !mergePlan}
+                          onClick={confirmMerge}
+                          className="rounded-md bg-oai-brand/10 px-2 py-1 text-xs font-medium text-oai-brand hover:bg-oai-brand/15 disabled:opacity-50 transition-colors"
+                        >
+                          {copy("dashboard.device_card.merge_confirm")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        aria-label={`${copy("dashboard.device_filter.aria")}: ${name}${isCurrentDevice(d, currentDeviceId) ? ` (${copy("dashboard.device_card.current")})` : ""}`}
+                        onClick={() => onSelectDevice?.(isSelected ? "" : d.id)}
+                        className={`w-full text-left rounded-md px-2 py-1.5 transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-oai-brand/50 ${itemOpacity} ${
+                          isSelected
+                            ? "bg-oai-gray-100/70 dark:bg-oai-gray-800/80 text-oai-black dark:text-oai-white"
+                            : "bg-transparent hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/40 text-oai-black dark:text-oai-white"
                         }`}
                       >
-                        {formatTokens(tokens)}
-                        <span className="text-oai-gray-400 dark:text-oai-gray-500 font-normal">
-                          {DOT_DIVIDER}
-                          {percent}
-                          {PCT_SIGN}
-                        </span>
-                      </span>
-                    </div>
+                        {/* Row 1: name (left); usage (right, fades on hover to reveal the row's actions). */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <PlatformIcon
+                              platform={d.platform}
+                              className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400"
+                            />
+                            <span className="block truncate text-[13px] font-medium text-oai-black dark:text-oai-white" title={name}>
+                              {name}
+                            </span>
+                            {isCurrentDevice(d, currentDeviceId) && (
+                              <span className="shrink-0 rounded-full bg-oai-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-oai-brand">
+                                {copy("dashboard.device_card.current")}
+                              </span>
+                            )}
+                            {d.imported_at && <span className="shrink-0 whitespace-nowrap text-xs text-oai-gray-500"
+                              title={copy("settings.local_data.snapshot_time", { time: new Date(d.exported_at).toLocaleString() })}>
+                              {copy("settings.local_data.imported_label")}
+                            </span>}
+                          </div>
+                          <span
+                            title={formatTokensTooltip(tokens)}
+                            className={`shrink-0 text-[13px] font-semibold tabular-nums text-oai-black dark:text-oai-white transition-opacity duration-150 ${
+                              canRename || canMerge ? "group-hover:opacity-0" : ""
+                            }`}
+                          >
+                            {formatTokens(tokens)}
+                            <span className="text-oai-gray-400 dark:text-oai-gray-500 font-normal">
+                              {DOT_DIVIDER}
+                              {percent}
+                              {PCT_SIGN}
+                            </span>
+                          </span>
+                        </div>
 
-                    {/* Row 2: usage bar. */}
-                    <div className="mt-1.5 h-[2px] bg-oai-gray-100 dark:bg-oai-gray-800 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-[width,background-color] duration-700 ease-out ${fillClass}`}
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-                  </button>
-                  {canRename && (
-                    <button
-                      type="button"
-                      aria-label={copy("dashboard.device_card.rename_aria")}
-                      onClick={() => beginEdit(d)}
-                      className="absolute right-2 top-1.5 flex h-4 items-center text-oai-gray-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-oai-brand focus:outline-none transition-opacity duration-150"
-                    >
-                      <Pencil className="h-3 w-3" />
-                    </button>
+                        {/* Row 2: usage bar. */}
+                        <div className="mt-1.5 h-[2px] bg-oai-gray-100 dark:bg-oai-gray-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-[width,background-color] duration-700 ease-out ${fillClass}`}
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </button>
+                      {(canRename || canMerge) && (
+                        /* The row's actions, over the usage figure. */
+                        <div className="absolute right-2 top-1.5 flex items-center gap-2 text-oai-gray-400 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+                          {canMerge && (
+                            <button
+                              type="button"
+                              aria-label={copy("dashboard.device_card.merge_aria")}
+                              onClick={() => beginMerge(d)}
+                              className="flex h-4 items-center hover:text-oai-brand focus:outline-none"
+                            >
+                              <Merge className="h-3 w-3" />
+                            </button>
+                          )}
+                          {canRename && (
+                            <button
+                              type="button"
+                              aria-label={copy("dashboard.device_card.rename_aria")}
+                              onClick={() => beginEdit(d)}
+                              className="flex h-4 items-center hover:text-oai-brand focus:outline-none"
+                            >
+                              <Pencil className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </>
                   )}
                 </>
               )}

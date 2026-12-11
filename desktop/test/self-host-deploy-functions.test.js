@@ -153,28 +153,28 @@ test("deploy-functions gives up when the instance keeps refusing writes", async 
   assert.deepEqual(waits, [100000, 100000, 100000], "five minutes of waiting, then the error is reported");
 });
 
-test("deploy-functions waits for the next write window, so nineteen functions reach a fresh instance", async t => {
-  const target = await instance(t, { count: 19, window: WINDOW, tick: 1000 });
+test("deploy-functions waits for the next write window, so twenty functions reach a fresh instance", async t => {
+  const target = await instance(t, { count: 20, window: WINDOW, tick: 1000 });
   const waits = []; const lines = [];
   const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, log: line => lines.push(line),
     sleep: async ms => { waits.push(ms); target.advance(ms); } });
-  assert.deepEqual(results.map(result => result.action), Array.from({ length: 19 }, () => "created"));
+  assert.deepEqual(results.map(result => result.action), Array.from({ length: 20 }, () => "created"));
   // Fifteen writes open the window, a second apart; the sixteenth is refused
-  // at the sixteenth second with what is left of the window, and four follow the wait.
+  // at the sixteenth second with what is left of the window, and five follow the wait.
   assert.deepEqual(waits, [WINDOW.ms - 16 * 1000]);
   assert.ok(lines.some(line => /tokentracker-16: rate limited, waiting 284 s/.test(line)));
-  assert.equal(target.functions.size, 19);
-  assert.equal(target.calls.filter(call => call.method === "GET" && call.path === "/api/functions/tokentracker-19").length, 1,
+  assert.equal(target.functions.size, 20);
+  assert.equal(target.calls.filter(call => call.method === "GET" && call.path === "/api/functions/tokentracker-20").length, 1,
     "the last function is read back after it was written, not before");
 });
 
 test("deploy-functions waits for the next write window when it updates an instance that had the fifteen functions", async t => {
-  const target = await instance(t, { count: 19, existing: 15, window: WINDOW });
+  const target = await instance(t, { count: 20, existing: 15, window: WINDOW });
   const waits = [];
   const results = await deployFunctions({ api: target.api, key: target.admin, directory: target.directory, sleep: async ms => { waits.push(ms); target.advance(ms); } });
-  assert.deepEqual(results.map(result => result.action), [...Array.from({ length: 15 }, () => "updated"), "created", "created", "created", "created"]);
+  assert.deepEqual(results.map(result => result.action), [...Array.from({ length: 15 }, () => "updated"), "created", "created", "created", "created", "created"]);
   assert.deepEqual(waits, [WINDOW.ms]);
-  assert.equal(target.functions.size, 19);
+  assert.equal(target.functions.size, 20);
 });
 
 test("deploy-functions stops when the instance does not hold the code it was given", async t => {

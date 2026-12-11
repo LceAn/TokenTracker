@@ -288,12 +288,13 @@ test("the step is appended after the leaderboard's, and an instance that had the
   const db=await platform();
   try {
     const all=manifest.steps();
-    assert.deepEqual(all.slice(-4).map(step=>step.id),["15-cloud-order-columns","16-official-account-links","17-self-host-leaderboard","18-self-host-device-badges"]);
-    // What the earlier installer left: its nineteen steps, each run once and
+    assert.deepEqual(all.slice(-5).map(step=>step.id),["15-cloud-order-columns","16-official-account-links","17-self-host-leaderboard",
+      "18-self-host-device-badges","19-self-host-device-merge"]);
+    // What the earlier installer left: its seventeen steps, each run once and
     // recorded by its checksum.
     await db.exec(`CREATE TABLE public.tokentracker_self_host_installations(
       step text PRIMARY KEY,checksum text NOT NULL,installed_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
-    for(const step of all.slice(0,-1)) {
+    for(const step of all.slice(0,-2)) {
       await db.exec(step.sql);
       await db.query("INSERT INTO tokentracker_self_host_installations(step,checksum) VALUES($1,$2)",[step.id,createHash("sha256").update(step.sql).digest("hex")]);
     }
@@ -301,7 +302,7 @@ test("the step is appended after the leaderboard's, and an instance that had the
     const owner=randomUUID();
     await db.query("INSERT INTO auth.users(id,email,profile) VALUES($1,'ada@older.example','{\"name\":\"\"}')",[owner]);
     assert.equal((await db.query("SELECT to_regclass('public.tokentracker_user_device_badges') AS name")).rows[0].name,null);
-    // The next run of the installer adds the one step and touches none of the others.
+    // The next run of the installer adds the steps it lacks and touches none of the others.
     await install(db);
     const ledger=async()=>(await db.query("SELECT step FROM tokentracker_self_host_installations ORDER BY step")).rows.map(row=>row.step);
     assert.deepEqual(await ledger(),all.map(step=>step.id).sort());
@@ -323,15 +324,15 @@ test("the step is appended after the leaderboard's, and an instance that had the
   } finally {await db.close();}
 });
 
-test("the badges function is built with the bundle, last and private",async()=>{
+test("the badges function is built with the bundle, after the three, and private",async()=>{
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-device-badges-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.deepEqual(built.functions.at(-1),{slug:"tokentracker-device-badges",file:"tokentracker-device-badges.js",public:false});
-    assert.equal(built.functions.length,19);
+    assert.deepEqual(built.functions.at(-2),{slug:"tokentracker-device-badges",file:"tokentracker-device-badges.js",public:false});
+    assert.equal(built.functions.length,20);
     assert.equal(built.functions.filter(func=>func.public).length,5);
     // The eighteen that came before keep their order.
-    assert.deepEqual(built.functions.slice(0,-1).map(func=>func.slug),manifest.privateFunctions.slice(0,-1));
+    assert.deepEqual(built.functions.slice(0,-2).map(func=>func.slug),manifest.privateFunctions.slice(0,-2));
     assert.ok(!manifest.publicFunctions.includes("tokentracker-device-badges"));
     const code=await fs.readFile(path.join(directory,"tokentracker-device-badges.js"),"utf8");
     assert.ok(code.startsWith("module.exports = async function(req)"));
