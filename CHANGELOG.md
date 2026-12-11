@@ -15,7 +15,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 新增
 
 - 「用量」页的设备卡片可以把一条设备记录合并到另一条。同一台电脑改过名、换过身份，或者从别的服务器导入过历史时，会被登记成两条，总计里同一段用量算了两遍。把鼠标放到某一行上点「合并」图标，选要保留的那条，面板会先列出合并的结果：这条记录的全部历史用量里，多少是另一条已经有的（不再重复计算），多少会补进去；点「合并」才执行。规则是按天比较：两条记录同一天都有用量时取较大的那个，不相加；只有旧记录才有的日子原样补入。旧记录随后作废，它手里的上传令牌转给保留的那条。这个操作不能撤销；被去重掉的原样数据留在服务器的一条合并记录里，管理员可以据此恢复。
-- 服务端安装包多了一步（`19-self-host-device-merge`）和一个后端函数 `tokentracker-device-merge`：已有实例重新运行一次安装器、重新部署函数即可获得，现在共 20 步、20 个函数。
+- 服务端安装包多了一步（`19-self-host-device-merge`）和一个后端函数 `tokentracker-device-merge`：已有实例重新运行一次安装器、重新部署函数即可获得，现在共 21 步、20 个函数。
 
 ---
 
@@ -24,7 +24,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Added
 
 - The device card on the Usage page can merge one device record into another. A machine that was renamed or re-identified, or whose history was imported from another server, is registered twice, and the account total counts the same usage twice. Hover a row and click the merge icon, choose the record to keep, and the panel first lists what the merge would do: of all the usage on this record, how much the other one already has (not counted again) and how much will be carried over. Only the Merge button carries it out. Usage is weighed a day at a time: on a day both records have usage the larger counts, never the sum; a day only the old record has is carried over as it is. The old record is then retired, and its upload tokens move to the one kept. It cannot be undone; what was left out stays on the server, whole, in a record of the merge, for an administrator to put back.
-- The server package gains one step (`19-self-host-device-merge`) and one backend function, `tokentracker-device-merge`. An existing instance picks them up by running the installer and the deploy script again: twenty steps and twenty functions in all.
+- The server package gains one step (`19-self-host-device-merge`) and one backend function, `tokentracker-device-merge`. An existing instance picks them up by running the installer and the deploy script again: twenty-one steps and twenty functions in all.
 
 ## [2.2.1] — 2026-12-10 · 上游 v1.5.44
 
