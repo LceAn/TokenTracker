@@ -27,6 +27,7 @@ import { DashboardSkeleton } from "../../../components/DashboardSkeleton.jsx";
 import { cn } from "../../../lib/cn";
 import { LogoCarousel } from "../../marketing/LogoCarousel.jsx";
 import { AGENT_LOGOS } from "../../marketing/agent-logos.js";
+import { InstallCard } from "../components/InstallCard.jsx";
 
 // Curated subset of the canonical agent list for the gate carousel.
 const GATE_LOGOS = AGENT_LOGOS.slice(0, 10);
@@ -256,25 +257,13 @@ export function DashboardView(props) {
       case "installCopy": {
         return (
           <FadeIn delay={delay}>
-            <div className="rounded-xl border border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 p-3">
-              <div className="text-xs text-oai-gray-500 dark:text-oai-gray-300 mb-1.5">{installPrompt}</div>
-              <motion.button
-                onClick={handleCopyInstall}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                className="w-full flex items-center justify-between px-3 py-2 bg-oai-gray-50 dark:bg-oai-gray-800 hover:bg-oai-gray-100 dark:hover:bg-oai-gray-700 rounded-lg transition-colors"
-              >
-                <code className="text-xs font-mono text-oai-gray-700 dark:text-oai-gray-300">{installInitCmdDisplay}</code>
-                <motion.span
-                  key={installCopied ? "copied" : "copy"}
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-xs text-oai-brand"
-                >
-                  {installCopied ? "Copied ✓" : "Copy"}
-                </motion.span>
-              </motion.button>
-            </div>
+            {/* This fork's card while there is nothing to show yet. */}
+            <InstallCard
+              prompt={installPrompt}
+              command={installInitCmdDisplay}
+              copied={installCopied}
+              onCopy={handleCopyInstall}
+            />
           </FadeIn>
         );
       }

@@ -21,6 +21,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - 侧边栏有了「社区版」和「官方原版」两种样式，社区版默认用前者；在「设置 → 外观 → 侧边栏 → 侧边栏样式」里随时可以换，换了立刻生效。社区版样式在左上角放了应用的品牌：图标、「Token Tracker」和一枚「社区版」标识，一眼能认出这是哪个版本。GitHub 的 Star 和有新版本时才出现的更新按钮挪到了品牌下方，打开面板第一眼就能看到；底部那一行是账号和主题切换。官方原版就是原作者的布局，和升级之前一样：账号在顶部，主题、更新和 Star 在底部。侧边栏收起时两种样式都只留图标。手机宽度下，社区版样式的顶栏品牌旁也带着这枚标识，抽屉里也是同样的排法。
 
+#### 修复
+
+- 用量还是空的页面不再让人去运行官方的 npm 包：照着做，用量会传到官方云，这里的账号一直是空的。在桌面程序里，这张卡片说明这台电脑为什么还没有用量、该去哪里看；在本分支的在线版或自部署实例的网页上，它给出两条能把用量传上来的路：下载本分支的桌面程序，或者把官方命令行指向这台服务器的三行命令（按 Windows 或 macOS / Linux 的写法，一键复制）。连着官方云时，卡片和原来一样。
+
 ---
 
 ### Changes in this release
@@ -33,6 +37,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Improved
 
 - The sidebar has two layouts, Community and Original, and the community edition starts on its own. Either can be chosen at any time under Settings → Appearance → Sidebar → Sidebar layout, and the change shows at once. The community layout opens with the app's brand at the top left: its icon, the name Token Tracker, and a mark that says this is the community edition. The GitHub Star button, and the update button when a release is waiting, sit right under it, where the eye starts, and the bottom row holds the account and the theme switch. The Original layout is the one the original project draws, as before this version: the account at the top, the theme, update and star buttons at the bottom. Collapsed, either keeps icons only. On a phone the brand in the top bar carries the mark too in the community layout, and the drawer is laid out the same way.
+
+#### Fixed
+
+- A Usage page that is still empty no longer sends readers to run the official npm package: followed, it uploads to the official cloud and leaves the account here empty for good. Inside the desktop app the card says why a computer can have no usage yet and where to look; on the web of this fork's hosted instance or of a self-hosted server it gives the two ways that fill the account: download this fork's desktop app, or three lines that point the official command line at this server, written for Windows or for macOS and Linux and copied in one go. On the official cloud the card is as it was.
 
 ## [2.2.1] — 2026-12-10 · 上游 v1.5.44
 

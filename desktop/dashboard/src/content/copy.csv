@@ -352,6 +352,18 @@ dashboard.install.copied,dashboard,DashboardPage,AsciiBox,install_copy,"Copied t
 dashboard.install.link_code.loading,dashboard,DashboardPage,AsciiBox,install_status,"Generating private code...",,active
 dashboard.install.link_code.failed,dashboard,DashboardPage,AsciiBox,install_status,"Private code unavailable",,active
 dashboard.install.cmd.sync,dashboard,DashboardPage,AsciiBox,install_cmd,"npx --yes tokentracker-cli sync",,active
+dashboard.install.card.copy,dashboard,DashboardPage,InstallCard,copy,Copy,,active
+dashboard.install.card.copied,dashboard,DashboardPage,InstallCard,copied,Copied,,active
+dashboard.install.card.machine_title,dashboard,DashboardPage,InstallCard,machine_title,No usage found on this computer yet,,active
+dashboard.install.card.machine_body,dashboard,DashboardPage,InstallCard,machine_body,"Usage appears here after you work with a tool such as Claude Code, Codex or Cursor. If it lives in WSL or another folder, check the sources under Settings → Data; if it is on another computer, install the app there and sign in to the same account.",,active
+dashboard.install.card.account_title,dashboard,DashboardPage,InstallCard,account_title,This account has no usage yet,,active
+dashboard.install.card.account_body,dashboard,DashboardPage,InstallCard,account_body,What the web shows is usage synced up from your computers. Either way works:,,active
+dashboard.install.card.desktop_title,dashboard,DashboardPage,InstallCard,desktop_title,Desktop app,,active
+dashboard.install.card.desktop_body,dashboard,DashboardPage,InstallCard,desktop_body,"Download this fork's Windows, macOS or Linux app, make sure the server under Settings → Account → Cloud is this one, sign in to the same account, and turn cloud sync on.",,active
+dashboard.install.card.desktop_action,dashboard,DashboardPage,InstallCard,desktop_action,Download the app,,active
+dashboard.install.card.cli_title,dashboard,DashboardPage,InstallCard,cli_title,Command line,,active
+dashboard.install.card.cli_body,dashboard,DashboardPage,InstallCard,cli_body,Install Node.js 18+ and run:,,active
+dashboard.install.card.cli_aria,dashboard,DashboardPage,InstallCard,cli_aria,Copy the three lines,,active
 dashboard.daily.title,dashboard,DashboardPage,AsciiBox,title,"Daily Breakdown",,active
 dashboard.daily.empty,dashboard,DashboardPage,AsciiBox,empty_state,"No data yet. Use your AI CLI then run {{cmd}}.",,active
 dashboard.identity.title,dashboard,DashboardPage,IdentityCard,title,"Your Profile",,active
