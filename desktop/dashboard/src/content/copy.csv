@@ -858,6 +858,9 @@ share.toast.working,share,DashboardPage,ShareModal,toast_working,"Generating…"
 share.modal.style_label,share,DashboardPage,ShareModal,style_label,"Style",,active
 share.variant.neon,share,DashboardPage,ShareModal,variant_neon,"Neon",,active
 share.variant.broadsheet,share,DashboardPage,ShareModal,variant_broadsheet,"Broadsheet",,active
+share.modal.preview_aria,share,DashboardPage,ShareModal,preview_aria,Card preview,,active
+share.modal.size,share,DashboardPage,ShareModal,size,{{width}} × {{height}} · PNG,,active
+share.modal.section.save,share,DashboardPage,ShareModal,section_save,Save or share,,active
 share.date.month_year,share,DashboardPage,ShareCard,date_month_year,"{{month}} {{year}}",,active
 share.issue.all_time,share,DashboardPage,ShareCard,issue_all_time,"ALL TIME",,active
 share.month_short.jan,share,DashboardPage,ShareCard,month_short,"JAN",,active
@@ -1355,6 +1358,32 @@ leaderboard.profile_modal.error,dashboard,LeaderboardProfileModal,LeaderboardPro
 leaderboard.profile_modal.empty,dashboard,LeaderboardProfileModal,LeaderboardProfileModal,empty,"This profile is not public.",,active
 leaderboard.profile_modal.row_aria,dashboard,LeaderboardPage,LeaderboardRow,row_aria,"Open profile for {{name}}",,active
 leaderboard.profile_modal.rank,dashboard,LeaderboardProfileModal,Hero,rank,"#{{rank}}",,active
+leaderboard.profile_page.hero.you,dashboard,LeaderboardProfilePage,ProfilePageBody,hero_you,You,,active
+leaderboard.profile_page.hero.streak,dashboard,LeaderboardProfilePage,ProfilePageBody,hero_streak,{{count}} days in a row,,active
+leaderboard.profile_page.hero.my_profile,dashboard,LeaderboardProfilePage,ProfilePageBody,hero_my_profile,My profile,,active
+leaderboard.profile_page.hero.join,dashboard,LeaderboardProfilePage,ProfilePageBody,hero_join,Join the leaderboard,,active
+leaderboard.profile_page.rank.link,dashboard,LeaderboardProfilePage,ProfilePageBody,rank_link,See the leaderboard,,active
+leaderboard.profile_page.trend.title,dashboard,LeaderboardProfilePage,ProfileActivityChart,title,Usage trend,,active
+leaderboard.profile_page.trend.range.month,dashboard,LeaderboardProfilePage,ProfileActivityChart,range_month,Monthly,,active
+leaderboard.profile_page.trend.range.week,dashboard,LeaderboardProfilePage,ProfileActivityChart,range_week,Weekly,,active
+leaderboard.profile_page.trend.range.day,dashboard,LeaderboardProfilePage,ProfileActivityChart,range_day,Daily,,active
+leaderboard.profile_page.trend.range_aria,dashboard,LeaderboardProfilePage,ProfileActivityChart,range_aria,Time range of the trend,,active
+leaderboard.profile_page.trend.total,dashboard,LeaderboardProfilePage,ProfileActivityChart,total,Usage in this range,,active
+leaderboard.profile_page.trend.bar_aria,dashboard,LeaderboardProfilePage,ProfileActivityChart,bar_aria,{{label}}: {{value}} tokens,,active
+leaderboard.profile_page.trend.latest,dashboard,LeaderboardProfilePage,ProfileActivityChart,latest,in progress,,active
+leaderboard.profile_page.trend.empty,dashboard,LeaderboardProfilePage,ProfileActivityChart,empty,No usage in this period.,,active
+leaderboard.profile_page.overview.title,dashboard,LeaderboardProfilePage,ProfilePageBody,overview_title,At a glance,,active
+leaderboard.profile_page.overview.streak_longest,dashboard,LeaderboardProfilePage,ProfilePageBody,overview_streak_longest,Longest {{count}} days,,active
+leaderboard.profile_page.overview.favorite_model,dashboard,LeaderboardProfilePage,ProfilePageBody,overview_favorite_model,Most-used model,,active
+leaderboard.profile_page.overview.models_used,dashboard,LeaderboardProfilePage,ProfilePageBody,overview_models_used,Models used,,active
+leaderboard.profile_page.overview.models_count,dashboard,LeaderboardProfilePage,ProfilePageBody,overview_models_count,{{count}},,active
+leaderboard.profile_page.activity.title,dashboard,LeaderboardProfilePage,ProfilePageBody,activity_title,Activity,,active
+leaderboard.profile_page.activity.note,dashboard,LeaderboardProfilePage,ProfilePageBody,activity_note,Last 365 days,,active
+leaderboard.profile_page.tools.title,dashboard,LeaderboardProfilePage,ProfileBreakdowns,tools_title,Tools,,active
+leaderboard.profile_page.models.title,dashboard,LeaderboardProfilePage,ProfileBreakdowns,models_title,Models,,active
+leaderboard.profile_page.models.legend_aria,dashboard,LeaderboardProfilePage,ProfileBreakdowns,legend_aria,What each model's tokens are,,active
+leaderboard.profile_page.models.share,dashboard,LeaderboardProfilePage,ProfileBreakdowns,share,{{share}} of all usage,,active
+leaderboard.profile_modal.streak.max,dashboard,LeaderboardProfileModal,LeaderboardProfileModal,streak_max,max {{count}},,active
 leaderboard.profile_modal.hero.total_tokens,dashboard,LeaderboardProfileModal,Hero,total_tokens,"Total Tokens",,active
 leaderboard.profile_modal.hero.total_cost,dashboard,LeaderboardProfileModal,Hero,total_cost,"Total Cost",,active
 leaderboard.profile_modal.hero.github,dashboard,LeaderboardProfileModal,Hero,github,"GitHub profile",,active

@@ -34,6 +34,9 @@ const HEATMAP_PALETTE = [
   "oklch(0.55 0.22 25)",
 ].map(oklchLiteral);
 
+// The share dialog's small picture of this card paints itself from the card's own colours.
+export const BROADSHEET_PALETTE = Object.freeze({ paper: PAPER, ink: INK, vermillion: VERMILLION });
+
 export function BroadsheetCard({ data }) {
   const issueLabel = formatIssueLabel(data);
   const heroNumber = formatTokens(data.totalTokens);

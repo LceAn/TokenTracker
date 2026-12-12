@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Heart } from "lucide-react";
 import { copy } from "../../../lib/copy";
 import { getProfileLikes, setProfileLike } from "../../../lib/api";
+import { isFunctionMissingError } from "../../../lib/function-errors";
 import { useInsforgeAuth } from "../../../contexts/InsforgeAuthContext";
 
 // Per-browser anonymous like identity. The edge validates anon_id against a UUID
@@ -47,6 +48,8 @@ export function LikeButton({ userId }) {
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [ready, setReady] = useState(false);
+  // A server that has no likes at all, as one deployed without the function.
+  const [missing, setMissing] = useState(false);
   const [pending, setPending] = useState(false);
   const [isPopping, setIsPopping] = useState(false);
   const [particles, setParticles] = useState([]);
@@ -84,6 +87,7 @@ export function LikeButton({ userId }) {
       };
     }
     setReady(false);
+    setMissing(false);
     (async () => {
       const creds = await resolveCreds();
       try {
@@ -95,8 +99,14 @@ export function LikeButton({ userId }) {
         // for signed-in users — unlike the old localStorage-only flag.
         setIsLiked(Boolean(res?.liked));
         setReady(true);
-      } catch {
+      } catch (err) {
         if (cancelled) return;
+        // Where the server has no likes, there is no button: one that counts
+        // nothing and forgets every press is worse than none.
+        if (isFunctionMissingError(err)) {
+          setMissing(true);
+          return;
+        }
         setLikesCount(0);
         setIsLiked(false);
         setReady(true);
@@ -170,6 +180,8 @@ export function LikeButton({ userId }) {
   };
 
 
+
+  if (missing) return null;
 
   return (
     <div className="relative inline-flex items-center select-none z-10">

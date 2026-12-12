@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Check, Copy, Download, Lock } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { siteOrigin } from "../../lib/config";
+import { cn } from "../../lib/cn";
 import { safeWriteClipboardImage } from "../../lib/safe-browser";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
 import {
@@ -14,6 +16,9 @@ import {
   downloadBlobAsFile,
   blobToPngDataUrl,
 } from "./capture-share-card";
+import { fitScale } from "./share-preview-scale";
+import { NEON_PALETTE } from "./variants/AnnualReportCard.jsx";
+import { BROADSHEET_PALETTE } from "./variants/BroadsheetCard.jsx";
 import {
   ShareCard,
   SHARE_VARIANTS,
@@ -25,8 +30,6 @@ function isNativeEmbed(): boolean {
   if (typeof window === "undefined") return false;
   return Boolean((window as any)?.webkit?.messageHandlers?.nativeBridge);
 }
-
-const PREVIEW_MAX_WIDTH = 440;
 
 type ToastKind = "info" | "success" | "error";
 type Toast = { id: number; kind: ToastKind; text: string };
@@ -48,26 +51,130 @@ function useToast() {
   return { toast, push };
 }
 
-function ActionButton({ onClick, disabled, children, emphasis, ariaLabel }: any) {
+/**
+ * The room the preview has, and the scale the card is drawn at to fit it
+ * whole. The room is the element's own size less its padding, measured when
+ * the dialog is shown (`shown`: the dialog is mounted closed too, when
+ * there is no preview to measure) and whenever it changes; until it is laid
+ * out, the card is drawn as wide as it may be and no smaller.
+ */
+function useFitScale(cardWidth: number, cardHeight: number, shown: boolean) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [room, setRoom] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    if (!shown) return undefined;
+    const box = ref.current;
+    if (!box) return undefined;
+    const measure = () => {
+      const style = window.getComputedStyle(box);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const next = {
+        width: Math.max(0, box.clientWidth - padX),
+        height: Math.max(0, box.clientHeight - padY),
+      };
+      setRoom((prev) => (prev.width === next.width && prev.height === next.height ? prev : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [shown]);
+  return { ref, scale: fitScale({ ...room, cardWidth, cardHeight }) };
+}
+
+/** The look of the neon card in a few squares: night blue, a month's cells in violet. */
+function NeonSwatch() {
+  const cells = [0, 1, 2, 0, 3, 1, 0, 2, 4, 1, 0, 0, 3, 1, 2, 0, 1, 0, 0, 2, 1, 3, 0, 0];
+  const glass = { background: NEON_PALETTE.glass, boxShadow: `inset 0 0 0 1px ${NEON_PALETTE.cells[0]}` };
+  return (
+    <span aria-hidden className="flex h-[68px] flex-col justify-center gap-1.5 rounded-lg px-3" style={{ background: NEON_PALETTE.bg }}>
+      <span className="flex justify-between">
+        <span className="h-1.5 w-10 rounded-full" style={{ background: NEON_PALETTE.dim }} />
+        <span className="h-1.5 w-4 rounded-full" style={{ background: NEON_PALETTE.accent }} />
+      </span>
+      <span className="grid grid-cols-12 gap-[3px]">
+        {cells.map((cell, index) => (
+          <span key={index} className="aspect-square rounded-[2px]" style={{ background: NEON_PALETTE.cells[cell] }} />
+        ))}
+      </span>
+      <span className="flex gap-1.5">
+        <span className="h-2 flex-1 rounded" style={glass} />
+        <span className="h-2 flex-1 rounded" style={glass} />
+      </span>
+    </span>
+  );
+}
+
+/** The look of the broadsheet card: ivory paper, black rules, one line of vermillion. */
+function BroadsheetSwatch() {
+  return (
+    <span aria-hidden className="flex h-[68px] flex-col justify-center gap-1 rounded-lg px-3" style={{ background: BROADSHEET_PALETTE.paper }}>
+      <span className="flex items-center justify-between" style={{ borderBottom: `1px solid ${BROADSHEET_PALETTE.ink}`, paddingBottom: 3 }}>
+        <span className="h-1.5 w-1.5 rounded-full" style={{ background: BROADSHEET_PALETTE.vermillion }} />
+        <span className="h-1 w-12" style={{ background: BROADSHEET_PALETTE.ink }} />
+      </span>
+      <span className="text-[30px] font-black leading-none tracking-tight" style={{ color: BROADSHEET_PALETTE.ink, fontFamily: '"Instrument Serif", "Times New Roman", Georgia, serif' }}>
+        {"42"}
+      </span>
+      <span style={{ height: 2, background: BROADSHEET_PALETTE.vermillion }} />
+    </span>
+  );
+}
+
+const SWATCHES: Record<string, () => JSX.Element> = { "annual-report": NeonSwatch, broadsheet: BroadsheetSwatch };
+
+/** One of the two looks the card comes in, as a tile to choose it by. */
+function StyleTile({ id, selected, onSelect }: { id: string; selected: boolean; onSelect: (id: string) => void }) {
+  const Swatch = SWATCHES[id] || NeonSwatch;
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={() => onSelect(id)}
+      className={cn(
+        "min-w-0 flex-1 rounded-xl border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500/50",
+        selected
+          ? "border-oai-black bg-white ring-1 ring-oai-black dark:border-white dark:bg-oai-gray-900 dark:ring-white"
+          : "border-oai-gray-200 bg-white hover:border-oai-gray-400 dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:hover:border-oai-gray-600",
+      )}
+    >
+      <Swatch />
+      <span className={cn("mt-2 flex items-center justify-between gap-2 text-xs font-medium", selected ? "text-oai-black dark:text-white" : "text-oai-gray-500 dark:text-oai-gray-400")}>
+        {getShareVariantLabel(id)}
+        {selected ? <Check size={14} strokeWidth={2.5} aria-hidden /> : null}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * A thing to do with the card: its mark over its name over a word of what it
+ * does. The first of them — copying the image, which goes anywhere an image
+ * goes — is drawn filled.
+ */
+function ActionTile({ onClick, disabled, icon, label, hint, emphasis = false }: any) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
-      className={[
-        "group relative flex items-center justify-between gap-3 w-full px-4 py-3 text-left",
-        "rounded-lg border transition-colors",
+      className={cn(
+        "flex min-h-[88px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500/50 disabled:cursor-not-allowed disabled:opacity-60",
         emphasis
-          ? "border-oai-black dark:border-oai-white bg-oai-black dark:bg-oai-white text-oai-white dark:text-oai-black hover:opacity-90"
-          : "border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-gray-400 dark:hover:border-oai-gray-600",
-        disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
-      ].join(" ")}
+          ? "border-oai-black bg-oai-black text-white hover:bg-oai-gray-800 dark:border-white dark:bg-white dark:text-oai-black dark:hover:bg-oai-gray-200"
+          : "border-oai-gray-200 bg-white text-oai-black hover:border-oai-gray-400 dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:text-white dark:hover:border-oai-gray-600",
+      )}
     >
-      {children}
+      {icon}
+      <span className="text-sm font-semibold">{label}</span>
+      <span className={cn("text-[11px]", emphasis ? "opacity-70" : "text-oai-gray-500 dark:text-oai-gray-400")}>{hint}</span>
     </button>
   );
 }
+
+const FIELD_LABEL = "mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-oai-gray-500 dark:text-oai-gray-400";
 
 export function ShareModal({ open, onClose, data, twitterText }: any) {
   const [busy, setBusy] = useState<null | "x" | "copy" | "download">(null);
@@ -100,7 +207,8 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
 
   // Variant-aware dimensions
   const { width: cardW, height: cardH } = getVariantSize(variant);
-  const previewScale = PREVIEW_MAX_WIDTH / cardW;
+  // The preview is drawn as small as the room it has asks for, never larger.
+  const { ref: previewRef, scale } = useFitScale(cardW, cardH, open);
 
   // ESC to close
   useEffect(() => {
@@ -234,13 +342,15 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
 
   if (!open) return null;
 
+  const locked = Boolean(busy);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={copy("share.modal.title")}
       data-screenshot-exclude="true"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6"
       style={{ background: "rgba(10,10,10,0.72)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
@@ -273,50 +383,63 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 12 }}
         transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-        className="relative w-full max-w-[1040px] max-h-[92vh] overflow-hidden rounded-2xl border border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-black shadow-oai-lg"
+        className="relative flex max-h-[92vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-2xl border border-oai-gray-200 bg-white shadow-oai-lg dark:border-oai-gray-800 dark:bg-oai-black"
       >
-        <div className="flex flex-col lg:flex-row max-h-[92vh]">
-          {/* Preview column */}
-          <div className="flex-1 min-w-0 p-4 sm:p-7 bg-oai-gray-50 dark:bg-oai-gray-950 flex items-center justify-center overflow-auto">
+        {/* Wide enough, the preview and what there is to do with the card
+            share one row of a fixed height, so that the preview's room is
+            known and the card is drawn to fit it whole. Narrower, the
+            preview keeps a share of the window's height and the rest
+            follows under it. */}
+        <div className="oai-scrollbar flex max-h-[92vh] flex-col overflow-y-auto lg:h-[min(92vh,820px)] lg:flex-row lg:overflow-hidden">
+          {/* Preview */}
+          <div
+            ref={previewRef}
+            role="img"
+            aria-label={copy("share.modal.preview_aria")}
+            className="relative flex h-[42vh] min-h-[250px] shrink-0 items-center justify-center overflow-hidden bg-oai-gray-50 px-4 pb-7 pt-4 dark:bg-oai-gray-950 sm:px-5 lg:h-auto lg:min-h-0 lg:flex-1 lg:px-7 lg:pb-8 lg:pt-7"
+          >
             <div
-              style={{
-                width: cardW * previewScale,
-                height: cardH * previewScale,
-                flexShrink: 0,
-                position: "relative",
-              }}
-              className="rounded-xl overflow-hidden shadow-oai-md ring-1 ring-black/5"
+              data-share-preview="true"
+              className={cn("relative overflow-hidden rounded-xl shadow-oai-md ring-1 ring-black/5 transition-opacity dark:ring-white/10", busy && "opacity-80")}
+              style={{ width: cardW * scale, height: cardH * scale }}
             >
-              {/* Generating overlay */}
-              {busy ? (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 dark:bg-black/50">
-                  <svg className="animate-spin h-6 w-6 text-oai-gray-500" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                </div>
-              ) : null}
               <div
                 style={{
                   width: cardW,
                   height: cardH,
-                  transform: `scale(${previewScale})`,
+                  transform: `scale(${scale})`,
                   transformOrigin: "top left",
                 }}
               >
                 <ShareCard data={cardData} variant={variant} />
               </div>
+              {/* Generating overlay */}
+              {busy ? (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/75 dark:bg-black/55">
+                  <svg className="animate-spin h-6 w-6 text-oai-gray-500" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  <span className="text-xs font-medium text-oai-gray-700 dark:text-oai-gray-200">{copy("share.toast.working")}</span>
+                </div>
+              ) : null}
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-2.5 text-center text-[11px] tabular-nums tracking-wide text-oai-gray-400 dark:text-oai-gray-500"
+            >
+              {copy("share.modal.size", { width: cardW, height: cardH })}
             </div>
           </div>
 
-          {/* Actions column */}
-          <div className="w-full lg:w-[340px] flex-shrink-0 border-t lg:border-t-0 lg:border-l border-oai-gray-200 dark:border-oai-gray-800 p-5 sm:p-6 flex flex-col gap-5 overflow-y-auto">
+          {/* What there is to do with the card */}
+          <div className="flex w-full shrink-0 flex-col gap-5 border-t border-oai-gray-200 p-5 dark:border-oai-gray-800 sm:p-6 lg:w-[344px] lg:overflow-y-auto lg:border-l lg:border-t-0">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold text-oai-black dark:text-oai-white">
                   {copy("share.modal.title")}
                 </h2>
-                <p className="mt-1 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                <p className="mt-1 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
                   {copy("share.modal.subtitle")}
                 </p>
               </div>
@@ -324,7 +447,7 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
                 type="button"
                 onClick={onClose}
                 aria-label={copy("share.modal.close")}
-                className="p-1.5 -mt-1 -mr-1 rounded-md text-oai-gray-500 hover:text-oai-black dark:hover:text-oai-white hover:bg-oai-gray-100 dark:hover:bg-oai-gray-800 transition-colors"
+                className="rounded-md p-1.5 text-oai-gray-500 transition-colors hover:bg-oai-gray-100 hover:text-oai-black dark:hover:bg-oai-gray-800 dark:hover:text-oai-white"
               >
                 <svg
                   width="18"
@@ -335,6 +458,7 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  aria-hidden
                 >
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
@@ -343,10 +467,7 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
 
             {/* Display name */}
             <div>
-              <label
-                htmlFor="share-handle"
-                className="text-[11px] tracking-[0.18em] uppercase text-oai-gray-500 dark:text-oai-gray-400 mb-1.5 block"
-              >
+              <label htmlFor="share-handle" className={FIELD_LABEL}>
                 {copy("share.modal.name_label")}
               </label>
               <input
@@ -355,88 +476,59 @@ export function ShareModal({ open, onClose, data, twitterText }: any) {
                 value={handleOverride}
                 onChange={(e) => setHandleOverride(e.target.value)}
                 placeholder={copy("share.modal.name_placeholder")}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white placeholder:text-oai-gray-400 dark:placeholder:text-oai-gray-600 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-oai-brand transition-colors"
+                className="w-full rounded-lg border border-oai-gray-200 bg-white px-3 py-2 text-sm text-oai-black transition-colors placeholder:text-oai-gray-400 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-oai-brand dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:text-oai-white dark:placeholder:text-oai-gray-600"
               />
             </div>
 
-            {/* Variant selector */}
+            {/* Style */}
             <div>
-              <label
-                className="text-[11px] tracking-[0.18em] uppercase text-oai-gray-500 dark:text-oai-gray-400 mb-1.5 block"
-              >
-                {copy("share.modal.style_label")}
-              </label>
-              <div className="flex gap-2">
+              <span className={FIELD_LABEL}>{copy("share.modal.style_label")}</span>
+              <div className="flex gap-2.5">
                 {(SHARE_VARIANTS as { id: string; labelKey?: string }[]).map((v) => (
-                  <button
+                  <StyleTile
                     key={v.id}
-                    type="button"
-                    onClick={() => setVariant(v.id)}
-                    className={[
-                      "flex-1 px-3 py-2 text-sm rounded-lg border transition-colors",
-                      variant === v.id
-                        ? "border-oai-black dark:border-oai-white bg-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white font-medium"
-                        : "border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 text-oai-gray-500 dark:text-oai-gray-400 hover:border-oai-gray-400 dark:hover:border-oai-gray-600",
-                    ].join(" ")}
-                  >
-                    {getShareVariantLabel(v.id)}
-                  </button>
+                    id={v.id}
+                    selected={variant === v.id}
+                    onSelect={(id) => setVariant(id)}
+                  />
                 ))}
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="grid grid-cols-1 gap-2">
-              <ActionButton onClick={handleShareX} disabled={Boolean(busy)} emphasis>
+            {/* Save or share */}
+            <div>
+              <span className={FIELD_LABEL}>{copy("share.modal.section.save")}</span>
+              <div className="grid grid-cols-2 gap-2">
+                <ActionTile onClick={handleCopy} disabled={locked} emphasis label={copy("share.modal.action.copy")} hint={copy("share.modal.hint.copy")}
+                  icon={<Copy size={20} strokeWidth={2} aria-hidden />} />
+                <ActionTile onClick={handleDownload} disabled={locked} label={copy("share.modal.action.download")} hint="PNG"
+                  icon={<Download size={20} strokeWidth={2} aria-hidden />} />
+              </div>
+              <button
+                type="button"
+                onClick={handleShareX}
+                disabled={locked}
+                className={cn(
+                  "mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500/50 disabled:cursor-not-allowed disabled:opacity-60",
+                  "border-oai-gray-200 bg-white text-oai-black hover:border-oai-gray-400 dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:text-white dark:hover:border-oai-gray-600",
+                )}
+              >
                 <span className="flex items-center gap-3">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
-                  <span className="font-medium text-sm">
-                    {copy("share.modal.action.x")}
-                  </span>
-                </span>
-                <span className="text-[11px] opacity-70">
-                  {busy === "x" ? copy("share.toast.working") : copy("share.modal.hint.x")}
-                </span>
-              </ActionButton>
-
-              <ActionButton onClick={handleDownload} disabled={Boolean(busy)}>
-                <span className="flex items-center gap-3">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  <span className="font-medium text-sm">
-                    {copy("share.modal.action.download")}
-                  </span>
-                </span>
-                <span className="text-[11px] text-oai-gray-500 dark:text-oai-gray-400">PNG</span>
-              </ActionButton>
-
-              <ActionButton onClick={handleCopy} disabled={Boolean(busy)}>
-                <span className="flex items-center gap-3">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
-                  <span className="font-medium text-sm">
-                    {copy("share.modal.action.copy")}
-                  </span>
+                  <span className="text-sm font-semibold">{copy("share.modal.action.x")}</span>
                 </span>
                 <span className="text-[11px] text-oai-gray-500 dark:text-oai-gray-400">
-                  {copy("share.modal.hint.copy")}
+                  {busy === "x" ? copy("share.toast.working") : copy("share.modal.hint.x")}
                 </span>
-              </ActionButton>
-
+              </button>
             </div>
 
-            <div className="mt-auto pt-4 border-t border-oai-gray-200 dark:border-oai-gray-800">
-              <p className="text-[11px] leading-relaxed text-oai-gray-500 dark:text-oai-gray-400">
-                {copy("share.modal.footer")}
-              </p>
-            </div>
+            <p className="mt-auto flex items-start gap-2 border-t border-oai-gray-200 pt-4 text-[11px] leading-relaxed text-oai-gray-500 dark:border-oai-gray-800 dark:text-oai-gray-400">
+              <Lock size={13} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0" />
+              <span>{copy("share.modal.footer")}</span>
+            </p>
           </div>
         </div>
 

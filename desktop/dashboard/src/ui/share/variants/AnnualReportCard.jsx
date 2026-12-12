@@ -46,6 +46,9 @@ const F_NUM = '"Inter Tight", sans-serif';
 const EMPTY = "rgba(255,255,255,0.06)";
 const PAL = [EMPTY, "#4a3d8f", "#6b5cbe", "#9060e0", "#d946ef"];
 
+// The share dialog's small picture of this card paints itself from the card's own colours.
+export const NEON_PALETTE = Object.freeze({ bg: BG, dim: DIM, accent: ACCENT, cells: PAL, glass: GLASS_SM.background });
+
 // Layout — cells sized to fill card width tightly.
 const PAD = 48;
 const CP = 28; // card padding
@@ -93,7 +96,9 @@ function monthGrid(cells) {
   return rows.slice(0,6);
 }
 
-const MN=["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_KEYS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+// A month by the page's language, as the broadsheet card names its dates.
+const monthName = (index) => copy(`share.month_short.${MONTH_KEYS[index - 1]}`) || "";
 
 function streak(weeks) {
   if (!Array.isArray(weeks)) return 0;
@@ -133,7 +138,7 @@ function Month({ data: md }) {
   const g = monthGrid(md.cells);
   return (
     <div>
-      <div style={{fontSize:16,fontWeight:600,color:DIM,fontFamily:F,marginBottom:4}}>{MN[md.month]}</div>
+      <div style={{fontSize:16,fontWeight:600,color:DIM,fontFamily:F,marginBottom:4}}>{monthName(md.month)}</div>
       <div style={{display:"flex",flexDirection:"column",gap:CG}}>
         {g.map((r,ri)=><div key={ri} style={{display:"flex",gap:CG}}>
           {r.map((c,ci)=>{const l=c?Math.min(4,Math.max(0,c.level||0)):-1;return<div key={ci} style={{width:CS,height:CS,borderRadius:4,background:l<0?"transparent":PAL[l]}}/>;})}</div>)}
@@ -231,6 +236,10 @@ export function AnnualReportCard({ data }) {
           <div style={{display:"flex",alignItems:"center",gap:10}}>
             <img src="/app-icon.png" alt="" width={44} height={44} style={{width:44,height:44,borderRadius:8,display:"block"}}/>
             <span style={{fontSize:22,fontWeight:600,color:WHITE}}>Token Tracker</span>
+            {/* Which build made the card, as the sidebar's brand says it. */}
+            <span style={{fontSize:15,fontWeight:600,lineHeight:"20px",color:ACCENT,border:`1px solid color-mix(in srgb, ${ACCENT} 45%, transparent)`,borderRadius:6,padding:"1px 8px"}}>
+              {copy("nav.brand.edition")}
+            </span>
           </div>
           <span style={{fontSize:22,fontWeight:600,color:ACCENT}}>{siteHost()}</span>
         </div>

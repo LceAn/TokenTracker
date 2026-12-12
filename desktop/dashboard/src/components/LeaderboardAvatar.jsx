@@ -27,6 +27,7 @@ const SIZE_CLASS = {
   md: "h-8 w-8 min-h-8 min-w-8 text-[11px]",
   lg: "h-14 w-14 min-h-14 min-w-14 text-base",
   xl: "h-[68px] w-[68px] min-h-[68px] min-w-[68px] text-xl",
+  "2xl": "h-[88px] w-[88px] min-h-[88px] min-w-[88px] text-[26px]",
 };
 
 /**

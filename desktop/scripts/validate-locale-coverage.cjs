@@ -24,6 +24,7 @@ const SOURCE_IDENTICAL_KEY_ALLOWLIST = [
   /^landing[.]v2[.]nav[.]github$/,
   /^heatmap[.]legend[.]utc$/,
   /^leaderboard[.]range(?:_loading)?$/,
+  /^share[.]modal[.]size$/, // A picture's width, height and file type: the same in every language.
   /^leaderboard[.]column[.]/,
   /^leaderboard[.]community[.]modal[.]global_spend_detail$/,
   /^leaderboard[.]community[.]modal[.]platform[.]/,

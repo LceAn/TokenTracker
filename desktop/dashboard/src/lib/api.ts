@@ -21,6 +21,7 @@ import { dataBaseUrlFor, functionUrlFor, fetchFunctionResponse } from "./functio
 import { CLOUDFLARE_API_URL, OFFICIAL_INSFORGE_URL } from "./insforge-deployment-config.mjs";
 import { clearCloudPromptFailure, recordCloudPromptFailure } from "./cloud-prompt-policy.js";
 import { normalizeTimeOfDay } from "./date-range";
+import { isFunctionMissingError } from "./function-errors";
 
 type AnyRecord = Record<string, any>;
 
@@ -477,6 +478,35 @@ export async function getLeaderboard({
 export async function getCommunityModels() {
   if (isMockEnabled()) return { top_models: [] };
   return fetchInsforgeFunction("tokentracker-community-models", {});
+}
+
+// Whether an instance has a function, as far as anyone has asked: one answer
+// per remote is kept for as long as the page is open.
+const askedFunctions = new Map<string, Promise<boolean | null>>();
+
+/**
+ * Whether the instance in use has a function at all. Asked once per remote
+ * and remembered.
+ *
+ * Resolves `false` only on the gateway's own word that there is no such
+ * function, and `true` when the function answered in JSON. Anything else —
+ * a request that got no answer, or an answer that is not read here, as an
+ * image is not — resolves `null`, is asked again next time, and is for the
+ * caller to read as "not known to be missing".
+ */
+export async function probeInstanceFunction(slug: string, params?: AnyRecord): Promise<boolean | null> {
+  const key = `${getInsforgeRemoteUrl()} ${slug}`;
+  const asked = askedFunctions.get(key);
+  if (asked) return asked;
+  const answer = fetchInsforgeFunction(slug, { params, cache: "no-store" }).then(
+    () => true,
+    (error: unknown) => (isFunctionMissingError(error) ? false : null),
+  );
+  askedFunctions.set(key, answer);
+  answer.then((has) => {
+    if (has === null) askedFunctions.delete(key);
+  });
+  return answer;
 }
 
 export async function getPublicVisibility({ accessToken }: AnyRecord = {}) {

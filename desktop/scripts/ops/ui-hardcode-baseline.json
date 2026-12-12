@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-01T05:13:47.070Z",
+  "generatedAt": "2026-12-12T20:25:48.388Z",
   "root": "dashboard/src",
   "rules": {
     "colors": "hex/rgb(a) literals",
@@ -7,7 +7,7 @@
   },
   "totals": {
     "colors": 404,
-    "rawText": 167
+    "rawText": 187
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -49,9 +49,9 @@
       "colors": 6,
       "rawText": 3,
       "rawTextTokens": [
+        "0 && (",
         "0 && n",
-        "1 && (",
-        "= 1)) && ("
+        "1 && ("
       ]
     },
     "dashboard/src/components/settings/MenuBarSection.jsx": {
@@ -133,10 +133,9 @@
     },
     "dashboard/src/pages/LeaderboardProfilePage.jsx": {
       "colors": 2,
-      "rawText": 2,
+      "rawText": 1,
       "rawTextTokens": [
-        ") : realSignedIn ? (",
-        "Token Tracker"
+        ") : realSignedIn ? ("
       ]
     },
     "dashboard/src/pages/SessionsPage.jsx": {
@@ -568,31 +567,28 @@
     },
     "dashboard/src/ui/share/ShareModal.tsx": {
       "colors": 1,
-      "rawText": 5,
+      "rawText": 4,
       "rawTextTokens": [
         "(\"\"); const [variant, setVariant] = useState",
         "(\"annual-report\"); const cardRef = useRef",
         "(null); const [handleOverride, setHandleOverride] = useState",
-        "(null); const timerRef = useRef",
-        "PNG"
+        "(null); const timerRef = useRef"
       ]
     },
     "dashboard/src/ui/share/variants/AnnualReportCard.jsx": {
       "colors": 24,
-      "rawText": 4,
+      "rawText": 3,
       "rawTextTokens": [
         "!v||v",
-        "Token Tracker",
-        "tokentracker.cc"
+        "Token Tracker"
       ]
     },
     "dashboard/src/ui/share/variants/BroadsheetCard.jsx": {
       "colors": 0,
-      "rawText": 3,
+      "rawText": 2,
       "rawTextTokens": [
         "0; return (",
-        "The Token Tracker",
-        "→ tokentracker.cc"
+        "The Token Tracker"
       ]
     },
     "dashboard/src/components/settings/AboutSection.jsx": {
@@ -600,6 +596,75 @@
       "rawText": 1,
       "rawTextTokens": [
         "0 ? ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/LeaderboardProfileModal.tidy.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "render("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfileActivityChart.jsx": {
+      "colors": 0,
+      "rawText": 5,
+      "rawTextTokens": [
+        "0 && index",
+        "0 ? (",
+        "0 ? (bucket.tokens / max) * 100 : 0; const lit = shown === index; return (",
+        "0.88 ? -85 : -50; return (",
+        "1 ? ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfileBreakdowns.jsx": {
+      "colors": 0,
+      "rawText": 3,
+      "rawTextTokens": [
+        "0 ? (",
+        "0 ? tokens / total : 0; const parts = partsOf(model); const name = String(model.model_name); return (",
+        "0)); return ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfilePageBody.jsx": {
+      "colors": 0,
+      "rawText": 9,
+      "rawTextTokens": [
+        ") : null; return (",
+        ") : onSignIn ? (",
+        ") : viewerId ? (",
+        "0 && n",
+        "0 ? (",
+        "tool && tool.source) : []; return ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfilePageBody.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "); const rows = [...container.querySelectorAll(\"li\")]; expect(rows[0]).toHaveTextContent(\"ZCode\"); expect(rows[0]).toHaveTextContent(\"72%\"); expect(rows[1]).toHaveTextContent(\"DeepSeek Harness\"); expect(rows[1]).toHaveTextContent(\""
+      ]
+    },
+    "dashboard/src/pages/LeaderboardProfilePage.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "render("
+      ]
+    },
+    "dashboard/src/ui/dashboard/components/LikeButton.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "failure(500); render("
+      ]
+    },
+    "dashboard/src/ui/share/ShareModal.test.jsx": {
+      "colors": 0,
+      "rawText": 3,
+      "rawTextTokens": [
+        "); expect(container.querySelector(\"[data-share-preview]\")).toBeNull(); rerender(",
+        "null); world.copyImage.mockClear(); render(",
+        "world.blob); world.copyImage.mockClear(); render("
       ]
     }
   }

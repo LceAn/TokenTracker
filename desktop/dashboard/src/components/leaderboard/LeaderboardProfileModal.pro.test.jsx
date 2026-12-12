@@ -25,23 +25,23 @@ describe("Pro identity in shared public profile content", () => {
     expect(detail.querySelectorAll("dt")).toHaveLength(5);
     expect([...detail.querySelectorAll("dd")].map((item) => item.getAttribute("title"))).toEqual(["10", "100", "15", "20", "5"]);
   });
-  it.each(["modal", "page"])("uses only the target server flag in the %s profile", (variant) => {
-    const { container, rerender } = render(<MemoryRouter><ProfileContent data={{ ...profile, user: { ...profile.user, pro_active: true } }} currency="USD" rate={1} variant={variant} /></MemoryRouter>);
+  it("uses only the target server flag", () => {
+    const { container, rerender } = render(<MemoryRouter><ProfileContent data={{ ...profile, user: { ...profile.user, pro_active: true } }} currency="USD" rate={1} /></MemoryRouter>);
     expect(screen.getByRole("img", { name: "TokenTracker Pro member" })).toBeInTheDocument();
     expect(container.querySelector(".leaderboard-pro-avatar")).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Dana Doe" })).toBeInTheDocument();
-    rerender(<MemoryRouter><ProfileContent data={profile} currency="USD" rate={1} variant={variant} /></MemoryRouter>);
+    rerender(<MemoryRouter><ProfileContent data={profile} currency="USD" rate={1} /></MemoryRouter>);
     expect(screen.queryByRole("img", { name: "TokenTracker Pro member" })).not.toBeInTheDocument();
     expect(container.querySelector(".leaderboard-pro-avatar")).toBeNull();
   });
 });
 
 describe("profile totals and activity windows", () => {
-  it.each(["modal", "page"])("identifies lifetime totals separately from activity in the %s profile", (variant) => {
+  it("identifies lifetime totals separately from activity in the window", () => {
     render(<MemoryRouter><ProfileContent data={{ ...profile,
       period: { kind: "total", from: "2025-10-29", to: "2026-10-28" },
       totals: { source: "leaderboard_snapshot", total_tokens: 9000, estimated_cost_usd: 123.45, active_days: 2, avg_per_day_usd: 2 / 365 },
-    }} currency="USD" rate={1} variant={variant} /></MemoryRouter>);
+    }} currency="USD" rate={1} /></MemoryRouter>);
     expect(screen.getByText("Totals: all time. Active days, daily average and breakdowns: 2025-10-29 to 2026-10-28.")).toBeInTheDocument();
     expect(screen.getByText("$123.45")).toBeInTheDocument();
     expect(screen.getByTitle("Window cost divided by 365 calendar days, including days without usage.")).toHaveTextContent("Avg/Day");
@@ -66,7 +66,7 @@ describe("profile totals and activity windows", () => {
 });
 
 
-it.each(["modal", "page"])("renders the %s loading skeleton without profile data", (variant) => {
-  const { container } = render(<ProfileSkeleton variant={variant} />);
+it("renders the loading skeleton without profile data", () => {
+  const { container } = render(<ProfileSkeleton />);
   expect(container.querySelector(".tt-shimmer-bar")).not.toBeNull();
 });

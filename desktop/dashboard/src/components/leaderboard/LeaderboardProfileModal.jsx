@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { X, ArrowUpRight, Check, Link2, Code2 } from "lucide-react";
+import { X, ArrowUpRight, Check, ChevronRight, Code2, Link2 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { copy } from "../../lib/copy";
@@ -24,11 +24,9 @@ import { getInsforgeRemoteUrl } from "../../lib/insforge-config";
 import { safeWriteClipboard } from "../../lib/safe-browser";
 import { getBrowserTimeZone, getBrowserTimeZoneOffsetMinutes } from "../../lib/timezone";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
-import { AchievementsSection } from "../../ui/achievements/AchievementsSection.jsx";
-import { AvatarWithBadge } from "../../ui/achievements/AvatarWithBadge.jsx";
 import { BadgeStrip } from "../../ui/achievements/BadgeStrip.jsx";
-import { highestBadge } from "../../ui/achievements/badge-catalog";
 import { TokenFormatModeOverride } from "../../ui/foundation/TokenFormatProvider.jsx";
+import { useInstanceFunction } from "../../hooks/use-instance-function.js";
 
 // Lazy: the 3D coin + dialog code ships only when a badge is clicked.
 const BadgeDetailModal = React.lazy(() => import("../../ui/achievements/BadgeDetailModal.jsx"));
@@ -113,46 +111,23 @@ const shimmerStyle = `
 /**
  * Skeleton that mirrors the real profile layout (header → stat strip →
  * fact list → heatmap → provider list). Same heights as the loaded view
- * to avoid layout shift on resolve.
+ * to avoid layout shift on resolve. (The standalone /u/:userId page has a
+ * layout of its own, and a skeleton of its own with it.)
  */
-export function ProfileSkeleton({ variant = "modal" }) {
+export function ProfileSkeleton() {
   const bar = "rounded bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar";
-  const isPage = variant === "page";
   return (
     <div>
       <style dangerouslySetInnerHTML={{ __html: shimmerStyle }} />
-      {isPage ? (
-        <div className="flex items-start gap-5 px-6 sm:px-8 pt-8 pb-7 animate-fade-in">
-          <div className="h-[68px] w-[68px] rounded-full bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar shrink-0" />
-          <div className="flex-1 min-w-0 flex items-start justify-between gap-4 pt-0.5">
-            <div className="min-w-0 space-y-2.5">
-              <div className={cn(bar, "h-7 w-48")} />
-              <div className={cn(bar, "h-3.5 w-32")} />
-            </div>
-            <div className="shrink-0 space-y-1.5 flex flex-col items-end">
-              <div className={cn(bar, "h-2.5 w-8")} />
-              <div className={cn(bar, "h-7 w-12")} />
-            </div>
-          </div>
+      <div className="flex items-start gap-4 px-6 pt-6 pb-5 border-b border-oai-gray-200/80 dark:border-oai-gray-800/60 animate-fade-in">
+        <div className="h-14 w-14 rounded-full bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar shrink-0" />
+        <div className="flex-1 min-w-0 space-y-2 pt-1">
+          <div className={cn(bar, "h-4 w-40")} />
+          <div className={cn(bar, "h-3 w-56")} />
         </div>
-      ) : (
-        <div className="flex items-start gap-4 px-6 pt-6 pb-5 border-b border-oai-gray-200/80 dark:border-oai-gray-800/60 animate-fade-in">
-          <div className="h-14 w-14 rounded-full bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar shrink-0" />
-          <div className="flex-1 min-w-0 space-y-2 pt-1">
-            <div className={cn(bar, "h-4 w-40")} />
-            <div className={cn(bar, "h-3 w-56")} />
-          </div>
-          <div className={cn(bar, "h-4 w-4 shrink-0 mt-1")} />
-        </div>
-      )}
-      <div
-        className={cn(
-          "space-y-6",
-          isPage
-            ? "px-6 sm:px-8 pt-6 pb-8 border-t border-oai-gray-200/80 dark:border-oai-gray-800/60"
-            : "px-6 py-5",
-        )}
-      >
+        <div className={cn(bar, "h-4 w-4 shrink-0 mt-1")} />
+      </div>
+      <div className="space-y-6 px-6 py-5">
         <div className="grid grid-cols-4 gap-x-6 gap-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i}>
@@ -301,71 +276,6 @@ function Header({ user, onClose }) {
   );
 }
 
-/**
- * Standalone-page hero. The modal `Header` anchors a close button on the right
- * edge; on the /u/:userId page there's no close button, so reusing it leaves
- * the right half empty and unbalanced. This hero is built for the page: a
- * larger avatar, the name as the page's primary heading, and the rank pushed
- * to the right edge as a deliberate counterweight.
- */
-function PageHero({ user, topBadge }) {
-  const handle = extractGithubHandle(user?.github_url);
-  const rank = Number(user?.rank) || 0;
-  const rankTone =
-    rank === 1
-      ? "text-amber-500 dark:text-amber-400"
-      : rank === 2
-        ? "text-slate-500 dark:text-slate-300"
-        : rank === 3
-          ? "text-orange-600 dark:text-orange-400"
-          : "text-oai-gray-400 dark:text-oai-gray-500";
-  return (
-    <div className="flex items-center gap-5 px-6 sm:px-8 pt-8 pb-7">
-      <AvatarWithBadge
-        badge={topBadge}
-        avatarUrl={user?.avatar_url}
-        displayName={user?.display_name || ""}
-        seed={user?.user_id || user?.display_name}
-        size="xl"
-        proActive={user?.pro_active === true}
-        className="shrink-0 ring-1 ring-oai-gray-200 dark:ring-oai-gray-800 rounded-full"
-      />
-      <div className="min-w-0 flex-1 flex items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="truncate text-2xl sm:text-[28px] font-semibold tracking-tight leading-tight text-oai-black dark:text-white">
-              {user?.display_name || "—"}
-            </h1>
-            <LeaderboardProBadge proActive={user?.pro_active === true} />
-            {user?.user_id && <LikeButton userId={user.user_id} />}
-          </div>
-          {handle ? (
-            <a
-              href={user.github_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 text-sm text-oai-gray-500 dark:text-oai-gray-400 hover:text-oai-gray-900 dark:hover:text-white transition-colors"
-            >
-              <ProviderIcon provider="GITHUB" size={13} />
-              <span>@{handle}</span>
-            </a>
-          ) : null}
-        </div>
-        {rank ? (
-          <div className="shrink-0 text-right leading-none">
-            <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-oai-gray-400 dark:text-oai-gray-500">
-              {copy("leaderboard.profile.hero.rank_label")}
-            </div>
-            <div className={cn("mt-1.5 text-3xl font-black tabular-nums tracking-tight", rankTone)}>
-              {copy("leaderboard.profile_modal.rank", { rank })}
-            </div>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 function ProviderList({ data }) {
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
   const arr = Array.isArray(data) ? data : [];
@@ -443,11 +353,11 @@ function CopyAction({ icon: Icon, label, value }) {
 }
 
 /**
- * Profile content shared by the leaderboard modal and the standalone
- * /u/:userId page. `onClose` is optional — when omitted (page mode) the
- * header renders without a close button.
+ * The content of the leaderboard's profile dialog. The standalone /u/:userId
+ * page reads the same profile and lays it out as a page of its own
+ * (ProfilePageBody).
  */
-export function ProfileContent({ data, currency, rate, onClose, variant = "modal" }) {
+export function ProfileContent({ data, currency, rate, onClose }) {
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
   const {
     user,
@@ -459,7 +369,6 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
     heatmap,
     period,
   } = data;
-  const isPage = variant === "page";
   const lifetimeTotals = totals?.source === "leaderboard_snapshot";
   const windowDays = period?.from && period?.to
     ? Math.round((Date.parse(period.to) - Date.parse(period.from)) / 86400000) + 1
@@ -479,18 +388,17 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
   const badgeSnippet = user?.user_id
     ? `[![My AI coding usage](${getInsforgeRemoteUrl()}/functions/tokentracker-embed-svg?user_id=${user.user_id}&theme=dark)](${profileUrl}?ref=readme)`
     : null;
+  // A badge to embed in a README is the official cloud's. An instance that has
+  // none would give a broken image, so its chip is not offered there.
+  const embedBadge = useInstanceFunction("tokentracker-embed-svg", {
+    enabled: isOwnProfile && Boolean(user?.user_id),
+    params: { user_id: user?.user_id },
+  });
 
   return (
     <>
-      {isPage ? <PageHero user={user} topBadge={highestBadge(badges)} /> : <Header user={user} onClose={onClose} />}
-      <div
-        className={cn(
-          "space-y-6",
-          isPage
-            ? "px-6 sm:px-8 pt-6 pb-8 border-t border-oai-gray-200/80 dark:border-oai-gray-800/60"
-            : "flex-1 min-h-0 overflow-y-auto oai-scrollbar px-6 py-5",
-        )}
-      >
+      <Header user={user} onClose={onClose} />
+      <div className="flex-1 min-h-0 overflow-y-auto oai-scrollbar space-y-6 px-6 py-5">
         {/* Stat strip — flat row, no nested cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4">
           <Stat
@@ -527,8 +435,8 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
             <span className="font-mono text-xs tracking-tight bg-oai-gray-100/60 dark:bg-oai-gray-900/50 px-1.5 py-0.5 rounded border border-oai-gray-200/30 dark:border-oai-gray-800/30">
               {copy("leaderboard.profile_modal.streak.days", { count: streak?.current_days ?? 0 })}
             </span>
-            <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400 font-mono">
-              (max {streak?.longest_days ?? 0})
+            <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+              {copy("leaderboard.profile_modal.streak.max", { count: streak?.longest_days ?? 0 })}
             </span>
           </FactRow>
           <FactRow label={copy("leaderboard.profile_modal.best_day.title")}>
@@ -537,8 +445,8 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
                 <span title={formatTokensTooltip(bestDay.total_tokens)} className="font-mono text-xs tracking-tight bg-oai-gray-100/60 dark:bg-oai-gray-900/50 px-1.5 py-0.5 rounded border border-oai-gray-200/30 dark:border-oai-gray-800/30">
                   {formatTokens(bestDay.total_tokens)}
                 </span>
-                <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400 font-mono">
-                  on {bestDay.date}
+                <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400 tabular-nums">
+                  {bestDay.date}
                 </span>
               </>
             ) : (
@@ -571,11 +479,12 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
           <section className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
             <SectionLabel>{copy("usage.overview.all_models")}</SectionLabel>
             {models.breakdown.map((model) => (
-              <details key={model.model_name} className="border-b border-oai-gray-100 py-2 text-xs dark:border-oai-gray-800">
-                <summary className="cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500">
-                  <span className="font-medium">{model.model_name}</span>
-                  <span className="ml-3 tabular-nums" title={formatTokensTooltip(model.total_tokens)}>{formatTokens(model.total_tokens)}</span>
-                  <span className="ml-3 tabular-nums">{formatUsdCurrency(model.estimated_cost_usd, { currency, rate })}</span>
+              <details key={model.model_name} className="group border-b border-oai-gray-100 py-2 text-xs dark:border-oai-gray-800">
+                <summary className="flex cursor-pointer list-none items-baseline gap-x-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight aria-hidden="true" strokeWidth={2.5} className="size-3 shrink-0 self-center text-oai-gray-400 transition-transform group-open:rotate-90 dark:text-oai-gray-500" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{model.model_name}</span>
+                  <span className="shrink-0 tabular-nums" title={formatTokensTooltip(model.total_tokens)}>{formatTokens(model.total_tokens)}</span>
+                  <span className="w-[5.5rem] shrink-0 text-right tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{formatUsdCurrency(model.estimated_cost_usd, { currency, rate })}</span>
                 </summary>
                 <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-oai-gray-500">
                   {[
@@ -594,25 +503,16 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
         )}
 
         {/* Achievements. The modal is space-constrained: one overlapping
-            coin strip (click a coin for details). The standalone /u/ page has
-            room for the full grid with names, tiers, and (own view) progress. */}
-        {(isOwnProfile || badges.some((b) => (b?.tier || 0) >= 1)) && (
+            coin strip (click a coin for details). A server that has none shows
+            no section at all, rather than a heading with nothing under it. */}
+        {badges.length > 0 && (
           <section className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
             <SectionLabel>{copy("achievements.section.title")}</SectionLabel>
-            {isPage ? (
-              <AchievementsSection
-                achievements={badges}
-                isOwn={isOwnProfile && Boolean(data.badges_include_unearned)}
-                scope="cloud"
-                onSelect={setSelectedBadge}
-              />
-            ) : (
-              <BadgeStrip
-                badges={badges}
-                isOwn={isOwnProfile && Boolean(data.badges_include_unearned)}
-                onSelect={setSelectedBadge}
-              />
-            )}
+            <BadgeStrip
+              badges={badges}
+              isOwn={isOwnProfile && Boolean(data.badges_include_unearned)}
+              onSelect={setSelectedBadge}
+            />
           </section>
         )}
 
@@ -630,9 +530,8 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
           <ProviderList data={byProvider} />
         </section>
 
-        {/* Footer: navigation link (modal) on the left, grouped share chips
-            (own profile) on the right. justify-between gives the row rhythm;
-            in page mode only the chip group renders and sits left. */}
+        {/* Footer: navigation link on the left, grouped share chips (own
+            profile) on the right. justify-between gives the row rhythm. */}
         {user?.user_id && (onClose || isOwnProfile) && (
           <div className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             {onClose &&
@@ -660,7 +559,9 @@ export function ProfileContent({ data, currency, rate, onClose, variant = "modal
             {isOwnProfile && (
               <div className="flex items-center gap-2">
                 <CopyAction icon={Link2} label={copy("leaderboard.profile_modal.badge.copy_url")} value={profileUrl} />
-                <CopyAction icon={Code2} label={copy("leaderboard.profile_modal.badge.copy")} value={badgeSnippet} />
+                {embedBadge !== false && badgeSnippet ? (
+                  <CopyAction icon={Code2} label={copy("leaderboard.profile_modal.badge.copy")} value={badgeSnippet} />
+                ) : null}
               </div>
             )}
           </div>
