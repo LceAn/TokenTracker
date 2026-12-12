@@ -6,6 +6,7 @@ import { resolveAuthAccessTokenWithRetry } from "../../lib/auth-token";
 import { isLocalDashboardHost } from "../../lib/host-mode";
 import { bindOfficialAccount, getOfficialLink, unbindOfficialAccount } from "../../lib/official-link";
 import { signInToOfficial } from "../../lib/official-signin";
+import { OfficialImportDialog } from "./OfficialImportDialog.jsx";
 import { SETTINGS_INPUT_CLASS, SectionCard, SettingsRow } from "./Controls.jsx";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
 import { Button } from "../../ui/components/Button.jsx";
@@ -66,6 +67,7 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
   const [problem, setProblem] = useState(null);
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const accessToken = useCallback(async () => {
     const token = await resolveAuthAccessTokenWithRetry({ getAccessToken });
@@ -172,6 +174,20 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
       {!canBind ? (
         <p className="py-3 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.account.official.needsApp")}</p>
       ) : null}
+      {/* The usage the official cloud keeps, brought here. It signs in the
+          same way, so it needs the local server as the binding does. */}
+      <SettingsRow
+        label={copy("settings.account.official.import.row.title")}
+        hint={copy("settings.account.official.import.row.body")}
+        control={
+          <Button size="sm" disabled={busy || loading || !canBind} onClick={() => { setImportOpen(true); }}>
+            {copy("settings.account.official.import.row.action")}
+          </Button>
+        }
+      />
+      {!canBind ? (
+        <p className="py-3 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.account.official.import.needs_app")}</p>
+      ) : null}
       <SettingsRow
         label={copy("settings.account.official.sync.title")}
         hint={copy("settings.account.official.sync.body")}
@@ -188,6 +204,7 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
         onConfirm={unbind}
         onCancel={() => setUnbindOpen(false)}
       />
+      <OfficialImportDialog open={importOpen} onOpenChange={setImportOpen} getAccessToken={getAccessToken} />
       <Dialog.Root open={dialogOpen} onOpenChange={(next) => { if (!next && !busy) setDialogOpen(false); }}>
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-[100] bg-black/40 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />

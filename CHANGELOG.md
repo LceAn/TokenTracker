@@ -10,6 +10,34 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- 在官方云有账号的用户，可以把那边保存的用量带过来（仅桌面程序）：「设置 → 账号 → 官方云账号」里多了一行「从官方云导入历史用量」。登录一次官方云，面板列出这个账号在官方云上的设备，勾选要带过来的，按天读出来传到这台服务器；每台设备成为这个账号名下的一条设备记录，名字以「官方云」开头，在「用量」页把范围选成「账号级」就能看到（在桌面程序里，这需要「云同步」开着）。每一天带过来的是当天的总量和各个模型的用量，和官方云算出来的一样；一天之内按小时的明细不带，费用由这台服务器按自己的价格表计算。密码只发给官方云的登录接口；换回来的令牌只留在程序的内存里，只用于官方云，发给这台服务器的只有勾选的用量。已经在这台服务器上传的设备会被算两遍，所以默认不选。以后再导入一次，只会补上之后的日子，不会重复计算。服务器不用升级。
+
+### 已知限制
+
+- 导入要在桌面程序里进行；在本分支的在线版或自部署实例的网页上，这一行是灰的，旁边写着原因。
+- 官方云把这段历史开放给订阅中、试用中的账号，以及到期不超过 30 天的账号，最多往回两年；其它账号会看到说明，带不过来。
+- 官方云上按账号记的用量（Cursor、Trae CN 这类订阅账号的用量）不属于哪台设备，不随设备带过来。一个模型经几个工具用过时，它的用量都记在这段时间里用得最多的那个工具名下。
+- 整个过程是对着官方云接口的源码写的，在模拟的官方云上核对过（单元测试，加上在构建好的程序里从登录到上传走了一遍）；还没有人用真实的官方云账号试过。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- Someone with an account on the official cloud can bring the usage kept there over (inside the desktop app only): Settings → Account → Official cloud account gains a row, "Import from the official cloud". After one sign-in to the official cloud, the panel lists that account's devices there; the ones ticked are read a day at a time and handed to this server, each as a device record of the account whose name starts with "Official cloud", seen on the Usage page with the data scope set to Account-wide (which, inside the desktop app, takes Cloud sync being on). What comes over of a day is its total and what each model had of it, as the official cloud worked them out; the hours inside a day do not, and the cost is worked out by this server's own price table. The password goes to the official sign-in only; the token that comes back stays in the app's memory, is used for the official cloud alone, and the only thing that reaches this server is the usage that was ticked. A device that uploads to this server already would be counted twice, so it is left out by default. Bringing the history over again only adds the days since and counts nothing twice. No server has to be upgraded.
+
+### Known limitations
+
+- The import runs inside the desktop app; on the web of this fork's hosted instance or of a self-hosted server the row is greyed out, with the reason beside it.
+- The official cloud opens this history to accounts with a subscription or a trial, and to one that ended within the last 30 days, two years back at most; another account is told so and cannot bring it over.
+- Usage the official cloud keeps by account (a Cursor or Trae CN subscription, for example) belongs to no device and does not come over with one. When a model was used through several tools, all of its usage goes under the tool that used it most over the span.
+- The whole run was written against the source of the official cloud's API and checked on a copy of its answers (unit tests, and a run from sign-in to upload in the built app); nobody has tried it with a real official cloud account yet.
+
 ## [2.2.2] — 2026-12-12 · 上游 v1.5.44
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.2

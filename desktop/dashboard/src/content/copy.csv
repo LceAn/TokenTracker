@@ -634,6 +634,41 @@ settings.account.official.error.tooManyAttempts,ui,SettingsPage,OfficialAccountC
 settings.account.official.error.generic,ui,SettingsPage,OfficialAccountCard,error_generic,The official cloud account could not be bound. Try again.,,active
 settings.account.official.error.load,ui,SettingsPage,OfficialAccountCard,error_load,The binding could not be read from this server.,,active
 settings.account.official.unavailable,ui,SettingsPage,OfficialAccountCard,unavailable,This server does not offer the binding yet.,,active
+settings.account.official.import.row.title,ui,SettingsPage,OfficialAccountCard,import_row_title,Bring your history over from the official cloud,,active
+settings.account.official.import.row.body,ui,SettingsPage,OfficialAccountCard,import_row_body,"The usage your official cloud account keeps, brought here day by day. It takes an official cloud account that can still read its cloud data, and the desktop app.",,active
+settings.account.official.import.row.action,ui,SettingsPage,OfficialAccountCard,import_row_action,Import…,,active
+settings.account.official.import.needs_app,ui,SettingsPage,OfficialAccountCard,import_needs_app,Importing from the official cloud is done in the desktop app: signing in to the official cloud needs the app's local server.,,active
+settings.account.official.import.title,ui,SettingsPage,OfficialImportDialog,title,Import from the official cloud,,active
+settings.account.official.import.intro,ui,SettingsPage,OfficialImportDialog,intro,Sign in to the official cloud once. The password goes to the official sign-in only; the token that comes back stays in this app's memory and is used for the official cloud alone. Nothing is sent to this server but the usage you choose to bring over.,,active
+settings.account.official.import.action.continue,ui,SettingsPage,OfficialImportDialog,action_continue,Continue,,active
+settings.account.official.import.choose.title,ui,SettingsPage,OfficialImportDialog,choose_title,Choose what to bring over,,active
+settings.account.official.import.choose.body,ui,SettingsPage,OfficialImportDialog,choose_body,"The official cloud keeps {{from}} to {{to}}. Each day comes over with its total and what each model had of it, as the official cloud worked it out; the hours inside a day do not. A device that uploads here already would be counted twice, so it is left out by default.",,active
+settings.account.official.import.choose.list,ui,SettingsPage,OfficialImportDialog,choose_list,Devices on the official cloud,,active
+settings.account.official.import.device.created,ui,SettingsPage,OfficialImportDialog,device_created,Registered on {{date}},,active
+settings.account.official.import.device.tokens,ui,SettingsPage,OfficialImportDialog,device_tokens,{{tokens}} tokens in that time,,active
+settings.account.official.import.device.empty,ui,SettingsPage,OfficialImportDialog,device_empty,No usage in that time,,active
+settings.account.official.import.device.existsHere,ui,SettingsPage,OfficialImportDialog,device_exists_here,Uploads here already,,active
+settings.account.official.import.device.importedBefore,ui,SettingsPage,OfficialImportDialog,device_imported_before,Brought over before,,active
+settings.account.official.import.device_name,ui,SettingsPage,OfficialImportDialog,device_name,Official cloud · {{name}},,active
+settings.account.official.import.none,ui,SettingsPage,OfficialImportDialog,none,The official cloud holds no usage to bring over for this account.,,active
+settings.account.official.import.action.import,ui,SettingsPage,OfficialImportDialog,action_import,Import ({{count}}),,active
+settings.account.official.import.action.stop,ui,SettingsPage,OfficialImportDialog,action_stop,Stop,,active
+settings.account.official.import.action.close,ui,SettingsPage,OfficialImportDialog,action_close,Close,,active
+settings.account.official.import.progress.reading,ui,SettingsPage,OfficialImportDialog,progress_reading,Reading the history of {{name}}…,,active
+settings.account.official.import.progress.uploading,ui,SettingsPage,OfficialImportDialog,progress_uploading,Bringing over {{name}}: part {{done}} of {{total}},,active
+settings.account.official.import.done.title,ui,SettingsPage,OfficialImportDialog,done_title,Brought over,,active
+settings.account.official.import.done.body,ui,SettingsPage,OfficialImportDialog,done_body,"{{devices}} device records came over, {{tokens}} tokens from {{from}} to {{to}}. To see them, open the {{page}} page and set the data scope to {{scope}}: they are named after the official cloud. When {{scope}} is not among the choices, turn on {{sync}} under {{settings}} → {{cloud}} first. Bringing the same history over again later adds the days since and counts nothing twice.",,active
+settings.account.official.import.error.generic,ui,SettingsPage,OfficialImportDialog,error_generic,The import did not finish.,,active
+settings.account.official.import.error.rejected,ui,SettingsPage,OfficialImportDialog,error_rejected,The official cloud did not accept this sign-in. Sign in again to go on.,,active
+settings.account.official.import.error.membership,ui,SettingsPage,OfficialImportDialog,error_membership,"This official cloud account cannot read its cloud history at the moment: the official cloud opens it to accounts with a subscription, a trial, or one that ended within the last 30 days.",,active
+settings.account.official.import.error.window,ui,SettingsPage,OfficialImportDialog,error_window,The days asked for lie before what the official cloud still keeps.,,active
+settings.account.official.import.error.rateLimited,ui,SettingsPage,OfficialImportDialog,error_rate_limited,The official cloud is limiting requests. Wait a moment and try again.,,active
+settings.account.official.import.error.unreachable,ui,SettingsPage,OfficialImportDialog,error_unreachable,The official cloud could not be reached.,,active
+settings.account.official.import.error.data,ui,SettingsPage,OfficialImportDialog,error_data,"The official cloud's answer could not be turned into usage, so nothing was brought over from it.",,active
+settings.account.official.import.error.instance,ui,SettingsPage,OfficialImportDialog,error_instance,This server refused the upload.,,active
+settings.account.official.import.error.instanceUnreachable,ui,SettingsPage,OfficialImportDialog,error_instance_unreachable,This server could not be reached.,,active
+settings.account.official.import.error.instanceChanged,ui,SettingsPage,OfficialImportDialog,error_instance_changed,The server changed while the import ran. Start again on the server you want.,,active
+settings.account.official.import.error.cancelled,ui,SettingsPage,OfficialImportDialog,error_cancelled,Stopped. What was already brought over stays; bringing it over again completes it.,,active
 settings.instance.guide,ui,SettingsPage,InstanceSectionCard,inst_guide,"Self-hosting guide",,active
 settings.instance.health.ok,ui,SettingsPage,InstanceSectionCard,inst_health_ok,"Connected",,active
 settings.instance.health.unreachable,ui,SettingsPage,InstanceSectionCard,inst_health_down,"Server unreachable",,active

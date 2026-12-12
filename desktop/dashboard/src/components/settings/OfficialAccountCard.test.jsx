@@ -193,4 +193,20 @@ describe("OfficialAccountCard", () => {
     mount();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("The binding could not be read from this server."));
   });
+
+  it("offers to bring the history over from the official cloud, and opens its dialog", async () => {
+    mount();
+    await settled();
+    expect(screen.getByText("Bring your history over from the official cloud")).toBeInTheDocument();
+    expect(screen.getByText(/brought here day by day/)).toBeInTheDocument();
+    await click(screen.getByRole("button", { name: "Import…" }));
+    expect(await screen.findByRole("dialog", { name: "Import from the official cloud" })).toBeInTheDocument();
+  });
+
+  it("says the import takes the desktop app where there is no local server", async () => {
+    mount({ canBind: false });
+    await settled();
+    expect(screen.getByRole("button", { name: "Import…" })).toBeDisabled();
+    expect(screen.getByText(/Importing from the official cloud is done in the desktop app/)).toBeInTheDocument();
+  });
 });
