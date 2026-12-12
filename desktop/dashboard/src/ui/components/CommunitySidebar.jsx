@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
-import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
+import { withoutAccountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { SidebarBrand } from "./SidebarBrand.jsx";
+import { SidebarAccountMenu } from "./SidebarAccountMenu.jsx";
 import {
   isActive,
   NavGroupLabel,
@@ -22,17 +23,22 @@ import {
 
 // How the community edition arranges the sidebar, in a file of its own so
 // that Sidebar.jsx keeps the layout upstream draws, untouched, right beside
-// it. The two share the pages list, the pills and the account control, and
+// it. The two share the pages list and the pills, and the account control —
+// which opens the menu here, and goes to the settings page there — and
 // differ only in where each stands:
 //
-//   community: brand at the top left, the project's buttons under it, the
-//     pages, then the account and the theme switch on one row at the bottom.
+//   community: the brand at the top left with the project's star beside it,
+//     the pages, then the account, the collapse control and the theme switch
+//     on one row at the bottom. The account's own pages — the profile, the
+//     achievements, the settings — are in the menu its control opens
+//     (SidebarAccountMenu.jsx), not in the list.
 //   upstream's: account at the top, pages, then theme, update and star below.
 //
 // Settings, Appearance, Sidebar chooses between them. The drawer's close
-// button and the collapse control are repeated below as upstream draws them,
-// so that file need not change its lines; CommunitySidebar.test.jsx fails
-// when the two drift apart.
+// button is repeated below as upstream draws it, so that file need not change
+// its lines; CommunitySidebar.test.jsx fails when the two drift apart. The
+// collapse control keeps upstream's name and state, and differs in its looks
+// only: it wears the theme switch's face, to stand beside it.
 
 const TOGGLE_CLASS = "tt-sidebar-toggle flex shrink-0 items-center justify-center rounded-lg text-oai-gray-500 dark:text-oai-gray-500 hover:bg-oai-gray-200/60 dark:hover:bg-oai-gray-800 hover:text-oai-gray-900 dark:hover:text-oai-gray-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500";
 
@@ -51,35 +57,47 @@ function CloseButton({ buttonRef, onClose }) {
   );
 }
 
-function CollapseButton({ collapsed, onToggleCollapsed }) {
+// The theme switch's face, as ThemePill draws it. The collapse control wears
+// the same beside it, where upstream's is a bare glyph in the top corner.
+function pillFaceClass(glassChrome) {
+  return glassChrome
+    ? "border border-gray-500/20 dark:border-gray-500/30 bg-gray-500/[0.04] dark:bg-gray-500/[0.06] backdrop-blur-[2px] text-oai-gray-700 dark:text-oai-gray-300 hover:bg-gray-500/10 dark:hover:bg-gray-500/12 hover:border-gray-500/30 dark:hover:border-gray-500/40 hover:text-oai-black dark:hover:text-white"
+    : "border border-oai-gray-200 dark:border-oai-gray-700 text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/60 dark:hover:bg-oai-gray-800 hover:text-oai-black dark:hover:text-white hover:border-oai-gray-300 dark:hover:border-oai-gray-600";
+}
+
+function CollapsePill({ collapsed, onToggleCollapsed, glassChrome = false }) {
+  const label = collapsed ? copy("nav.expand") : copy("nav.collapse");
   return (
     <button
       type="button"
       onClick={onToggleCollapsed}
-      aria-label={collapsed ? copy("nav.expand") : copy("nav.collapse")}
-      title={collapsed ? copy("nav.expand") : copy("nav.collapse")}
+      aria-label={label}
+      title={label}
       aria-expanded={!collapsed}
       aria-controls="app-sidebar"
-      className={TOGGLE_CLASS}
+      className="tt-sidebar-toggle inline-flex shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
     >
-      {collapsed ? (
-        <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-      ) : (
-        <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-      )}
+      <span className={cn("tt-sidebar-pill inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors", pillFaceClass(glassChrome))}>
+        {collapsed ? (
+          <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+        ) : (
+          <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+        )}
+      </span>
     </button>
   );
 }
 
-// The star as the collapsed rail shows it: the icon alone, where there is
-// no room for the word and the count.
-function RailStar({ glassChrome = false }) {
+// The star where the brand's row has room for it: the icon alone, with neither
+// the word nor the count.
+function CornerStar({ glassChrome = false }) {
   return (
     <a
       href={`https://github.com/${RELEASE_REPO}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Star on GitHub"
+      title="Star on GitHub"
       className="tt-sidebar-star inline-flex shrink-0 items-center rounded-full no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
     >
       <span className={cn(utilityPillClass(glassChrome), "w-8 justify-center px-0")}>
@@ -107,13 +125,19 @@ export function CommunitySidebarBody({
   const location = useLocation();
   const pathname = location?.pathname || "/";
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const navGroups = useNavGroups();
+  const listed = useNavGroups();
+  // The account's pages stand in the menu of the account at the bottom.
+  const navGroups = useMemo(() => {
+    return withoutAccountMenuPages(listed);
+  }, [listed]);
 
   return (
     <>
-      {/* The brand and the collapse control share the first row, the project's
-          buttons sit under it, and the pages start right after: the top says
-          what this is, and nothing else. */}
+      {/* The brand and the star share the first row, where the collapse control
+          stood; an update to install sits under them while there is one, and
+          the pages start right after: the top says what this is, and nothing
+          else. The drawer has its close button in the star's place, and the
+          star as a pill under the brand. */}
       <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "flex-col gap-0.5")}>
         <div className={cn("tt-sidebar-brand-row flex w-full items-center", collapsed ? "flex-col" : "gap-1")}>
           <SidebarBrand
@@ -124,13 +148,17 @@ export function CommunitySidebarBody({
           {showCloseButton ? (
             <CloseButton buttonRef={closeButtonRef} onClose={onClose} />
           ) : (
-            <CollapseButton collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} />
+            <CornerStar glassChrome={glassChrome} />
           )}
         </div>
-        {!collapsed && (
+        {showCloseButton && (
           <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
-            {/* The star first: an update arriving beside it moves nothing. */}
             <StarPill glassChrome={glassChrome} />
+            <UpdatesPill glassChrome={glassChrome} />
+          </div>
+        )}
+        {!showCloseButton && !collapsed && (
+          <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
             <UpdatesPill glassChrome={glassChrome} />
           </div>
         )}
@@ -159,9 +187,9 @@ export function CommunitySidebarBody({
         ))}
       </nav>
 
-      {/* Bottom: the account and the theme on one row, so the top stays the
-          brand's. Collapsed, the project's buttons join them as icons, the
-          update only while there is one to install. */}
+      {/* Bottom: the account, the collapse control and the theme on one row, so
+          the top stays the brand's. Collapsed, the update joins them as an
+          icon, while there is one to install. */}
       <div
         className={cn(
           "tt-sidebar-utilities flex shrink-0 items-center px-2 py-2",
@@ -169,19 +197,13 @@ export function CommunitySidebarBody({
         )}
       >
         <div className={cn("min-w-0", !collapsed && "flex-1")}>
-          <InsforgeUserHeaderControls
-            variant="sidebar"
-            collapsed={collapsed}
-            onAfterAction={onItemClick}
-          />
+          <SidebarAccountMenu collapsed={collapsed} onNavigate={onItemClick} />
         </div>
-        <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-        {collapsed && (
-          <>
-            <UpdatesPill collapsed glassChrome={glassChrome} />
-            <RailStar glassChrome={glassChrome} />
-          </>
+        {showCloseButton ? null : (
+          <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
+        <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+        {collapsed && <UpdatesPill collapsed glassChrome={glassChrome} />}
       </div>
     </>
   );

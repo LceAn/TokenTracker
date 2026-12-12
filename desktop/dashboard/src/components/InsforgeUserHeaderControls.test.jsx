@@ -2,6 +2,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { copy } from "../lib/copy";
 import { InsforgeUserHeaderControls, isCurrentProAccount, pickAvatarUrl } from "./InsforgeUserHeaderControls.jsx";
 
 const mocks = vi.hoisted(() => ({
@@ -217,5 +218,89 @@ describe("sidebar Cloud avatar", () => {
     expect(screen.queryByText("Pro")).toBeNull();
     expect(view.container.querySelector(".leaderboard-pro-avatar")).toBeNull();
     expect(mocks.request).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The community edition's sidebar has the control open the menu of the
+// account's pages, instead of going to the settings page or the sign-in window.
+describe("a control that opens a menu instead", () => {
+  beforeEach(() => {
+    mocks.request.mockResolvedValue({ environment: "live", membership: { status: "free" } });
+  });
+
+  it("opens it when pressed, signed in: it is called the account's, says it has a menu, and goes nowhere", async () => {
+    const onPress = vi.fn();
+    const action = vi.fn();
+    const view = render(<InsforgeUserHeaderControls variant="sidebar" onPress={onPress} expanded={false} onAfterAction={action} />);
+    const button = view.container.querySelector(".tt-sidebar-account-control");
+
+    expect(button).toHaveAccessibleName(copy("nav.account"));
+    expect(button).toHaveAttribute("aria-haspopup", "menu");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.tab();
+    expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(mocks.login).not.toHaveBeenCalled();
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("says the menu is open when it is", () => {
+    render(<InsforgeUserHeaderControls variant="sidebar" onPress={vi.fn()} expanded />);
+    expect(screen.getByRole("button", { name: copy("nav.account") })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("opens it when pressed, signed out, without the sign-in window: the way in is in the menu then", async () => {
+    mocks.auth.signedIn = false;
+    mocks.auth.user = null;
+    const onPress = vi.fn();
+    const action = vi.fn();
+    render(<InsforgeUserHeaderControls variant="sidebar" onPress={onPress} onAfterAction={action} />);
+    const button = screen.getByRole("button", { name: copy("header.auth.sign_in_aria") });
+
+    expect(button).toHaveAttribute("aria-haspopup", "menu");
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(mocks.login).not.toHaveBeenCalled();
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("is drawn where nobody can sign in, as the account's, and is not drawn there without a menu to open", async () => {
+    mocks.auth = { ...mocks.auth, enabled: false, signedIn: false, user: null };
+    const onPress = vi.fn();
+    const view = render(<InsforgeUserHeaderControls variant="sidebar" onPress={onPress} collapsed />);
+    const button = screen.getByRole("button", { name: copy("nav.account") });
+
+    expect(view.container.querySelector(".tt-sidebar-account-control")).toBeNull();
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    render(<InsforgeUserHeaderControls variant="sidebar" />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("is the control it was, without a menu to open: the settings page on a press", async () => {
+    const action = vi.fn();
+    render(<InsforgeUserHeaderControls variant="sidebar" onAfterAction={action} />);
+    const button = screen.getByRole("button", { name: copy("header.auth.open_settings") });
+
+    expect(button).not.toHaveAttribute("aria-haspopup");
+    expect(button).not.toHaveAttribute("aria-expanded");
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(mocks.navigate).toHaveBeenCalledWith("/settings");
+    expect(action).toHaveBeenCalledTimes(1);
   });
 });

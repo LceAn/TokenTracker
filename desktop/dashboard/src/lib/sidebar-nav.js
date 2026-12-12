@@ -69,10 +69,12 @@ export function mergeSidebarNavPrefs(stored, defaultGroups) {
  *
  * @param {Array<{id, label, items: Array<{id}>}>} defaultGroups - from getNavGroups().
  * @param {{groups: Array<{id, items: string[]}>, hidden: string[]}} prefs - a merged choice.
- * @param {{includeHidden?: boolean}} [options] - `includeHidden` keeps the
- *   hidden pages in place, for the list that edits the choice.
+ * @param {{includeHidden?: boolean, omit?: Set<string>}} [options] - `includeHidden` keeps the
+ *   hidden pages in place, for the list that edits the choice; `omit` leaves
+ *   out the pages that stand elsewhere (see sidebar-account-menu.js), wherever
+ *   the choice files them.
  */
-export function listSidebarNavGroups(defaultGroups, prefs, { includeHidden = false } = {}) {
+export function listSidebarNavGroups(defaultGroups, prefs, { includeHidden = false, omit } = {}) {
   const pages = new Map(defaultGroups.flatMap((group) => group.items.map((item) => [item.id, item])));
   const labels = new Map(defaultGroups.map((group) => [group.id, group.label]));
   const hidden = new Set(prefs.hidden);
@@ -82,6 +84,7 @@ export function listSidebarNavGroups(defaultGroups, prefs, { includeHidden = fal
     const items = stored.items
       .map((itemId) => pages.get(itemId))
       .filter(Boolean)
+      .filter((item) => !omit?.has(item.id))
       .filter((item) => includeHidden || !hidden.has(item.id));
     if (items.length) groups.push({ id: stored.id, label: labels.get(stored.id), items });
   }
@@ -150,10 +153,13 @@ export function insertSidebarNavItem(prefs, activeId, groupId, edge) {
 /**
  * Moves a page one step up (`step` -1) or down (+1) in the list as read top to
  * bottom, across group headings. Each group keeps its number of pages, so a
- * step across a heading swaps the two pages between the groups.
+ * step across a heading swaps the two pages between the groups. The pages in
+ * `omit` stand elsewhere (see sidebar-account-menu.js): they are stepped over,
+ * and stay where they are.
  */
-export function shiftSidebarNavItem(prefs, itemId, step) {
-  const flat = prefs.groups.flatMap((group) => group.items);
+export function shiftSidebarNavItem(prefs, itemId, step, omit) {
+  if (omit?.has(itemId)) return prefs;
+  const flat = prefs.groups.flatMap((group) => group.items).filter((id) => !omit?.has(id));
   const from = flat.indexOf(itemId);
   const to = from + step;
   if (from === -1 || to < 0 || to >= flat.length) return prefs;
@@ -161,11 +167,10 @@ export function shiftSidebarNavItem(prefs, itemId, step) {
   flat[to] = itemId;
   flat[from] = neighbour;
   let at = 0;
-  const groups = prefs.groups.map((group) => {
-    const items = flat.slice(at, at + group.items.length);
-    at += group.items.length;
-    return { ...group, items };
-  });
+  const groups = prefs.groups.map((group) => ({
+    ...group,
+    items: group.items.map((id) => (omit?.has(id) ? id : flat[at++])),
+  }));
   return { ...prefs, groups };
 }
 

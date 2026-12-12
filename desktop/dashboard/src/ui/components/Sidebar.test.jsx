@@ -78,6 +78,11 @@ function renderLayout() {
   );
 }
 
+// The community edition's layout keeps the account's pages in the menu of the
+// account at the bottom, so the list with every page in it is the original
+// layout's; which one is drawn is this machine's choice.
+const ORIGINAL_LAYOUT = "tt.sidebarLayout.v1";
+
 describe("AppLayout sidebar controls", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -97,6 +102,7 @@ describe("AppLayout sidebar controls", () => {
 
   it("orders the sidebar by what each page is for", () => {
     desktopMatches = true;
+    window.localStorage.setItem(ORIGINAL_LAYOUT, "official");
     renderLayout();
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
@@ -129,6 +135,7 @@ describe("AppLayout sidebar controls", () => {
 
   it("lists the pages in the order this machine chose, without the hidden ones", () => {
     desktopMatches = true;
+    window.localStorage.setItem(ORIGINAL_LAYOUT, "official");
     window.localStorage.setItem(CHOICE_KEY, JSON.stringify({
       groups: [
         { id: "tools", items: ["pet", "usage"] },
@@ -167,6 +174,7 @@ describe("AppLayout sidebar controls", () => {
 
   it("lists the same pages in the mobile drawer", async () => {
     const user = userEvent.setup();
+    window.localStorage.setItem(ORIGINAL_LAYOUT, "official");
     window.localStorage.setItem(CHOICE_KEY, JSON.stringify({ hidden: ["pet", "skills"] }));
     renderLayout();
 

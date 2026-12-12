@@ -45,11 +45,14 @@ export function readSidebarNavPrefs(defaultGroups) {
  *
  * @param {Array<{id, label, items: Array<{id}>}>} defaultGroups - the pages a
  *   build has, from `getNavGroups()`; a fresh array each render is fine.
+ * @param {{omit?: Set<string>}} [options] - `omit` names pages that stand
+ *   elsewhere than in the list (see lib/sidebar-account-menu.js): the arrows
+ *   step over them. A constant, so the callbacks keep their identity.
  * @returns {{prefs: object, modified: boolean, dropItem: Function, shiftItem: Function,
  *   setHidden: Function, reset: Function}}
  *   `modified` says whether the choice differs from the default arrangement.
  */
-export function useSidebarNavPrefs(defaultGroups) {
+export function useSidebarNavPrefs(defaultGroups, { omit } = {}) {
   // The pages of this build, for callbacks that outlive a render.
   const defaultsRef = useRef(defaultGroups);
   defaultsRef.current = defaultGroups;
@@ -93,7 +96,7 @@ export function useSidebarNavPrefs(defaultGroups) {
 
   // `overId` is the page the dragged one was dropped on, or a group target (see lib/sidebar-nav.js).
   const dropItem = useCallback((activeId, overId) => edit((current) => dropSidebarNavItem(current, activeId, overId)), [edit]);
-  const shiftItem = useCallback((itemId, step) => edit((current) => shiftSidebarNavItem(current, itemId, step)), [edit]);
+  const shiftItem = useCallback((itemId, step) => edit((current) => shiftSidebarNavItem(current, itemId, step, omit)), [edit, omit]);
   const setHidden = useCallback((itemId, hidden) => edit((current) => setSidebarNavItemHidden(current, itemId, hidden)), [edit]);
   const reset = useCallback(() => edit(() => null), [edit]);
 

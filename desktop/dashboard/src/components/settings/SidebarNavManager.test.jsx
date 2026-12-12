@@ -42,6 +42,16 @@ vi.mock("../../hooks/useLocale.js", () => ({
   useLocale: () => ({ resolvedLocale: "en" }),
 }));
 
+// Which arrangement of the sidebar is in use decides whether the account's
+// pages are in the list at all. These are about the list itself, so most run
+// in the layout the original draws, where every page is in it.
+const layout = vi.hoisted(() => ({ current: "official" }));
+
+vi.mock("../../hooks/use-sidebar-layout.js", () => ({
+  COMMUNITY_LAYOUT: "community",
+  useSidebarLayout: () => [layout.current, vi.fn()],
+}));
+
 // The sidebar's own module carries the list of pages; its other parts are not rendered here.
 vi.mock("../../contexts/UpdatesContext.jsx", () => ({
   useUpdates: () => ({ update: null, openUpdates: vi.fn() }),
@@ -63,6 +73,8 @@ const DEFAULT_ROWS = [
   "widgets", "pet", "ip-check", "service-status",
   "account", "achievements", "settings",
 ];
+// What the list has in the community edition's layout: the account's three pages stand in the account's menu there.
+const LISTED_ROWS = DEFAULT_ROWS.slice(0, 9);
 
 function mount() {
   return render(<SidebarNavManager />);
@@ -78,9 +90,90 @@ beforeEach(() => {
   window.localStorage.clear();
   native.windows = false;
   native.linux = false;
+  layout.current = "official";
 });
 
 afterEach(cleanup);
+
+describe("SidebarNavManager in the community edition's layout", () => {
+  beforeEach(() => {
+    layout.current = "community";
+  });
+
+  it("leaves the account's pages out, their heading with them, and says where they are", () => {
+    const { container } = mount();
+
+    expect(rows(container)).toEqual(LISTED_ROWS);
+    expect(screen.queryByRole("group", { name: "Account" })).toBeNull();
+    for (const page of ["Account page", "Achievements", "Settings"]) expect(screen.queryByText(page)).toBeNull();
+    expect(screen.getByText(`${KEY}accountMenuHint`)).toBeInTheDocument();
+    // Nothing was changed by drawing the list.
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("has the arrows step over them: the last page listed has nowhere to go down", () => {
+    const { container } = mount();
+
+    expect(screen.getByRole("button", { name: `${KEY}moveDown:{"item":"Service status"}` })).toBeDisabled();
+    expect(screen.getByRole("button", { name: `${KEY}moveUp:{"item":"Usage"}` })).toBeDisabled();
+    expect(rows(container)).toEqual(LISTED_ROWS);
+  });
+
+  it("moves a page across a heading as in the other layout, and the account's pages keep their place in what is stored", async () => {
+    const user = userEvent.setup();
+    const { container } = mount();
+
+    // Widgets is the first page of Tools; above it is Skills, the last of General.
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: `${KEY}moveUp:{"item":"Widgets"}` }));
+    });
+
+    expect(groupRows(container, "general")).toEqual(["usage", "sessions", "limits", "leaderboard", "widgets"]);
+    expect(groupRows(container, "tools")).toEqual(["skills", "pet", "ip-check", "service-status"]);
+    expect(storedRows(stored())).toEqual([
+      "usage", "sessions", "limits", "leaderboard", "widgets",
+      "skills", "pet", "ip-check", "service-status",
+      "account", "achievements", "settings",
+    ]);
+  });
+
+  it("keeps an account's page out of the list wherever the stored choice files it, and the page filed with it stays", () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      groups: [
+        { id: "tools", items: ["pet", "usage", "settings"] },
+        { id: "general", items: ["skills"] },
+        { id: "account", items: ["achievements", "account"] },
+      ],
+    }));
+
+    const { container } = mount();
+
+    expect(groupRows(container, "tools")).toEqual(["pet", "usage", "widgets", "ip-check", "service-status"]);
+    expect(groupRows(container, "general")).toEqual(["skills", "sessions", "limits", "leaderboard"]);
+    expect(screen.queryByRole("group", { name: "Account" })).toBeNull();
+    // What is stored keeps the account's pages, where the choice has them, and the rest where they start.
+    expect(storedRows(stored())).toEqual([
+      "pet", "usage", "settings", "widgets", "ip-check", "service-status",
+      "skills", "sessions", "limits", "leaderboard",
+      "achievements", "account",
+    ]);
+  });
+
+  it("offers a group of the account's that some other page was filed in, as a group with that page in it", () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      groups: [
+        { id: "general", items: ["usage"] },
+        { id: "tools", items: ["widgets"] },
+        { id: "account", items: ["account", "achievements", "settings", "pet"] },
+      ],
+    }));
+
+    const { container } = mount();
+
+    expect(groupRows(container, "account")).toEqual(["pet"]);
+    expect(within(screen.getByRole("group", { name: "Account" })).getByText("Desktop pet")).toBeInTheDocument();
+  });
+});
 
 describe("SidebarNavManager", () => {
   it("lists every page under its heading, in the order they start in", () => {

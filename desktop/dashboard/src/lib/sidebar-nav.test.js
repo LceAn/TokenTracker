@@ -137,6 +137,19 @@ describe("listSidebarNavGroups", () => {
       ["account", ["settings", "widgets", "account", "sessions"]],
     ]);
   });
+
+  it("leaves out the pages said to stand elsewhere, wherever the choice files them, and a heading left over none", () => {
+    const omit = new Set(["account", "settings", "sessions"]);
+    const ids = (groups) => groups.map((group) => [group.id, group.items.map((item) => item.id)]);
+
+    expect(ids(listSidebarNavGroups(DEFAULTS, prefs, { omit }))).toEqual([["tools", ["pet", "usage"]]]);
+    // They are out of the list that edits the choice too, the hidden ones among the rest.
+    expect(ids(listSidebarNavGroups(DEFAULTS, prefs, { includeHidden: true, omit }))).toEqual([
+      ["tools", ["pet", "usage"]],
+      ["general", ["skills"]],
+      ["account", ["widgets"]],
+    ]);
+  });
 });
 
 // The groups that are left as they are in the tests below.
@@ -333,6 +346,36 @@ describe("shiftSidebarNavItem", () => {
     shiftSidebarNavItem(prefs, "skills", 1);
 
     expect(JSON.stringify(prefs)).toBe(before);
+  });
+
+  it("steps over the pages said to stand elsewhere, which keep the place the choice gave them", () => {
+    const prefs = withPrefs(null);
+    const omit = new Set(["account", "settings"]);
+
+    // Below Pet, the last of Tools, is the first of Account: stepped over, and nothing is below it.
+    expect(shiftSidebarNavItem(prefs, "pet", 1, omit)).toBe(prefs);
+    // Above Widgets is the last of General, as if the account's pages were not in the list.
+    expect(shape(shiftSidebarNavItem(prefs, "widgets", -1, omit).groups)).toEqual([
+      ["general", ["usage", "sessions", "widgets"]],
+      ["tools", ["skills", "pet"]],
+      ["account", ["account", "settings"]],
+    ]);
+    // A page that stands elsewhere is not moved.
+    expect(shiftSidebarNavItem(prefs, "account", -1, omit)).toBe(prefs);
+
+    // One filed in the middle of a group stays between its neighbours as the others step past it.
+    const filed = withPrefs({
+      groups: [
+        { id: "general", items: ["usage", "account", "sessions", "skills"] },
+        { id: "tools", items: ["widgets", "pet"] },
+        { id: "account", items: ["settings"] },
+      ],
+    });
+    expect(shape(shiftSidebarNavItem(filed, "usage", 1, omit).groups)).toEqual([
+      ["general", ["sessions", "account", "usage", "skills"]],
+      ["tools", ["widgets", "pet"]],
+      ["account", ["settings"]],
+    ]);
   });
 });
 

@@ -376,6 +376,8 @@ nav.limits,shared,*,Sidebar,nav_limits,"Limits",,active
 nav.widgets,shared,*,Sidebar,nav_widgets,"Menu Bar & Widgets",,active
 nav.leaderboard,shared,*,Sidebar,nav_leaderboard,"Leaderboard",,active
 nav.collapse,shared,*,Sidebar,nav_collapse,"Collapse sidebar",,active
+nav.account_menu.profile,shared,*,Sidebar,account_menu_profile,Profile,,active
+settings.appearance.sidebar.accountMenuHint,ui,SettingsPage,SidebarNavManager,account_menu_hint,"Profile, Achievements and Settings are in the account menu at the bottom left of the sidebar, not in this list.",,active
 nav.expand,shared,*,Sidebar,nav_expand,"Expand sidebar",,active
 nav.menu,shared,*,Sidebar,nav_menu,"Open navigation menu",,active
 nav.close_menu,shared,*,Sidebar,nav_close_menu,"Close navigation menu",,active
@@ -2594,7 +2596,7 @@ nav.show_sidebar,shared,*,Sidebar,show_sidebar,Show sidebar,,active
 settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Show sidebar,,active
 settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on wide windows. Turn it off for a wider page; the button at the bottom left brings it back.,,active
 settings.appearance.sidebar_layout.label,ui,SettingsPage,SidebarLayoutRow,label,Sidebar layout,,active
-settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"The community layout puts the app's icon, the community edition mark, the Star button and updates at the top left, with the account and the theme switch at the bottom. The original layout is the one the original project draws: the account at the top, the theme, update and star buttons at the bottom. Both do the same things, and either can be chosen at any time.",,active
+settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"The community layout puts the app's icon and the community edition mark at the top left, with the Star button beside them and an update under them while there is one; the account, the collapse control and the theme switch share one row at the bottom, and the account's own pages — the profile, the achievements and the settings — open from the account's menu. The original layout is the one the original project draws: the account at the top, every page in the list, the theme, update and star buttons at the bottom. Both do the same things, and either can be chosen at any time.",,active
 settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,community,Community,,active
 settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,Original,,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active

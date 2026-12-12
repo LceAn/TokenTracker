@@ -19,8 +19,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { useLocale } from "../../hooks/useLocale.js";
+import { COMMUNITY_LAYOUT, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { ALWAYS_SHOWN, groupHeadTarget, groupSpaceTarget, isGroupTarget, readGroupTarget } from "../../lib/sidebar-nav.js";
+import { ACCOUNT_MENU_PAGE_IDS } from "../../lib/sidebar-account-menu.js";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { getNavGroups, isNavPageAvailable } from "../../ui/components/Sidebar.jsx";
@@ -177,17 +179,24 @@ function PageRow({ item, hidden, fixed, first, last, onShift, onToggle, dragStyl
 
 /**
  * The sidebar's pages as a list to edit: every page this build can open,
- * hidden ones included, under the headings they are listed in. The sidebar
- * beside the settings follows each change at once.
+ * hidden ones included, under the headings they are listed in — but for the
+ * pages that stand in the account's menu in the community edition's layout,
+ * which the sidebar does not list either. The sidebar beside the settings
+ * follows each change at once.
  *
  * Dragging runs on @dnd-kit's pointer events rather than HTML5 `draggable`,
  * which the Windows app's WebView2 never fires (see LimitsSettingsPanel).
  */
 export function SidebarNavManager() {
   const { resolvedLocale } = useLocale();
+  const [layout] = useSidebarLayout();
+  // In the community edition's layout the account's pages are in the menu of
+  // the account at the bottom of the sidebar: this list leaves them out, as
+  // the sidebar does, and the arrows step over them.
+  const omit = layout === COMMUNITY_LAYOUT ? ACCOUNT_MENU_PAGE_IDS : undefined;
   // copy() is read in there, so the pages are asked for again when the language changes.
   const defaults = useMemo(() => getNavGroups(), [resolvedLocale]);
-  const { prefs, modified, dropItem, shiftItem, setHidden, reset } = useSidebarNavPrefs(defaults);
+  const { prefs, modified, dropItem, shiftItem, setHidden, reset } = useSidebarNavPrefs(defaults, { omit });
 
   const lookup = useMemo(() => ({
     pages: new Map(defaults.flatMap((group) => group.items.map((item) => [item.id, item]))),
@@ -195,14 +204,16 @@ export function SidebarNavManager() {
   }), [defaults]);
 
   const groups = useMemo(
-    () => prefs.groups.map((group) => {
-      // A page this build cannot open is in neither the sidebar nor this list.
+    () => prefs.groups.flatMap((group) => {
+      // A page this build cannot open, or one that stands in the account's menu, is in neither the sidebar nor this list.
       const items = group.items
         .map((id) => lookup.pages.get(id))
-        .filter((item) => item && isNavPageAvailable(item));
-      return { id: group.id, label: lookup.labels.get(group.id), items, ids: items.map((item) => item.id) };
+        .filter((item) => item && isNavPageAvailable(item) && !omit?.has(item.id));
+      // A group every page of which stands in the menu is not in the sidebar either, and is no place to drop a page.
+      if (omit && items.length === 0 && group.items.every((id) => omit.has(id))) return [];
+      return [{ id: group.id, label: lookup.labels.get(group.id), items, ids: items.map((item) => item.id) }];
     }),
-    [lookup, prefs],
+    [lookup, prefs, omit],
   );
   // The pages from top to bottom, headings notwithstanding: what the arrows move along.
   const order = groups.flatMap((group) => group.ids);
@@ -275,6 +286,9 @@ export function SidebarNavManager() {
 
   return (
     <>
+      {omit ? (
+        <p className="mb-2 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.appearance.sidebar.accountMenuHint")}</p>
+      ) : null}
       <DndContext
         sensors={sensors}
         collisionDetection={sidebarCollisionDetection}

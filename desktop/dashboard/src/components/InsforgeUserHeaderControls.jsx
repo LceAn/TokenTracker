@@ -55,8 +55,12 @@ export function isCurrentProAccount(account, now = Date.now()) {
 /**
  * Compact identity control. Avatar click navigates to /settings — all account
  * preferences live there now. Sign-in shows the login modal as before.
+ * `onPress` has the control open something of the caller's instead — the
+ * community edition's sidebar has it open the menu of the account's pages —
+ * whether signed in or not, and where there is no account to sign in to;
+ * `expanded` says whether that is open.
  */
-export function InsforgeUserHeaderControls({ className, variant = "header", collapsed = false, onAfterAction }) {
+export function InsforgeUserHeaderControls({ className, variant = "header", collapsed = false, onAfterAction, onPress, expanded = false }) {
   // Subscribe to locale so labels re-render on language switch.
   useLocale();
   const isSidebar = variant === "sidebar";
@@ -73,7 +77,7 @@ export function InsforgeUserHeaderControls({ className, variant = "header", coll
     setAvatarFailed(false);
   }, [avatarSrc]);
 
-  if (!enabled) return null;
+  if (!enabled && !onPress) return null;
 
   if (loading) {
     return (
@@ -86,17 +90,21 @@ export function InsforgeUserHeaderControls({ className, variant = "header", coll
 
   if (!signedIn) {
     if (isSidebar) {
+      // Where nobody can sign in, the control is still the account's.
+      const signInName = onPress && !enabled ? copy("nav.account") : copy("header.auth.sign_in_aria");
       return (
         <button
           type="button"
-          onClick={() => { openLoginModal(); onAfterAction?.(); }}
+          onClick={() => { if (onPress) return onPress(); openLoginModal(); onAfterAction?.(); }}
           className={cn(
             "flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-medium text-oai-gray-700 dark:text-oai-gray-300 hover:bg-oai-gray-200/60 dark:hover:bg-oai-gray-800 hover:text-oai-black dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 min-w-0",
             collapsed ? "h-8 w-8 justify-center px-0" : "w-full",
             className,
           )}
-          aria-label={copy("header.auth.sign_in_aria")}
-          title={collapsed ? copy("header.auth.sign_in_aria") : undefined}
+          aria-label={signInName}
+          title={collapsed ? signInName : undefined}
+          aria-haspopup={onPress ? "menu" : undefined}
+          aria-expanded={onPress ? expanded : undefined}
         >
           <span className="flex h-5 w-5 shrink-0 items-center justify-center">
             <img
@@ -107,7 +115,7 @@ export function InsforgeUserHeaderControls({ className, variant = "header", coll
               className="h-[18px] w-[18px] rounded"
             />
           </span>
-          {!collapsed && <span className="truncate flex-1 text-left">{copy("header.auth.sign_in_aria")}</span>}
+          {!collapsed && <span className="truncate flex-1 text-left">{signInName}</span>}
         </button>
       );
     }
@@ -127,9 +135,11 @@ export function InsforgeUserHeaderControls({ className, variant = "header", coll
   }
 
   const handleClick = () => {
+    if (onPress) return onPress();
     navigate("/settings");
     onAfterAction?.();
   };
+  const settingsName = onPress ? copy("nav.account") : copy("header.auth.open_settings");
 
   return (
     <div
@@ -150,7 +160,9 @@ export function InsforgeUserHeaderControls({ className, variant = "header", coll
               )
             : "flex items-center gap-2 rounded-md pl-1 pr-2 py-1 border border-transparent hover:bg-oai-gray-100 dark:hover:bg-oai-gray-900/80 hover:border-oai-gray-200 dark:hover:border-oai-gray-800 transition-colors",
         )}
-        aria-label={proActive ? `${copy("header.auth.open_settings")}, ${copy("leaderboard.pro.badge_aria")}` : copy("header.auth.open_settings")}
+        aria-haspopup={onPress ? "menu" : undefined}
+        aria-expanded={onPress ? expanded : undefined}
+        aria-label={proActive ? `${settingsName}, ${copy("leaderboard.pro.badge_aria")}` : settingsName}
         title={isSidebar && collapsed ? (proActive ? `${displayName}, ${copy("leaderboard.pro.badge_aria")}` : displayName) : undefined}
       >
         {isSidebar ? (

@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "./Sidebar.jsx";
 
@@ -24,6 +24,7 @@ const LABELS = {
   "nav.service_status": "Service status",
   "nav.settings": "Settings",
   "nav.account": "Account page",
+  "nav.account_menu.profile": "Profile",
   "nav.expand": "Expand sidebar",
   "nav.collapse": "Collapse sidebar",
   "nav.menu": "Open navigation menu",
@@ -65,21 +66,41 @@ vi.mock("../dashboard/util/should-fetch-github-stars.js", () => ({
   shouldFetchGithubStars: () => false,
 }));
 
+// A reader signed in to their account, as the sidebar is drawn for most of the time it is open.
+const authMock = vi.hoisted(() => ({ enabled: true, loading: false, signedIn: true, user: { id: "reader" }, displayName: "Ada Lovelace" }));
+
+vi.mock("../../contexts/InsforgeAuthContext.jsx", () => ({
+  useInsforgeAuth: () => authMock,
+}));
+
 vi.mock("../../components/InsforgeUserHeaderControls.jsx", () => ({
-  InsforgeUserHeaderControls: () => <button type="button" aria-label="Account control" />,
+  // The control as the layout sees it: it says whether it opens a menu, and opens it when pressed.
+  InsforgeUserHeaderControls: ({ onPress, expanded }) => (
+    <button
+      type="button"
+      aria-label="Account control"
+      aria-haspopup={onPress ? "menu" : undefined}
+      aria-expanded={onPress ? expanded : undefined}
+      onClick={onPress}
+    />
+  ),
 }));
 
 const CHOICE = "tt.sidebarLayout.v1";
 const BRAND = 'nav.brand.label:{"name":"Token Tracker","edition":"Community edition"}';
 const STAR = "Star on GitHub";
 const AVAILABLE = 'updates.sidebar.available:{"version":"v2.1.0"}';
+const THEME = "settings.appearance.theme.label";
+// The pages that stand in the account's menu in this layout, and nowhere in its list.
+const IN_MENU = ["Profile", "Achievements", "Settings"];
 
 // True when the first element comes before the second in the document.
 const precedes = (first, second) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-// The whole layout with the sidebar's choice set beforehand. What is stored
-// for the choice decides which arrangement is drawn, so the sidebar itself
-// never has to be told apart from the other one by the test.
+// The whole layout with the sidebar's choice set beforehand, and a line that
+// says which page is open. What is stored for the choice decides which
+// arrangement is drawn, so the sidebar itself never has to be told apart from
+// the other one by the test.
 function renderSidebar({ layout = "community", route = "/settings", stored = {} } = {}) {
   window.localStorage.clear();
   Object.entries(stored).forEach(([key, value]) => {
@@ -88,14 +109,48 @@ function renderSidebar({ layout = "community", route = "/settings", stored = {} 
   window.localStorage.setItem(CHOICE, layout);
   const view = render(
     <MemoryRouter initialEntries={[route]}>
-      <AppLayout>
-        <main />
-      </AppLayout>
+      <Routes>
+        <Route
+          path="*"
+          element={
+            <AppLayout>
+              <p>{"the page that is open"}</p>
+            </AppLayout>
+          }
+        />
+      </Routes>
     </MemoryRouter>,
   );
   const sidebar = view.container.querySelector("#app-sidebar");
   const control = (scope) => within(scope).getByRole("button", { name: "Account control" });
   return { ...view, sidebar, nav: sidebar.querySelector("nav"), account: () => control(sidebar) };
+}
+
+// What a control is called and what it says of its state, all that has to be
+// the same wherever it stands.
+const nameAndState = (scope) => {
+  const button = scope.querySelector(".tt-sidebar-toggle");
+  return ["aria-label", "aria-expanded", "aria-controls"].map((name) => button.getAttribute(name));
+};
+
+// The classes of a pill's face, without the ones that tell the two pills apart.
+const faceOf = (scope, selector) =>
+  [...scope.querySelector(selector).querySelector(".tt-sidebar-pill").classList]
+    .filter((name) => !name.startsWith("tt-sidebar-") && !/^[hw]-8$/.test(name));
+
+// The original layout's list with the account's pages taken out, their
+// heading with them: what the community layout lists. A page is named by its
+// text, or, once the sidebar is collapsed, by the name it says on hover.
+function listWithoutAccountPages(nav) {
+  const trimmed = nav.cloneNode(true);
+  for (const link of [...trimmed.querySelectorAll("a")]) {
+    const name = (link.getAttribute("aria-label") || link.textContent).trim();
+    if (["Account page", "Achievements", "Settings"].includes(name)) link.remove();
+  }
+  for (const group of [...trimmed.children]) {
+    if (!group.querySelector("a")) group.remove();
+  }
+  return trimmed.outerHTML;
 }
 
 describe("the sidebar's community layout", () => {
@@ -117,7 +172,7 @@ describe("the sidebar's community layout", () => {
     expect(within(sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
   });
 
-  it("names the app and its edition above the star and the pages, with the account at the bottom", () => {
+  it("names the app and its edition at the top with the star beside it, where the collapse control stood", () => {
     const { sidebar, nav, account } = renderSidebar();
 
     const brand = within(sidebar).getByRole("link", { name: BRAND });
@@ -125,34 +180,48 @@ describe("the sidebar's community layout", () => {
     expect(brand).toHaveTextContent("Token Tracker");
     expect(brand).toHaveTextContent("Community edition");
 
-    const star = within(sidebar).getByRole("link", { name: STAR });
+    const row = brand.closest(".tt-sidebar-brand-row");
+    const star = within(row).getByRole("link", { name: STAR });
+    expect(precedes(brand, star)).toBe(true);
+    expect(within(row).queryByRole("button")).toBeNull();
+    expect(star).not.toHaveTextContent("Star");
     expect([
-      precedes(brand, star),
       precedes(star, nav),
       precedes(nav, account()),
-    ]).toEqual([true, true, true]);
+    ]).toEqual([true, true]);
   });
 
-  it("puts an update beside the star, so its arrival moves nothing", () => {
+  it("keeps an update to install under the brand, and nothing else there while there is none", () => {
+    const quiet = renderSidebar();
+    expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeEmptyDOMElement();
+    act(() => quiet.unmount());
+
     updatesMock.update = { tag: "v2.1.0" };
     const { sidebar } = renderSidebar();
-
     const actions = sidebar.querySelector(".tt-sidebar-brand-actions");
-    const star = within(actions).getByRole("link", { name: STAR });
-    expect(precedes(star, within(actions).getByRole("button", { name: AVAILABLE }))).toBe(true);
+    expect(within(actions).getByRole("button", { name: AVAILABLE })).toBeInTheDocument();
+    expect(within(actions).queryByRole("link")).toBeNull();
   });
 
-  it("keeps the account beside the theme at the bottom, without a second star", () => {
+  it("keeps the account, the collapse control and the theme on one row at the bottom, in that order, and no star", () => {
     const { sidebar, account } = renderSidebar();
 
     expect(within(sidebar).getAllByRole("link", { name: STAR })).toHaveLength(1);
     const bottom = sidebar.querySelector(".tt-sidebar-utilities");
     expect(bottom).toContainElement(account());
-    expect(within(bottom).getByRole("button", { name: "settings.appearance.theme.label" })).toBeInTheDocument();
+    expect([
+      precedes(account(), bottom.querySelector(".tt-sidebar-toggle")),
+      precedes(bottom.querySelector(".tt-sidebar-toggle"), within(bottom).getByRole("button", { name: THEME })),
+    ]).toEqual([true, true]);
     expect(within(bottom).queryByRole("link")).toBeNull();
   });
 
-  it("is down to the icon once the sidebar is collapsed, and the star joins the bottom as an icon", async () => {
+  it("draws the collapse control with the theme switch's face, to stand beside it", () => {
+    const { sidebar } = renderSidebar();
+    expect(faceOf(sidebar, ".tt-sidebar-toggle")).toEqual(faceOf(sidebar, ".tt-sidebar-theme"));
+  });
+
+  it("is down to the icon once the sidebar is collapsed: the star stays up beside the brand, the control and the theme stay at the bottom", async () => {
     const user = userEvent.setup();
     const { sidebar } = renderSidebar();
     await act(async () => user.click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
@@ -160,12 +229,39 @@ describe("the sidebar's community layout", () => {
     const brand = within(sidebar).getByRole("link", { name: BRAND });
     expect(brand).not.toHaveTextContent("Community edition");
     expect(brand.querySelector("img")).toHaveAttribute("src", "/app-icon.png");
+    expect(precedes(brand, within(sidebar.querySelector(".tt-sidebar-header")).getByRole("link", { name: STAR }))).toBe(true);
 
-    const star = within(sidebar.querySelector(".tt-sidebar-utilities")).getByRole("link", { name: STAR });
-    expect(star).not.toHaveTextContent("Star");
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    expect(within(bottom).getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
+    expect(within(bottom).queryByRole("link")).toBeNull();
   });
 
-  it("closes the drawer with the button beside the brand", async () => {
+  it("lights the account while one of the pages of its menu is open, as a page of the list is lit", () => {
+    const open = renderSidebar({ route: "/settings?section=account" });
+    expect(open.account().closest(".tt-sidebar-account")).toHaveClass("bg-oai-gray-200/70");
+    act(() => open.unmount());
+
+    const elsewhere = renderSidebar({ route: "/limits" });
+    expect(elsewhere.account().closest(".tt-sidebar-account")).not.toHaveClass("bg-oai-gray-200/70");
+  });
+
+  it("opens the menu of the account's pages from the account, and the page chosen is the one that opens", async () => {
+    const user = userEvent.setup();
+    const { account } = renderSidebar();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(account()).toHaveAttribute("aria-expanded", "false");
+
+    await act(async () => user.click(account()));
+    expect(account()).toHaveAttribute("aria-expanded", "true");
+    const menu = screen.getByRole("menu", { name: "Account page" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent.trim())).toEqual(IN_MENU);
+
+    await act(async () => user.click(within(menu).getByRole("menuitem", { name: "Achievements" })));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(account()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes the drawer with the button beside the brand, the star as a pill under it, and no collapse control", async () => {
     const user = userEvent.setup();
     renderSidebar();
     await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
@@ -175,6 +271,13 @@ describe("the sidebar's community layout", () => {
     const row = brand.closest(".tt-sidebar-brand-row");
     const close = within(row).getByRole("button", { name: "Close navigation menu" });
     expect(document.activeElement).toBe(close);
+    // The star is not in that place here: the close button is.
+    expect(within(row).queryByRole("link", { name: STAR })).toBeNull();
+    const actions = within(drawer).getByText("Star").closest(".tt-sidebar-brand-actions");
+    expect(within(actions).getByRole("link", { name: STAR })).toBeInTheDocument();
+    const bottom = drawer.querySelector(".tt-sidebar-utilities");
+    expect(bottom.querySelector(".tt-sidebar-toggle")).toBeNull();
+    expect(within(bottom).getByRole("button", { name: THEME })).toBeInTheDocument();
 
     await act(async () => user.click(close));
     expect(screen.queryByRole("dialog", { name: "Main navigation" })).not.toBeInTheDocument();
@@ -187,12 +290,13 @@ describe("the choice between the two layouts", () => {
     updatesMock.openUpdates.mockReset();
   });
 
-  it("shows the layout upstream draws when that is chosen: no brand, the account at the top", () => {
+  it("shows the layout upstream draws when that is chosen: no brand, the account at the top, every page in the list", () => {
     const { sidebar, nav, account } = renderSidebar({ layout: "official" });
 
     expect(within(sidebar).queryByRole("link", { name: BRAND })).toBeNull();
     expect(sidebar.querySelector(".tt-sidebar-brand-row")).toBeNull();
     expect(precedes(account(), nav)).toBe(true);
+    expect(within(nav).getByRole("link", { name: "Settings" })).toBeInTheDocument();
 
     const bottom = sidebar.querySelector(".tt-sidebar-utilities");
     expect(bottom).not.toContainElement(account());
@@ -259,28 +363,30 @@ describe("what the community layout shares with the original", () => {
   it.each([
     ["by default, with one page active", { route: "/limits" }],
     ["as this machine chose them", { route: "/settings?section=account", stored: pagesChosen }],
-  ])("lists the pages as the original layout does, %s", (_case, settings) => {
+  ])("lists the pages as the original layout does, %s, but for those of the account's menu", (_case, settings) => {
     const original = renderSidebar({ layout: "official", ...settings });
     const community = renderSidebar({ layout: "community", ...settings });
 
     // Said first, so that equality below is of lists and not of two blanks.
-    expect(within(original.nav).getAllByRole("link").length).toBeGreaterThan(5);
-    expect(community.nav.outerHTML).toBe(original.nav.outerHTML);
+    const listed = within(community.nav).getAllByRole("link");
+    expect(listed.length).toBeGreaterThan(5);
+    expect(listed.some((link) => IN_MENU.includes(link.textContent.trim()))).toBe(false);
+    expect(within(original.nav).getAllByRole("link").length).toBe(listed.length + 3);
+    expect(community.nav.outerHTML).toBe(listWithoutAccountPages(original.nav));
   });
 
-  it("draws the collapse control as the original layout does, expanded and collapsed", async () => {
+  it("keeps the collapse control's name and state as the original layout has them, expanded and collapsed", async () => {
     const user = userEvent.setup();
     const original = renderSidebar({ layout: "official" });
     const community = renderSidebar({ layout: "community" });
-    const control = (sidebar) => sidebar.querySelector(".tt-sidebar-toggle").outerHTML;
-
-    expect(control(community.sidebar)).toBe(control(original.sidebar));
+    expect(nameAndState(community.sidebar)).toEqual(nameAndState(original.sidebar));
 
     await act(async () => user.click(within(community.sidebar).getByRole("button", { name: "Collapse sidebar" })));
     await act(async () => user.click(within(original.sidebar).getByRole("button", { name: "Collapse sidebar" })));
 
-    expect(control(community.sidebar)).toBe(control(original.sidebar));
-    expect(community.nav.outerHTML).toBe(original.nav.outerHTML);
+    expect(nameAndState(community.sidebar)).toEqual(nameAndState(original.sidebar));
+    expect(nameAndState(community.sidebar)).toEqual(["Expand sidebar", "false", "app-sidebar"]);
+    expect(community.nav.outerHTML).toBe(listWithoutAccountPages(original.nav));
   });
 
   it("draws the drawer's close button as the original layout does", async () => {
@@ -293,6 +399,6 @@ describe("what the community layout shares with the original", () => {
 
     const [original, community] = screen.getAllByRole("dialog", { name: "Main navigation" });
     expect(community.querySelector(".tt-sidebar-toggle").outerHTML).toBe(original.querySelector(".tt-sidebar-toggle").outerHTML);
-    expect(community.querySelector("nav").outerHTML).toBe(original.querySelector("nav").outerHTML);
+    expect(community.querySelector("nav").outerHTML).toBe(listWithoutAccountPages(original.querySelector("nav")));
   });
 });

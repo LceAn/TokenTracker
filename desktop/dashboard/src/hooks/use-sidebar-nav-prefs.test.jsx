@@ -215,3 +215,39 @@ describe("useSidebarNavPrefs", () => {
     expect(result.current.prefs.hidden).toEqual(["skills", "widgets"]);
   });
 });
+
+// The pages that stand in the account's menu in the community edition's layout
+// are not in the list the arrows move along.
+describe("useSidebarNavPrefs with pages that stand elsewhere", () => {
+  const defaults = [...DEFAULTS, { id: "account", label: "Account", items: ["account", "settings"].map(page) }];
+  const omit = new Set(["account", "settings"]);
+
+  it("has the arrows step over them: the last page of the list has nothing below it", () => {
+    const { result } = renderHook(() => useSidebarNavPrefs(defaults, { omit }));
+
+    act(() => {
+      result.current.shiftItem("pet", 1);
+    });
+
+    expect(shape(result.current.prefs)).toEqual([
+      ["general", ["usage", "sessions", "skills"]],
+      ["tools", ["widgets", "pet"]],
+      ["account", ["account", "settings"]],
+    ]);
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("moves the others as it always does, past them", () => {
+    const { result } = renderHook(() => useSidebarNavPrefs(defaults, { omit }));
+
+    act(() => {
+      result.current.shiftItem("widgets", -1);
+    });
+
+    expect(shape(result.current.prefs)).toEqual([
+      ["general", ["usage", "sessions", "widgets"]],
+      ["tools", ["skills", "pet"]],
+      ["account", ["account", "settings"]],
+    ]);
+  });
+});
