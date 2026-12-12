@@ -46,6 +46,9 @@ vi.mock("../../lib/local-api-auth", () => ({
   clearLocalApiAuthToken: vi.fn(),
   getLocalApiAuthHeaders: async () => ({}),
 }));
+// This fork asks the instance for the account's public name too. That is not
+// what these are about, and it must not count among the requests they watch.
+vi.mock("../../lib/api", async (original) => ({ ...(await original()), getPublicVisibility: async () => ({}) }));
 vi.mock("../../hooks/use-cloud-billing.js", () => ({
   useCloudCatalog: () => ({ catalog: {
     environment: "sandbox",

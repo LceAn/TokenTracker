@@ -7,7 +7,6 @@ import {
   INSFORGE_INSTANCE_CHANGED_EVENT,
   isCloudInsforgeConfigured,
   isCurrentInsforgeClient,
-  isOfficialInsforgeInstance,
   shouldRestoreInsforgeSession,
 } from "../lib/insforge-config";
 import { clearCloudDeviceSession, setCloudUsageReady } from "../lib/cloud-sync-prefs";
@@ -285,7 +284,11 @@ export function InsforgeAuthProvider({ children }) {
   const authDisplayName = useMemo(() => pickDisplayNameFromUser(user), [user]);
 
   useEffect(() => {
-    if (!user || !client || !isOfficialInsforgeInstance()) {
+    // The name is asked of the server wherever an account is: the official
+    // cloud keeps one, and so does an instance of this fork, in the page of
+    // public settings the leaderboard reads. One that has no such page
+    // answers with an error, and the account's own name stands in.
+    if (!user || !client) {
       setCloudDisplayName(null);
       setDisplayNameResolved(false);
       return;

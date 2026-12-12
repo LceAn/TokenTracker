@@ -19,6 +19,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 改进
 
 - 排行榜按实际在用的工具分列（自部署实例）。原来只有写死的十种工具各占一列（Codex、Claude、Gemini、Cursor、Kiro、Copilot、Kimi、OpenCode、OpenClaw、Hermes），其余全进「其他」：在本分支的在线版上，用量前五里有三种（ZCode、WorkBuddy、Antigravity）都在「其他」里，而 Gemini、Kiro、Copilot、Kimi 四列一直是 0。现在榜单上每个有人用的工具各占一列，按用量从大到小排，最多十列，多出的并进「其他」；没人用的工具不再占列，「其他」里没有东西时这一列也不出现。本周、本月和全部时间各算各的，所以切换时间段时列会跟着变。列照旧可以拖动排序，顺序会记住，以前记下的也算。个人主页的「按 Provider 分布」同样逐个列出工具，不再把它们并成 Other。连着官方云时还是原来的十列。这要服务器重新部署两个排行榜函数、重新部署网页；没升级的实例照旧显示十列。
+- 左下角的账号有名字了。原来只有连着官方云时才去取账号的显示名称，在本分支的在线版和自部署实例上，那里只画一个头像；现在只要服务器上存着公开主页的显示名称就用它，没有就用账号自己的名字（登录时带的，没带时是邮箱 `@` 前面的部分）。实例上没有公开主页这个功能（2.2.0 之前装的）时，取不到就直接用账号自己的名字。
 
 ### 已知限制
 
@@ -39,6 +40,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Improved
 
 - The leaderboard has a column for each tool in use (on a self-hosted instance). It had ten fixed columns (Codex, Claude, Gemini, Cursor, Kiro, Copilot, Kimi, OpenCode, OpenClaw, Hermes) and put every other tool into one more, "other": on this fork's hosted instance three of the five largest — ZCode, WorkBuddy, Antigravity — were all in there, under four columns that held nothing. Now each tool somebody on the board used has a column, the largest first, up to ten (the rest go to "other"); a tool nobody used takes no column, and "other" is not shown when nothing is in it. This week, this month and ever are each worked out on their own, so the columns change with the period. Columns can still be dragged and the order is remembered, an order remembered from before included. The "By provider" list on a profile page names each tool in the same way, instead of folding them into Other. On the official cloud the board is upstream's, as before. It takes the two leaderboard functions and the web page deployed again; an instance not upgraded shows the ten columns as it did.
+- The account at the bottom of the sidebar has a name. Only the official cloud was asked for the account's display name, so on this fork's hosted instance and on a self-hosted server nothing was drawn there but the picture; now the display name the server keeps on the public profile is used wherever there is one, and otherwise the account's own name — the one it signed in with, or the part of the address before the `@` when there is none. An instance that has no public profile (one installed from before 2.2.0) cannot answer, and the account's own name stands in.
 
 ### Known limitations
 
