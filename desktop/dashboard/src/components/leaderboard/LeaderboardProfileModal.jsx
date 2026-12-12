@@ -376,19 +376,22 @@ function ProviderList({ data }) {
       </p>
     );
   }
+  // The rows share one grid, so the names make a column as wide as the
+  // longest of them — a tool is named in full here — and every bar starts at
+  // the same place.
   return (
-    <ul className="space-y-2">
+    <ul className="grid grid-cols-[auto_minmax(5rem,max-content)_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 text-xs">
       {arr.map((p) => {
         const pct = Math.max(0, Math.min(1, Number(p?.percent) || 0));
         return (
-          <li key={p.source} className="flex items-center gap-3 text-xs">
+          <li key={p.source} className="contents">
             <span className="shrink-0 inline-flex items-center justify-center w-4 h-4">
               <ProviderIcon provider={String(p.source).toUpperCase()} size={14} />
             </span>
-            <span className="w-20 shrink-0 text-oai-gray-700 dark:text-oai-gray-300">
+            <span className="max-w-32 text-oai-gray-700 dark:text-oai-gray-300">
               {toolLabel(p.source)}
             </span>
-            <span className="flex-1 h-[3px] rounded-full bg-oai-gray-200/60 dark:bg-oai-gray-800/80 overflow-hidden">
+            <span className="h-[3px] rounded-full bg-oai-gray-200/60 dark:bg-oai-gray-800/80 overflow-hidden">
               <span
                 className="block h-full bg-oai-brand-500 dark:bg-oai-brand-400"
                 style={{ width: `${(pct * 100).toFixed(1)}%` }}
