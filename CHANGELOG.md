@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.2] — 2026-12-12 · 上游 v1.5.44
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.2
+
 ### 这一版有什么
 
 #### 新增
@@ -24,6 +28,29 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 修复
 
 - 用量还是空的页面不再让人去运行官方的 npm 包：照着做，用量会传到官方云，这里的账号一直是空的。在桌面程序里，这张卡片说明这台电脑为什么还没有用量、该去哪里看；在本分支的在线版或自部署实例的网页上，它给出两条能把用量传上来的路：下载本分支的桌面程序，或者把官方命令行指向这台服务器的三行命令（按 Windows 或 macOS / Linux 的写法，一键复制）。连着官方云时，卡片和原来一样。
+
+### 升级
+
+- **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
+- **macOS**：2.2.1 可以在应用内更新。2.2.0 及更早的版本自带的检查更新连的还是上游，发现不了这一版，需要到发布页手动下载一次安装包。
+- **Linux**：到发布页下载新的安装包。
+- 升级后侧边栏是社区版样式。喜欢原来的布局，在「设置 → 外观 → 侧边栏 → 侧边栏样式」里选「官方原版」，立刻生效。
+- **本分支的在线版**：后端已经升级到这一版的安装包，网页也按这一版重新部署，合并和新的侧边栏现在就能用。
+
+### 给自己部署实例的人
+
+- 重新生成并执行安装文件会追加第 19 步 `19-self-host-device-merge`（一张记录每次合并的表 `tokentracker_device_merges`，和两个数据库函数），重新构建并部署函数会从 19 个增至 20 个。没有升级的实例上，设备卡片上没有合并的图标，其他功能照常。
+- 网页仪表盘也要重新构建一次，才会有新的侧边栏、用量为空时的安装提示和合并操作。
+
+### 已知限制
+
+- 设备记录的合并是给同一台电脑用的：两台不同的电脑合并以后，同一天只会留下用量较多的那一个。
+- 侧边栏的两种样式是在浏览器里核对的（七种语言、亮色和暗色、展开和收起、手机宽度），用量为空时的提示看过中文和英文；都还没有在打包好的桌面程序里看过。
+- 另外十二枚成就由服务端按排行榜数据算出来，仍只在官方云上有；排行榜上的点赞和 README SVG 徽章也是。
+- macOS 的两处改动（菜单栏图标的「无图标」、切换 Codex 账号不再触发重置提示）只经过 CI 上的编译和单元测试，还没有人在真机上看过效果。
+- 其它 Codex 账号这一项还没有管理界面：要显示哪些账号，现在是在配置文件的 `scanRoots.codex` 里列目录，账号显示为目录名。
+- 和之前一样：macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上手动运行过。
+- 装了搜狗输入法的 Windows 上：退出后 `TokenTracker.exe` 可能在后台短暂停留不到一分钟才退出（输入法模块自身收尾所致），不影响窗口、托盘或数据。
 
 ---
 
@@ -41,6 +68,29 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Fixed
 
 - A Usage page that is still empty no longer sends readers to run the official npm package: followed, it uploads to the official cloud and leaves the account here empty for good. Inside the desktop app the card says why a computer can have no usage yet and where to look; on the web of this fork's hosted instance or of a self-hosted server it gives the two ways that fill the account: download this fork's desktop app, or three lines that point the official command line at this server, written for Windows or for macOS and Linux and copied in one go. On the official cloud the card is as it was.
+
+### Upgrading
+
+- **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
+- **macOS**: 2.2.1 updates in the app. The 2.2.0 and earlier apps still follow upstream with their own check and will not find this version, so download the package from the release page once by hand.
+- **Linux**: download the new package from the release page.
+- After the update the sidebar is in the community layout. For the layout there was before, choose Original under Settings → Appearance → Sidebar → Sidebar layout; it takes effect at once.
+- **This fork's hosted instance**: its backend is already on this version's bundle and its web page is redeployed on it, so merging and the new sidebar are available there now.
+
+### For those who run their own instance
+
+- Regenerate and run the install SQL to append step 19, `19-self-host-device-merge` (a table that records each merge, `tokentracker_device_merges`, and two database functions); rebuild and deploy the functions to go from 19 to 20. On an instance that has not, the device card shows no merge icon, and everything else works as before.
+- Rebuild the web dashboard once as well, to get the new sidebar, the install hint on an empty Usage page and the merge action.
+
+### Known limitations
+
+- Merging device records is meant for one machine: once two different computers are merged, a day they both worked keeps only the larger of the two.
+- The two sidebar layouts were checked in a browser (seven languages, light and dark, expanded and collapsed, at phone width), and the hint on an empty Usage page in Chinese and English only; neither has been watched in a packaged desktop app yet.
+- The other twelve achievements are worked out server-side from leaderboard data and remain on the official cloud only; so do likes on the leaderboard and README SVG badges.
+- Two macOS changes (the None choice of the menu bar icon, and no reset notice on switching the Codex account) are compiled and unit-tested in CI only; nobody has watched them work on a Mac yet.
+- The other Codex accounts have no screen of their own yet: which ones show is the `scanRoots.codex` list of the config file, and an account is named after its folder.
+- As before, the macOS and Linux packages are built on GitHub's runners and have not been run by hand on a real Mac or Linux desktop.
+- On Windows with Sogou Pinyin installed, `TokenTracker.exe` may linger in the background for up to a minute after quitting while the IME module finishes shutting down; the window, tray, and usage data are unaffected.
 
 ## [2.2.1] — 2026-12-10 · 上游 v1.5.44
 

@@ -8,24 +8,24 @@
 
 ### 现在的版本
 
-2.2.1，发布于 2026-12-10，基于上游 v1.5.44。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.2.2，发布于 2026-12-12，基于上游 v1.5.44。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.2.2
+### 下一个版本：2.2.3
 
-2.2.1 之后的跟进版：把这一版留到后面的几处补上。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.2 之后的版本：除了把这一版留到后面的几处补上，还有两样新东西——把官方云的历史用量带过来，以及用 GitHub、Google、微软账号登录。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
 | 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
-| 自托管网页的安装提示和徽章 | 空状态的提示已经改好，等发布：网页让新用户下载本分支的桌面程序，或把官方命令行指向这台服务器，不再让人去装官方的 npm 包。还剩一项：自建实例上的 README 徽章不再是 404 | 小 | 进行中 | [部署指南](server/README.md) |
+| 自托管网页上的 README 徽章 | 自建实例上的 README 徽章不再是 404（用量为空时的安装提示已经在 2.2.2 改好） | 小 | 进行中 | [部署指南](server/README.md) |
 | 在线版能自己找回密码 | 在线版配置邮件服务或第三方登录之一：忘记密码的用户可以自己重置，或者换一种方式登录，不用等维护者 | 小 | 计划中 | [部署指南](server/README.md) |
 | 超大数据库分段读取 | 一个几个 GB 的本地数据库（例如用了几个月的 OpenCode）现在读到内存预算就停下，只让这一个来源报错，同步的其余部分照常完成；这一项让它按保存的位置分段读完，OpenCode 的用量不再停在那里 | 中 | 计划中 | [上游 #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | 多个 Codex 账号的管理界面 | 额度页已经能并列显示本机的其它 Codex 账号，但账号目录现在要写在配置文件的 `scanRoots.codex` 里；这一项在设置里列出、命名、移除账号，并且能单独刷新某一个 | 中 | 计划中 | [上游 #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | 本分支自己加的内容的法语文案 | 上游 v1.5.44 带来了法语，但本分支自己加的页面和文案（设置里的各个子页、更新内容等）还没有法语文案，这些地方显示英文 | 中 | 计划中 | — |
-| 重复的设备记录可以合并 | 同一台电脑改过名，或者从别的服务器导入过历史时，「用量」页的设备卡片多了一个「合并」：先列出合并的结果，确认后才执行，总计不再把同一段用量算两遍 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
-| 侧边栏的社区版样式 | 左上角是应用图标、「Token Tracker」和「社区版」标识，下面是 Star 和更新按钮，底部一行是账号和主题切换；在「设置 → 外观 → 侧边栏」里可以随时换回原作者的「官方原版」布局，立刻生效 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
+| 把官方云的历史用量带过来 | 在官方云有账号的用户，第一次登录社区版时可以把自己在那边的用量带过来，办法不止一种；只在该用户自己的授权下读取他自己账号的数据 | 大 | 计划中 | — |
+| 用 GitHub、Google 或微软账号登录 | 在线版和自部署实例除了邮箱，还能用 GitHub、Google、微软账号注册、登录和绑定；实例的管理员要先在各平台登记好自己的应用 | 中 | 计划中 | [部署指南](server/README.md) |
 
 #### 等外部条件
 
@@ -55,24 +55,24 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.2.1, released on 2026-12-10, on upstream v1.5.44. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.2.2, released on 2026-12-12, on upstream v1.5.44. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.2.2
+### Next version: 2.2.3
 
-The follow-up to 2.2.1: the pieces this version left for later. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.2: besides the pieces this version left for later, two things that are new — a history brought over from the official cloud, and signing in with a GitHub, Google or Microsoft account. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
 | A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
-| Install hints and badges on the self-hosted web | The empty-state hint is done and waits for release: the web has new users download this fork's desktop app or point the official command line at this server, no longer the official npm package. One piece remains: the README badge on a self-built instance is no longer a 404 | S | In progress | [Deployment guide](server/README.en.md) |
+| The README badge on the self-hosted web | The README badge on a self-built instance is no longer a 404 (the install hint on an empty Usage page was set right in 2.2.2) | S | In progress | [Deployment guide](server/README.en.md) |
 | Passwords can be recovered on the hosted instance without the maintainer | The hosted instance gets a mail service or a connected account provider: someone who forgot a password resets it alone, or signs in another way, without waiting for the maintainer | S | Planned | [Deployment guide](server/README.en.md) |
 | A very large database is read in slices | A local database of a few GB (OpenCode after some months, for example) now stops at a memory budget and fails as that one source, with the rest of the sync finishing as usual; this has it read on in slices from the saved position, so OpenCode usage no longer stops there | M | Planned | [Upstream #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | A settings page for several Codex accounts | The Limits page already shows this computer's other Codex accounts side by side, but the list of them is the `scanRoots.codex` entry of the config file; this lists, names and removes accounts in Settings, and refreshes one of them on its own | M | Planned | [Upstream #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | French text for what the fork added | Upstream v1.5.44 brought French, but the pages and text the fork added on its own (the Settings sub-pages, the release notes and so on) have no French yet and show English there | M | Planned | — |
-| Duplicate device records can be merged | When one machine was renamed, or its history was imported from another server, the device card on the Usage page gains a merge action: it lists what the merge would do first and acts only on confirmation, and the account total no longer counts the same usage twice | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
-| The sidebar's community layout | The top left holds the app's icon, the name Token Tracker and the community edition mark, with the Star and update buttons under it; the bottom row holds the account and the theme switch. Under Settings → Appearance → Sidebar the original project's layout stays a choice away, and takes effect at once | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
+| A history brought over from the official cloud | Someone with an account on the official cloud can bring the usage kept there over when first signing in to the community edition, by more than one way; it is read only under that user's own authorisation, from that user's own account | L | Planned | — |
+| Signing in with GitHub, Google or Microsoft | Besides email, the hosted instance and self-hosted servers take a GitHub, Google or Microsoft account to sign up, sign in and link; the administrator of an instance registers an application with each provider first | M | Planned | [Deployment guide](server/README.en.md) |
 
 #### Waiting on something else
 
