@@ -103,6 +103,10 @@ test("the board ranks an instance's users by their tokens, and has the public on
   // Each source's tokens are under the column the dashboard reads it from.
   assert.deepEqual([top.gpt_tokens,top.claude_tokens,top.cursor_tokens,top.other_tokens,top.estimated_cost_usd],[300,0,0,0,0]);
   assert.deepEqual([second.gpt_tokens,second.claude_tokens],[0,200]);
+  // Each entry also says what each source had under its own name, and the board names every source on it.
+  assert.deepEqual(top.by_source,{codex:300});
+  assert.deepEqual(second.by_source,{claude:200});
+  assert.deepEqual(result.data.sources,[{source:"codex",total_tokens:300},{source:"claude",total_tokens:200}]);
   assert.deepEqual([top.avatar_url,top.github_url,top.is_anonymous,top.is_public,top.is_me,top.badges,top.badge_count,top.pro_active],
     [null,null,false,true,false,[],0,false]);
   assert.deepEqual([top.period,top.from_day,top.to_day],["week",day(-2),day(0)]);
@@ -230,6 +234,7 @@ test("the board counts usage as the account page does: an account's own usage on
     VALUES($1,'trae-cn','session-1','trae-model',$2,40,0,0,0,0,40,now())`,[owner,day(-2)+"T12:00:00Z"]);
   me=await mine();
   assert.deepEqual([me.total_tokens,me.other_tokens],[160,40]);
+  assert.deepEqual(me.by_source,{codex:30,claude:20,cursor:70,"trae-cn":40});
   assert.equal(await accountPage(),160);
 });
 
@@ -307,6 +312,38 @@ test("a profile page opens for whoever is on the board and for nobody else, and 
   assert.equal((await page(idle,"view=badges")).response.status,403);
   // It answers nothing but a read.
   assert.equal((await fetch(instance.base+"/functions/"+PAGE+"?user_id="+idle,{method:"POST"})).status,405);
+});
+
+test("an entry says what each source had under its own name, and the board names every source on it, whichever page is asked for",async t=>{
+  setClock(t);
+  const owner=await instance.user({name:"Many tools"});
+  const device=await issue(owner,"Many tools");
+  await upload(device,[
+    usage(300,{source:"zcode",model:"glm-5"}),
+    usage(120,{source:"workbuddy",model:"hy3-preview-agent"}),
+    usage(40,{source:"zcode",model:"glm-5",hour_start:day(-1)+"T12:00:00Z"}),
+    usage(7,{source:"unknown",model:"mystery",hour_start:day(-1)+"T12:00:00Z"}),
+  ]);
+  await player(50,{source:"antigravity",model:"gemini-3-pro"},{name:"Other tools"});
+  const shy=await player(900,{source:"kimi",model:"kimi-k2"},{name:"Shy again"});
+  await turn(shy.owner,{enabled:false});
+  const all=(await board()).data;
+  const [first,second]=all.entries;
+  // The columns an entry has always carried are as they were: to them, zcode and workbuddy are "other".
+  assert.deepEqual([first.user_id,first.total_tokens,first.other_tokens,first.gpt_tokens,first.kimi_tokens],[owner,467,467,0,0]);
+  // Under its own name, and a tool that names none is other.
+  assert.deepEqual(first.by_source,{other:7,workbuddy:120,zcode:340});
+  assert.deepEqual(second.by_source,{antigravity:50});
+  // The board's sources are the whole board's, every page and nobody off it: the largest first, ties by name.
+  assert.deepEqual(all.sources,[{source:"zcode",total_tokens:340},{source:"workbuddy",total_tokens:120},
+    {source:"antigravity",total_tokens:50},{source:"other",total_tokens:7}]);
+  const secondPage=await board("limit=1&offset=1");
+  assert.deepEqual([secondPage.data.entries.length,secondPage.data.sources],[1,all.sources]);
+  // The signed-in user's own row carries it too, from wherever they are on the board.
+  assert.deepEqual((await board("user_id="+owner)).data.me.by_source,first.by_source);
+  // Their page lists each tool by name, where upstream's list of sources would have one "other".
+  const providers=(await page(owner,"tz=UTC")).data.by_provider.map(provider=>[provider.source,provider.total_tokens]);
+  assert.deepEqual(providers,[["zcode",340],["workbuddy",120],["other",7]]);
 });
 
 test("the leaderboard's tables and functions are reached through the server role alone",async()=>{

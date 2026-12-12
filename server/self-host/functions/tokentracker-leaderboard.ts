@@ -19,7 +19,7 @@
  * token with an opaque 500 before a function runs, and a board must open for
  * everybody.
  */
-import { boardPeriod, boardWindow, rankedBoard, shownOf } from "self-host-leaderboard-shared";
+import { boardPeriod, boardSources, boardWindow, rankedBoard, shownOf } from "self-host-leaderboard-shared";
 import type { BoardUser, BoardWindow, RankedUser } from "self-host-leaderboard-shared";
 
 const TOKEN_COLUMNS = [
@@ -75,6 +75,9 @@ export default async function (req: Request): Promise<Response> {
       to_day: window.to_day,
       rank: user.rank,
       ...tokens,
+      // The same tokens by the source's own name, for a dashboard that lays
+      // out its own columns; the columns above stay for the ones that read them.
+      by_source: user.sources,
       total_tokens: user.total_tokens,
       estimated_cost_usd: Math.round(user.estimated_cost_usd * 100) / 100,
       ...shownOf(known?.get(user.user_id)),
@@ -90,6 +93,9 @@ export default async function (req: Request): Promise<Response> {
     me: me ? shown(me) : null,
     total_entries: ranked.length,
     total_pages: Math.ceil(ranked.length / limit),
+    // Every source on the whole board, so a dashboard knows its columns
+    // without having to turn every page.
+    sources: boardSources(ranked),
     from: window.from_day,
     to: window.to_day,
     generated_at: now.toISOString(),

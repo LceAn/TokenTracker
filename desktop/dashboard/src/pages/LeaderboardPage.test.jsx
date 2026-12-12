@@ -659,3 +659,77 @@ describe("LeaderboardPage window-session cache reuse", () => {
     expect(screen.getByTestId("leaderboard-skeleton")).toBeInTheDocument();
   });
 });
+
+describe("LeaderboardPage columns by tool", () => {
+  // What the board functions of this fork send: every source on the board, and
+  // of each entry what each source had.
+  const board = {
+    entries: [
+      { rank: 1, user_id: "ada", display_name: "Ada", total_tokens: 467, estimated_cost_usd: 1, other_tokens: 467, by_source: { zcode: 340, workbuddy: 120, other: 7 } },
+      { rank: 2, user_id: "grace", display_name: "Grace", total_tokens: 50, estimated_cost_usd: 0, other_tokens: 50, by_source: { antigravity: 50 } },
+    ],
+    me: { rank: 3, user_id: "user-1", display_name: "Me", total_tokens: 30, estimated_cost_usd: 0, other_tokens: 30, by_source: { cursor: 30 } },
+    page: 1,
+    total_pages: 1,
+    total_entries: 3,
+    from: null,
+    to: null,
+    generated_at: null,
+    sources: [
+      { source: "zcode", total_tokens: 340 }, { source: "workbuddy", total_tokens: 120 }, { source: "antigravity", total_tokens: 50 },
+      { source: "cursor", total_tokens: 30 }, { source: "other", total_tokens: 7 },
+    ],
+  };
+  // A column that can be dragged is a button to the accessibility tree, so the headings are read from the table.
+  const headings = () => [...document.querySelectorAll("table thead th")].map((th) => th.textContent.trim());
+  // A name is on the page twice — the table's row, and the phone's. The table's is read.
+  const rowOf = (name) => screen.getAllByText(name).find((element) => element.closest("tbody")).closest("tr");
+  const cellsOf = (name) => [...rowOf(name).querySelectorAll("td[data-column-key]")].map((td) => td.textContent.trim());
+
+  beforeEach(() => {
+    resetDashboardPreload();
+    getLeaderboard.mockReset();
+    insforgeAuthMock.signedIn = true;
+    insforgeAuthMock.loading = false;
+    insforgeAuthMock.user = { id: "user-1" };
+    window.localStorage.clear();
+  });
+
+  it("gives each tool on the board a column of its own, and none to a tool nobody used", async () => {
+    getLeaderboard.mockResolvedValue(board);
+    renderLeaderboard();
+    await screen.findAllByText("Grace");
+
+    expect(headings()).toEqual(["Rank", "User", "Total", "Est. Cost", "ZCode", "WorkBuddy", "Antigravity", "Cursor", "Supplemental"]);
+    // What a row has under each column, with the rest in other; the signed-in user's own row comes from wherever it is.
+    expect(cellsOf("Ada")).toEqual(["340", "120", "0", "0", "7"]);
+    expect(cellsOf("Grace")).toEqual(["0", "0", "50", "0", "0"]);
+    expect(cellsOf("You")).toEqual(["0", "0", "0", "30", "0"]);
+  });
+
+  it("draws the columns in the order that was remembered", async () => {
+    window.localStorage.setItem("tokentracker.leaderboard.columnOrder.v1", JSON.stringify(["tool_zcode", "tool_antigravity"]));
+    getLeaderboard.mockResolvedValue(board);
+    renderLeaderboard();
+    await screen.findAllByText("Grace");
+
+    expect(headings().slice(4)).toEqual(["ZCode", "Antigravity", "WorkBuddy", "Cursor", "Supplemental"]);
+  });
+
+  it("keeps the ten fixed columns for a board that names no sources", async () => {
+    getLeaderboard.mockResolvedValue({
+      ...board,
+      sources: undefined,
+      entries: [{ rank: 1, user_id: "ada", display_name: "Ada", total_tokens: 350, estimated_cost_usd: 1, gpt_tokens: 300, other_tokens: 50 }],
+      me: null,
+      total_entries: 1,
+    });
+    renderLeaderboard();
+    await screen.findAllByText("Ada");
+
+    expect(headings().slice(4, 8)).toEqual(["Codex", "Claude", "Gemini", "Cursor"]);
+    expect(headings()).toHaveLength(15);
+    // A column the entry does not carry is shown as nothing, as it always was.
+    expect(cellsOf("Ada")).toEqual(["300", "-", "-", "-", "-", "-", "-", "-", "-", "-", "50"]);
+  });
+});

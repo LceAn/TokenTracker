@@ -17,7 +17,7 @@
  * Achievements, Pro marks and likes are the official cloud's. A profile here
  * has its numbers, its days and its models, and nothing to click on besides.
  */
-import { boardPeriod, boardWindow, boardUsers, rankedBoard, shownOf } from "self-host-leaderboard-shared";
+import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, shownOf } from "self-host-leaderboard-shared";
 import type { RankedUser } from "self-host-leaderboard-shared";
 
 export default async function (req: Request): Promise<Response> {
@@ -110,7 +110,10 @@ export default async function (req: Request): Promise<Response> {
     if (day >= periodBounds.from_day && day < periodEndDay) {
       periodByDay.set(day, (periodByDay.get(day) || 0) + tokens);
       periodByDayCost.set(day, (periodByDayCost.get(day) || 0) + cost);
-      const src = canonicalSource(row.source);
+      // Every tool under its own name, as the board has it. Upstream's list of
+      // sources puts the rest under "other", where the tools an instance uses
+      // most can be lost.
+      const src = boardSource(row.source);
       const provider = periodByProvider.get(src) || { tokens: 0, cost: 0 };
       provider.tokens += tokens;
       provider.cost += cost;

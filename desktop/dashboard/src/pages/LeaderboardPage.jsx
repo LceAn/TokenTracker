@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { Select } from "../ui/components";
 import { motion } from "motion/react";
@@ -31,7 +31,6 @@ import {
   clampInt,
   getPaginationFlags,
   pageContainingRank,
-  prependMeRowToPage,
 } from "../lib/leaderboard-ui";
 import { getLeaderboardBaseUrl, REPO_URL } from "../lib/config";
 import { getDashboardEntryPath } from "../lib/host-mode";
@@ -53,7 +52,7 @@ import {
 import { runCloudUsageSyncNow } from "../lib/cloud-sync";
 import { LeaderboardAvatar } from "../components/LeaderboardAvatar.jsx";
 import { LeaderboardProBadge } from "../components/LeaderboardProBadge.jsx";
-import { LeaderboardProviderColumnHeader } from "../components/LeaderboardProviderColumnHeader.jsx";
+import { LeaderboardBoardColumnHeader } from "../components/LeaderboardBoardColumnHeader.jsx";
 import { BadgeMini } from "../ui/achievements/BadgeMini.jsx";
 
 const LeaderboardProfileModal = lazy(() =>
@@ -69,13 +68,13 @@ const CommunityStatsModal = lazy(() =>
 import { LeaderboardSkeleton } from "../components/LeaderboardSkeleton.jsx";
 import { LeaderboardTableScroll } from "../components/LeaderboardTableScroll.jsx";
 import { SortableColumnHeader } from "../components/SortableColumnHeader.jsx";
-import { useColumnOrder } from "../hooks/use-column-order.js";
+import { useRememberedColumnOrder } from "../hooks/use-remembered-column-order.js";
+import { boardRows, orderedBoardColumns, toolLabel } from "../lib/leaderboard-board";
 import { LeaderboardMeChip } from "../components/LeaderboardSummaryCard.jsx";
 import { useCommunityStats } from "../hooks/use-community-stats.js";
 import {
   LB_STICKY_TH_RANK,
   LB_STICKY_TH_USER,
-  LEADERBOARD_TOKEN_COLUMNS,
   lbStickyTdRank,
   lbStickyTdUser,
 } from "../lib/leaderboard-columns.js";
@@ -193,6 +192,7 @@ function LeaderboardTokenCells({ entry, isMe, orderedColumns }) {
 }
 
 function providerNameFromColumn(column) {
+  if (column?.tool) return column.provider;
   if (column?.key === "gpt_tokens") return "CODEX";
   if (column?.key === "claude_tokens") return "CLAUDE";
   const fileName = column?.icon?.split("/").pop() || "";
@@ -261,7 +261,7 @@ function MobileProviderStats({ entry, orderedColumns }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 border-t border-oai-gray-100/70 pt-3 dark:border-oai-gray-800/60">
       {activeColumns.map((column) => {
-        const label = copy(column.copyKey);
+        const label = column.tool ? toolLabel(column.tool) : copy(column.copyKey);
         return (
           <span
             key={column.key}
@@ -502,20 +502,10 @@ export function LeaderboardPage({
 
   const placeholder = copy("shared.placeholder.short");
 
-  const defaultColumnKeys = useMemo(
-    () => LEADERBOARD_TOKEN_COLUMNS.map((c) => c.key),
-    [],
-  );
-  const { order: columnOrder, reorder: reorderColumns } = useColumnOrder(defaultColumnKeys);
-  const columnsByKey = useMemo(() => {
-    const map = new Map();
-    for (const c of LEADERBOARD_TOKEN_COLUMNS) map.set(c.key, c);
-    return map;
-  }, []);
-  const orderedColumns = useMemo(
-    () => columnOrder.map((k) => columnsByKey.get(k)).filter(Boolean),
-    [columnOrder, columnsByKey],
-  );
+  // Which columns a board has is the board's own to say (see leaderboard-board.js),
+  // so they are known once it has answered, further down; the order is remembered here.
+  const { remembered: rememberedColumnOrder, reorder: reorderColumns } = useRememberedColumnOrder();
+  const columnOrderRef = useRef([]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -525,7 +515,7 @@ export function LeaderboardPage({
     (event) => {
       const { active, over } = event;
       if (!over || active.id === over.id) return;
-      reorderColumns(String(active.id), String(over.id));
+      reorderColumns(String(active.id), String(over.id), columnOrderRef.current);
     },
     [reorderColumns],
   );
@@ -734,6 +724,13 @@ export function LeaderboardPage({
   ]);
   const listData = currentListState.data;
 
+  const orderedColumns = useMemo(
+    () => orderedBoardColumns(listData?.sources, rememberedColumnOrder),
+    [listData?.sources, rememberedColumnOrder],
+  );
+  const columnOrder = useMemo(() => orderedColumns.map((c) => c.key), [orderedColumns]);
+  columnOrderRef.current = columnOrder;
+
   const totalPages = listData?.total_pages ?? null;
   const totalEntries = listData?.total_entries ?? 0;
   const currentPage = listData?.page ?? listPage;
@@ -757,8 +754,8 @@ export function LeaderboardPage({
 
   const displayEntries = useMemo(() => {
     const rows = Array.isArray(listData?.entries) ? listData.entries : [];
-    return prependMeRowToPage({ entries: rows, me, meLabel });
-  }, [listData?.entries, me, meLabel]);
+    return boardRows({ entries: rows, me, meLabel, columns: orderedColumns });
+  }, [listData?.entries, me, meLabel, orderedColumns]);
 
   const myPage = useMemo(
     () => pageContainingRank(me?.rank, pageSize),
@@ -831,7 +828,7 @@ export function LeaderboardPage({
                     id={col.key}
                     thClassName="hidden sm:table-cell px-3 sm:px-4 py-4 text-[11px] font-semibold uppercase tracking-wider text-oai-gray-400 dark:text-oai-gray-500 whitespace-nowrap align-middle"
                   >
-                    <LeaderboardProviderColumnHeader iconSrc={col.icon} label={copy(col.copyKey)} />
+                    <LeaderboardBoardColumnHeader column={col} />
                   </SortableColumnHeader>
                 ))}
               </SortableContext>

@@ -16,8 +16,13 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - 在官方云有账号的用户，可以把那边保存的用量带过来（仅桌面程序）：「设置 → 账号 → 官方云账号」里多了一行「从官方云导入历史用量」。登录一次官方云，面板列出这个账号在官方云上的设备，勾选要带过来的，按天读出来传到这台服务器；每台设备成为这个账号名下的一条设备记录，名字以「官方云」开头，在「用量」页把范围选成「账号级」就能看到（在桌面程序里，这需要「云同步」开着）。每一天带过来的是当天的总量和各个模型的用量，和官方云算出来的一样；一天之内按小时的明细不带，费用由这台服务器按自己的价格表计算。密码只发给官方云的登录接口；换回来的令牌只留在程序的内存里，只用于官方云，发给这台服务器的只有勾选的用量。已经在这台服务器上传的设备会被算两遍，所以默认不选。以后再导入一次，只会补上之后的日子，不会重复计算。服务器不用升级。
 
+#### 改进
+
+- 排行榜按实际在用的工具分列（自部署实例）。原来只有写死的十种工具各占一列（Codex、Claude、Gemini、Cursor、Kiro、Copilot、Kimi、OpenCode、OpenClaw、Hermes），其余全进「其他」：在本分支的在线版上，用量前五里有三种（ZCode、WorkBuddy、Antigravity）都在「其他」里，而 Gemini、Kiro、Copilot、Kimi 四列一直是 0。现在榜单上每个有人用的工具各占一列，按用量从大到小排，最多十列，多出的并进「其他」；没人用的工具不再占列，「其他」里没有东西时这一列也不出现。本周、本月和全部时间各算各的，所以切换时间段时列会跟着变。列照旧可以拖动排序，顺序会记住，以前记下的也算。个人主页的「按 Provider 分布」同样逐个列出工具，不再把它们并成 Other。连着官方云时还是原来的十列。这要服务器重新部署两个排行榜函数、重新部署网页；没升级的实例照旧显示十列。
+
 ### 已知限制
 
+- 排行榜按工具分列，是在浏览器里对着在线版榜单的一份数据核对过的（中英文、深色和浅色、桌面和手机宽度）；在线版要重新部署两个排行榜函数和网页之后才会这样显示，自部署的实例见部署指南的「日常维护」。
 - 导入要在桌面程序里进行；在本分支的在线版或自部署实例的网页上，这一行是灰的，旁边写着原因。
 - 官方云把这段历史开放给订阅中、试用中的账号，以及到期不超过 30 天的账号，最多往回两年；其它账号会看到说明，带不过来。
 - 官方云上按账号记的用量（Cursor、Trae CN 这类订阅账号的用量）不属于哪台设备，不随设备带过来。一个模型经几个工具用过时，它的用量都记在这段时间里用得最多的那个工具名下。
@@ -31,8 +36,13 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - Someone with an account on the official cloud can bring the usage kept there over (inside the desktop app only): Settings → Account → Official cloud account gains a row, "Import from the official cloud". After one sign-in to the official cloud, the panel lists that account's devices there; the ones ticked are read a day at a time and handed to this server, each as a device record of the account whose name starts with "Official cloud", seen on the Usage page with the data scope set to Account-wide (which, inside the desktop app, takes Cloud sync being on). What comes over of a day is its total and what each model had of it, as the official cloud worked them out; the hours inside a day do not, and the cost is worked out by this server's own price table. The password goes to the official sign-in only; the token that comes back stays in the app's memory, is used for the official cloud alone, and the only thing that reaches this server is the usage that was ticked. A device that uploads to this server already would be counted twice, so it is left out by default. Bringing the history over again only adds the days since and counts nothing twice. No server has to be upgraded.
 
+#### Improved
+
+- The leaderboard has a column for each tool in use (on a self-hosted instance). It had ten fixed columns (Codex, Claude, Gemini, Cursor, Kiro, Copilot, Kimi, OpenCode, OpenClaw, Hermes) and put every other tool into one more, "other": on this fork's hosted instance three of the five largest — ZCode, WorkBuddy, Antigravity — were all in there, under four columns that held nothing. Now each tool somebody on the board used has a column, the largest first, up to ten (the rest go to "other"); a tool nobody used takes no column, and "other" is not shown when nothing is in it. This week, this month and ever are each worked out on their own, so the columns change with the period. Columns can still be dragged and the order is remembered, an order remembered from before included. The "By provider" list on a profile page names each tool in the same way, instead of folding them into Other. On the official cloud the board is upstream's, as before. It takes the two leaderboard functions and the web page deployed again; an instance not upgraded shows the ten columns as it did.
+
 ### Known limitations
 
+- The leaderboard's columns were checked in a browser against a copy of the hosted board's data (Chinese and English, light and dark, at a desk's width and at a phone's); the hosted instance shows them once its two leaderboard functions and its web page are deployed again, and for a self-hosted one it is under Day-to-day maintenance in the deployment guide.
 - The import runs inside the desktop app; on the web of this fork's hosted instance or of a self-hosted server the row is greyed out, with the reason beside it.
 - The official cloud opens this history to accounts with a subscription or a trial, and to one that ended within the last 30 days, two years back at most; another account is told so and cannot bring it over.
 - Usage the official cloud keeps by account (a Cursor or Trae CN subscription, for example) belongs to no device and does not come over with one. When a model was used through several tools, all of its usage goes under the tool that used it most over the span.

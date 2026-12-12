@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { copy } from "../../lib/copy";
 import { siteUrl } from "../../lib/config";
 import { formatCompactNumber, formatUsdCurrency } from "../../lib/format";
-import { formatProviderDisplayName } from "../../lib/provider-display";
+import { toolLabel } from "../../lib/leaderboard-board";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { TOKEN_FORMAT_MODES } from "../../lib/token-format.js";
@@ -386,7 +386,7 @@ function ProviderList({ data }) {
               <ProviderIcon provider={String(p.source).toUpperCase()} size={14} />
             </span>
             <span className="w-20 shrink-0 text-oai-gray-700 dark:text-oai-gray-300">
-              {formatProviderDisplayName(p.source)}
+              {toolLabel(p.source)}
             </span>
             <span className="flex-1 h-[3px] rounded-full bg-oai-gray-200/60 dark:bg-oai-gray-800/80 overflow-hidden">
               <span

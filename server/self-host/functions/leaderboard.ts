@@ -34,6 +34,10 @@ export interface RankedUser {
   estimated_cost_usd: number;
   // A source's tokens, under the column a board entry carries them in.
   bySource: Record<string, number>;
+  // The same tokens under each source's own name, every source there is, so
+  // that a dashboard can lay out a column per tool itself instead of reading
+  // the ten columns above, where the rest of the tools are one "other".
+  sources: Record<string, number>;
 }
 
 export interface BoardUser {
@@ -111,6 +115,12 @@ export function boardWindow(period: string, now: Date = new Date()): BoardWindow
 
 const number = (value: unknown): number => Number(value) || 0;
 
+/** A usage row's source under its own name; a row that names no tool is "other". */
+export function boardSource(source: unknown): string {
+  const name = typeof source === "string" ? source.trim().toLowerCase() : "";
+  return name && name !== "unknown" ? name : "other";
+}
+
 /**
  * Ranks every user with usage in a window by tokens, the one with more first
  * and ties by their id so the order holds from one ask to the next. A user
@@ -124,18 +134,37 @@ export function rankRows(rows: BoardRow[], priceRow: (row: BoardRow) => number):
     if (!id) continue;
     let user = byUser.get(id);
     if (!user) {
-      user = { user_id: id, rank: 0, total_tokens: 0, estimated_cost_usd: 0, bySource: {} };
+      user = { user_id: id, rank: 0, total_tokens: 0, estimated_cost_usd: 0, bySource: {}, sources: {} };
       byUser.set(id, user);
     }
     const tokens = number(row.total_tokens);
     const column = SOURCE_COLUMNS[row.source] ?? "other_tokens";
     user.bySource[column] = (user.bySource[column] || 0) + tokens;
+    const source = boardSource(row.source);
+    user.sources[source] = (user.sources[source] || 0) + tokens;
     user.total_tokens += tokens;
     user.estimated_cost_usd += priceRow(row);
   }
   return [...byUser.values()]
     .filter((user) => user.total_tokens > 0)
     .sort((a, b) => b.total_tokens - a.total_tokens || (a.user_id < b.user_id ? -1 : a.user_id > b.user_id ? 1 : 0));
+}
+
+/**
+ * Every source on a board with its tokens over the whole board, the largest
+ * first and ties by name: what the board's columns are made of. It counts the
+ * users on the board only, and all of them, whichever page was asked for.
+ */
+export function boardSources(ranked: RankedUser[]): { source: string; total_tokens: number }[] {
+  const totals = new Map<string, number>();
+  for (const user of ranked) {
+    for (const [source, tokens] of Object.entries(user.sources || {})) {
+      if (tokens > 0) totals.set(source, (totals.get(source) || 0) + tokens);
+    }
+  }
+  return [...totals]
+    .map(([source, total_tokens]) => ({ source, total_tokens }))
+    .sort((a, b) => b.total_tokens - a.total_tokens || (a.source < b.source ? -1 : a.source > b.source ? 1 : 0));
 }
 
 /**

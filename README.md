@@ -35,7 +35,7 @@ Token Tracker 是一个本地优先的 AI 用量统计工具。它读取你电�
 | **更新渠道与偏好** | 支持开关更新检查、配置检查频率、选择稳定版 / 尝鲜版通道以及 GitHub / Gitee 镜像源；Windows 版还可在「设置 → 关于 → 更新」里切换跟随本分支、官方版本或自定义 GitHub 仓库，见下文。 |
 | **更新内容弹窗** | 有新版本时，侧边栏左上角品牌下方出现带版本号的「更新」按钮，和 Star 按钮并排（「官方原版」样式里在侧边栏底部）。它打开的弹窗先按「新增 / 改进 / 修复」归纳这一版的变化，完整说明折叠在下面，按界面语言显示中文或英文那一半。更新渠道、自动更新和各版本的更新说明都在「设置 → 关于 → 更新」里，有没有新版本都能看。 |
 | **「关于」页面** | 「设置 → 其他 → 关于」有五页。「关于」：项目介绍、版本、许可证和贡献者；「更新」：更新渠道、自动更新和各版本的更新说明；「功能对比」：把本地程序、社区云和官方云逐项并排比较；「提交记录」：本分支向上游提过的每一个 PR 和它的状态，从 GitHub 读取，读不到时用程序内置的清单；「路线图」：接下来打算做什么。 |
-| **自托管排行榜与部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端（2.2.2 的安装包含 20 个函数、实例独立的排行榜与公开主页、跟着账号走的成就，以及设备记录的合并；在线版按同一套方法部署），以及客户端怎样连上去。 |
+| **自托管排行榜与部署指南** | 新增 [`server/README.md`](server/README.md)：怎样部署自己的云端（2.2.2 的安装包含 20 个函数、实例独立的排行榜与公开主页、跟着账号走的成就，以及设备记录的合并；在线版按同一套方法部署），以及客户端怎样连上去。下一版起，排行榜按实例里实际在用的工具分列，不再把大半用量并进「其他」。 |
 | **在线实例** | 本分支自己部署了一个实例：[token.lcean.com](https://token.lcean.com)。不想自己搭服务器的可以直接用，见下文「在线版」。 |
 
 切换云端后端、测试连接、切换前确认和服务器状态，以及「关于」页面，已经作为 PR 提交给上游（[#1082](https://github.com/xiufengsun/TokenTracker/pull/1082)、[#1084](https://github.com/xiufengsun/TokenTracker/pull/1084)、[#1085](https://github.com/xiufengsun/TokenTracker/pull/1085)、[#1086](https://github.com/xiufengsun/TokenTracker/pull/1086)、[#1081](https://github.com/xiufengsun/TokenTracker/pull/1081)）；另有三处修复也提了上去：T3 Code 自己的 `T3CODE_HOME`（[#1195](https://github.com/xiufengsun/TokenTracker/pull/1195)）、Cursor 的用量导出读不了时给出提示（[#1196](https://github.com/xiufengsun/TokenTracker/pull/1196)）、Pi 会话按后端计费（[#1197](https://github.com/xiufengsun/TokenTracker/pull/1197)）。2026-11-30，T3CODE_HOME 那一个（#1195）已被上游合并，其余还在等待；云服务卡片标题字号的那一个（[#1079](https://github.com/xiufengsun/TokenTracker/pull/1079)）已关闭、未合并。是否已合并以「关于 → 提交记录」页或上游页面为准。
