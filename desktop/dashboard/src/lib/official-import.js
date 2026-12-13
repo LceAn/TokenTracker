@@ -306,6 +306,62 @@ export function splitBatches(rows, { maxRows = BATCH_ROWS, maxBytes = BATCH_BYTE
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * Puts rows on this instance as one record, the way every device uploads.
+ * `params`: `{ accessToken, rows, deviceName, machineId, onProgress,
+ * fetchImpl, signal, uploadId, pause }`. `accessToken` is the signed-in
+ * user's on this instance. The record is found again by `machineId`, and a
+ * row is kept over an older one with fewer tokens, so bringing the same rows
+ * a second time adds nothing. Resolves to `{ deviceId, rows, tokens, batches }`.
+ */
+export async function uploadRows({
+  accessToken, rows, deviceName, machineId, onProgress = () => {}, fetchImpl = fetch, signal, uploadId, pause = wait,
+}) {
+  if (!isValidJwtShape(accessToken)) throw new OfficialImportError("sign_in_required", 401);
+  if (!rows.length) return { deviceId: null, rows: 0, tokens: 0, batches: 0 };
+  const issued = await callInstance("tokentracker-device-token-issue", {
+    bearer: accessToken,
+    fetchImpl,
+    signal,
+    body: { device_name: String(deviceName || "").slice(0, 128), platform: IMPORT_PLATFORM, machine_id: machineId },
+  });
+  if (issued.status === 401) throw new OfficialImportError("sign_in_required", 401);
+  if (!issued.data || typeof issued.data.token !== "string" || !issued.data.token) {
+    throw new OfficialImportError("import_instance_rejected", issued.status);
+  }
+
+  const batches = splitBatches(rows);
+  let throttled = 0;
+  for (let index = 0; index < batches.length; index += 1) {
+    if (signal?.aborted) throw new OfficialImportError("import_cancelled", 409);
+    // One upload id for the whole run: the server lets the requests of one
+    // upload follow each other without waiting.
+    const upload = await callInstance("tokentracker-ingest", {
+      bearer: issued.data.token,
+      fetchImpl,
+      signal,
+      body: { buckets: batches[index], upload_id: uploadId },
+    });
+    if (upload.status === 429 && throttled < 3 && pause) {
+      throttled += 1;
+      const seconds = Math.min(120, count(upload.data?.retry_after_seconds) ?? 5);
+      await pause(seconds * 1000);
+      index -= 1;
+      continue;
+    }
+    if (!upload.data || upload.data.ok === false || upload.status >= 400) {
+      throw new OfficialImportError("import_instance_rejected", upload.status);
+    }
+    onProgress(index + 1, batches.length);
+  }
+  return {
+    deviceId: typeof issued.data.device_id === "string" ? issued.data.device_id.toLowerCase() : null,
+    rows: rows.length,
+    tokens: rows.reduce((sum, row) => sum + row.total_tokens, 0),
+    batches: batches.length,
+  };
+}
+
+/**
  * Brings one official device's history over. `params`:
  * `{ officialToken, accessToken, device, deviceName, from, to, timeZone,
  * onProgress, fetchImpl, signal, uploadId, pause }`. `accessToken` is the
@@ -363,48 +419,9 @@ export async function importOfficialDevice({
   if (!rows.length) return empty;
   if (rows.length > ROW_CEILING) throw new OfficialImportError("import_too_large", 413);
 
-  const issued = await callInstance("tokentracker-device-token-issue", {
-    bearer: accessToken,
-    fetchImpl,
-    signal,
-    body: { device_name: String(deviceName || "").slice(0, 128), platform: IMPORT_PLATFORM, machine_id: importMachineId(device.id) },
+  const outcome = await uploadRows({
+    accessToken, rows, deviceName, machineId: importMachineId(device.id), fetchImpl, signal, uploadId, pause,
+    onProgress: (done, total) => report("upload", done, total),
   });
-  if (issued.status === 401) throw new OfficialImportError("sign_in_required", 401);
-  if (!issued.data || typeof issued.data.token !== "string" || !issued.data.token) {
-    throw new OfficialImportError("import_instance_rejected", issued.status);
-  }
-
-  const batches = splitBatches(rows);
-  let throttled = 0;
-  for (let index = 0; index < batches.length; index += 1) {
-    if (signal?.aborted) throw new OfficialImportError("import_cancelled", 409);
-    // One upload id for the whole run: the server lets the requests of one
-    // upload follow each other without waiting.
-    const upload = await callInstance("tokentracker-ingest", {
-      bearer: issued.data.token,
-      fetchImpl,
-      signal,
-      body: { buckets: batches[index], upload_id: uploadId },
-    });
-    if (upload.status === 429 && throttled < 3 && pause) {
-      throttled += 1;
-      const seconds = Math.min(120, count(upload.data?.retry_after_seconds) ?? 5);
-      await pause(seconds * 1000);
-      index -= 1;
-      continue;
-    }
-    if (!upload.data || upload.data.ok === false || upload.status >= 400) {
-      throw new OfficialImportError("import_instance_rejected", upload.status);
-    }
-    report("upload", index + 1, batches.length);
-  }
-  return {
-    deviceId: typeof issued.data.device_id === "string" ? issued.data.device_id.toLowerCase() : null,
-    rows: rows.length,
-    tokens: rows.reduce((sum, row) => sum + row.total_tokens, 0),
-    days: new Set(rows.map((row) => row.hour_start)).size,
-    from: span.from,
-    to: span.to,
-    batches: batches.length,
-  };
+  return { ...outcome, days: new Set(rows.map((row) => row.hour_start)).size, from: span.from, to: span.to };
 }

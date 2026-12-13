@@ -6,13 +6,19 @@ import { setCopyLocale } from "../../lib/copy";
 import { OfficialAccountCard } from "./OfficialAccountCard.jsx";
 
 const backend = vi.hoisted(() => ({
-  get: vi.fn(), bind: vi.fn(), unbind: vi.fn(), signin: vi.fn(), local: vi.fn(() => true),
+  get: vi.fn(), bind: vi.fn(), unbind: vi.fn(), signin: vi.fn(), local: vi.fn(() => true), here: vi.fn(), there: vi.fn(),
 }));
 vi.mock("../../lib/official-link", () => ({
   getOfficialLink: backend.get, bindOfficialAccount: backend.bind, unbindOfficialAccount: backend.unbind,
 }));
 vi.mock("../../lib/official-signin", () => ({ signInToOfficial: backend.signin }));
 vi.mock("../../lib/host-mode", () => ({ isLocalDashboardHost: backend.local }));
+// The two clouds the official cloud's import reads are the library's story;
+// what the card hands over from one window to the other is the card's.
+vi.mock("../../lib/official-import", async () => ({
+  ...(await vi.importActual("../../lib/official-import")),
+  listInstanceDevices: backend.here, listOfficialDevices: backend.there,
+}));
 // The card asks the session accessor directly here; the retry wrapper is
 // covered by auth-token's own tests.
 vi.mock("../../lib/auth-token", async () => ({
@@ -52,6 +58,8 @@ describe("OfficialAccountCard", () => {
     backend.bind.mockReset().mockResolvedValue({ linked: true, official: ADA });
     backend.unbind.mockReset().mockResolvedValue(UNBOUND);
     backend.signin.mockReset().mockResolvedValue({ token: "official-access-token", user: { id: ADA.id, email: ADA.email } });
+    backend.here.mockReset().mockResolvedValue([]);
+    backend.there.mockReset().mockResolvedValue({ from: "2024-12-13", to: "2026-12-12", devices: [] });
   });
 
   afterEach(cleanup);
@@ -208,5 +216,36 @@ describe("OfficialAccountCard", () => {
     await settled();
     expect(screen.getByRole("button", { name: "Import…" })).toBeDisabled();
     expect(screen.getByText(/Importing from the official cloud is done in the desktop app/)).toBeInTheDocument();
+  });
+
+  it("offers the import from a file beside it, on a hosted site too, and opens its dialog", async () => {
+    // No local server here, as on a hosted site: the page reads the file itself.
+    mount({ canBind: false });
+    await settled();
+    expect(screen.getByText("Bring your history over from a file")).toBeInTheDocument();
+    expect(screen.getByText(/Choose a file a desktop app saved with “Export this device” \(in this app under Settings → Data; the official app has the same button\)\./)).toBeInTheDocument();
+    const open = screen.getByRole("button", { name: "Import from a file…" });
+    expect(open).toBeEnabled();
+    await click(open);
+    const dialog = await screen.findByRole("dialog", { name: "Import from a file" });
+    expect(within(dialog).getByRole("button", { name: "Choose file" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Choose file" })).toBeEnabled();
+  });
+
+  it("hands over from the official cloud's import to the import from a file", async () => {
+    // The official cloud opens no history to this account.
+    backend.there.mockRejectedValue(Object.assign(new Error("import_membership"), { status: 402 }));
+    mount();
+    await settled();
+    await click(screen.getByRole("button", { name: "Import…" }));
+    const dialog = await screen.findByRole("dialog", { name: "Import from the official cloud" });
+    await type(within(dialog).getByLabelText("Email"), "ada@example.com");
+    await type(within(dialog).getByLabelText("Password"), "a-password");
+    await click(within(dialog).getByRole("button", { name: "Continue" }));
+
+    // One window in place of the other.
+    await click(await within(dialog).findByRole("button", { name: "Import from a file…" }));
+    expect(await screen.findByRole("dialog", { name: "Import from a file" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Import from the official cloud" })).toBeNull();
   });
 });

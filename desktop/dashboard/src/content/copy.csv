@@ -640,6 +640,9 @@ settings.account.official.import.row.title,ui,SettingsPage,OfficialAccountCard,i
 settings.account.official.import.row.body,ui,SettingsPage,OfficialAccountCard,import_row_body,"The usage your official cloud account keeps, brought here day by day. It takes an official cloud account that can still read its cloud data, and the desktop app.",,active
 settings.account.official.import.row.action,ui,SettingsPage,OfficialAccountCard,import_row_action,Import…,,active
 settings.account.official.import.needs_app,ui,SettingsPage,OfficialAccountCard,import_needs_app,Importing from the official cloud is done in the desktop app: signing in to the official cloud needs the app's local server.,,active
+settings.account.file_import.row.title,ui,SettingsPage,OfficialAccountCard,file_row_title,Bring your history over from a file,,active
+settings.account.file_import.row.body,ui,SettingsPage,OfficialAccountCard,file_row_body,"Choose a file a desktop app saved with “{{export}}” (in this app under {{settings}} → {{data}}; the official app has the same button). The usage of that machine, hour by hour, comes here as a record of its own. The official cloud is not involved, and it works on the web too.",,active
+settings.account.file_import.row.action,ui,SettingsPage,OfficialAccountCard,file_row_action,Import from a file…,,active
 settings.account.official.import.title,ui,SettingsPage,OfficialImportDialog,title,Import from the official cloud,,active
 settings.account.official.import.intro,ui,SettingsPage,OfficialImportDialog,intro,Sign in to the official cloud once. The password goes to the official sign-in only; the token that comes back stays in this app's memory and is used for the official cloud alone. Nothing is sent to this server but the usage you choose to bring over.,,active
 settings.account.official.import.action.continue,ui,SettingsPage,OfficialImportDialog,action_continue,Continue,,active
@@ -671,6 +674,25 @@ settings.account.official.import.error.instance,ui,SettingsPage,OfficialImportDi
 settings.account.official.import.error.instanceUnreachable,ui,SettingsPage,OfficialImportDialog,error_instance_unreachable,This server could not be reached.,,active
 settings.account.official.import.error.instanceChanged,ui,SettingsPage,OfficialImportDialog,error_instance_changed,The server changed while the import ran. Start again on the server you want.,,active
 settings.account.official.import.error.cancelled,ui,SettingsPage,OfficialImportDialog,error_cancelled,Stopped. What was already brought over stays; bringing it over again completes it.,,active
+settings.account.file_import.title,ui,SettingsPage,UsageFileImportDialog,title,Import from a file,,active
+settings.account.file_import.intro,ui,SettingsPage,UsageFileImportDialog,intro,"Choose a file a desktop app saved with “{{export}}” ({{settings}} → {{data}} in this app). It holds the usage of one machine, hour by hour; once it is here, it is that machine's own record on this server. The file is read on this device, and nothing but usage is sent to this server.",,active
+settings.account.file_import.action.choose,ui,SettingsPage,UsageFileImportDialog,action_choose,Choose file,,active
+settings.account.file_import.file.exported,ui,SettingsPage,UsageFileImportDialog,file_exported,Saved {{time}},,active
+settings.account.file_import.file.summary,ui,SettingsPage,UsageFileImportDialog,file_summary,"{{tokens}} tokens, {{from}} to {{to}}",,active
+settings.account.file_import.file.skipped,ui,SettingsPage,UsageFileImportDialog,file_skipped,"Rows of the file that could not be read, and so are left out: {{count}}.",,active
+settings.account.file_import.file.whole,ui,SettingsPage,UsageFileImportDialog,file_whole,"All of it comes over, as one record named “{{name}}”. If the computer it came from uploads here with this app as well, the same usage is on this server twice: merge the two records on the {{page}} page after bringing it over.",,active
+settings.account.file_import.file.own_days,ui,SettingsPage,UsageFileImportDialog,file_own_days,"This is this computer's own export. This app already counts the usage still on this computer, so only the days it no longer has come over: {{tokens}} tokens, {{from}} to {{to}}.",,active
+settings.account.file_import.file.own_nothing,ui,SettingsPage,UsageFileImportDialog,file_own_nothing,"This is this computer's own export, and its history here still has every day in it. There is nothing to bring over.",,active
+settings.account.file_import.file.own_whole,ui,SettingsPage,UsageFileImportDialog,file_own_whole,"This is this computer's own export, but this computer's own history cannot be read right now, so all of it comes over. Once that history is uploaded, the same usage is on this server twice: merge the two records on the {{page}} page then.",,active
+settings.account.file_import.device_name,ui,SettingsPage,UsageFileImportDialog,device_name,{{name}} · from a file,,active
+settings.account.file_import.action.import,ui,SettingsPage,UsageFileImportDialog,action_import,Bring over {{tokens}},,active
+settings.account.file_import.progress.uploading,ui,SettingsPage,UsageFileImportDialog,progress_uploading,Bringing it over: part {{done}} of {{total}},,active
+settings.account.file_import.done.body,ui,SettingsPage,UsageFileImportDialog,done_body,"{{tokens}} tokens, {{from}} to {{to}}, are here now, as one record. To see them, open the {{page}} page and set the data scope to {{scope}}; when {{scope}} is not among the choices, turn on {{sync}} under {{settings}} → {{cloud}} first. A later export from the same machine, brought over again, only adds what was missing and counts nothing twice.",,active
+settings.account.file_import.error.file,ui,SettingsPage,UsageFileImportDialog,error_file,"This is not a file a desktop app saved with “{{export}}”, or it is damaged.",,active
+settings.account.file_import.error.empty,ui,SettingsPage,UsageFileImportDialog,error_empty,The file holds no usage.,,active
+settings.account.file_import.error.large,ui,SettingsPage,UsageFileImportDialog,error_large,The file is larger than 5 MB.,,active
+settings.account.official.import.error.membership_file,ui,SettingsPage,OfficialImportDialog,error_membership_file,"A file the official desktop app saved with “{{export}}” does not go through the official cloud: it holds the usage that computer's app had gathered, and it can be brought over from there.",,active
+settings.account.official.import.action.from_file,ui,SettingsPage,OfficialImportDialog,action_from_file,Import from a file…,,active
 settings.instance.guide,ui,SettingsPage,InstanceSectionCard,inst_guide,"Self-hosting guide",,active
 settings.instance.health.ok,ui,SettingsPage,InstanceSectionCard,inst_health_ok,"Connected",,active
 settings.instance.health.unreachable,ui,SettingsPage,InstanceSectionCard,inst_health_down,"Server unreachable",,active

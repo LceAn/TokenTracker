@@ -14,8 +14,10 @@ import { Button } from "../../ui/components/Button.jsx";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KEYS = "settings.account.official.import";
-const CLOSE_CLASS =
+// The frame of this window, as the import from a file wears it too.
+export const OFFICIAL_IMPORT_CLOSE_CLASS =
   "inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-oai-gray-500 transition-colors hover:bg-oai-gray-100 hover:text-oai-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oai-gray-500 dark:text-oai-gray-400 dark:hover:bg-oai-gray-800 dark:hover:text-oai-white";
+const CLOSE_CLASS = OFFICIAL_IMPORT_CLOSE_CLASS;
 const LABEL_CLASS = "text-xs font-medium text-oai-gray-500 dark:text-oai-gray-400";
 const BADGE_CLASS =
   "mr-1.5 inline-flex items-center rounded-full border border-oai-gray-200 bg-oai-gray-50 px-1.5 py-0.5 text-[11px] text-oai-gray-600 dark:border-oai-gray-800 dark:bg-oai-gray-800/60 dark:text-oai-gray-300";
@@ -62,9 +64,11 @@ const recordName = (name) => copy(`${KEYS}.device_name`, { name: name || copy("d
  *
  * `getAccessToken` is the session accessor of the auth context, for this
  * instance. What came over shows on the Usage page, which reads the account's
- * devices afresh each time it opens.
+ * devices afresh each time it opens. `onFromFile`, where it is given, opens
+ * the import from a file in this window's place, offered when the official
+ * cloud opens no history to the account.
  */
-export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
+export function OfficialImportDialog({ open, onOpenChange, getAccessToken, onFromFile }) {
   const { formatTokens } = useTokenFormat();
   // The day a device was registered is written in the interface's language.
   const locale = getCopyLocale();
@@ -73,6 +77,17 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
+  // The server's reason as well as the words for it: where the official cloud opens
+  // no history to the account, the road that does not need it is offered.
+  const [problemCode, setProblemCode] = useState(null);
+  const report = (error) => {
+    setProblemCode(error?.message || null);
+    setProblem(reasonText(error));
+  };
+  const clearProblem = () => {
+    setProblemCode(null);
+    setProblem(null);
+  };
   const [rows, setRows] = useState([]);
   const [span, setSpan] = useState({ from: "", to: "" });
   const [progress, setProgress] = useState("");
@@ -93,7 +108,7 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
     if (run.current) run.current.abort();
     official.current = null;
     setPassword("");
-    setProblem(null);
+    clearProblem();
     setProgress("");
     setStep("signin");
     onOpenChange(next);
@@ -106,14 +121,14 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
     if (busy) return;
     const trimmedEmail = email.trim();
     if (!EMAIL_PATTERN.test(trimmedEmail)) {
-      setProblem(copy("settings.instance.wizard.error.email"));
+      report(new Error("invalid_official_email"));
       return;
     }
     if (!password) {
-      setProblem(copy("settings.account.official.error.rejected"));
+      report(new Error("invalid_official_password"));
       return;
     }
-    setProblem(null);
+    clearProblem();
     setBusy(true);
     try {
       const { token } = await signInToOfficial({ email: trimmedEmail, password });
@@ -141,7 +156,7 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
       setStep("choose");
     } catch (error) {
       official.current = null;
-      setProblem(reasonText(error));
+      report(error);
     } finally {
       setBusy(false);
     }
@@ -154,11 +169,11 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
     if (busy || !chosen.length) return;
     if (!official.current) {
       setStep("signin");
-      setProblem(reasonText(new Error("import_rejected")));
+      report(new Error("import_rejected"));
       return;
     }
     setBusy(true);
-    setProblem(null);
+    clearProblem();
     setResult(null);
     const controller = new AbortController();
     run.current = controller;
@@ -197,7 +212,7 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
       setResult(done);
       setStep("done");
     } catch (error) {
-      setProblem(reasonText(error));
+      report(error);
       // What came over before the trouble stays, and is said so.
       setResult(done.devices ? done : null);
       if (done.devices) setStep("done");
@@ -254,6 +269,21 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken }) {
                   </label>
                   {problem ? (
                     <p role="alert" className="text-sm leading-6 text-red-600 dark:text-red-400">{problem}</p>
+                  ) : null}
+                  {/* The official cloud opens its history to some accounts only;
+                      what its desktop app saved of this machine does not go
+                      through it. */}
+                  {problem && problemCode === "import_membership" ? (
+                    <div className="rounded-lg border border-oai-gray-200 p-3 dark:border-oai-gray-800">
+                      <p className="text-sm leading-6 text-oai-gray-600 dark:text-oai-gray-300">
+                        {copy(`${KEYS}.error.membership_file`, { export: copy("settings.local_data.export") })}
+                      </p>
+                      {onFromFile ? (
+                        <Button type="button" variant="secondary" size="sm" className="mt-2" disabled={busy} onClick={onFromFile}>
+                          {copy(`${KEYS}.action.from_file`)}
+                        </Button>
+                      ) : null}
+                    </div>
                   ) : null}
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => close(false)}>

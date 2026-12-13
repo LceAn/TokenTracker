@@ -7,6 +7,7 @@ import { isLocalDashboardHost } from "../../lib/host-mode";
 import { bindOfficialAccount, getOfficialLink, unbindOfficialAccount } from "../../lib/official-link";
 import { signInToOfficial } from "../../lib/official-signin";
 import { OfficialImportDialog } from "./OfficialImportDialog.jsx";
+import { UsageFileImportDialog } from "./UsageFileImportDialog.jsx";
 import { SETTINGS_INPUT_CLASS, SectionCard, SettingsRow } from "./Controls.jsx";
 import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
 import { Button } from "../../ui/components/Button.jsx";
@@ -54,7 +55,10 @@ function boundOn(linkedAt) {
  * the official cloud and keeps only the account's identity.
  *
  * `getAccessToken` is the session accessor of the auth context; `canBind` is
- * false where there is no local server to send the password through.
+ * false where there is no local server to send the password through. Below
+ * the binding are the two roads by which the usage of elsewhere is brought
+ * here: from the official cloud, which needs that server, and from a file a
+ * desktop app exported, which does not.
  */
 export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLocalDashboardHost() }) {
   const [link, setLink] = useState(null);
@@ -68,6 +72,7 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [fileOpen, setFileOpen] = useState(false);
 
   const accessToken = useCallback(async () => {
     const token = await resolveAuthAccessTokenWithRetry({ getAccessToken });
@@ -188,6 +193,22 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
       {!canBind ? (
         <p className="py-3 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.account.official.import.needs_app")}</p>
       ) : null}
+      {/* The usage a file holds, brought here. The page reads the file itself
+          and hands its rows to the instance, so it needs no local server and
+          works on a hosted site too. */}
+      <SettingsRow
+        label={copy("settings.account.file_import.row.title")}
+        hint={copy("settings.account.file_import.row.body", {
+          export: copy("settings.local_data.export"),
+          settings: copy("nav.settings"),
+          data: copy("settings.local_data.title"),
+        })}
+        control={
+          <Button size="sm" disabled={busy} onClick={() => setFileOpen(true)}>
+            {copy("settings.account.file_import.row.action")}
+          </Button>
+        }
+      />
       <SettingsRow
         label={copy("settings.account.official.sync.title")}
         hint={copy("settings.account.official.sync.body")}
@@ -204,7 +225,13 @@ export function OfficialAccountCard({ signedIn, getAccessToken, canBind = isLoca
         onConfirm={unbind}
         onCancel={() => setUnbindOpen(false)}
       />
-      <OfficialImportDialog open={importOpen} onOpenChange={setImportOpen} getAccessToken={getAccessToken} />
+      <OfficialImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        getAccessToken={getAccessToken}
+        onFromFile={() => { setImportOpen(false); setFileOpen(true); }}
+      />
+      <UsageFileImportDialog open={fileOpen} onOpenChange={setFileOpen} getAccessToken={getAccessToken} />
       <Dialog.Root open={dialogOpen} onOpenChange={(next) => { if (!next && !busy) setDialogOpen(false); }}>
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-[100] bg-black/40 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />

@@ -14,11 +14,14 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### 新增
 
+- **从文件导入历史用量**：官方云只对订阅中的账号、试用中的账号，以及订阅结束不超过 30 天的账号开放历史，其余账号读不了。从官方云导入的窗口遇到这种账号时，现在会指向另一条路；「设置 → 账号」里也多了一行「从文件导入历史用量」：选一个桌面程序用「导出本机用量」保存的文件（官方程序的或本程序的），那台电脑逐小时的用量就作为一条新的记录带过来。不经过官方云，网页上也能用。文件就是这台电脑自己的导出时，桌面程序只带过来本机上已经没有的日子，不和本程序自己读到的用量算两遍；在网页上，或者本机的历史读不到时，整份带过来，窗口会说明之后怎么合并两条记录。同一台电脑日后再导出的文件落在同一条记录里，不会翻倍。服务器不用升级。
 - **给自己部署实例的人**：实例可以用 GitHub、Google 或微软账号注册和登录。登录页和桌面程序里的按钮上游早就写好了，缺的是把在各平台登记的应用放到实例上这一步：新增脚本 `server/self-host/configure-signin.cjs`，走管理接口登记，不用重启；它同时把网页和桌面程序的回到地址放进实例的允许清单（清单原来空着的话，就从任何地址都可以变成只有这两个），再检查每种方式、每个回到地址都能在实例上起一个登录。回调地址、各平台的登记处和并账号的规则写在部署指南新的一节「用 GitHub、Google 或微软账号登录」里。本分支的在线版还没有登记任何应用，登录页上暂时不会出现这些按钮。
 - 登录页上微软的按钮有了图标：四个方块，和旁边的文字同色。
 
 ### 已知限制
 
+- 带过来的记录建出来之后删不掉：实例上没有删除设备记录的函数，只能改名，或者合并进另一条记录。
+- 两条导入路线上传用的是同一段代码。2026-12-13 用测试账号在本分支的在线版上传过一个 3 行的文件：记录建了出来，再传一次没有翻倍。从官方云读取的那一半——登录官方云、读设备清单和按天的用量——还没有用真实的官方云账号走过一遍，因为没有可用的账号。
 - 用 GitHub、Google 或微软账号登录，带真实应用的完整流程还没有在任何实例上从头走过一遍；脚本照 InsForge v2.3.5 的源码写，并用一个同样路由的假实例测过，在本分支的在线版上只确认到实例的回答和源码一致。
 - InsForge 按邮箱把第三方登录并到已有的账号上，不检查那个账号的邮箱是不是本人验证过。实例开放注册又不要求验证邮箱时，别人可以先用一个不属于他的邮箱注册；邮箱的主人此后第一次用第三方账号登录，进的就是这个别人设了密码的账号。已经在实例上有账号的人不受影响。这是平台的行为，本分支改不了，部署指南那一节里写了。
 
@@ -28,11 +31,14 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Added
 
+- **Bring a history over from a file**: the official cloud opens its history only to accounts with a subscription, a trial, or one that ended within the last 30 days, and no other account can read it. Where the import from the official cloud meets such an account, its window now points to the other road; and Settings → Account has a new row, "Bring your history over from a file": choose a file a desktop app saved with "Export this device" — the official app's or this app's — and that machine's usage, hour by hour, comes over as one new record. The official cloud is not involved, and it works on the web. When the file is this computer's own export, the desktop app brings over only the days this computer no longer has, so nothing is counted twice beside what this app reads itself; on the web, or where this computer's own history cannot be read, the whole file comes over and the window says how to merge the two records afterwards. A later export from the same machine lands in that same record, so nothing doubles. No server upgrade is needed.
 - **For those who run their own instance**: the instance can register and sign in with a GitHub, Google or Microsoft account. The buttons on the sign-in page and in the desktop app were written upstream long ago; what was missing was putting the applications registered with each provider onto the instance. A new script, `server/self-host/configure-signin.cjs`, registers them through the management API with no restart; it also puts the web page's and the desktop app's return addresses on the instance's list of allowed addresses (a list that was empty goes from any address to these two alone), then checks that every way and every return address can start a sign-in on the instance. The callback addresses, where to register with each provider and how accounts are matched are in a new section of the deployment guide, "Signing in with a GitHub, Google or Microsoft account". This fork's hosted instance has no application registered yet, so its sign-in page shows none of these buttons for now.
 - The Microsoft button on the sign-in page has a mark: four squares, in the colour of the text beside them.
 
 ### Known limitations
 
+- A record brought over cannot be deleted once it is there: the instance has no function to delete a device record, only to rename one or merge it into another.
+- Both import roads upload through the same code. On 2026-12-13 a three-row file was brought over to this fork's hosted instance under the test account: the record was made, and bringing it over a second time did not double it. The half that reads the official cloud — signing in there, reading the device list and the day-by-day usage — has not been gone through with a real official cloud account, as there is none to use.
 - A complete sign-in with a real GitHub, Google or Microsoft application has not yet been gone through from the start on any instance. The script was written from the source of InsForge v2.3.5 and is tested against a stand-in instance with the same routes; on this fork's hosted instance only the instance's answers were confirmed to match the source.
 - InsForge links one of these sign-ins to an existing account by email without checking whether that account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email, someone can register first with an address that is not theirs; when the owner of that address later signs in with one of these accounts for the first time, they land in the account the other person set the password of. People who already have an account on the instance are not affected. This is how the platform behaves and this fork cannot change it; it is written down in that section of the deployment guide.
 

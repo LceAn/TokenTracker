@@ -1,5 +1,5 @@
 import React from "react";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setCopyLocale } from "../../lib/copy";
@@ -44,8 +44,8 @@ const BROUGHT = { deviceId: "record-1", rows: 30, tokens: 12_345, days: 12, from
 const click = (target) => act(async () => { await userEvent.click(target); });
 const type = (target, text) => act(async () => { await userEvent.type(target, text); });
 
-function mount({ onOpenChange = vi.fn() } = {}) {
-  return render(<OfficialImportDialog open onOpenChange={onOpenChange} getAccessToken={async () => SESSION} />);
+function mount({ onOpenChange = vi.fn(), onFromFile } = {}) {
+  return render(<OfficialImportDialog open onOpenChange={onOpenChange} getAccessToken={async () => SESSION} onFromFile={onFromFile} />);
 }
 
 // From the sign-in form to the list of devices, the way a reader gets there.
@@ -128,6 +128,40 @@ describe("OfficialImportDialog", () => {
     expect(within(dialog).queryByRole("list")).toBeNull();
     // The form is still there, to try another account.
     expect(within(dialog).getByRole("button", { name: "Continue" })).toBeEnabled();
+    // The road that needs no history of the official cloud is pointed out —
+    // only said, where nothing can be opened in its place.
+    expect(within(dialog).getByText(
+      /A file the official desktop app saved with “Export this device” does not go through the official cloud: it holds the usage that computer's app had gathered, and it can be brought over from there\./,
+    )).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Import from a file…" })).toBeNull();
+
+    // It is said of that refusal alone: not under a mistyped address.
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "not-an-address" } });
+    await click(within(dialog).getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(within(dialog).getByRole("alert").textContent).toBe("Enter a valid email address."));
+    expect(within(dialog).queryByText(/does not go through the official cloud/)).toBeNull();
+  });
+
+  it("opens the import from a file in its place where that is offered, and only when the official cloud opens no history", async () => {
+    const onFromFile = vi.fn();
+    backend.there.mockRejectedValue(Object.assign(new Error("import_membership"), { status: 402 }));
+    mount({ onFromFile });
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    await type(within(dialog).getByLabelText("Email"), "ada@example.com");
+    await type(within(dialog).getByLabelText("Password"), "a-password");
+    await click(within(dialog).getByRole("button", { name: "Continue" }));
+    await click(await within(dialog).findByRole("button", { name: "Import from a file…" }));
+    expect(onFromFile).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    backend.there.mockRejectedValue(new Error("import_unreachable"));
+    mount({ onFromFile });
+    const again = await screen.findByRole("dialog", { name: TITLE });
+    await type(within(again).getByLabelText("Email"), "ada@example.com");
+    await type(within(again).getByLabelText("Password"), "a-password");
+    await click(within(again).getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(within(again).getByRole("alert").textContent).toBe("The official cloud could not be reached."));
+    expect(within(again).queryByRole("button", { name: "Import from a file…" })).toBeNull();
   });
 
   it("has nothing to offer when the official cloud holds no usage", async () => {
