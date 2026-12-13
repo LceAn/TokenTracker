@@ -95,12 +95,14 @@ export function ProfileActivityChart({ days }) {
         ) : null}
       </div>
 
+      {/* The plot takes the height of the row it shares, which a long list of tools can make
+          tall — up to a point: twelve bars stretched over more than that read as thin lines. */}
       <div
         tabIndex={0}
         role="group"
         aria-label={copy("leaderboard.profile_page.trend.title")}
         aria-activedescendant={shown === null ? undefined : barId(shown)}
-        className="relative max-h-80 min-h-40 flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500/50"
+        className="relative max-h-[26rem] min-h-40 flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500/50"
         onMouseLeave={() => setActive(null)}
         onKeyDown={walk}
         onBlur={() => setActive(null)}
