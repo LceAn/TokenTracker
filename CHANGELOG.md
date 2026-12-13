@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.3] — 2026-12-13 · 上游 v1.5.44
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.3
+
 ### 这一版有什么
 
 #### 新增
@@ -25,15 +29,27 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 排行榜里点一个人弹出的资料窗口整理过：没有成就时不再画一个空的「成就」标题；模型列表里名字、数量和费用排在同一行，点前面的小箭头展开细分；「最长」的天数和最好的一天照界面语言写，不再夹着英文。
 - 「分享」弹窗重新排版。左边是卡片的预览，整个卡片都看得见（原来的预览按固定的比例缩小，窗口矮的时候只能看到上半截），下面写着存出来的图片是多大；右边是显示名称、两种样式（「霓虹」和「特刊」，各带一张缩略图）和「保存或分享」：复制图片、下载 PNG、分享到 X。手机上上下排。霓虹卡片上的月份跟着界面语言走（原来固定是英文缩写），页脚「Token Tracker」旁边多了一枚「社区版」标识。
 
+### 升级
+
+- **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
+- **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
+- **Linux**：到发布页下载新的安装包。
+- **本分支的在线版**：两个排行榜函数和网页已经按这一版重新部署，按工具分列的排行榜、左下角的账号名、新的个人主页和分享弹窗现在就能用。从官方云导入历史用量照旧要在桌面程序里进行。
+
+### 给自己部署实例的人
+
+- 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。重新部署函数会换掉两个排行榜函数：`tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，回应里多了榜单上的工具清单（`sources`）和每个人的用量按工具的拆分（`by_source`）；只换这两个也可以。
+- 重新构建并部署网页，才有按工具分列的排行榜、左下角的账号名、新的个人主页和分享弹窗。两样先后无所谓：旧网页读新函数、新网页读旧函数，都还是固定的十列。
+
 ### 已知限制
 
 - 侧边栏的新布局是在构建好的程序里对着模拟的在线版核对过的（中英文和德文、深色和浅色、桌面宽度和手机抽屉、键盘操作）；还没有发给真人用过。
-- 排行榜按工具分列，是在浏览器里对着在线版榜单的一份数据核对过的（中英文、深色和浅色、桌面和手机宽度）；在线版要重新部署两个排行榜函数和网页之后才会这样显示，自部署的实例见部署指南的「日常维护」。
+- 排行榜按工具分列，是在浏览器里对着在线版榜单的一份数据核对过的（中英文、深色和浅色、桌面和手机宽度）；本分支的在线版已经重新部署，自部署的实例见部署指南的「日常维护」。
 - 导入要在桌面程序里进行；在本分支的在线版或自部署实例的网页上，这一行是灰的，旁边写着原因。
 - 官方云把这段历史开放给订阅中、试用中的账号，以及到期不超过 30 天的账号，最多往回两年；其它账号会看到说明，带不过来。
 - 官方云上按账号记的用量（Cursor、Trae CN 这类订阅账号的用量）不属于哪台设备，不随设备带过来。一个模型经几个工具用过时，它的用量都记在这段时间里用得最多的那个工具名下。
 - 整个过程是对着官方云接口的源码写的，在模拟的官方云上核对过（单元测试，加上在构建好的程序里从登录到上传走了一遍）；还没有人用真实的官方云账号试过。
-- 新的个人主页、资料窗口和分享弹窗，是在构建好的程序里对着一份模拟的在线版核对过的（中英文、深色和浅色、桌面宽度和手机宽度，自己的、别人的和没登录时看到的样子）；还没有发给真人用过。在线版要重新部署网页之后才会这样显示。
+- 新的个人主页、资料窗口和分享弹窗，是在构建好的程序里对着一份模拟的在线版核对过的（中英文、深色和浅色、桌面宽度和手机宽度，自己的、别人的和没登录时看到的样子）；还没有发给真人用过。
 - 把分享卡片存成图片这最后一步，在用来核对的无人值守浏览器里跑不完（换成改动前的代码也一样），所以这次核对到的是图片生成前的那一步：卡片的内容、月份和颜色都对，但还没有人看过用新版弹窗存出来的图片。
 
 ---
@@ -53,15 +69,27 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The profile window that opens from a person on the leaderboard is tidied: no heading of achievements over nothing when there are none; in the list of models the name, the amount and the cost sit on one line, with a small arrow in front that opens the breakdown; the longest streak and the best day are written in the page's language, without English left in.
 - The Share dialog is laid out again. On the left the card as it will look, whole (the preview used to be scaled by a fixed share, and in a short window only its top half was seen), with the size of the picture that will be saved under it; on the right the display name, the two looks (Neon and Broadsheet, each with a small picture of itself) and Save or share: copy the image, download a PNG, share on X. On a phone the two halves come one under the other. The months on the neon card follow the page's language (they were English abbreviations, always), and a chip of the edition sits beside Token Tracker in its footer.
 
+### Upgrading
+
+- **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
+- **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
+- **Linux**: download the new package from the release page.
+- **This fork's hosted instance**: its two leaderboard functions and its web page are redeployed on this version, so the leaderboard's column for each tool, the account's name at the bottom of the sidebar, the new profile page and the Share dialog are available there now. Bringing a history over from the official cloud still takes the desktop app.
+
+### For those who run their own instance
+
+- The install SQL and the database do not change, so an installed instance does not have to run the installer again. Deploying the functions replaces two, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, whose answers now carry the list of tools on the board (`sources`) and each person's usage split by tool (`by_source`); those two alone can be deployed.
+- Rebuild and deploy the web page as well, for the leaderboard's column for each tool, the account's name at the bottom of the sidebar, the new profile page and the Share dialog. The two can go in either order: an old page reading the new functions, or a new page reading the old ones, still shows the ten fixed columns.
+
 ### Known limitations
 
 - The sidebar's new layout was checked in the built app against a copy of the hosted instance (Chinese, English and German, light and dark, at a desk's width and in the phone's drawer, by keyboard); nobody else has used it yet.
-- The leaderboard's columns were checked in a browser against a copy of the hosted board's data (Chinese and English, light and dark, at a desk's width and at a phone's); the hosted instance shows them once its two leaderboard functions and its web page are deployed again, and for a self-hosted one it is under Day-to-day maintenance in the deployment guide.
+- The leaderboard's columns were checked in a browser against a copy of the hosted board's data (Chinese and English, light and dark, at a desk's width and at a phone's); the hosted instance is redeployed on it, and for a self-hosted one it is under Day-to-day maintenance in the deployment guide.
 - The import runs inside the desktop app; on the web of this fork's hosted instance or of a self-hosted server the row is greyed out, with the reason beside it.
 - The official cloud opens this history to accounts with a subscription or a trial, and to one that ended within the last 30 days, two years back at most; another account is told so and cannot bring it over.
 - Usage the official cloud keeps by account (a Cursor or Trae CN subscription, for example) belongs to no device and does not come over with one. When a model was used through several tools, all of its usage goes under the tool that used it most over the span.
 - The whole run was written against the source of the official cloud's API and checked on a copy of its answers (unit tests, and a run from sign-in to upload in the built app); nobody has tried it with a real official cloud account yet.
-- The new profile page, the profile window and the Share dialog were checked in the built app against a copy of the hosted instance (Chinese and English, light and dark, at a desk's width and at a phone's, seen as its owner, as someone else and signed out); nobody else has used them yet. The hosted instance shows them once its web page is deployed again.
+- The new profile page, the profile window and the Share dialog were checked in the built app against a copy of the hosted instance (Chinese and English, light and dark, at a desk's width and at a phone's, seen as its owner, as someone else and signed out); nobody else has used them yet.
 - The last step of saving a share card, drawing it into a picture, never came to an end in the unattended browser used for checking (the same with the code from before this change), so what was checked is the step before it: the card's contents, months and colours are right in what the picture is made from, but nobody has looked at a picture saved by the new dialog yet.
 
 ## [2.2.2] — 2026-12-12 · 上游 v1.5.44
