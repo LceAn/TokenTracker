@@ -23,7 +23,18 @@ const GITHUB_ICON = (
   </svg>
 );
 
-const PROVIDER_ICONS = { google: GOOGLE_ICON, github: GITHUB_ICON };
+// The four squares of the mark, in the colour of the text beside them: GitHub's
+// is drawn the same way, and so it reads on a light page and a dark one.
+const MICROSOFT_ICON = (
+  <svg width="18" height="18" viewBox="0 0 23 23" fill="currentColor">
+    <rect width="11" height="11" />
+    <rect x="12" width="11" height="11" />
+    <rect y="12" width="11" height="11" />
+    <rect x="12" y="12" width="11" height="11" />
+  </svg>
+);
+
+const PROVIDER_ICONS = { google: GOOGLE_ICON, github: GITHUB_ICON, microsoft: MICROSOFT_ICON };
 const PROVIDER_LABELS = {
   google: "Google",
   github: "GitHub",

@@ -46,7 +46,7 @@ The script only downloads files and writes a `.env`; it starts nothing. That fil
 2. **Pin the platform version.** In this release's `deploy/docker-compose/docker-compose.yml` the platform image is `insforge-oss:latest`, which does not follow the repository version. Change it to `ghcr.io/insforge/insforge-oss:v2.3.3`.
 3. **Administrator.** `ROOT_ADMIN_USERNAME` and `ROOT_ADMIN_PASSWORD` are the login for the management UI (`https://api.example.com/dashboard`). Change the defaults.
 
-The other secrets were generated randomly by the script; leave them on the server.
+The other secrets were generated randomly by the script; leave them on the server. Leave the six OAuth entries in `.env` (`GITHUB_CLIENT_ID` and the others) empty for now: once the instance has started, changing them has no effect, and how sign-in with those accounts is registered is in "Signing in with a GitHub, Google or Microsoft account" below.
 
 Start it and check:
 
@@ -302,6 +302,61 @@ Either of these settles it:
 
   Checked on 2026-12-06 on this fork's hosted instance (InsForge v2.3.5) with a test account: after setting a new password it signed in and the old one was refused; after writing the original password's hash back with the same `update`, the original worked again. The usage records under the account were not affected. To undo, write the old hash from the third column of the backup file back into `password`.
 
+## Signing in with a GitHub, Google or Microsoft account
+
+By default an instance takes an email and a password only. The InsForge platform itself can also register and sign in with a GitHub, Google or Microsoft account, and the web page and this fork's desktop app show a button for each way the instance lists — that part is there on both, with nothing to deploy and no web build to make. One thing is left: register an application with each provider, then register it with the instance.
+
+**Register an application with each provider first.** The callback address is the instance's own API domain for all three. It is made from `API_BASE_URL`, changed in step 1, and is not the web page's domain:
+
+| Way | Where to register | Callback address |
+| --- | --- | --- |
+| GitHub | Avatar → Settings → Developer settings → OAuth Apps → New OAuth App | `https://api.example.com/api/auth/oauth/github/callback` |
+| Google | Google Cloud console → APIs & Services → Credentials → Create credentials → OAuth client ID, type Web application | `https://api.example.com/api/auth/oauth/google/callback` |
+| Microsoft | Microsoft Entra admin center → App registrations → New registration → Authentication → Add a platform → Web | `https://api.example.com/api/auth/oauth/microsoft/callback` |
+
+For Microsoft, "Supported account types" has to be the one that includes personal Microsoft accounts for those to be able to sign in: the sign-in request InsForge sends Microsoft goes to `login.microsoftonline.com/common`. Note down each application's client id and client secret.
+
+**Then register it with the instance.** InsForge keeps these settings in its database. Its `.env` has six entries for them, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`, but reads them once, when it starts, and only writes them to the database while the way is not configured yet: filled in after the instance is up, changing the file and restarting does nothing. So they are registered through the management API, which works at any time and needs no restart.
+
+Put the client ids and secrets into a small file, `signin.env`, with only the ways you registered, readable by you alone:
+
+```dotenv
+GITHUB_CLIENT_ID=…
+GITHUB_CLIENT_SECRET=…
+GOOGLE_CLIENT_ID=…
+GOOGLE_CLIENT_SECRET=…
+MICROSOFT_CLIENT_ID=…
+MICROSOFT_CLIENT_SECRET=…
+```
+
+Run this in the root of the repository, on the machine that has the `admin-key` file (see step 3 for it):
+
+```bash
+chmod 600 signin.env
+node server/self-host/configure-signin.cjs --api https://api.example.com --key-file ./admin-key \
+  --providers-file ./signin.env --dashboard-url https://dashboard.example.com
+```
+
+The script does three things, and prints the names of the ways and what came of them, never a key:
+
+- **Registers.** A way the instance does not have yet is added; one it has is updated — a changed secret is registered again the same way. A way the file does not name is left alone, and so is one already on the instance: nothing is removed.
+- **Tightens where a sign-in may return to.** It puts the web page's `https://dashboard.example.com` and the desktop app's `tokentracker://auth/callback` on the instance's list of allowed addresses. If the list was empty, it goes from "any address" to these two. Leaving it empty is not a small matter: with the address unrestricted, someone can start a sign-in and have it end on a page of their own, and whoever they bring there to complete it ends up with the account in someone else's hands. So pass `--dashboard-url` along when registering these ways.
+- **Checks.** For each way and each return address it asks the instance to start a sign-in, up to the address it sends people to — nothing goes to GitHub, Google or Microsoft. The callback address the instance sends the provider is printed too: when it differs from the one you registered, `API_BASE_URL` is not the address you reach the instance by; change the provider's registration to the one printed.
+
+Without `--providers-file` and `--dashboard-url` the script only checks and changes nothing. To see which ways the instance offers now, no administrator key is needed:
+
+```bash
+curl -s https://api.example.com/api/auth/public-config
+```
+
+`oAuthProviders` lists the buttons the sign-in page shows, `["github","google","microsoft"]` for example. To change or remove a way you can also use InsForge's management UI (`https://api.example.com/dashboard`, signed in with the administrator from step 1; Authentication in the sidebar).
+
+**How accounts match up.** On a sign-in with one of these accounts the instance looks for an account by email: when an existing account's email is the one the provider returned, the way is linked to that account and the usage stays where it was, with no second account made; only when there is none is an account created. So anyone who already has an account on the instance and signs in with a GitHub, Google or Microsoft account of the same email lands in their own.
+
+**One thing to know.** When it links, the instance does not check whether the existing account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email — the default in InsForge — someone can register with an address that is not theirs, and when the owner of that address first signs in with one of these accounts, they land in the account the other person set the password of, and what is synced to it from then on is there for that person to read. People who already have an account on the instance are not affected; those who sign in for the first time after that are. An instance that is not open to sign-up does not have this problem; on one that is, it is how the InsForge platform behaves at present (v2.3.5 and its source since), and this fork cannot change it.
+
+This section was written from the source of InsForge v2.3.5: the routes the script calls, the status codes and the shapes of the answers all come from it, and the script has its own tests against a stand-in instance with the same routes. On 2026-12-13 this fork's hosted instance was confirmed to answer the same way as the source for the three ways and the two return addresses (no application was registered at the time, so every answer was "not configured"). A complete sign-in with a real application has not yet been gone through from the start on any instance.
+
 ## Making the instance yours
 
 The deployed dashboard already presents itself as the community edition: links point at this fork's repository and releases, and the footer says it is a free community fork. To make it entirely your own, these are the only places to change:
@@ -334,7 +389,7 @@ The next few come from an earlier self-hosting record, on older code. We did not
 
 | Path | Contents |
 | --- | --- |
-| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql` and the rest), the fork's own part of the two leaderboard functions (`functions/`), and an acceptance harness for developers (`acceptance.cjs`) |
+| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), registering GitHub / Google / Microsoft sign-in (`configure-signin.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql` and the rest), the fork's own part of the two leaderboard functions (`functions/`), and an acceptance harness for developers (`acceptance.cjs`) |
 | `migrations/` | The migration history of the official database (PostgreSQL), 59 files. **Never run them on a new database**; the installer picks out the parts it needs |
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |

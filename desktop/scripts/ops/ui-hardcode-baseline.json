@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T20:25:48.388Z",
+  "generatedAt": "2026-12-13T13:08:03.168Z",
   "root": "dashboard/src",
   "rules": {
     "colors": "hex/rgb(a) literals",
@@ -7,7 +7,7 @@
   },
   "totals": {
     "colors": 404,
-    "rawText": 187
+    "rawText": 188
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -25,8 +25,9 @@
     },
     "dashboard/src/components/LoginCard.jsx": {
       "colors": 4,
-      "rawText": 1,
+      "rawText": 2,
       "rawTextTokens": [
+        "); // The four squares of the mark, in the colour of the text beside them: GitHub's // is drawn the same way, and so it reads on a light page and a dark one. const MICROSOFT_ICON = (",
         "); const GITHUB_ICON = ("
       ]
     },

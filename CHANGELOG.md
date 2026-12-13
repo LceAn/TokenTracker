@@ -10,6 +10,32 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- **给自己部署实例的人**：实例可以用 GitHub、Google 或微软账号注册和登录。登录页和桌面程序里的按钮上游早就写好了，缺的是把在各平台登记的应用放到实例上这一步：新增脚本 `server/self-host/configure-signin.cjs`，走管理接口登记，不用重启；它同时把网页和桌面程序的回到地址放进实例的允许清单（清单原来空着的话，就从任何地址都可以变成只有这两个），再检查每种方式、每个回到地址都能在实例上起一个登录。回调地址、各平台的登记处和并账号的规则写在部署指南新的一节「用 GitHub、Google 或微软账号登录」里。本分支的在线版还没有登记任何应用，登录页上暂时不会出现这些按钮。
+- 登录页上微软的按钮有了图标：四个方块，和旁边的文字同色。
+
+### 已知限制
+
+- 用 GitHub、Google 或微软账号登录，带真实应用的完整流程还没有在任何实例上从头走过一遍；脚本照 InsForge v2.3.5 的源码写，并用一个同样路由的假实例测过，在本分支的在线版上只确认到实例的回答和源码一致。
+- InsForge 按邮箱把第三方登录并到已有的账号上，不检查那个账号的邮箱是不是本人验证过。实例开放注册又不要求验证邮箱时，别人可以先用一个不属于他的邮箱注册；邮箱的主人此后第一次用第三方账号登录，进的就是这个别人设了密码的账号。已经在实例上有账号的人不受影响。这是平台的行为，本分支改不了，部署指南那一节里写了。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- **For those who run their own instance**: the instance can register and sign in with a GitHub, Google or Microsoft account. The buttons on the sign-in page and in the desktop app were written upstream long ago; what was missing was putting the applications registered with each provider onto the instance. A new script, `server/self-host/configure-signin.cjs`, registers them through the management API with no restart; it also puts the web page's and the desktop app's return addresses on the instance's list of allowed addresses (a list that was empty goes from any address to these two alone), then checks that every way and every return address can start a sign-in on the instance. The callback addresses, where to register with each provider and how accounts are matched are in a new section of the deployment guide, "Signing in with a GitHub, Google or Microsoft account". This fork's hosted instance has no application registered yet, so its sign-in page shows none of these buttons for now.
+- The Microsoft button on the sign-in page has a mark: four squares, in the colour of the text beside them.
+
+### Known limitations
+
+- A complete sign-in with a real GitHub, Google or Microsoft application has not yet been gone through from the start on any instance. The script was written from the source of InsForge v2.3.5 and is tested against a stand-in instance with the same routes; on this fork's hosted instance only the instance's answers were confirmed to match the source.
+- InsForge links one of these sign-ins to an existing account by email without checking whether that account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email, someone can register first with an address that is not theirs; when the owner of that address later signs in with one of these accounts for the first time, they land in the account the other person set the password of. People who already have an account on the instance are not affected. This is how the platform behaves and this fork cannot change it; it is written down in that section of the deployment guide.
+
 ## [2.2.3] — 2026-12-13 · 上游 v1.5.44
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.3

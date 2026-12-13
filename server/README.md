@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/set
 2. **锁定平台版本。** 这个版本的 `deploy/docker-compose/docker-compose.yml` 里，平台镜像写的是 `insforge-oss:latest`，不会跟着仓库版本走。把它改成 `ghcr.io/insforge/insforge-oss:v2.3.3`。
 3. **管理员。** `ROOT_ADMIN_USERNAME`、`ROOT_ADMIN_PASSWORD` 是管理界面（`https://api.example.com/dashboard`）的登录账号，默认值要改掉。
 
-其余密钥脚本已经随机生成，留在服务器上就行。
+其余密钥脚本已经随机生成，留在服务器上就行。`.env` 里 OAuth 的六项（`GITHUB_CLIENT_ID` 这些）先留空：实例启动之后再改它们是不生效的，第三方登录怎么登记见后面的「用 GitHub、Google 或微软账号登录」。
 
 启动并确认：
 
@@ -301,6 +301,61 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 
   2026-12-06 在本分支的在线版（InsForge v2.3.5）上用一个测试账号核对过这套命令：设成新密码后，新密码能登录、旧密码被拒；用同样的 `update` 写回原密码的哈希后，原密码恢复有效。账号下的用量记录不受影响。要撤销，把备份文件里第三栏的旧哈希写回 `password` 即可。
 
+## 用 GitHub、Google 或微软账号登录
+
+实例默认只用邮箱和密码。InsForge 平台自己还能用 GitHub、Google 和微软的账号来注册和登录，网页和本分支的桌面程序在实例列出哪种方式时就会显示对应的按钮——这部分两边都是现成的，不用部署任何东西，也不用重新构建网页。要做的只有一件：在每个平台登记一个应用，再把它登记到实例上。
+
+**先在各平台登记应用。** 回调地址三种方式都填实例自己的接口域名。它由第 1 步里改过的 `API_BASE_URL` 拼出来，不是网页的域名：
+
+| 方式 | 在哪里登记 | 回调地址 |
+| --- | --- | --- |
+| GitHub | 头像 → Settings → Developer settings → OAuth Apps → New OAuth App | `https://api.example.com/api/auth/oauth/github/callback` |
+| Google | Google Cloud 控制台 → APIs & Services → Credentials → Create credentials → OAuth client ID，类型选 Web application | `https://api.example.com/api/auth/oauth/google/callback` |
+| 微软 | Microsoft Entra 管理中心 → App registrations → New registration → Authentication → Add a platform → Web | `https://api.example.com/api/auth/oauth/microsoft/callback` |
+
+微软那一步的「支持的账户类型」要选同时包含个人 Microsoft 账户的那一项，个人账户才登得进来：InsForge 发给微软的登录请求用的是 `login.microsoftonline.com/common`。登记后记下每个应用的 client id 和 client secret。
+
+**再登记到实例上。** InsForge 把这些设置存在数据库里。它的 `.env` 里有 `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、`MICROSOFT_CLIENT_ID`、`MICROSOFT_CLIENT_SECRET` 六项，但只在启动时读一次，而且只在该方式还没有配置时才写进数据库：实例跑起来之后再填，改文件、重启都不生效。所以用管理接口来登记，随时可用，不用重启。
+
+把 client id 和 secret 写进一个小文件 `signin.env`，只写登记了的那些方式，并且只让自己能读：
+
+```dotenv
+GITHUB_CLIENT_ID=…
+GITHUB_CLIENT_SECRET=…
+GOOGLE_CLIENT_ID=…
+GOOGLE_CLIENT_SECRET=…
+MICROSOFT_CLIENT_ID=…
+MICROSOFT_CLIENT_SECRET=…
+```
+
+在有 `admin-key` 文件的机器上、仓库根目录里运行（`admin-key` 的做法见第 3 步）：
+
+```bash
+chmod 600 signin.env
+node server/self-host/configure-signin.cjs --api https://api.example.com --key-file ./admin-key \
+  --providers-file ./signin.env --dashboard-url https://dashboard.example.com
+```
+
+脚本做三件事，打印出来的只有方式的名字和结果，不打印任何密钥：
+
+- **登记。** 实例上还没有的方式添加，已有的更新——换了 secret 也这样再登记一次。文件里没写的方式不动，已经登记在实例上的也不会被删。
+- **收紧登录后回到哪里。** 把网页的 `https://dashboard.example.com` 和桌面程序的 `tokentracker://auth/callback` 放进实例的允许清单。清单原来是空的话，就从“任何地址都可以”变成只有这两个。空着不是小事：地址不受限时，别人可以发起一个登录、让它结束后落在自己的页面上，被引来完成登录的人，账号就落进别人手里。所以登记第三方登录时，把 `--dashboard-url` 一并传上。
+- **检查。** 对每种方式、每个回到地址，请实例起一个登录，到给出跳转地址为止，不会真的连到 GitHub、Google 或微软。实例发给平台的回调地址也会打印出来：它和你登记的不一样时，说明 `API_BASE_URL` 和你访问实例用的地址不一致，照打印出来的那个去平台改。
+
+不带 `--providers-file` 和 `--dashboard-url` 时脚本只检查，不改任何东西。只想看实例现在提供哪些方式的话，不需要管理员 key：
+
+```bash
+curl -s https://api.example.com/api/auth/public-config
+```
+
+`oAuthProviders` 列出的就是登录页上会出现的按钮，例如 `["github","google","microsoft"]`。要改或去掉某种方式，也可以在 InsForge 的管理界面里做（`https://api.example.com/dashboard`，用第 1 步里的管理员账号登录，左侧的 Authentication）。
+
+**账号怎么对应。** 用 GitHub、Google 或微软账号登录时，实例按邮箱找已有的账号：已有账号的邮箱和平台返回的一致，就并到那个账号上，用量都在原来那里，不多出一个新账号；没有才新建。所以已经在实例上有账号的人，用同一个邮箱的第三方账号登录，进的就是自己的账号。
+
+**要知道的一点。** 并账号时，实例不检查已有账号的邮箱是不是本人验证过的。实例开放注册、又不要求验证邮箱时（InsForge 的默认设置就是这样），别人可以先用一个不属于他的邮箱注册，等邮箱的主人第一次用第三方账号登录，进的就是这个别人设了密码的账号，之后同步上来的用量他也看得到。已经在实例上有账号的人不受影响，受影响的是此后才第一次登录的人。不开放注册的实例没有这个问题；开放的实例上，这是 InsForge 平台目前的行为（v2.3.5 和它此后的源码都是如此），本分支改不了。
+
+这一节是照 InsForge v2.3.5 的源码写的：脚本走的路由、状态码和回答的形状都来自源码，脚本自带一个照同样路由写的假实例来测。2026-12-13 在本分支的在线版上确认过，实例对三种方式、两个回到地址的回答和源码一致（那时还没有登记任何应用，所以回答都是“尚未配置”）。带真实应用的完整登录还没有在任何实例上从头走过一遍。
+
 ## 换成你自己的品牌和链接
 
 部署出来的网页默认是社区版的样子：链接指向本分支的仓库和发布，页脚写明这是社区版、全部免费。如果你要把它变成完全属于你的实例，改这几处就够了：
@@ -333,7 +388,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 
 | 路径 | 内容 |
 | --- | --- |
-| `self-host/` | 安装器（`install.cjs`）、函数构建（`build-functions.cjs`）、函数部署（`deploy-functions.cjs`）、安装清单（`manifest.cjs`）、建库脚本（`baseline.sql`、`aggregation.sql` 等），排行榜两个函数自己的那段代码（`functions/`），以及给开发者用的验收工具（`acceptance.cjs`） |
+| `self-host/` | 安装器（`install.cjs`）、函数构建（`build-functions.cjs`）、函数部署（`deploy-functions.cjs`）、登记 GitHub / Google / 微软登录（`configure-signin.cjs`）、安装清单（`manifest.cjs`）、建库脚本（`baseline.sql`、`aggregation.sql` 等），排行榜两个函数自己的那段代码（`functions/`），以及给开发者用的验收工具（`acceptance.cjs`） |
 | `migrations/` | 官方数据库的迁移历史（PostgreSQL），共 59 个。**不要在新数据库上执行**，安装器会从这里挑出需要的部分 |
 | `cloudflare/` | 官方托管云的新后端（Cloudflare Worker）的源码。它和上游的账号、支付、公开排行榜以及官方域名绑在一起，**不支持自托管** |
 | `docs/` | 上游写的自托管文档原文 |

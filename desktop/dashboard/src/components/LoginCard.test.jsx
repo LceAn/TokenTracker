@@ -306,3 +306,20 @@ describe("LoginCard where the server has no mail service", () => {
     expect(screen.getByLabelText("login.field.email")).toHaveAttribute("id", "card-reset-email");
   });
 });
+
+describe("LoginCard offers the accounts the server takes", () => {
+  it("gives GitHub, Google and Microsoft a button each, in the server's order, and each with its mark", async () => {
+    auth.getPublicAuthConfig.mockResolvedValue({ data: { oAuthProviders: ["github", "google", "microsoft"] }, error: null });
+    renderCard();
+    const buttons = await screen.findAllByRole("button", { name: /login\.oauth\.continue/ });
+
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      'login.oauth.continue:{"provider":"GitHub"}',
+      'login.oauth.continue:{"provider":"Google"}',
+      'login.oauth.continue:{"provider":"Microsoft"}',
+    ]);
+    // Each has a mark; Microsoft's is its four squares, in the colour of the text beside it.
+    expect(buttons.map((button) => button.querySelectorAll("svg").length)).toEqual([1, 1, 1]);
+    expect(buttons[2].querySelectorAll("svg rect").length).toBe(4);
+  });
+});
