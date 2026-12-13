@@ -52,6 +52,26 @@ function reasonText(error) {
   return copy(`${KEYS}.error.generic`);
 }
 
+// Where the official cloud cannot help with the history, the road that does
+// not go through it is pointed out under the words for the trouble: the
+// official cloud opens no history to the account, or this app cannot reach
+// it from this computer — at the sign-in, or at the reading that follows.
+// Each names the text that says so.
+const OTHER_ROADS = {
+  import_membership: `${KEYS}.error.membership_file`,
+  official_unreachable: `${KEYS}.error.unreachable_file`,
+  official_unavailable: `${KEYS}.error.unreachable_file`,
+  import_unreachable: `${KEYS}.error.unreachable_file`,
+};
+
+// What those texts name, as the interface names it.
+const otherRoadWords = () => ({
+  export: copy("settings.local_data.export"),
+  settings: copy("nav.settings"),
+  network: copy("settings.section.network"),
+  manual: copy("settings.network.mode.manual"),
+});
+
 const dayText = (day) => (day ? day : "");
 const recordName = (name) => copy(`${KEYS}.device_name`, { name: name || copy("dashboard.device_card.unnamed") });
 
@@ -65,8 +85,9 @@ const recordName = (name) => copy(`${KEYS}.device_name`, { name: name || copy("d
  * `getAccessToken` is the session accessor of the auth context, for this
  * instance. What came over shows on the Usage page, which reads the account's
  * devices afresh each time it opens. `onFromFile`, where it is given, opens
- * the import from a file in this window's place, offered when the official
- * cloud opens no history to the account.
+ * the import from a file in this window's place, offered where the official
+ * cloud cannot help: it opens no history to the account, or it is out of
+ * reach from this computer.
  */
 export function OfficialImportDialog({ open, onOpenChange, getAccessToken, onFromFile }) {
   const { formatTokens } = useTokenFormat();
@@ -222,6 +243,8 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken, onFro
     }
   };
 
+  const otherRoad = problem ? OTHER_ROADS[problemCode] || null : null;
+
   return (
     <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal>
@@ -270,13 +293,14 @@ export function OfficialImportDialog({ open, onOpenChange, getAccessToken, onFro
                   {problem ? (
                     <p role="alert" className="text-sm leading-6 text-red-600 dark:text-red-400">{problem}</p>
                   ) : null}
-                  {/* The official cloud opens its history to some accounts only;
-                      what its desktop app saved of this machine does not go
-                      through it. */}
-                  {problem && problemCode === "import_membership" ? (
+                  {/* Where the official cloud cannot help — it opens its
+                      history to some accounts only, or it is out of reach
+                      from here — what its desktop app saved of a machine
+                      does not go through it. */}
+                  {problem && otherRoad ? (
                     <div className="rounded-lg border border-oai-gray-200 p-3 dark:border-oai-gray-800">
                       <p className="text-sm leading-6 text-oai-gray-600 dark:text-oai-gray-300">
-                        {copy(`${KEYS}.error.membership_file`, { export: copy("settings.local_data.export") })}
+                        {copy(otherRoad, otherRoadWords())}
                       </p>
                       {onFromFile ? (
                         <Button type="button" variant="secondary" size="sm" className="mt-2" disabled={busy} onClick={onFromFile}>

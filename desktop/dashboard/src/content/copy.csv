@@ -692,6 +692,7 @@ settings.account.file_import.error.file,ui,SettingsPage,UsageFileImportDialog,er
 settings.account.file_import.error.empty,ui,SettingsPage,UsageFileImportDialog,error_empty,The file holds no usage.,,active
 settings.account.file_import.error.large,ui,SettingsPage,UsageFileImportDialog,error_large,The file is larger than 5 MB.,,active
 settings.account.official.import.error.membership_file,ui,SettingsPage,OfficialImportDialog,error_membership_file,"A file the official desktop app saved with “{{export}}” does not go through the official cloud: it holds the usage that computer's app had gathered, and it can be brought over from there.",,active
+settings.account.official.import.error.unreachable_file,ui,SettingsPage,OfficialImportDialog,error_unreachable_file,"This app could not reach the official cloud from this computer. If the official cloud can be reached from here only through a proxy, check that the system proxy is on, or choose “{{manual}}” under {{settings}} → {{network}} and fill it in, then try again. A file the official desktop app saved with “{{export}}” does not go through the official cloud, and can be brought over from there.",,active
 settings.account.official.import.action.from_file,ui,SettingsPage,OfficialImportDialog,action_from_file,Import from a file…,,active
 settings.instance.guide,ui,SettingsPage,InstanceSectionCard,inst_guide,"Self-hosting guide",,active
 settings.instance.health.ok,ui,SettingsPage,InstanceSectionCard,inst_health_ok,"Connected",,active

@@ -142,7 +142,7 @@ describe("OfficialImportDialog", () => {
     expect(within(dialog).queryByText(/does not go through the official cloud/)).toBeNull();
   });
 
-  it("opens the import from a file in its place where that is offered, and only when the official cloud opens no history", async () => {
+  it("opens the import from a file in its place where that is offered, and not for every trouble", async () => {
     const onFromFile = vi.fn();
     backend.there.mockRejectedValue(Object.assign(new Error("import_membership"), { status: 402 }));
     mount({ onFromFile });
@@ -153,15 +153,48 @@ describe("OfficialImportDialog", () => {
     await click(await within(dialog).findByRole("button", { name: "Import from a file…" }));
     expect(onFromFile).toHaveBeenCalledTimes(1);
 
+    // A sign-in the official cloud threw out, or a cloud that is only busy:
+    // neither is a matter of the road.
+    for (const trouble of ["import_rejected", "official_rate_limited"]) {
+      cleanup();
+      backend.signin.mockRejectedValue(new Error(trouble));
+      backend.there.mockRejectedValue(new Error(trouble));
+      mount({ onFromFile });
+      const again = await screen.findByRole("dialog", { name: TITLE });
+      await type(within(again).getByLabelText("Email"), "ada@example.com");
+      await type(within(again).getByLabelText("Password"), "a-password");
+      await click(within(again).getByRole("button", { name: "Continue" }));
+      await waitFor(() => expect(within(again).getByRole("alert").textContent).not.toBe(""));
+      expect(within(again).queryByRole("button", { name: "Import from a file…" })).toBeNull();
+    }
+  });
+
+  it("points to the import from a file as well when the official cloud is out of reach from this computer", async () => {
+    const said = "This app could not reach the official cloud from this computer. If the official cloud can be reached from here only through a proxy, check that the system proxy is on, or choose “Manual” under Settings → Network and fill it in, then try again. A file the official desktop app saved with “Export this device” does not go through the official cloud, and can be brought over from there.";
+    // At the sign-in itself, where this app's own server asks the official cloud.
+    const onFromFile = vi.fn();
+    backend.signin.mockRejectedValue(Object.assign(new Error("official_unavailable"), { status: 502 }));
+    mount({ onFromFile });
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    await type(within(dialog).getByLabelText("Email"), "ada@example.com");
+    await type(within(dialog).getByLabelText("Password"), "a-password");
+    await click(within(dialog).getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(within(dialog).getByRole("alert").textContent).toBe("The official cloud could not be reached. Nothing has changed."));
+    expect(within(dialog).getByText(said)).toBeInTheDocument();
+    await click(within(dialog).getByRole("button", { name: "Import from a file…" }));
+    expect(onFromFile).toHaveBeenCalledTimes(1);
+
+    // And at the reading that follows the sign-in.
     cleanup();
+    backend.signin.mockResolvedValue({ token: TOKEN, user: { id: "official-ada", email: "ada@example.com" } });
     backend.there.mockRejectedValue(new Error("import_unreachable"));
     mount({ onFromFile });
     const again = await screen.findByRole("dialog", { name: TITLE });
     await type(within(again).getByLabelText("Email"), "ada@example.com");
     await type(within(again).getByLabelText("Password"), "a-password");
     await click(within(again).getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(within(again).getByRole("alert").textContent).toBe("The official cloud could not be reached."));
-    expect(within(again).queryByRole("button", { name: "Import from a file…" })).toBeNull();
+    expect(await within(again).findByText(said)).toBeInTheDocument();
+    expect(within(again).getByRole("button", { name: "Import from a file…" })).toBeEnabled();
   });
 
   it("has nothing to offer when the official cloud holds no usage", async () => {

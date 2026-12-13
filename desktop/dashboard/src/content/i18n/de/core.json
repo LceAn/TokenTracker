@@ -847,6 +847,7 @@
   "settings.account.file_import.error.empty": "Die Datei enthält keine Nutzung.",
   "settings.account.file_import.error.large": "Die Datei ist größer als 5 MB.",
   "settings.account.official.import.error.membership_file": "Eine Datei, die die offizielle Desktop-App mit „{{export}}“ gespeichert hat, geht nicht über die offizielle Cloud: Sie enthält die Nutzung, die die App dieses Rechners gesammelt hat, und lässt sich von dort übernehmen.",
+  "settings.account.official.import.error.unreachable_file": "Diese App konnte die offizielle Cloud von diesem Rechner aus nicht erreichen. Wenn die offizielle Cloud von hier nur über einen Proxy erreichbar ist, prüfe, ob der Systemproxy eingeschaltet ist, oder wähle unter {{settings}} → {{network}} als ausgehenden Proxy „{{manual}}“ und trage ihn ein; versuche es dann noch einmal. Eine Datei, die die offizielle Desktop-App mit „{{export}}“ gespeichert hat, geht nicht über die offizielle Cloud und lässt sich von dort übernehmen.",
   "settings.account.official.import.action.from_file": "Aus einer Datei übernehmen…",
   "settings.instance.guide": "Self-Hosting-Anleitung",
   "settings.instance.health.ok": "Verbunden",

@@ -1043,5 +1043,6 @@
   "settings.account.file_import.error.empty": "Le fichier ne contient aucune utilisation.",
   "settings.account.file_import.error.large": "Le fichier dépasse 5 Mo.",
   "settings.account.official.import.error.membership_file": "Un fichier que l'application de bureau officielle a enregistré avec « {{export}} » ne passe pas par le cloud officiel : il contient l'utilisation que l'application de cet appareil avait rassemblée, et il peut être repris de là.",
+  "settings.account.official.import.error.unreachable_file": "Cette application n'a pas pu joindre le cloud officiel depuis cet appareil. Si le cloud officiel n'est joignable d'ici qu'à travers un proxy, vérifie que le proxy système est activé, ou choisis « {{manual}} » sous {{settings}} → {{network}} et remplis-le, puis réessaie. Un fichier que l'application de bureau officielle a enregistré avec « {{export}} » ne passe pas par le cloud officiel, et il peut être repris de là.",
   "settings.account.official.import.action.from_file": "Importer depuis un fichier…"
 }

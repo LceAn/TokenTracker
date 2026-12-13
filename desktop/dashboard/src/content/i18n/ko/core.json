@@ -849,6 +849,7 @@
   "settings.account.file_import.error.empty": "파일에 사용량이 없습니다.",
   "settings.account.file_import.error.large": "파일이 5 MB를 넘습니다.",
   "settings.account.official.import.error.membership_file": "공식 데스크톱 앱의 {{export}} 버튼으로 저장한 파일은 공식 클라우드를 거치지 않습니다. 그 컴퓨터의 앱이 모은 사용량이 들어 있어 거기서 가져올 수 있습니다.",
+  "settings.account.official.import.error.unreachable_file": "이 앱이 이 컴퓨터에서 공식 클라우드에 접속하지 못했습니다. 이 컴퓨터에서 프록시를 통해서만 공식 클라우드에 접속할 수 있다면 시스템 프록시가 켜져 있는지 확인하거나, 「{{settings}} → {{network}}」에서 아웃바운드 프록시를 “{{manual}}”으로 선택해 입력한 뒤 다시 시도하세요. 공식 데스크톱 앱의 {{export}} 버튼으로 저장한 파일은 공식 클라우드를 거치지 않으므로 거기서 가져올 수 있습니다.",
   "settings.account.official.import.action.from_file": "파일에서 가져오기…",
   "settings.instance.guide": "셀프 호스팅 가이드",
   "settings.instance.health.ok": "연결됨",

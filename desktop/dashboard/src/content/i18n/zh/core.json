@@ -895,6 +895,7 @@
   "settings.account.file_import.error.empty": "文件里没有用量。",
   "settings.account.file_import.error.large": "文件超过了 5 MB。",
   "settings.account.official.import.error.membership_file": "官方桌面程序用「{{export}}」保存的文件不经过官方云：它记着那台电脑的程序自己攒下的用量，可以从那里带过来。",
+  "settings.account.official.import.error.unreachable_file": "本程序从这台电脑连不上官方云。如果这台电脑要靠代理才能访问官方云，确认系统代理开着，或者到「{{settings}} → {{network}}」把出网代理选成「{{manual}}」填好，再试一次。官方桌面程序用「{{export}}」保存的文件不经过官方云，可以从那里带过来。",
   "settings.account.official.import.action.from_file": "从文件导入…",
   "settings.instance.guide": "自部署指南",
   "settings.instance.health.ok": "已连接",

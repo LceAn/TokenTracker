@@ -827,6 +827,7 @@
   "settings.account.file_import.error.empty": "檔案裡沒有用量。",
   "settings.account.file_import.error.large": "檔案超過了 5 MB。",
   "settings.account.official.import.error.membership_file": "官方桌面程式用「{{export}}」儲存的檔案不經過官方雲：它記著那台電腦的程式自己累積的用量，可以從那裡帶過來。",
+  "settings.account.official.import.error.unreachable_file": "本程式從這台電腦連不上官方雲。如果這台電腦要靠代理才能存取官方雲，確認系統代理開著，或者到「{{settings}} → {{network}}」把對外代理選成「{{manual}}」填好，再試一次。官方桌面程式用「{{export}}」儲存的檔案不經過官方雲，可以從那裡帶過來。",
   "settings.account.official.import.action.from_file": "從檔案匯入…",
   "settings.instance.guide": "自架指南",
   "settings.instance.health.ok": "已連線",

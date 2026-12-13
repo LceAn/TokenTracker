@@ -849,6 +849,7 @@
   "settings.account.file_import.error.empty": "ファイルに使用量がありません。",
   "settings.account.file_import.error.large": "ファイルが 5 MB を超えています。",
   "settings.account.official.import.error.membership_file": "公式デスクトップアプリが「{{export}}」で保存したファイルは公式クラウドを経由しません。そのコンピューターのアプリが集めた使用量が入っていて、そこから取り込めます。",
+  "settings.account.official.import.error.unreachable_file": "このアプリからはこのコンピューター経由で公式クラウドに接続できませんでした。このコンピューターから公式クラウドにプロキシを通してしか接続できない場合は、システムプロキシが有効になっているか確認するか、「{{settings}} → {{network}}」で送信プロキシを「{{manual}}」に選んで入力してから、もう一度試してください。公式デスクトップアプリが「{{export}}」で保存したファイルは公式クラウドを経由しないので、そこから取り込めます。",
   "settings.account.official.import.action.from_file": "ファイルから取り込む…",
   "settings.instance.guide": "セルフホストガイド",
   "settings.instance.health.ok": "接続中",
