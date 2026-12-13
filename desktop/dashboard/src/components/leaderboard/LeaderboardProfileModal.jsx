@@ -389,7 +389,8 @@ export function ProfileContent({ data, currency, rate, onClose }) {
     ? `[![My AI coding usage](${getInsforgeRemoteUrl()}/functions/tokentracker-embed-svg?user_id=${user.user_id}&theme=dark)](${profileUrl}?ref=readme)`
     : null;
   // A badge to embed in a README is the official cloud's. An instance that has
-  // none would give a broken image, so its chip is not offered there.
+  // none would give a broken image, so its chip is offered only where the instance
+  // is known to have it: a request that got no answer is no proof that it does.
   const embedBadge = useInstanceFunction("tokentracker-embed-svg", {
     enabled: isOwnProfile && Boolean(user?.user_id),
     params: { user_id: user?.user_id },
@@ -559,7 +560,7 @@ export function ProfileContent({ data, currency, rate, onClose }) {
             {isOwnProfile && (
               <div className="flex items-center gap-2">
                 <CopyAction icon={Link2} label={copy("leaderboard.profile_modal.badge.copy_url")} value={profileUrl} />
-                {embedBadge !== false && badgeSnippet ? (
+                {embedBadge === true && badgeSnippet ? (
                   <CopyAction icon={Code2} label={copy("leaderboard.profile_modal.badge.copy")} value={badgeSnippet} />
                 ) : null}
               </div>

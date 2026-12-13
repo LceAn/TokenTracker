@@ -46,6 +46,10 @@ describe("what the profile dialog leaves out, and what it says", () => {
     instance.embed = true;
     rerender(<MemoryRouter><ProfileContent data={profile} currency="USD" rate={1} onClose={() => {}} /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "Copy README badge" })).toBeInTheDocument();
+    // An instance that has not answered is not one known to have it.
+    instance.embed = null;
+    rerender(<MemoryRouter><ProfileContent data={profile} currency="USD" rate={1} onClose={() => {}} /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: "Copy README badge" })).not.toBeInTheDocument();
   });
 
   it("says the longest streak and the best day in the page's language, not in English whatever it is", () => {

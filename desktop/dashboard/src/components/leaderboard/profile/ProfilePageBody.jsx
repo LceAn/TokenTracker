@@ -129,7 +129,8 @@ function ProfileHero({ user, rank, badges, totals, streak, period, isOwn, viewer
   const handle = extractGithubHandle(user?.github_url);
   const streakDays = Number(streak?.current_days) || 0;
   // A badge to embed in a README is the official cloud's. An instance that has
-  // none would give a broken image, so the button is not offered there.
+  // none would give a broken image, so the button is offered only where the instance
+  // is known to have it: a request that got no answer is no proof that it does.
   const embedBadge = useInstanceFunction("tokentracker-embed-svg", {
     enabled: isOwn && Boolean(user?.user_id),
     params: { user_id: user?.user_id },
@@ -161,14 +162,14 @@ function ProfileHero({ user, rank, badges, totals, streak, period, isOwn, viewer
 
   // What there is to press: the owner's ways to share the page, or the way in for a reader.
   const hasActions = isOwn
-    ? Boolean(profileUrl || (embedBadge !== false && badgeSnippet))
+    ? Boolean(profileUrl || (embedBadge === true && badgeSnippet))
     : Boolean(viewerId || onSignIn);
   const actions = isOwn ? (
     <>
       {profileUrl ? (
         <ProfileCopyButton icon={Link2} label={copy("leaderboard.profile_modal.badge.copy_url")} value={profileUrl} />
       ) : null}
-      {embedBadge !== false && badgeSnippet ? (
+      {embedBadge === true && badgeSnippet ? (
         <ProfileCopyButton icon={Code2} label={copy("leaderboard.profile_modal.badge.copy")} value={badgeSnippet} />
       ) : null}
     </>

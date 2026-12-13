@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Heart } from "lucide-react";
 import { copy } from "../../../lib/copy";
-import { getProfileLikes, setProfileLike } from "../../../lib/api";
+import { getProfileLikes, probeInstanceFunction, setProfileLike } from "../../../lib/api";
 import { isFunctionMissingError } from "../../../lib/function-errors";
 import { useInsforgeAuth } from "../../../contexts/InsforgeAuthContext";
 
@@ -104,6 +104,15 @@ export function LikeButton({ userId }) {
         // Where the server has no likes, there is no button: one that counts
         // nothing and forgets every press is worse than none.
         if (isFunctionMissingError(err)) {
+          setMissing(true);
+          return;
+        }
+        // A failure of the network's own says nothing either way, so the instance
+        // is asked once more, the way the page asks of its other functions: one
+        // that has no likes is known then, and no button that cannot work is left.
+        const hasLikes = await probeInstanceFunction("tokentracker-profile-likes").catch(() => null);
+        if (cancelled) return;
+        if (hasLikes === false) {
           setMissing(true);
           return;
         }

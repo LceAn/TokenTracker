@@ -111,6 +111,13 @@ describe("a profile page", () => {
     instance.embed = true;
     rerender(page(profile, { isOwn: true }));
     expect(screen.getByRole("button", { name: "Copy README badge" })).toBeInTheDocument();
+    // An instance that has not answered is not one known to have it: a request
+    // that got no answer once, as when the line drops, offers no broken image.
+    instance.embed = null;
+    rerender(page(profile, { isOwn: true }));
+    expect(screen.queryByRole("button", { name: "Copy README badge" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy profile URL" })).toBeInTheDocument();
+    instance.embed = true;
     // Nobody else's page offers the owner's buttons.
     rerender(page(profile, { isOwn: false }));
     expect(screen.queryByRole("button", { name: "Copy profile URL" })).not.toBeInTheDocument();
