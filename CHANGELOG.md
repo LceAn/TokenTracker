@@ -10,47 +10,18 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
-### 这一版有什么
+## [2.2.4] — 2026-12-14 · 上游 v1.5.44
 
-#### 新增
-
-- **从文件导入历史用量**：官方云只对订阅中的账号、试用中的账号，以及订阅结束不超过 30 天的账号开放历史，其余账号读不了。从官方云导入的窗口遇到这种账号，或者从这台电脑连不上官方云时，现在会指向另一条路，连不上时还会说明代理怎么填；「设置 → 账号」里也多了一行「从文件导入历史用量」：选一个桌面程序用「导出本机用量」保存的文件（官方程序的或本程序的），那台电脑逐小时的用量就作为一条新的记录带过来。不经过官方云，网页上也能用。文件就是这台电脑自己的导出时，桌面程序只带过来本机上已经没有的日子，不和本程序自己读到的用量算两遍；在网页上，或者本机的历史读不到时，整份带过来，窗口会说明之后怎么合并两条记录。同一台电脑日后再导出的文件落在同一条记录里，不会翻倍。服务器不用升级。
-- **给自己部署实例的人**：实例可以用 GitHub、Google 或微软账号注册和登录。登录页和桌面程序里的按钮上游早就写好了，缺的是把在各平台登记的应用放到实例上这一步：新增脚本 `server/self-host/configure-signin.cjs`，走管理接口登记，不用重启；它同时把网页和桌面程序的回到地址放进实例的允许清单（清单原来空着的话，就从任何地址都可以变成只有这两个），再检查每种方式、每个回到地址都能在实例上起一个登录。回调地址、各平台的登记处和并账号的规则写在部署指南新的一节「用 GitHub、Google 或微软账号登录」里。本分支的在线版还没有登记任何应用，登录页上暂时不会出现这些按钮。
-- 登录页上微软的按钮有了图标：四个方块，和旁边的文字同色。
-
-### 已知限制
-
-- 带过来的记录建出来之后删不掉：实例上没有删除设备记录的函数，只能改名，或者合并进另一条记录。
-- 两条导入路线上传用的是同一段代码。2026-12-13 用测试账号在本分支的在线版上传过一个 3 行的文件：记录建了出来，再传一次没有翻倍。从官方云读取的那一半——登录官方云、读设备清单和按天的用量——还没有用真实的官方云账号走过一遍，因为没有可用的账号。
-- 用 GitHub、Google 或微软账号登录，带真实应用的完整流程还没有在任何实例上从头走过一遍；脚本照 InsForge v2.3.5 的源码写，并用一个同样路由的假实例测过，在本分支的在线版上只确认到实例的回答和源码一致。
-- InsForge 按邮箱把第三方登录并到已有的账号上，不检查那个账号的邮箱是不是本人验证过。实例开放注册又不要求验证邮箱时，别人可以先用一个不属于他的邮箱注册；邮箱的主人此后第一次用第三方账号登录，进的就是这个别人设了密码的账号。已经在实例上有账号的人不受影响。这是平台的行为，本分支改不了，部署指南那一节里写了。
-
----
-
-### Changes in this release
-
-#### Added
-
-- **Bring a history over from a file**: the official cloud opens its history only to accounts with a subscription, a trial, or one that ended within the last 30 days, and no other account can read it. Where the import from the official cloud meets such an account, or cannot reach the official cloud from this computer, its window now points to the other road, and says how a proxy is set where it cannot; and Settings → Account has a new row, "Bring your history over from a file": choose a file a desktop app saved with "Export this device" — the official app's or this app's — and that machine's usage, hour by hour, comes over as one new record. The official cloud is not involved, and it works on the web. When the file is this computer's own export, the desktop app brings over only the days this computer no longer has, so nothing is counted twice beside what this app reads itself; on the web, or where this computer's own history cannot be read, the whole file comes over and the window says how to merge the two records afterwards. A later export from the same machine lands in that same record, so nothing doubles. No server upgrade is needed.
-- **For those who run their own instance**: the instance can register and sign in with a GitHub, Google or Microsoft account. The buttons on the sign-in page and in the desktop app were written upstream long ago; what was missing was putting the applications registered with each provider onto the instance. A new script, `server/self-host/configure-signin.cjs`, registers them through the management API with no restart; it also puts the web page's and the desktop app's return addresses on the instance's list of allowed addresses (a list that was empty goes from any address to these two alone), then checks that every way and every return address can start a sign-in on the instance. The callback addresses, where to register with each provider and how accounts are matched are in a new section of the deployment guide, "Signing in with a GitHub, Google or Microsoft account". This fork's hosted instance has no application registered yet, so its sign-in page shows none of these buttons for now.
-- The Microsoft button on the sign-in page has a mark: four squares, in the colour of the text beside them.
-
-### Known limitations
-
-- A record brought over cannot be deleted once it is there: the instance has no function to delete a device record, only to rename one or merge it into another.
-- Both import roads upload through the same code. On 2026-12-13 a three-row file was brought over to this fork's hosted instance under the test account: the record was made, and bringing it over a second time did not double it. The half that reads the official cloud — signing in there, reading the device list and the day-by-day usage — has not been gone through with a real official cloud account, as there is none to use.
-- A complete sign-in with a real GitHub, Google or Microsoft application has not yet been gone through from the start on any instance. The script was written from the source of InsForge v2.3.5 and is tested against a stand-in instance with the same routes; on this fork's hosted instance only the instance's answers were confirmed to match the source.
-- InsForge links one of these sign-ins to an existing account by email without checking whether that account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email, someone can register first with an address that is not theirs; when the owner of that address later signs in with one of these accounts for the first time, they land in the account the other person set the password of. People who already have an account on the instance are not affected. This is how the platform behaves and this fork cannot change it; it is written down in that section of the deployment guide.
-
-## [2.2.3] — 2026-12-13 · 上游 v1.5.44
-
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.3
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.4
 
 ### 这一版有什么
 
 #### 新增
 
 - 在官方云有账号的用户，可以把那边保存的用量带过来（仅桌面程序）：「设置 → 账号 → 官方云账号」里多了一行「从官方云导入历史用量」。登录一次官方云，面板列出这个账号在官方云上的设备，勾选要带过来的，按天读出来传到这台服务器；每台设备成为这个账号名下的一条设备记录，名字以「官方云」开头，在「用量」页把范围选成「账号级」就能看到（在桌面程序里，这需要「云同步」开着）。每一天带过来的是当天的总量和各个模型的用量，和官方云算出来的一样；一天之内按小时的明细不带，费用由这台服务器按自己的价格表计算。密码只发给官方云的登录接口；换回来的令牌只留在程序的内存里，只用于官方云，发给这台服务器的只有勾选的用量。已经在这台服务器上传的设备会被算两遍，所以默认不选。以后再导入一次，只会补上之后的日子，不会重复计算。服务器不用升级。
+- **从文件导入历史用量**：官方云只对订阅中的账号、试用中的账号，以及订阅结束不超过 30 天的账号开放历史，其余账号读不了。从官方云导入的窗口遇到这种账号，或者从这台电脑连不上官方云时，现在会指向另一条路，连不上时还会说明代理怎么填；「设置 → 账号」里也多了一行「从文件导入历史用量」：选一个桌面程序用「导出本机用量」保存的文件（官方程序的或本程序的），那台电脑逐小时的用量就作为一条新的记录带过来。不经过官方云，网页上也能用。文件就是这台电脑自己的导出时，桌面程序只带过来本机上已经没有的日子，不和本程序自己读到的用量算两遍；在网页上，或者本机的历史读不到时，整份带过来，窗口会说明之后怎么合并两条记录。同一台电脑日后再导出的文件落在同一条记录里，不会翻倍。服务器不用升级。
+- **给自己部署实例的人**：实例可以用 GitHub、Google 或微软账号注册和登录。登录页和桌面程序里的按钮上游早就写好了，缺的是把在各平台登记的应用放到实例上这一步：新增脚本 `server/self-host/configure-signin.cjs`，走管理接口登记，不用重启；它同时把网页和桌面程序的回到地址放进实例的允许清单（清单原来空着的话，就从任何地址都可以变成只有这两个），再检查每种方式、每个回到地址都能在实例上起一个登录。回调地址、各平台的登记处和并账号的规则写在部署指南新的一节「用 GitHub、Google 或微软账号登录」里。本分支的在线版还没有登记任何应用，登录页上暂时不会出现这些按钮。
+- 登录页上微软的按钮有了图标：四个方块，和旁边的文字同色。
 
 #### 改进
 
@@ -66,23 +37,28 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
 - **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
 - **Linux**：到发布页下载新的安装包。
-- **本分支的在线版**：两个排行榜函数和网页已经按这一版重新部署，按工具分列的排行榜、左下角的账号名、新的个人主页和分享弹窗现在就能用。从官方云导入历史用量照旧要在桌面程序里进行。
+- **本分支的在线版**：两个排行榜函数和网页在 2026-12-13 已经重新部署，按工具分列的排行榜、左下角的账号名、新的个人主页和分享弹窗现在就能用。网页还没有按这一版重新部署，所以网页上暂时没有「从文件导入历史用量」这一行；桌面程序里有。从官方云导入历史用量照旧要在桌面程序里进行。
 
 ### 给自己部署实例的人
 
 - 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。重新部署函数会换掉两个排行榜函数：`tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，回应里多了榜单上的工具清单（`sources`）和每个人的用量按工具的拆分（`by_source`）；只换这两个也可以。
 - 重新构建并部署网页，才有按工具分列的排行榜、左下角的账号名、新的个人主页和分享弹窗。两样先后无所谓：旧网页读新函数、新网页读旧函数，都还是固定的十列。
+- 登录方式和从文件导入都不改安装文件、函数和数据库。要让实例接受 GitHub、Google 或微软账号登录，按部署指南的「用 GitHub、Google 或微软账号登录」一节在各平台登记应用，再用安装包里的 `configure-signin.cjs` 登记到实例上，不用重新部署函数。「从文件导入历史用量」不用升级服务器；网页要重新构建并部署后才有这一行。
 
 ### 已知限制
 
-- 侧边栏的新布局是在构建好的程序里对着模拟的在线版核对过的（中英文和德文、深色和浅色、桌面宽度和手机抽屉、键盘操作）；还没有发给真人用过。
-- 排行榜按工具分列，是在浏览器里对着在线版榜单的一份数据核对过的（中英文、深色和浅色、桌面和手机宽度）；本分支的在线版已经重新部署，自部署的实例见部署指南的「日常维护」。
-- 导入要在桌面程序里进行；在本分支的在线版或自部署实例的网页上，这一行是灰的，旁边写着原因。
-- 官方云把这段历史开放给订阅中、试用中的账号，以及到期不超过 30 天的账号，最多往回两年；其它账号会看到说明，带不过来。
+- 从官方云导入要在桌面程序里进行；在网页上这一行是灰的，旁边写着原因，并指向「从文件导入历史用量」。
+- 官方云把这段历史开放给订阅中、试用中的账号，以及到期不超过 30 天的账号，最多往回两年；其它账号会看到说明，从官方云带不过来，可以改用「从文件导入历史用量」。
 - 官方云上按账号记的用量（Cursor、Trae CN 这类订阅账号的用量）不属于哪台设备，不随设备带过来。一个模型经几个工具用过时，它的用量都记在这段时间里用得最多的那个工具名下。
-- 整个过程是对着官方云接口的源码写的，在模拟的官方云上核对过（单元测试，加上在构建好的程序里从登录到上传走了一遍）；还没有人用真实的官方云账号试过。
-- 新的个人主页、资料窗口和分享弹窗，是在构建好的程序里对着一份模拟的在线版核对过的（中英文、深色和浅色、桌面宽度和手机宽度，自己的、别人的和没登录时看到的样子）；还没有发给真人用过。
+- 整个过程是对着官方云接口的源码写的，在模拟的官方云上核对过（单元测试，加上在构建好的程序里从登录到上传走了一遍），没有用真实的官方云账号核对过。测试的人反馈过「拉取有问题」，是哪一种原因（连不上官方云、账号不开放历史，还是在网页上操作）还没有确认；从文件导入是另一条路。
+- 带过来的记录建出来之后删不掉：实例上没有删除设备记录的函数，只能改名，或者合并进另一条记录。
+- 两条导入路线上传用的是同一段代码。2026-12-13 用测试账号在本分支的在线版上传过一个 3 行的文件：记录建了出来，再传一次没有翻倍。从官方云读取的那一半——登录官方云、读设备清单和按天的用量——是照官方云接口的源码写的，没有用真实的官方云账号核对过。
+- 侧边栏的新布局是在构建好的程序里对着模拟的在线版核对过的（中英文和德文、深色和浅色、桌面宽度和手机抽屉、键盘操作）。
+- 排行榜按工具分列，是在浏览器里对着在线版榜单的一份数据核对过的（中英文、深色和浅色、桌面和手机宽度）；本分支的在线版已经重新部署，自部署的实例见部署指南的「日常维护」。
+- 新的个人主页、资料窗口和分享弹窗，是在构建好的程序里对着一份模拟的在线版核对过的（中英文、深色和浅色、桌面宽度和手机宽度，自己的、别人的和没登录时看到的样子）。
 - 把分享卡片存成图片这最后一步，在用来核对的无人值守浏览器里跑不完（换成改动前的代码也一样），所以这次核对到的是图片生成前的那一步：卡片的内容、月份和颜色都对，但还没有人看过用新版弹窗存出来的图片。
+- 用 GitHub、Google 或微软账号登录，带真实应用的完整流程还没有在任何实例上从头走过一遍；脚本照 InsForge v2.3.5 的源码写，并用一个同样路由的假实例测过，在本分支的在线版上只确认到实例的回答和源码一致。
+- InsForge 按邮箱把第三方登录并到已有的账号上，不检查那个账号的邮箱是不是本人验证过。实例开放注册又不要求验证邮箱时，别人可以先用一个不属于他的邮箱注册；邮箱的主人此后第一次用第三方账号登录，进的就是这个别人设了密码的账号。已经在实例上有账号的人不受影响。这是平台的行为，本分支改不了，部署指南那一节里写了。
 
 ---
 
@@ -91,6 +67,9 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Added
 
 - Someone with an account on the official cloud can bring the usage kept there over (inside the desktop app only): Settings → Account → Official cloud account gains a row, "Import from the official cloud". After one sign-in to the official cloud, the panel lists that account's devices there; the ones ticked are read a day at a time and handed to this server, each as a device record of the account whose name starts with "Official cloud", seen on the Usage page with the data scope set to Account-wide (which, inside the desktop app, takes Cloud sync being on). What comes over of a day is its total and what each model had of it, as the official cloud worked them out; the hours inside a day do not, and the cost is worked out by this server's own price table. The password goes to the official sign-in only; the token that comes back stays in the app's memory, is used for the official cloud alone, and the only thing that reaches this server is the usage that was ticked. A device that uploads to this server already would be counted twice, so it is left out by default. Bringing the history over again only adds the days since and counts nothing twice. No server has to be upgraded.
+- **Bring a history over from a file**: the official cloud opens its history only to accounts with a subscription, a trial, or one that ended within the last 30 days, and no other account can read it. Where the import from the official cloud meets such an account, or cannot reach the official cloud from this computer, its window now points to the other road, and says how a proxy is set where it cannot; and Settings → Account has a new row, "Bring your history over from a file": choose a file a desktop app saved with "Export this device" — the official app's or this app's — and that machine's usage, hour by hour, comes over as one new record. The official cloud is not involved, and it works on the web. When the file is this computer's own export, the desktop app brings over only the days this computer no longer has, so nothing is counted twice beside what this app reads itself; on the web, or where this computer's own history cannot be read, the whole file comes over and the window says how to merge the two records afterwards. A later export from the same machine lands in that same record, so nothing doubles. No server upgrade is needed.
+- **For those who run their own instance**: the instance can register and sign in with a GitHub, Google or Microsoft account. The buttons on the sign-in page and in the desktop app were written upstream long ago; what was missing was putting the applications registered with each provider onto the instance. A new script, `server/self-host/configure-signin.cjs`, registers them through the management API with no restart; it also puts the web page's and the desktop app's return addresses on the instance's list of allowed addresses (a list that was empty goes from any address to these two alone), then checks that every way and every return address can start a sign-in on the instance. The callback addresses, where to register with each provider and how accounts are matched are in a new section of the deployment guide, "Signing in with a GitHub, Google or Microsoft account". This fork's hosted instance has no application registered yet, so its sign-in page shows none of these buttons for now.
+- The Microsoft button on the sign-in page has a mark: four squares, in the colour of the text beside them.
 
 #### Improved
 
@@ -106,23 +85,28 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
 - **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
 - **Linux**: download the new package from the release page.
-- **This fork's hosted instance**: its two leaderboard functions and its web page are redeployed on this version, so the leaderboard's column for each tool, the account's name at the bottom of the sidebar, the new profile page and the Share dialog are available there now. Bringing a history over from the official cloud still takes the desktop app.
+- **This fork's hosted instance**: its two leaderboard functions and its web page were redeployed on 2026-12-13, so the leaderboard's column for each tool, the account's name at the bottom of the sidebar, the new profile page and the Share dialog are available there now. The web page has not been deployed again on this version, so the web does not show the row "Bring your history over from a file" yet; the desktop app has it. Bringing a history over from the official cloud still takes the desktop app.
 
 ### For those who run their own instance
 
 - The install SQL and the database do not change, so an installed instance does not have to run the installer again. Deploying the functions replaces two, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, whose answers now carry the list of tools on the board (`sources`) and each person's usage split by tool (`by_source`); those two alone can be deployed.
 - Rebuild and deploy the web page as well, for the leaderboard's column for each tool, the account's name at the bottom of the sidebar, the new profile page and the Share dialog. The two can go in either order: an old page reading the new functions, or a new page reading the old ones, still shows the ten fixed columns.
+- Neither the sign-in ways nor the import from a file change the install SQL, the functions or the database. To let an instance take a GitHub, Google or Microsoft account, register an application with each provider as in "Signing in with a GitHub, Google or Microsoft account" in the deployment guide, then put them on the instance with `configure-signin.cjs`, which is in this package; no function has to be deployed again. The import from a file needs no server upgrade; its row appears on the web once the web page is built and deployed again.
 
 ### Known limitations
 
-- The sidebar's new layout was checked in the built app against a copy of the hosted instance (Chinese, English and German, light and dark, at a desk's width and in the phone's drawer, by keyboard); nobody else has used it yet.
-- The leaderboard's columns were checked in a browser against a copy of the hosted board's data (Chinese and English, light and dark, at a desk's width and at a phone's); the hosted instance is redeployed on it, and for a self-hosted one it is under Day-to-day maintenance in the deployment guide.
-- The import runs inside the desktop app; on the web of this fork's hosted instance or of a self-hosted server the row is greyed out, with the reason beside it.
-- The official cloud opens this history to accounts with a subscription or a trial, and to one that ended within the last 30 days, two years back at most; another account is told so and cannot bring it over.
+- The import from the official cloud runs inside the desktop app; on the web the row is greyed out, with the reason beside it and a pointer to the import from a file.
+- The official cloud opens this history to accounts with a subscription or a trial, and to one that ended within the last 30 days, two years back at most; another account is told so and cannot bring it over from there, and has the import from a file instead.
 - Usage the official cloud keeps by account (a Cursor or Trae CN subscription, for example) belongs to no device and does not come over with one. When a model was used through several tools, all of its usage goes under the tool that used it most over the span.
-- The whole run was written against the source of the official cloud's API and checked on a copy of its answers (unit tests, and a run from sign-in to upload in the built app); nobody has tried it with a real official cloud account yet.
-- The new profile page, the profile window and the Share dialog were checked in the built app against a copy of the hosted instance (Chinese and English, light and dark, at a desk's width and at a phone's, seen as its owner, as someone else and signed out); nobody else has used them yet.
+- The whole run was written against the source of the official cloud's API and checked on a copy of its answers (unit tests, and a run from sign-in to upload in the built app), and not with a real official cloud account. Testers have said that the pull did not work for them; which of the causes it was — the official cloud out of reach from their computer, an account the official cloud opens no history to, or the web page — is not confirmed yet, and the import from a file is the other road.
+- A record brought over cannot be deleted once it is there: the instance has no function to delete a device record, only to rename one or merge it into another.
+- Both import roads upload through the same code. On 2026-12-13 a three-row file was brought over to this fork's hosted instance under the test account: the record was made, and bringing it over a second time did not double it. The half that reads the official cloud — signing in there, reading the device list and the day-by-day usage — was written against the source of its API and has not been checked with a real official cloud account.
+- The sidebar's new layout was checked in the built app against a copy of the hosted instance (Chinese, English and German, light and dark, at a desk's width and in the phone's drawer, by keyboard).
+- The leaderboard's columns were checked in a browser against a copy of the hosted board's data (Chinese and English, light and dark, at a desk's width and at a phone's); the hosted instance is redeployed on it, and for a self-hosted one it is under Day-to-day maintenance in the deployment guide.
+- The new profile page, the profile window and the Share dialog were checked in the built app against a copy of the hosted instance (Chinese and English, light and dark, at a desk's width and at a phone's, seen as its owner, as someone else and signed out).
 - The last step of saving a share card, drawing it into a picture, never came to an end in the unattended browser used for checking (the same with the code from before this change), so what was checked is the step before it: the card's contents, months and colours are right in what the picture is made from, but nobody has looked at a picture saved by the new dialog yet.
+- A complete sign-in with a real GitHub, Google or Microsoft application has not yet been gone through from the start on any instance. The script was written from the source of InsForge v2.3.5 and is tested against a stand-in instance with the same routes; on this fork's hosted instance only the instance's answers were confirmed to match the source.
+- InsForge links one of these sign-ins to an existing account by email without checking whether that account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email, someone can register first with an address that is not theirs; when the owner of that address later signs in with one of these accounts for the first time, they land in the account the other person set the password of. People who already have an account on the instance are not affected. This is how the platform behaves and this fork cannot change it; it is written down in that section of the deployment guide.
 
 ## [2.2.2] — 2026-12-12 · 上游 v1.5.44
 

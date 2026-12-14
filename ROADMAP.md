@@ -8,11 +8,11 @@
 
 ### 现在的版本
 
-2.2.3，发布于 2026-12-13，基于上游 v1.5.44。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.2.4，发布于 2026-12-14，基于上游 v1.5.44。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.2.4
+### 下一个版本：2.2.5
 
-2.2.3 之后的版本：把这一版留到后面的几处补上——把官方云的历史用量带过来的其余部分，以及用 GitHub、Google、微软账号登录。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.4 之后的版本：把这一版留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,6 @@
 | 超大数据库分段读取 | 一个几个 GB 的本地数据库（例如用了几个月的 OpenCode）现在读到内存预算就停下，只让这一个来源报错，同步的其余部分照常完成；这一项让它按保存的位置分段读完，OpenCode 的用量不再停在那里 | 中 | 计划中 | [上游 #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | 多个 Codex 账号的管理界面 | 额度页已经能并列显示本机的其它 Codex 账号，但账号目录现在要写在配置文件的 `scanRoots.codex` 里；这一项在设置里列出、命名、移除账号，并且能单独刷新某一个 | 中 | 计划中 | [上游 #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | 本分支自己加的内容的法语文案 | 上游 v1.5.44 带来了法语，但本分支自己加的页面和文案（设置里的各个子页、更新内容等）还没有法语文案，这些地方显示英文 | 中 | 计划中 | — |
-| 把官方云的历史用量带过来 | 两条路都有了，都还没有发布。一条在桌面程序里登录官方云，按天带过来；另一条选官方桌面程序导出的文件，不经过官方云，官方云不开放历史的账号和网页上都能用，官方云导入读不了历史、或者连不上官方云时，窗口会指向它。后一条上传的那一半在本分支的在线版上用测试账号走通过。只在该用户自己的授权下读取他自己账号的数据 | 大 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 用 GitHub、Google 或微软账号登录 | 在线版和自部署实例除了邮箱，还能用 GitHub、Google、微软账号注册、登录和绑定。面板和桌面程序这边的按钮是现成的，登记应用的脚本（`configure-signin.cjs`）和部署指南的一节也有了；还差实例的管理员在各平台登记应用。带真实应用的完整登录还没有在任何实例上从头走过一遍，所以还不能标完成 | 中 | 进行中 | [部署指南](server/README.md) |
 | Gemini 桌面应用的用量 | 调查中：Gemini 的桌面应用（Windows 和 Mac）在本地不保存 token 数，精确的用量拿不到；现在看它的数据目录里有没有可以用来估算的对话缓存。能做的话是估算，由用户自己选择开不开 | 中 | 进行中 | — |
 
@@ -56,11 +55,11 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.2.3, released on 2026-12-13, on upstream v1.5.44. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.2.4, released on 2026-12-14, on upstream v1.5.44. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.2.4
+### Next version: 2.2.5
 
-The version after 2.2.3: the pieces this version left for later — the rest of a history brought over from the official cloud, and signing in with a GitHub, Google or Microsoft account. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.4: the piece this version left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
@@ -72,7 +71,6 @@ The version after 2.2.3: the pieces this version left for later — the rest of 
 | A very large database is read in slices | A local database of a few GB (OpenCode after some months, for example) now stops at a memory budget and fails as that one source, with the rest of the sync finishing as usual; this has it read on in slices from the saved position, so OpenCode usage no longer stops there | M | Planned | [Upstream #1241](https://github.com/xiufengsun/TokenTracker/issues/1241) |
 | A settings page for several Codex accounts | The Limits page already shows this computer's other Codex accounts side by side, but the list of them is the `scanRoots.codex` entry of the config file; this lists, names and removes accounts in Settings, and refreshes one of them on its own | M | Planned | [Upstream #1163](https://github.com/xiufengsun/TokenTracker/issues/1163) |
 | French text for what the fork added | Upstream v1.5.44 brought French, but the pages and text the fork added on its own (the Settings sub-pages, the release notes and so on) have no French yet and show English there | M | Planned | — |
-| A history brought over from the official cloud | Both roads are there, neither released yet. One signs in to the official cloud in the desktop app and brings the usage over a day at a time; the other takes a file the official desktop app exported, does not touch the official cloud, and so works for an account the official cloud opens no history to and on the web — and the official cloud's import points to it when it cannot read the history or cannot reach the official cloud. The half of the second that uploads was gone through on this fork's hosted instance under the test account. It is read only under that user's own authorisation, from that user's own account | L | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | Signing in with GitHub, Google or Microsoft | Besides email, the hosted instance and self-hosted servers take a GitHub, Google or Microsoft account to sign up, sign in and link. The buttons in the dashboard and the desktop app are there, and so are the script that registers the applications (`configure-signin.cjs`) and a section of the deployment guide; what is left is for the administrator of an instance to register an application with each provider. A complete sign-in with a real application has not yet been gone through from the start on any instance, so it cannot be marked done | M | In progress | [Deployment guide](server/README.en.md) |
 | Usage of the Gemini desktop app | Under investigation: the Gemini desktop app (Windows and Mac) keeps no token counts on the machine, so the exact usage cannot be had; what is being looked at now is whether its data folder holds a conversation cache to estimate from. What can be had is an estimate, switched on by the user and not by default | M | In progress | — |
 
