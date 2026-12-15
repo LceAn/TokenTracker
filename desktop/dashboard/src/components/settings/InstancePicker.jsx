@@ -477,9 +477,7 @@ export function InstancePicker({
             >
               {testResult.reachable
                 ? copy("settings.instance.test.ok", { status: testResult.status ?? "—" })
-                : testResult.error === "certificate"
-                  ? copy("settings.instance.test.certificate")
-                  : copy("settings.instance.test.unreachable")}
+                : copy("settings.instance.test.unreachable")}
             </p>
           ) : null}
           <a

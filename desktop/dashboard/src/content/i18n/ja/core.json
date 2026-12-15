@@ -732,7 +732,6 @@
   "settings.instance.testing": "テスト中…",
   "settings.instance.test.ok": "サーバーに到達できました（HTTP {{status}}）。",
   "settings.instance.test.unreachable": "ブラウザーから接続できませんでした。CLI プロキシは未確認です。",
-  "settings.instance.test.certificate": "サーバーの証明書が信頼されていません。アドレスではなく証明書を確認してください。",
   "settings.instance.confirm.title": "サーバーを切り替えますか？",
   "settings.instance.confirm.description": "サーバーの切り替えによりサインアウトされます。サーバーごとにアカウントは独立しており、切り替え後に新しいサーバーで再ログインが必要です。",
   "settings.instance.confirm.confirm": "切り替えて再接続",

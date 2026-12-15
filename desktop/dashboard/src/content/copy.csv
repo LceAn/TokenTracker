@@ -575,7 +575,6 @@ settings.instance.action.test,ui,SettingsPage,InstanceSectionCard,inst_action_te
 settings.instance.testing,ui,SettingsPage,InstanceSectionCard,inst_testing,"Testing…",,active
 settings.instance.test.ok,ui,SettingsPage,InstanceSectionCard,inst_test_ok,"Server reachable (HTTP {{status}}).",,active
 settings.instance.test.unreachable,ui,SettingsPage,InstanceSectionCard,inst_test_unreachable,"The browser could not reach this address. The CLI proxy was not tested.",,active
-settings.instance.test.certificate,ui,SettingsPage,InstanceSectionCard,inst_test_certificate,"The server responded with an untrusted certificate — check the certificate, not the address.",,active
 settings.instance.confirm.title,ui,SettingsPage,InstanceSectionCard,inst_confirm_title,"Switch server?",,active
 settings.instance.confirm.description,ui,SettingsPage,InstanceSectionCard,inst_confirm_description,"Switching servers signs you out: every server keeps its own accounts, so you'll sign in again on the new server.",,active
 settings.instance.confirm.confirm,ui,SettingsPage,InstanceSectionCard,inst_confirm_confirm,"Switch and reconnect",,active

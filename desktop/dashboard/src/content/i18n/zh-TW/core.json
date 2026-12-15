@@ -710,7 +710,6 @@
   "settings.instance.testing": "正在測試…",
   "settings.instance.test.ok": "伺服器可連線（HTTP {{status}}）。",
   "settings.instance.test.unreachable": "瀏覽器無法連線到這個位址，尚未測試命令列代理。",
-  "settings.instance.test.certificate": "伺服器的憑證不受信任——請檢查憑證而不是位址。",
   "settings.instance.confirm.title": "切換伺服器？",
   "settings.instance.confirm.description": "切換伺服器會登出目前帳號——每個伺服器的帳號相互獨立，切換後需要在新伺服器重新登入。",
   "settings.instance.confirm.confirm": "切換並重新連線",

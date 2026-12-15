@@ -730,7 +730,6 @@
   "settings.instance.testing": "Wird getestet…",
   "settings.instance.test.ok": "Server erreichbar (HTTP {{status}}).",
   "settings.instance.test.unreachable": "Der Browser konnte die Adresse nicht erreichen. Der CLI-Proxy wurde nicht geprüft.",
-  "settings.instance.test.certificate": "Der Server antwortet mit einem nicht vertrauenswürdigen Zertifikat — prüfe das Zertifikat, nicht die Adresse.",
   "settings.instance.confirm.title": "Server wechseln?",
   "settings.instance.confirm.description": "Beim Serverwechsel wirst du abgemeldet: Jeder Server verwaltet eigene Konten, danach musst du dich auf dem neuen Server neu anmelden.",
   "settings.instance.confirm.confirm": "Wechseln & neu verbinden",

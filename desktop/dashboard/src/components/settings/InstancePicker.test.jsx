@@ -346,7 +346,7 @@ describe("InstancePicker", () => {
     expect(instance.save).not.toHaveBeenCalled();
   });
 
-  it("probes the entered address and reports both outcomes", async () => {
+  it("probes the entered address and says whether it answered", async () => {
     const user = userEvent.setup();
     const instance = makeInstance();
     render(<InstancePicker instance={instance} />);
@@ -367,13 +367,6 @@ describe("InstancePicker", () => {
       await user.click(screen.getByRole("button", { name: "settings.instance.action.test" }));
     });
     expect(screen.getByRole("status").textContent).toBe("settings.instance.test.unreachable");
-
-    // A certificate problem gets the message that points at the certificate.
-    instance.test.mockResolvedValue({ reachable: false, status: null, error: "certificate" });
-    await act(async () => {
-      await user.click(screen.getByRole("button", { name: "settings.instance.action.test" }));
-    });
-    expect(screen.getByRole("status").textContent).toBe("settings.instance.test.certificate");
   });
 
   it("opens an account on the server a signed-in user typed, then switches to it", async () => {
