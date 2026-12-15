@@ -1,17 +1,18 @@
-// The badges a device computes for itself, shared across the devices of a
-// signed-in account.
+// The badges each device computes, shared across the devices of a signed-in
+// account.
 //
-// Three of the catalog's badges (scope "local") are computed on each device,
-// from project usage that never leaves it. A result used to reach the device
-// that computed it alone. Signed in, a device reports its three results and
-// reads back the best any of the account's devices reported, so the badges
-// are the same on all of them.
+// Four of the catalog's badges (scope "local") are computed on each device,
+// from project and model usage that never leaves it: three from the start, and
+// this fork's Model Devotion (upstream's #1259) from 2.2.5 on. A result used to
+// reach the device that computed it alone. Signed in, a device reports its
+// results and reads back the best any of the account's devices reported, so
+// the badges are the same on all of them.
 //
 // What a device reports is the result alone: the tier, the metric and the hour
 // each tier was first reached. Not the usage it was computed from, not the
-// project behind a badge, not a serial number — and not the thresholds: each
-// device keeps its own ladder, and reads it from its own payload. No number of
-// a threshold is written here.
+// project or the model behind a badge, not a serial number — and not the
+// thresholds: each device keeps its own ladder, and reads it from its own
+// payload. No number of a threshold is written here.
 import { BADGE_CATALOG } from "./badge-catalog";
 import { TIER_ORDER } from "./tier-palette";
 
@@ -19,12 +20,38 @@ import { TIER_ORDER } from "./tier-palette";
 export const DEVICE_BADGE_IDS = BADGE_CATALOG.filter((badge) => badge.scope === "local").map((badge) => badge.id);
 const DEVICE_BADGES = new Set(DEVICE_BADGE_IDS);
 
+// What an instance takes in a report has grown: the badges it lists are the
+// ones its `tokentracker-device-badges` was built with, and a badge added
+// since (this fork's Model Devotion, for upstream #1259) is refused there —
+// with the whole report, since an instance takes all of one or none. Such a
+// refusal is answered with the report less what the instance does not know,
+// and the badge is left out of this run's reports from then on. An instance
+// deployed again takes it, and nothing is left out there.
+export const FIRST_INSTANCE_BADGE_IDS = ["project_hopper", "project_devotion", "night_owl"];
+const refused = new Set();
+
+/** The badges an instance refused in this run of the app, as this device computed them. */
+export function refusedBadges() {
+  return [...refused];
+}
+
+/** Notes that the instance refused a report, for every badge in it that its kind of instance was not built with; says which those were. */
+export function noteRefusedBadges(report) {
+  const unknown = [];
+  for (const item of Array.isArray(report) ? report : NO_BADGES) {
+    if (FIRST_INSTANCE_BADGE_IDS.includes(item?.id)) continue;
+    refused.add(item.id);
+    unknown.push(item.id);
+  }
+  return unknown;
+}
+
 // What this device last reported for an account, exactly as it was sent, for
 // as long as the app runs. A device whose badges are as it last reported them
 // does not report them again; it still reads, for what the other devices
 // reported in the meantime. Kept in memory, and per account — nothing is
-// stored, and one account's report is never taken for another's. Keyed on the
-// payload itself: a badge earned while the app is open is a payload that
+// stored, and one account's report is never taken for another's. Keyed on
+// the payload itself: a badge earned while the app is open is a payload that
 // changed, and is reported.
 const reported = new Map();
 
@@ -37,9 +64,10 @@ export function rememberReportedBadges(userId, fingerprint) {
   reported.set(userId, fingerprint);
 }
 
-/** Forgets every report remembered in this run of the app. */
+/** Forgets every report remembered in this run of the app, and every refusal. */
 export function forgetReportedBadges() {
   reported.clear();
+  refused.clear();
 }
 
 const NO_BADGES = [];
@@ -82,8 +110,9 @@ const nextThreshold = (thresholds, tier) => {
 };
 
 /**
- * What a device reports for its badges: the result of each of the three the
- * catalog marks as its own, and nothing besides the result.
+ * What a device reports for its badges: the result of each of the ones the
+ * catalog marks as its own, and nothing besides the result. A badge the
+ * instance refused is left out.
  */
 export function deviceBadgeReport(achievements) {
   const byId = new Map();
@@ -92,7 +121,7 @@ export function deviceBadgeReport(achievements) {
   }
   return DEVICE_BADGE_IDS.flatMap((id) => {
     const entry = byId.get(id);
-    if (!entry) return NO_BADGES;
+    if (!entry || refused.has(id)) return NO_BADGES;
     return [{ id, tier: tierOf(entry.tier), metric_value: metricOf(entry.metric_value), achieved: hoursOf(entry.achieved) }];
   });
 }

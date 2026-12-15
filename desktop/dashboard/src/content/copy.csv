@@ -1644,7 +1644,7 @@ pet.codex.imported,dashboard,PetPage,PetPage,codex_imported,"Imported from Codex
 nav.achievements,shared,*,Sidebar,nav_achievements,"Achievements",,active
 achievements.section.title,dashboard,*,AchievementsSection,section_title,"Achievements",,active
 achievements.page.title,dashboard,AchievementsPage,AchievementsPage,page_title,"Achievements",,active
-achievements.page.local_note,dashboard,AchievementsPage,AchievementsPage,local_note,"Project and night-owl badges stay on this device.",,active
+achievements.page.local_note,dashboard,AchievementsPage,AchievementsPage,local_note,The badges this device computes stay on this device.,,active
 achievements.signin.prompt,dashboard,AchievementsPage,AchievementsPage,signin_prompt,"Sign in to earn cloud achievements and show them on the leaderboard.",,active
 achievements.mini.tooltip,dashboard,LeaderboardPage,BadgeMini,mini_tooltip,"{{name}} — {{tier}}",,active
 achievements.badge.aria,dashboard,*,AchievementsSection,badge_aria,"{{name}} — {{tier}}",,active
@@ -1689,11 +1689,13 @@ achievements.badge.project_hopper.name,dashboard,*,AchievementsSection,project_h
 achievements.badge.project_hopper.desc,dashboard,*,BadgeDetailModal,project_hopper_desc,"Spread your tokens across many projects.",,active
 achievements.badge.project_devotion.name,dashboard,*,AchievementsSection,project_devotion_name,"Project Devotion",,active
 achievements.badge.project_devotion.desc,dashboard,*,BadgeDetailModal,project_devotion_desc,"Pour tokens into a single beloved project.",,active
+achievements.badge.model_devotion.name,dashboard,*,AchievementsSection,model_devotion_name,Model Devotion,,active
+achievements.badge.model_devotion.desc,dashboard,*,BadgeDetailModal,model_devotion_desc,Pour output tokens into a single model.,,active
 achievements.badge.night_owl.name,dashboard,*,AchievementsSection,night_owl_name,"Night Owl",,active
 achievements.badge.night_owl.desc,dashboard,*,BadgeDetailModal,night_owl_desc,"Code in the small hours between midnight and 6 AM.",,active
 achievements.signin.action,dashboard,AchievementsPage,AchievementsPage,signin_action,"Sign in",,active
 achievements.scope.local,dashboard,*,AchievementsSection,scope_local,"Local",,active
-achievements.scope.account,dashboard,*,AchievementsSection,scope_account,Project and night-owl badges follow your account while cloud sync is on: every device signed in to it shows the best any of them has done.,,active
+achievements.scope.account,dashboard,*,AchievementsSection,scope_account,The badges this device computes follow your account while cloud sync is on: every device signed in to it shows the best any of them has done.,,active
 achievements.page.suggest,dashboard,AchievementsPage,AchievementsPage,suggest,"Have an idea for a new badge?",,active
 achievements.page.suggest_link,dashboard,AchievementsPage,AchievementsPage,suggest_link,"Suggest it on GitHub",,active
 sessions.card.title,dashboard,DashboardPage,SessionInsightsCard,title,"Session efficiency",,active

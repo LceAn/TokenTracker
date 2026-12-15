@@ -350,8 +350,9 @@ export async function getProjectUsageDetail({
 
 /**
  * Local (privacy-scoped) achievements: project_hopper / project_devotion /
- * night_owl, computed by the local CLI from queue data that never leaves the
- * machine. Cloud badges use the badges-only leaderboard profile fast path.
+ * model_devotion / night_owl, computed by the local CLI from queue data that
+ * never leaves the machine. Cloud badges use the badges-only leaderboard
+ * profile fast path.
  */
 export async function getLocalAchievements({ timeZone, tzOffsetMinutes }: AnyRecord = {}) {
   if (isMockEnabled()) {
@@ -607,7 +608,7 @@ export async function getLeaderboardProfile({
       heatmap,
       daily_trend: dailyTrend,
       badges: getMockAchievements().achievements.filter(
-        (badge: any) => badge.tier >= 1 && !["project_hopper", "project_devotion", "night_owl"].includes(badge.id),
+        (badge: any) => badge.tier >= 1 && !["project_hopper", "project_devotion", "model_devotion", "night_owl"].includes(badge.id),
       ),
       badges_include_unearned: false,
     };
@@ -631,7 +632,7 @@ export async function getUserBadges({ accessToken, userId }: AnyRecord = {}) {
   if (isMockEnabled()) {
     return {
       badges: getMockAchievements().achievements.filter(
-        (badge: any) => !["project_hopper", "project_devotion", "night_owl"].includes(badge.id),
+        (badge: any) => !["project_hopper", "project_devotion", "model_devotion", "night_owl"].includes(badge.id),
       ),
       badges_include_unearned: true,
     };
@@ -644,9 +645,10 @@ export async function getUserBadges({ accessToken, userId }: AnyRecord = {}) {
 }
 
 /**
- * The three device-computed badges (project_hopper / project_devotion /
- * night_owl) as the signed-in account keeps them: the best any of its devices
- * reported. Signed-in only — the edge function verifies the token itself.
+ * The device-computed badges (project_hopper / project_devotion /
+ * model_devotion / night_owl) as the signed-in account keeps them: the best
+ * any of its devices reported. Signed-in only — the edge function verifies
+ * the token itself.
  *
  * `{ achievements: [{ id, tier, metric_value, achieved, updated_at }] }`.
  * An instance deployed from a bundle without the function answers 404
@@ -663,10 +665,10 @@ export async function getAccountDeviceBadges({ accessToken }: AnyRecord = {}) {
 }
 
 /**
- * Report this device's three badges and get the account's merged ones back,
+ * Report this device's own badges and get the account's merged ones back,
  * in the same shape as getAccountDeviceBadges. Only id, tier, metric_value and
- * achieved travel — never the thresholds, the project behind a badge or a
- * serial number. The merge only ever moves a badge forward.
+ * achieved travel — never the thresholds, the project or the model behind a
+ * badge, or a serial number. The merge only ever moves a badge forward.
  */
 export async function pushAccountDeviceBadges({ accessToken, achievements }: AnyRecord = {}) {
   if (isMockEnabled()) return { achievements: [] };

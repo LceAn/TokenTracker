@@ -574,6 +574,9 @@ function getRequestedUsageScope(url) {
 const LOCAL_BADGE_THRESHOLDS = {
   project_hopper: [3, 5, 10, 20], // distinct projects
   project_devotion: [1000000, 10000000, 100000000, 1000000000], // max tokens in one project
+  // This fork's own, from 2.2.5 (upstream's #1259): the output tokens poured
+  // into one model, the largest such sum over the models in use.
+  model_devotion: [100000, 1000000, 10000000, 100000000],
   night_owl: [5, 20, 60, 150], // active hour buckets between 00:00–05:59 local
 };
 
@@ -596,6 +599,7 @@ function computeLocalAchievements(queueRows, projectRows, { timeZoneContext } = 
   const trackers = {
     project_hopper: { value: 0, achieved: {}, meta: {} },
     project_devotion: { value: 0, achieved: {}, meta: {} },
+    model_devotion: { value: 0, achieved: {}, meta: {} },
     night_owl: { value: 0, achieved: {}, meta: {} },
   };
 
@@ -630,8 +634,25 @@ function computeLocalAchievements(queueRows, projectRows, { timeZoneContext } = 
     }
   }
 
+  const queueByHour = sortByHour(queueRows || []);
+
+  // What was generated counts here, not what came back as cache or context:
+  // the sum follows the model with the most, and a row without a model names
+  // no model to be devoted to.
+  const perModelOutput = new Map();
+  for (const row of queueByHour) {
+    const model = row.model;
+    const tokens = Number(row.output_tokens || 0);
+    if (!model || tokens <= 0) continue;
+    const running = (perModelOutput.get(model) || 0) + tokens;
+    perModelOutput.set(model, running);
+    if (running > trackers.model_devotion.value) {
+      bump("model_devotion", running, row.hour_start, { model });
+    }
+  }
+
   const nightHours = new Set();
-  for (const row of sortByHour(queueRows || [])) {
+  for (const row of queueByHour) {
     if (Number(row.total_tokens || 0) <= 0) continue;
     if (nightHours.has(row.hour_start)) continue;
     const parts = getZonedParts(new Date(row.hour_start), timeZoneContext || {});

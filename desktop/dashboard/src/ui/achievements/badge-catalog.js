@@ -13,6 +13,7 @@ import {
   Flame,
   FolderGit2,
   Footprints,
+  Gem,
   Heart,
   Medal,
   MoonStar,
@@ -40,6 +41,8 @@ export const BADGE_CATALOG = [
   { id: "veteran", scope: "cloud", icon: ShieldCheck, format: "days", art: "/achievements/veteran.png" },
   { id: "project_hopper", scope: "local", icon: FolderGit2, format: "count", art: "/achievements/project-hopper.png" },
   { id: "project_devotion", scope: "local", icon: Heart, format: "tokens", art: "/achievements/project-devotion.png" },
+  // This fork's, for upstream #1259. It has no face of its own yet: the icon stands in.
+  { id: "model_devotion", scope: "local", icon: Gem, format: "tokens" },
   { id: "night_owl", scope: "local", icon: MoonStar, format: "count", art: "/achievements/night-owl.png" },
 ];
 

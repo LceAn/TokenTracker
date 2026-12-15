@@ -13,7 +13,7 @@ test.before(async()=>{instance=await fixture();});
 test.after(async()=>{await instance?.close();});
 
 const BADGES="tokentracker-device-badges",TABLE="tokentracker_user_device_badges",MERGE="tokentracker_device_badges_merge";
-const IDS=["project_hopper","project_devotion","night_owl"];
+const IDS=["project_hopper","project_devotion","model_devotion","night_owl"];
 const NO_STORE="no-store, no-cache, must-revalidate, max-age=0";
 // A badge as a device reports it: the badge, its tier, its metric, and the
 // hour each tier was first reached, null where it was not.
@@ -59,18 +59,18 @@ test("a device's report is answered with its account's badges, a badge not earne
   assert.deepEqual(empty.data,{achievements:[]});
   assert.equal(empty.response.headers.get("cache-control"),NO_STORE);
   const first=await post([badge("project_hopper",1,4,{bronze:"2026-11-01T10:00:00Z"}),
-    badge("project_devotion",0,2500000),badge("night_owl",2,25,{bronze:"2026-11-01T08:00:00+08:00",silver:"2026-11-03T01:00:00Z"})],owner);
+    badge("project_devotion",0,2500000),badge("model_devotion",0,900000),badge("night_owl",2,25,{bronze:"2026-11-01T08:00:00+08:00",silver:"2026-11-03T01:00:00Z"})],owner);
   assert.equal(first.response.status,200,first.data.error);
   assert.deepEqual(Object.keys(first.data),["achievements"]);
   // Every badge is there, in one order, with only what is kept: no device,
-  // no project, no serial number, and no clock of the server's but the one
-  // that says when the row last changed.
+  // no project, no model, no serial number, and no clock of the server's but
+  // the one that says when the row last changed.
   assert.deepEqual(first.data.achievements.map(entry=>[entry.id,Object.keys(entry).sort()]),
     IDS.map(id=>[id,["achieved","id","metric_value","tier","updated_at"]]));
   assert.deepEqual(first.data.achievements.map(entry=>[entry.id,entry.tier,entry.metric_value]),
-    [["project_hopper",1,4],["project_devotion",0,2500000],["night_owl",2,25]]);
+    [["project_hopper",1,4],["project_devotion",0,2500000],["model_devotion",0,900000],["night_owl",2,25]]);
   // An hour is kept in one written form whatever form it came in.
-  assert.deepEqual(first.data.achievements[2].achieved,{bronze:"2026-11-01T00:00:00.000Z",silver:"2026-11-03T01:00:00.000Z",gold:null,diamond:null});
+  assert.deepEqual(first.data.achievements[3].achieved,{bronze:"2026-11-01T00:00:00.000Z",silver:"2026-11-03T01:00:00.000Z",gold:null,diamond:null});
   assert.deepEqual(Object.keys(first.data.achievements[0].achieved),["bronze","silver","gold","diamond"]);
   for(const entry of first.data.achievements)assert.ok(Number.isFinite(Date.parse(entry.updated_at)));
   assert.equal(first.response.headers.get("cache-control"),NO_STORE);
@@ -176,10 +176,10 @@ test("two devices reporting at once both count",async()=>{
 test("a report is refused whole when it carries anything that is not kept",async()=>{
   const owner=await instance.user();
   const fine=badge("project_hopper",1,4,{bronze:"2026-11-01T10:00:00Z"});
-  // The three device badges alone. A badge of the official cloud's catalog, a
+  // The four device badges alone. A badge of the official cloud's catalog, a
   // misspelt one, or something that is not an id at all.
   for(const id of ["token_titan","streak","project_hopper ","PROJECT_HOPPER","",123,null,{id:"night_owl"}])
-    await refused([{...fine,id}],/is not one of the 3 device badges/,owner);
+    await refused([{...fine,id}],/is not one of the 4 device badges/,owner);
   // A threshold riding along refuses the report, under any name: each device
   // keeps its own. So does anything else about the badge or the device.
   for(const extra of [{thresholds:[3,5,10,20]},{next_threshold:5},{lower_is_better:false},{serials:{bronze:1}},
@@ -194,7 +194,7 @@ test("a report is refused whole when it carries anything that is not kept",async
     assert.deepEqual([result.response.status,result.data],[400,{error:"achievements is all a report carries"}],JSON.stringify(extra));
   }
   // Too many, or one badge twice.
-  await refused(IDS.map(id=>badge(id,0,0)).concat(badge("night_owl",1,5)),/at most 3 achievements/,owner);
+  await refused(IDS.map(id=>badge(id,0,0)).concat(badge("night_owl",1,5)),/at most 4 achievements/,owner);
   await refused([fine,{...fine,tier:2}],/is reported twice/,owner);
   // The tier, the metric and the hours are each checked.
   for(const tier of [-1,5,1.5,"2",true,null])await refused([{...fine,tier}],/tier must be an integer from 0 to 4/,owner);
@@ -338,7 +338,7 @@ test("the badges function is built with the bundle, after the three, and private
     assert.ok(code.startsWith("module.exports = async function(req)"));
     // It merges through the step's function, for the signed-in user alone.
     assert.match(code,/tokentracker_device_badges_merge/);
-    assert.match(code,/"project_hopper",\s*"project_devotion",\s*"night_owl"/);
+    assert.match(code,/"project_hopper",\s*"project_devotion",\s*"model_devotion",\s*"night_owl"/);
     assert.match(code,/Unauthorized/);
     // The allowlist is of ids alone: no threshold travels with it.
     for(const literal of ["1000000000","100000000","10000000","3, 5, 10, 20","5, 20, 60, 150","thresholds: [","serials"])

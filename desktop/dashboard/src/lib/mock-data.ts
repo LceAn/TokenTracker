@@ -633,7 +633,7 @@ export function getMockAchievements() {
     thresholds: number[],
     meta: AnyRecord = {},
   ) => {
-    const isCloud = !["project_hopper", "project_devotion", "night_owl"].includes(id);
+    const isCloud = !["project_hopper", "project_devotion", "model_devotion", "night_owl"].includes(id);
     return {
       id,
       tier,
@@ -675,6 +675,7 @@ export function getMockAchievements() {
       make("veteran", 2, 132, [30, 90, 180, 365], { first_day: iso(132).slice(0, 10) }),
       make("project_hopper", 2, 6, [3, 5, 10, 20]),
       make("project_devotion", 3, 240_000_000, [1_000_000, 10_000_000, 100_000_000, 1_000_000_000], { project_key: "mock" }),
+      make("model_devotion", 2, 4_200_000, [100_000, 1_000_000, 10_000_000, 100_000_000], { model: "mock" }),
       make("night_owl", 1, 9, [5, 20, 60, 150]),
     ],
   };

@@ -9,7 +9,7 @@ Every badge has four tiers — Bronze / Silver / Gold / Diamond. Tiers are
 monotonic (once earned, never lost) and each tier's first-achieved date is
 recorded. Cloud badges are recomputed every 6 hours from the account's
 deduplicated cross-device history (UTC days); local badges are computed
-on-device in real time and never leave the machine.
+on-device in real time.
 
 > Threshold source of truth: the `tokentracker_badge_catalog` seed in
 > `scripts/ops/user-badges.sql` (cloud) and `LOCAL_BADGE_THRESHOLDS` in
@@ -33,10 +33,17 @@ on-device in real time and never leave the machine.
 | **Podium** (`podium`) | Best-ever rank on the all-time leaderboard | Top 100 | Top 30 | Top 10 | Top 3 |
 | **Veteran** (`veteran`) | Days since your first tracked day | 30 | 90 | 180 | 365 |
 
-### Local badges (this device only, never uploaded)
+### Local badges (computed on this device)
 
 | Badge | Condition | Bronze | Silver | Gold | Diamond |
 |---|---|---|---|---|---|
 | **Project Hopper** (`project_hopper`) | Distinct projects with tracked usage | 3 | 5 | 10 | 20 |
 | **Project Devotion** (`project_devotion`) | Lifetime tokens poured into a single project | 1M | 10M | 100M | 1B |
+| **Model Devotion** (`model_devotion`) | Lifetime output tokens poured into a single model. This fork's own badge, from 2.2.5 (suggested upstream as #1259); it has no face of its own yet and shows its icon | 100K | 1M | 10M | 100M |
 | **Night Owl** (`night_owl`) | Active hours between midnight and 6 AM local time | 5 | 20 | 60 | 150 |
+
+In this fork, signed in and with the cloud sync switch on, a device reports
+these results to its account, so the badges are the same on all of its
+devices. The result alone travels — the tier, the metric and the hour each
+tier was first reached — never the usage it was computed from, the project or
+the model behind a badge.

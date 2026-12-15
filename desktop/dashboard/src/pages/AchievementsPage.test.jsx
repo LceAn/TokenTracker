@@ -10,12 +10,13 @@ import AchievementsPage, { cloudBadgesSettled, resolveCloudBadgeIdentity } from 
 // account's badges carry; what matters here is which key is asked for.
 const LABELS = vi.hoisted(() => ({
   "achievements.page.title": "Achievements",
-  "achievements.page.local_note": "Project and night-owl badges stay on this device.",
+  "achievements.page.local_note": "The badges this device computes stay on this device.",
   "achievements.scope.local": "Local",
   "achievements.scope.account": "Account-wide",
   "achievements.badge.token_titan.name": "Token Titan",
   "achievements.badge.project_hopper.name": "Project Hopper",
   "achievements.badge.project_devotion.name": "Project Devotion",
+  "achievements.badge.model_devotion.name": "Model Devotion",
   "achievements.badge.night_owl.name": "Night Owl",
   "achievements.tier.bronze": "Bronze",
   "achievements.tier.silver": "Silver",
@@ -65,22 +66,25 @@ const badge = (id, tier, metric_value, achieved = {}) => ({
   meta: {},
 });
 const noHours = { bronze: null, silver: null, gold: null, diamond: null };
-// What this device computed: bronze in projects, and nothing in the other two.
+// What this device computed: bronze in projects, and nothing in the other three.
 const OWN = [
   badge("project_hopper", 1, 4, { bronze: "2026-11-01T10:00:00Z" }),
   badge("project_devotion", 0, 2500),
+  badge("model_devotion", 0, 900),
   badge("night_owl", 0, 3),
 ];
 // What it reports for them.
 const REPORT = [
   { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T10:00:00Z" } },
   { id: "project_devotion", tier: 0, metric_value: 2500, achieved: noHours },
+  { id: "model_devotion", tier: 0, metric_value: 900, achieved: noHours },
   { id: "night_owl", tier: 0, metric_value: 3, achieved: noHours },
 ];
 // What the account holds: another of its devices got further in two of them.
 const HELD = [
-  { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T10:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
+  { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T00:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
   { id: "project_devotion", tier: 2, metric_value: 9000, achieved: { ...noHours, bronze: "2026-03-01T00:00:00.000Z", silver: "2026-04-01T00:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
+  { id: "model_devotion", tier: 0, metric_value: 900, achieved: noHours, updated_at: "2026-12-01T00:00:00.000Z" },
   { id: "night_owl", tier: 3, metric_value: 60, achieved: { ...noHours, bronze: "2026-01-05T00:00:00.000Z", silver: "2026-02-06T00:00:00.000Z", gold: "2026-03-07T00:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
 ];
 // A badge of the cloud's, as the badges-only profile answers.
@@ -95,7 +99,7 @@ function renderPage() {
 }
 const shown = (name, tier) => screen.findByRole("button", { name: `achievements.badge.aria:${JSON.stringify({ name, tier })}` });
 const markers = (container, label) => container.querySelectorAll(`span[aria-label="${label}"]`);
-const LOCAL_NOTE = "Project and night-owl badges stay on this device.";
+const LOCAL_NOTE = "The badges this device computes stay on this device.";
 const ACCOUNT_LABEL = "Account-wide";
 const saidNothing = () => {
   for (const spy of quiet) expect(spy).not.toHaveBeenCalled();
@@ -194,9 +198,10 @@ describe("AchievementsPage and the badges a device computes", () => {
       const { container, unmount } = renderPage();
       await shown("Project Hopper", "Bronze");
       await shown("Project Devotion", "Locked");
+      await shown("Model Devotion", "Locked");
       await shown("Night Owl", "Locked");
       // The device's badges carry its own marker, under its own note.
-      expect(markers(container, "Local")).toHaveLength(3);
+      expect(markers(container, "Local")).toHaveLength(4);
       expect(markers(container, ACCOUNT_LABEL)).toHaveLength(0);
       expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
       expect(screen.getByText("1")).toBeInTheDocument();
@@ -219,7 +224,7 @@ describe("AchievementsPage and the badges a device computes", () => {
       const { container, unmount } = renderPage();
       await shown("Night Owl", "Locked");
       await shown("Token Titan", "Silver");
-      expect(markers(container, "Local")).toHaveLength(3);
+      expect(markers(container, "Local")).toHaveLength(4);
       expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
       expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
       expect(getAccountDeviceBadges).not.toHaveBeenCalled();
@@ -234,7 +239,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
     const { container } = renderPage();
     // While the account is being asked, the wall is not shown yet: it would
-    // show the device's own three first and recolor them a moment later.
+    // show the device's own four first and recolor them a moment later.
     expect(screen.queryByRole("button")).toBeNull();
 
     // What was sent is the device's result alone.
@@ -243,12 +248,13 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(pushAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN, achievements: REPORT });
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
 
-    // Two of the three are another device's result now; the third stays this device's.
+    // Two of the four are another device's result now; the other two stay this device's.
     await shown("Project Devotion", "Silver");
     await shown("Project Hopper", "Bronze");
+    await shown("Model Devotion", "Locked");
     expect(screen.queryByRole("button", { name: `achievements.badge.aria:${JSON.stringify({ name: "Night Owl", tier: "Locked" })}` })).toBeNull();
     // They are labelled the account's, and the note under the title says so.
-    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(3);
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
     expect(markers(container, "Local")).toHaveLength(0);
     expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
     expect(screen.queryByText(LOCAL_NOTE)).toBeNull();
@@ -259,7 +265,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     // The cloud's badges are as the cloud sent them, untouched by any of it.
     expect(getUserBadges).toHaveBeenCalledWith({ accessToken: TOKEN, userId: "user-1" });
     await shown("Token Titan", "Silver");
-    expect(screen.getAllByRole("button")).toHaveLength(15);
+    expect(screen.getAllByRole("button")).toHaveLength(16);
     expect(screen.queryByText(LABELS["achievements.signin.prompt"])).toBeNull();
     saidNothing();
   });
@@ -273,7 +279,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     await shown("Night Owl", "Gold");
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
-    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(3);
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
   });
 
   it("signed in with cloud sync off, never reports: it reads, and shows the best of this device's own results and what the others reported", async () => {
@@ -291,7 +297,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(lastReportedBadges("user-1")).toBeNull();
     expect(window.localStorage.length).toBe(0);
-    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(3);
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
     expect(markers(container, "Local")).toHaveLength(0);
     expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
@@ -309,7 +315,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(screen.getByText("1")).toBeInTheDocument();
-    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(3);
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
   });
 
   it("signed in on an instance without the function, shows the device's own badges, says nothing, and asks nothing more", async () => {
@@ -323,9 +329,10 @@ describe("AchievementsPage and the badges a device computes", () => {
       await shown("Project Hopper", "Bronze");
       await shown("Night Owl", "Locked");
       await shown("Project Devotion", "Locked");
+      await shown("Model Devotion", "Locked");
       // Exactly as signed out, but for the cloud's badges: the device's marker,
       // its own note, its own count, and no word about what could not be done.
-      expect(markers(container, "Local")).toHaveLength(3);
+      expect(markers(container, "Local")).toHaveLength(4);
       expect(markers(container, ACCOUNT_LABEL)).toHaveLength(0);
       expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
       expect(screen.getByText("1")).toBeInTheDocument();
@@ -347,7 +354,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     const { container } = renderPage();
     await shown("Project Hopper", "Bronze");
     await shown("Night Owl", "Locked");
-    expect(markers(container, "Local")).toHaveLength(3);
+    expect(markers(container, "Local")).toHaveLength(4);
     expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();

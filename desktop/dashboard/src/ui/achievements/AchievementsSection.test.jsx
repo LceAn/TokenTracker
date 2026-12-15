@@ -10,7 +10,7 @@ import { badgeProgress } from "./achievement-format.js";
 const LABELS = vi.hoisted(() => ({
   "achievements.scope.local": "Local",
   "achievements.scope.account": "Account-wide",
-  "achievements.page.local_note": "Project and night-owl badges stay on this device.",
+  "achievements.page.local_note": "The badges this device computes stay on this device.",
 }));
 
 vi.mock("../../lib/copy", () => ({
@@ -68,20 +68,20 @@ describe("AchievementsSection and the badges a device computes", () => {
   const marked = (container, label) => container.querySelectorAll(`span[aria-label="${label}"]`);
   const own = () => localIds.map((id) => earned(id, 1));
 
-  it("marks the three a device computes as this device's own by default, and no badge of the cloud's", () => {
+  it("marks the four a device computes as this device's own by default, and no badge of the cloud's", () => {
     const { container } = render(<AchievementsSection achievements={own()} isOwn columns="wide" />);
-    expect(localIds).toEqual(["project_hopper", "project_devotion", "night_owl"]);
-    expect(marked(container, "Local")).toHaveLength(3);
+    expect(localIds).toEqual(["project_hopper", "project_devotion", "model_devotion", "night_owl"]);
+    expect(marked(container, "Local")).toHaveLength(4);
     expect(marked(container, "Account-wide")).toHaveLength(0);
     for (const marker of marked(container, "Local"))
-      expect(marker.getAttribute("title")).toBe("Project and night-owl badges stay on this device.");
+      expect(marker.getAttribute("title")).toBe("The badges this device computes stay on this device.");
     expect(screen.getAllByRole("button")).toHaveLength(BADGE_CATALOG.length);
   });
 
   it("labels them the account's when its answer is in use, with the same note to hover", () => {
     const { container } = render(<AchievementsSection achievements={own()} isOwn deviceBadgeScope="account" columns="wide" />);
     expect(marked(container, "Local")).toHaveLength(0);
-    expect(marked(container, "Account-wide")).toHaveLength(3);
+    expect(marked(container, "Account-wide")).toHaveLength(4);
     for (const marker of marked(container, "Account-wide")) expect(marker.getAttribute("title")).toBe("Account-wide");
     // The badges themselves are shown as they are: earned first, locked after.
     expect(screen.getAllByRole("button")).toHaveLength(BADGE_CATALOG.length);
@@ -92,7 +92,7 @@ describe("AchievementsSection and the badges a device computes", () => {
       const { container } = render(
         <AchievementsSection achievements={own()} isOwn deviceBadgeScope={deviceBadgeScope} columns="wide" />,
       );
-      expect(marked(container, "Local")).toHaveLength(3);
+      expect(marked(container, "Local")).toHaveLength(4);
       expect(marked(container, "Account-wide")).toHaveLength(0);
     }
   });
@@ -101,7 +101,7 @@ describe("AchievementsSection and the badges a device computes", () => {
     const { container } = render(<AchievementsSection achievements={own()} isOwn scope="cloud" deviceBadgeScope="account" />);
     expect(marked(container, "Local")).toHaveLength(0);
     expect(marked(container, "Account-wide")).toHaveLength(0);
-    expect(screen.getAllByRole("button")).toHaveLength(BADGE_CATALOG.length - 3);
+    expect(screen.getAllByRole("button")).toHaveLength(BADGE_CATALOG.length - 4);
   });
 });
 

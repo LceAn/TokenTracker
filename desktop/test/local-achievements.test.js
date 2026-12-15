@@ -13,13 +13,22 @@ function queueRow(hourStart, tokens) {
   return { source: "claude", model: "m", hour_start: hourStart, total_tokens: tokens };
 }
 
+// A row as the model_devotion badge reads it: what was generated, and what was
+// read back — cache and context — that the badge does not count.
+function modelRow(model, hourStart, outputTokens, totalTokens = outputTokens) {
+  return { source: "claude", model, hour_start: hourStart, output_tokens: outputTokens, total_tokens: totalTokens };
+}
+
 function byId(result, id) {
   return result.find((badge) => badge.id === id);
 }
 
 test("empty inputs yield the full locked catalog", () => {
   const result = computeLocalAchievements([], [], { timeZoneContext: TZ_SHANGHAI });
-  assert.equal(result.length, 3);
+  assert.deepEqual(
+    result.map((badge) => badge.id),
+    ["project_hopper", "project_devotion", "model_devotion", "night_owl"],
+  );
   for (const badge of result) {
     assert.equal(badge.tier, 0);
     assert.equal(badge.metric_value, 0);
@@ -64,6 +73,62 @@ test("project_devotion tracks the max single-project running total", () => {
   assert.equal(badge.metric_value, 1_100_000);
   assert.equal(badge.achieved.bronze, "2026-07-03T01:00:00Z");
   assert.equal(badge.meta.project_key, "big");
+});
+
+test("model_devotion follows the model with the most output tokens, and counts what was generated alone", () => {
+  const [bronze, silver] = LOCAL_BADGE_THRESHOLDS.model_devotion;
+  const rows = [
+    modelRow("a", "2026-07-01T01:00:00Z", bronze), // a reaches bronze here, exactly
+    modelRow("b", "2026-07-02T01:00:00Z", 0, 80_000_000), // read back, generated nothing
+    modelRow("a", "2026-07-03T01:00:00Z", silver - bronze), // a reaches silver here
+    modelRow("b", "2026-07-04T01:00:00Z", bronze), // b reaches bronze after a did
+  ];
+  const badge = byId(
+    computeLocalAchievements(rows, [], { timeZoneContext: TZ_SHANGHAI }),
+    "model_devotion",
+  );
+  assert.equal(badge.tier, 2);
+  assert.equal(badge.metric_value, silver);
+  assert.equal(badge.achieved.bronze, "2026-07-01T01:00:00Z");
+  assert.equal(badge.achieved.silver, "2026-07-03T01:00:00Z");
+  assert.equal(badge.meta.model, "a");
+});
+
+test("the model a device is devoted to is the one with the most, whoever led before", () => {
+  const [bronze, silver] = LOCAL_BADGE_THRESHOLDS.model_devotion;
+  const badge = byId(
+    computeLocalAchievements(
+      [
+        modelRow("a", "2026-07-01T01:00:00Z", bronze), // the metric crosses bronze here, by a
+        modelRow("b", "2026-07-02T01:00:00Z", silver), // b overtakes a
+      ],
+      [],
+      { timeZoneContext: TZ_SHANGHAI },
+    ),
+    "model_devotion",
+  );
+  assert.equal(badge.metric_value, silver);
+  assert.equal(badge.meta.model, "b");
+  assert.equal(badge.achieved.bronze, "2026-07-01T01:00:00Z");
+  assert.equal(badge.achieved.silver, "2026-07-02T01:00:00Z");
+});
+
+test("a row without a model names no model to be devoted to", () => {
+  const [silver] = LOCAL_BADGE_THRESHOLDS.model_devotion.slice(1);
+  const badge = byId(
+    computeLocalAchievements(
+      [
+        { source: "claude", hour_start: "2026-07-01T01:00:00Z", output_tokens: silver },
+        modelRow("", "2026-07-02T01:00:00Z", silver),
+      ],
+      [],
+      { timeZoneContext: TZ_SHANGHAI },
+    ),
+    "model_devotion",
+  );
+  assert.equal(badge.tier, 0);
+  assert.equal(badge.metric_value, 0);
+  assert.deepEqual(badge.meta, {});
 });
 
 test("night_owl buckets hours in the caller's timezone, not UTC", () => {

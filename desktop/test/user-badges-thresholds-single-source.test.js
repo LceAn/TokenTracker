@@ -86,7 +86,9 @@ test("badge id sets agree across SQL, frontend catalog, and copy.csv", () => {
     "podium",
     "veteran",
   ];
-  const LOCAL_IDS = ["project_hopper", "project_devotion", "night_owl"];
+  // model_devotion is this fork's own (upstream's #1259), computed here as
+  // the other three are.
+  const LOCAL_IDS = ["project_hopper", "project_devotion", "model_devotion", "night_owl"];
 
   for (const id of CLOUD_IDS) {
     assert.ok(sql.includes(`'${id}'`), `SQL catalog missing ${id}`);

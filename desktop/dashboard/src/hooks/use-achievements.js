@@ -8,13 +8,14 @@ import {
   deviceBadgeReport,
   lastReportedBadges,
   mergeDeviceBadges,
+  noteRefusedBadges,
   rememberReportedBadges,
 } from "../ui/achievements/device-badges";
 
 /**
- * Local achievements (project_hopper / project_devotion / night_owl) from the
- * local CLI endpoint. Status machine, never throws — the achievements page
- * renders the locked catalog on error.
+ * Local achievements (project_hopper / project_devotion / model_devotion /
+ * night_owl) from the local CLI endpoint. Status machine, never throws — the
+ * achievements page renders the locked catalog on error.
  */
 export function useAchievements({ enabled = true } = {}) {
   const [state, setState] = useState({ status: "loading", achievements: [], error: null });
@@ -97,7 +98,7 @@ const NO_BADGES = [];
  *
  * What leaves the device follows the cloud sync switch, whose word is to sync
  * usage metrics from this computer. A badge's metric is one:
- *   switch on   the device reports its three results, then reads the account's;
+ *   switch on   the device reports its results, then reads the account's;
  *   switch off  it only reads. Nothing of this device's usage is sent, and what
  *               is shown is the best of its own results and what the other
  *               devices reported earlier.
@@ -161,9 +162,17 @@ export function useAccountDeviceBadges({
           }
           // Report only with the switch on, and only what the account has not.
           if (cloudSyncOn && (!data || !accountHasReport(report, data.achievements))) {
-            data = await pushAccountDeviceBadges({ accessToken, achievements: report });
-            // Remembered only once the account has taken it.
-            if (Array.isArray(data?.achievements)) rememberReportedBadges(accountId, fingerprint);
+            data = await pushAccountDeviceBadges({ accessToken, achievements: report }).catch(async (error) => {
+              // An instance built before a badge of this report takes none of it.
+              // The badge is left out from here on, and the rest is sent alone.
+              if (error?.status !== 400 || noteRefusedBadges(report).length === 0) throw error;
+              return pushAccountDeviceBadges({ accessToken, achievements: deviceBadgeReport(own) });
+            });
+            // Remembered only once the account has taken it — as it was taken:
+            // less a badge the instance refused.
+            if (Array.isArray(data?.achievements)) {
+              rememberReportedBadges(accountId, JSON.stringify(deviceBadgeReport(own)));
+            }
           }
           if (Array.isArray(data?.achievements)) {
             settled = { status: "account", achievements: mergeDeviceBadges(own, data.achievements), userId: accountId };

@@ -1,11 +1,12 @@
 /**
  * InsForge Edge: the badges a device computes, shared across an account's devices.
  *
- * Three achievements are computed on each device, from project usage that
- * never leaves it: project_hopper, project_devotion and night_owl. A result
- * used to reach the device that computed it alone. Signed in, a device now
- * reports its three results here and reads back the best any of the account's
- * devices has reported, so the badges are the same on all of them.
+ * Achievements are computed on each device, from project and model usage
+ * that never leaves it: project_hopper, project_devotion, model_devotion and
+ * night_owl. A result used to reach the device that computed it alone.
+ * Signed in, a device now reports its results here and reads back the best
+ * any of the account's devices has reported, so the badges are the same on
+ * all of them.
  *
  *   GET                                  -> { achievements: [...] }
  *   POST { achievements: [...] }         -> the same shape, after the merge
@@ -36,15 +37,17 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
 };
 
-// The three badges a device computes for itself, and the order they are
-// answered in. A report may name no other id: the twelve computed from
-// uploaded usage belong to the official cloud's catalog, which is not this
-// instance's to write.
-const BADGE_IDS = ["project_hopper", "project_devotion", "night_owl"];
+// The badges a device computes for itself, and the order they are answered
+// in. A report may name no other id: the twelve computed from uploaded usage
+// belong to the official cloud's catalog, which is not this instance's to
+// write. model_devotion is this fork's (upstream #1259), from 2.2.5 on; an
+// instance whose function was not deployed again refuses a report that
+// carries it, and the desktop app then reports the other three alone.
+const BADGE_IDS = ["project_hopper", "project_devotion", "model_devotion", "night_owl"];
 const TIER_NAMES = ["bronze", "silver", "gold", "diamond"];
 const REPORT_FIELDS = ["id", "tier", "metric_value", "achieved"];
 const MAX_BADGES = BADGE_IDS.length;
-// Three small objects. A body past this is not a report.
+// Four small objects. A body past this is not a report.
 const MAX_BODY_LENGTH = 16 * 1024;
 const MAX_TIMESTAMP_LENGTH = 40;
 // ISO 8601 to the second, in UTC or at a stated offset. Each timestamp is

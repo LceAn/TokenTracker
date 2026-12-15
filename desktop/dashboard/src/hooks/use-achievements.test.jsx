@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAccountDeviceBadges, getLocalAchievements, pushAccountDeviceBadges } from "../lib/api";
-import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges } from "../ui/achievements/device-badges";
+import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges, refusedBadges } from "../ui/achievements/device-badges";
 import { ACCOUNT_BADGES_WAIT_MS, useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "./use-achievements";
 
 const prefs = vi.hoisted(() => ({ getCloudSyncEnabled: vi.fn(() => false) }));
@@ -25,6 +25,8 @@ const badge = (id, tier, metric_value, achieved = {}) => ({
   meta: {},
 });
 const noHours = { bronze: null, silver: null, gold: null, diamond: null };
+// Three of the four a device computes: the hook asks about whatever the device
+// computed. The fourth has the tests of its own below.
 const OWN = [
   badge("project_hopper", 1, 4, { bronze: "2026-11-01T10:00:00Z" }),
   badge("project_devotion", 0, 2500),
@@ -45,6 +47,12 @@ const HELD = [
 // A token InsForge would take: three parts, the middle a JSON payload.
 const TOKEN = `${Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: "user-1", exp: 4102444800 })).toString("base64url")}.sig`;
 const MISSING = Object.assign(new Error("Request failed with HTTP 404"), { status: 404, reason: "Function not found or not active" });
+// What the device computes from 2.2.5 on, the fourth badge in its place; and
+// what an instance whose badges function was not deployed again answers a
+// report that carries it: it refuses the whole report.
+const FOUR = [...OWN.slice(0, 2), badge("model_devotion", 1, 150000, { bronze: "2026-11-20T10:00:00Z" }), ...OWN.slice(2)];
+const FOUR_REPORT = [...REPORT.slice(0, 2), { id: "model_devotion", tier: 1, metric_value: 150000, achieved: { ...noHours, bronze: "2026-11-20T10:00:00Z" } }, ...REPORT.slice(2)];
+const REFUSED = Object.assign(new Error("Request failed with HTTP 400"), { status: 400 });
 const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 const LOCAL = { status: "ready", achievements: OWN, error: null };
 
@@ -135,7 +143,7 @@ describe("useAccountDeviceBadges with nobody to ask", () => {
       rerender({ local: { status: "error", achievements: [], error: Object.assign(new Error("Local API is unavailable on this host"), { status: 404 }) } });
       await settle();
       expect(result.current).toMatchObject({ status: "device", scope: "local", achievements: [], settled: true });
-      // An endpoint that answers with none of the three is nothing to ask about either.
+      // An endpoint that answers with none of the four is nothing to ask about either.
       rerender({ local: { status: "ready", achievements: [badge("token_titan", 3, 500)], error: null } });
       await settle();
       expect(result.current).toMatchObject({ status: "device", scope: "local", settled: true });
@@ -244,6 +252,58 @@ describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
     await waitFor(() => expect(third.result.current.status).toBe("unavailable"));
     expect(third.result.current.achievements).toBe(OWN);
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    saidNothing();
+  });
+
+  it("on an instance built before the fourth badge, sends the report again without it, and leaves it out from then on", async () => {
+    pushAccountDeviceBadges.mockRejectedValueOnce(REFUSED);
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const local = { status: "ready", achievements: FOUR, error: null };
+    const { result } = render({ local });
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    // The whole report first, then the three the instance knows.
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    expect(pushAccountDeviceBadges.mock.calls[0][0].achievements).toEqual(FOUR_REPORT);
+    expect(pushAccountDeviceBadges.mock.calls[1][0].achievements).toEqual(REPORT);
+    expect(refusedBadges()).toEqual(["model_devotion"]);
+    // The account has no row for the fourth: it stays this device's own result,
+    // among the account's.
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(result.current.achievements.map((entry) => [entry.id, entry.tier, entry.metric_value]))
+      .toEqual([["project_hopper", 1, 4], ["project_devotion", 2, 9000], ["model_devotion", 1, 150000], ["night_owl", 0, 3]]);
+    // What is remembered is the report the account took. Opened again, the
+    // three are not reported a second time; they are read.
+    expect(lastReportedBadges("user-1")).toBe(JSON.stringify(REPORT));
+    pushAccountDeviceBadges.mockClear();
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const again = render({ local });
+    await waitFor(() => expect(again.result.current.status).toBe("account"));
+    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
+    expect(window.localStorage.length).toBe(0);
+    saidNothing();
+  });
+
+  it("takes a refusal for that only when the report holds a badge the instance was not built with", async () => {
+    // The three an instance had from the start: a refusal is not about a
+    // fourth, and nothing is sent again.
+    pushAccountDeviceBadges.mockRejectedValue(REFUSED);
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("unavailable"));
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: OWN, settled: true });
+    expect(refusedBadges()).toEqual([]);
+    expect(lastReportedBadges("user-1")).toBeNull();
+    saidNothing();
+  });
+
+  it("shows the device's own badges when the instance refuses the rest as well", async () => {
+    pushAccountDeviceBadges.mockRejectedValue(REFUSED);
+    const { result } = render({ local: { status: "ready", achievements: FOUR, error: null } });
+    await waitFor(() => expect(result.current.status).toBe("unavailable"));
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: FOUR, settled: true });
+    expect(lastReportedBadges("user-1")).toBeNull();
     saidNothing();
   });
 

@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   DEVICE_BADGE_IDS,
+  FIRST_INSTANCE_BADGE_IDS,
   accountHasReport,
   deviceBadgeReport,
   forgetReportedBadges,
   lastReportedBadges,
   mergeDeviceBadges,
+  noteRefusedBadges,
   rememberReportedBadges,
+  refusedBadges,
 } from "./device-badges.js";
 
 // A badge as the local endpoint sends it: its result, the ladder the result was
-// read off, and the project it was computed from. The ladder numbers here are
-// the test's own; the dashboard has none.
+// read off, and the project or the model it was computed from. The ladder
+// numbers here are the test's own; the dashboard has none.
 const LADDER = [10, 100, 1000, 10000];
 const badge = (id, tier, metric_value, achieved = {}, extra = {}) => ({
   id,
@@ -26,6 +29,8 @@ const badge = (id, tier, metric_value, achieved = {}, extra = {}) => ({
 });
 const noHours = { bronze: null, silver: null, gold: null, diamond: null };
 const ids = (achievements) => achievements.map((entry) => entry.id);
+// The fourth badge, as this fork's local endpoint sends it from 2.2.5 on.
+const modelBadge = (tier = 2, metric_value = 900000) => badge("model_devotion", tier, metric_value, {}, { meta: { model: "a-model-of-mine" } });
 
 beforeEach(() => {
   forgetReportedBadges();
@@ -33,25 +38,29 @@ beforeEach(() => {
 });
 
 describe("deviceBadgeReport", () => {
-  it("names the three badges a device computes, in the order the catalog shows them", () => {
-    expect(DEVICE_BADGE_IDS).toEqual(["project_hopper", "project_devotion", "night_owl"]);
+  it("names the four badges a device computes, in the order the catalog shows them", () => {
+    expect(DEVICE_BADGE_IDS).toEqual(["project_hopper", "project_devotion", "model_devotion", "night_owl"]);
+    // The three an instance had from the start; the fourth came with 2.2.5.
+    expect(FIRST_INSTANCE_BADGE_IDS).toEqual(["project_hopper", "project_devotion", "night_owl"]);
   });
 
-  it("reports the result alone: no ladder, no next rung, no project, no serial number, no flags", () => {
+  it("reports the result alone: no ladder, no next rung, no project, no model, no serial number, no flags", () => {
     const report = deviceBadgeReport([
       badge("night_owl", 2, 25, { bronze: "2026-01-05T03:00:00Z", silver: "2026-02-06T03:00:00Z" }, { serials: { bronze: 7 } }),
       badge("project_devotion", 0, 2500),
+      modelBadge(),
       badge("project_hopper", 1, 4, { bronze: "2026-11-01T10:00:00Z" }),
     ]);
     expect(report).toEqual([
       { id: "project_hopper", tier: 1, metric_value: 4,
         achieved: { ...noHours, bronze: "2026-11-01T10:00:00Z" } },
       { id: "project_devotion", tier: 0, metric_value: 2500, achieved: noHours },
+      { id: "model_devotion", tier: 2, metric_value: 900000, achieved: noHours },
       { id: "night_owl", tier: 2, metric_value: 25,
         achieved: { ...noHours, bronze: "2026-01-05T03:00:00Z", silver: "2026-02-06T03:00:00Z" } },
     ]);
     const sent = JSON.stringify(report);
-    for (const notSent of ["threshold", "lower_is_better", "meta", "project_key", "a-project-of-mine", "serial"])
+    for (const notSent of ["threshold", "lower_is_better", "meta", "project_key", "a-project-of-mine", "a-model-of-mine", "serial"])
       expect(sent).not.toContain(notSent);
   });
 
@@ -71,6 +80,35 @@ describe("deviceBadgeReport", () => {
       { id: "project_devotion", tier: 0, metric_value: 0, achieved: noHours },
       { id: "night_owl", tier: 2, metric_value: 25, achieved: { ...noHours, silver: "2026-02-06T03:00:00Z" } },
     ]);
+  });
+});
+
+describe("a badge the instance was not built with", () => {
+  const all = [badge("project_hopper", 1, 4), badge("project_devotion", 0, 2500), modelBadge(), badge("night_owl", 0, 3)];
+  const three = [badge("project_hopper", 1, 4), badge("project_devotion", 0, 2500), badge("night_owl", 0, 3)];
+
+  it("is reported until the instance refuses it, and left out of every report after that", () => {
+    expect(ids(deviceBadgeReport(all))).toEqual(DEVICE_BADGE_IDS);
+    expect(refusedBadges()).toEqual([]);
+    // The instance refused the whole report: the badge that made it do so is noted.
+    expect(noteRefusedBadges(deviceBadgeReport(all))).toEqual(["model_devotion"]);
+    expect(refusedBadges()).toEqual(["model_devotion"]);
+    expect(ids(deviceBadgeReport(all))).toEqual(FIRST_INSTANCE_BADGE_IDS);
+    // The rest is reported as it was.
+    expect(deviceBadgeReport(all)).toEqual(deviceBadgeReport(three));
+    // Forgotten with the run's reports, as nothing is kept for the next one.
+    forgetReportedBadges();
+    expect(refusedBadges()).toEqual([]);
+    expect(ids(deviceBadgeReport(all))).toEqual(DEVICE_BADGE_IDS);
+  });
+
+  it("is never one of the three an instance had from the start, whatever it answered", () => {
+    expect(noteRefusedBadges(deviceBadgeReport(three))).toEqual([]);
+    expect(refusedBadges()).toEqual([]);
+    // Nothing reported is nothing refused.
+    expect(noteRefusedBadges(undefined)).toEqual([]);
+    expect(noteRefusedBadges([])).toEqual([]);
+    expect(refusedBadges()).toEqual([]);
   });
 });
 
