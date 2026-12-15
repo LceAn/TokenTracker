@@ -31,7 +31,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### 改进
 
-- **更新标志小了**。有新版本时，侧边栏底部、昼夜切换的旁边出现一颗绿色的圆钮，里面一个向上的箭头，不带版本号（原来带版本号的那一块太占地方）。鼠标停在上面、读屏软件读出来的还是「有新版本 vX.Y.Z」；点开是更新弹窗，打开时照旧向 GitHub 再问一次。社区版布局里它从品牌下方那一行挪到了底部，所以它出现时页面列表不再往下挪；侧边栏收成窄条和手机抽屉里也有。「官方原版」布局里位置不变，只是换成了圆钮。
+- **更新标志小了**。有新版本时出现一颗绿色的圆钮，里面一个向上的箭头，不带版本号（原来带版本号的那一块太占地方）。鼠标停在上面、读屏软件读出来的还是「有新版本 vX.Y.Z」；点开是更新弹窗，打开时照旧向 GitHub 再问一次。「官方原版」布局里位置不变，在侧边栏底部、昼夜切换的旁边，只是换成了圆钮。社区版布局里位置也不变，在左上角品牌下方，只是从带版本号的那一块换成了圆钮；侧边栏收成窄条和手机抽屉里也有。
 - **三处改用上游的做法**。这几样本分支原来各有一套，这次上游也做了，按上游的来：
   - 用量的时间筛选（上游 #1073）。2.2.1 起的「每天只看某个时间段」没有了，换成上游的「从某天几点几分到另一天几点几分」，也就是 #1073 要的写法。
   - 其它 Codex 账号的额度（上游 #1163）。2.2.1 起按配置文件 `scanRoots.codex` 自动列在 Codex 卡片里的那些栏没有了，换成上面的「本机额度账号」：在那一页把目录添加一次（填和配置文件里一样的目录），之后还能起名字、单独刷新。`scanRoots.codex` 本身照旧用于读取那些目录里的会话。
@@ -86,7 +86,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Improved
 
-- **The update mark is smaller.** When there is a newer release, a round green button with an upward arrow stands at the bottom of the sidebar beside the theme switch, with no version on it (the pill with the number took too much of the row). Its tooltip, and what a screen reader says, is still "Update available vX.Y.Z"; it opens the updates sheet, which asks GitHub again as it opens. In the community layout it moved from the row under the brand to the bottom, so the list of pages no longer moves down while it is there; it is in the collapsed rail and the phone's drawer as well. In the Original layout it is where it was, as a round button now.
+- **The update mark is smaller.** When there is a newer release, a round green button with an upward arrow appears, with no version on it (the pill with the number took too much of the row). Its tooltip, and what a screen reader says, is still "Update available vX.Y.Z"; it opens the updates sheet, which asks GitHub again as it opens. In the Original layout it is where it was, at the bottom of the sidebar beside the theme switch, as a round button now. In the community layout it is where it was too, under the brand at the top left, a round button now instead of the pill with the version; it is in the collapsed rail and the phone's drawer as well.
 - **Three things follow upstream's way.** This fork had its own of each, upstream has made its own since, and upstream's is taken:
   - The time filter of usage (upstream #1073). The "only between these hours, every day" of 2.2.1 is gone, for upstream's "from that day at that time to that day at that time", which is what #1073 asked for.
   - The limits of other Codex accounts (upstream #1163). The columns that 2.2.1 listed under the Codex card from the config file's `scanRoots.codex` are gone, for "Accounts on this device" above: add the directory there once (the same directory as in the config file), and it can be named and refreshed on its own afterwards. `scanRoots.codex` is still what has the sessions in those folders read.

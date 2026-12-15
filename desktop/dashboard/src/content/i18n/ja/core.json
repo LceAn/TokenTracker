@@ -995,7 +995,7 @@
   "settings.appearance.sidebar.label": "サイドバーを表示",
   "settings.appearance.sidebar.hint": "広いウィンドウで表示されます。オフにするとページが広くなります。左下のボタンで戻せます。",
   "settings.appearance.sidebar_layout.label": "サイドバーのレイアウト",
-  "settings.appearance.sidebar_layout.hint": "コミュニティ版では、アプリのアイコンと「コミュニティ版」のマークを左上に置き、その横に Star ボタンが並びます。下部の一行にはアカウント、サイドバーの折りたたし、テーマ切り替えがあり、更新があるときは緑の丸い更新ボタンが加わります。プロフィール・実績・設定はアカウントのメニューから開きます。オリジナルは原作者のレイアウトです。アカウントが上部、すべてのページが一覧に、テーマ・更新・Star が下部にあります。どちらもできることは同じで、いつでも切り替えられます。",
+  "settings.appearance.sidebar_layout.hint": "コミュニティ版では、アプリのアイコンと「コミュニティ版」のマークを左上に置き、その横に Star ボタン、更新があるときはその下に緑の丸い更新ボタンが置かれます。下部の一行にはアカウント、サイドバーの折りたたし、テーマ切り替えがあり、プロフィール・実績・設定はアカウントのメニューから開きます。オリジナルは原作者のレイアウトです。アカウントが上部、すべてのページが一覧に、テーマ・更新・Star が下部にあります。どちらもできることは同じで、いつでも切り替えられます。",
   "settings.appearance.sidebar_layout.community": "コミュニティ版",
   "settings.appearance.sidebar_layout.official": "オリジナル",
   "settings.appearance.view.label": "外観のページ",

@@ -302,17 +302,22 @@ describe("AppLayout sidebar controls", () => {
   });
 });
 
-// The utilities row's update button. It exists only while there is something
-// to install: a permanent changelog entry said nothing and made the footer
-// look busy. The release notes stay reachable from About. It is a round green
-// button the size of the theme one: the version it names is read out and
-// shown on hover, and is not written on it.
+// The update button. It exists only while there is something to install: a
+// permanent changelog entry said nothing and made the footer look busy. The
+// release notes stay reachable from About. It is a round green button the size
+// of the theme one: the version it names is read out and shown on hover, and
+// is not written on it. In the original layout it stands at the bottom, beside
+// the theme switch; in the community layout alone in a row under the brand,
+// because the brand's row is full and the bottom row there holds the account.
 describe("AppLayout update button", () => {
   const AVAILABLE = 'updates.sidebar.available:{"version":"v2.1.0"}';
   const THEME = "settings.appearance.theme.label";
   const LAYOUTS = [["community", null], ["original", "official"]];
 
   beforeEach(() => {
+    // The choice of layout and the collapsed state are kept in storage from
+    // one test to the next unless they go here.
+    window.localStorage.clear();
     updatesMock.update = null;
     updatesMock.openUpdates.mockReset();
   });
@@ -326,7 +331,15 @@ describe("AppLayout update button", () => {
     expect(document.querySelector(".tt-sidebar-updates")).toBeNull();
   });
 
-  it.each(LAYOUTS)("is a round button at the bottom of the %s sidebar when a newer release exists, with the version as its name and not on it", async (_layout, stored) => {
+  // The one place the button stands in a layout: alone in the row under the
+  // brand in the community layout, in the utilities row at the bottom in the
+  // original one.
+  const PLACE = { community: ".tt-sidebar-brand-actions", original: ".tt-sidebar-utilities" };
+  const EVERYWHERE = [".tt-sidebar-utilities", ".tt-sidebar-brand-row", ".tt-sidebar-brand-actions"];
+  const comesAfter = (first, second) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it.each(LAYOUTS)("is a round button in the %s sidebar when a newer release exists, with the version as its name and not on it", async (layout, stored) => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
     if (stored) window.localStorage.setItem(ORIGINAL_LAYOUT, stored);
@@ -338,10 +351,20 @@ describe("AppLayout update button", () => {
     expect(button).toHaveAttribute("title", AVAILABLE);
     expect(button.querySelector(".tt-sidebar-updates-face")).not.toBeNull();
 
-    // Beside the theme switch, at the bottom; nothing of it sits higher up.
-    const utilities = document.querySelector(".tt-sidebar-utilities");
-    expect(utilities).toContainElement(button);
-    expect(utilities).toContainElement(screen.getByRole("button", { name: THEME }));
+    // In its place and nowhere else.
+    for (const selector of EVERYWHERE) {
+      expect(document.querySelector(selector)?.contains(button) ?? false).toBe(selector === PLACE[layout]);
+    }
+    if (layout === "original") {
+      // Beside the theme switch, at the bottom.
+      expect(document.querySelector(".tt-sidebar-utilities")).toContainElement(screen.getByRole("button", { name: THEME }));
+    } else {
+      // Alone in the row under the brand's, which comes after the brand and
+      // the star.
+      const actions = button.closest(".tt-sidebar-brand-actions");
+      expect(actions.children).toHaveLength(1);
+      expect(comesAfter(document.querySelector(".tt-sidebar-brand-row"), actions)).toBe(true);
+    }
 
     await act(async () => user.click(button));
 
@@ -350,9 +373,10 @@ describe("AppLayout update button", () => {
     expect(updatesMock.openUpdates).toHaveBeenCalledWith({ refresh: true });
   });
 
-  it("is there in the collapsed sidebar too, as the same button", async () => {
+  it.each(LAYOUTS)("is there in the collapsed %s sidebar too, as the same button", async (_layout, stored) => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
+    if (stored) window.localStorage.setItem(ORIGINAL_LAYOUT, stored);
     desktopMatches = true;
     renderLayout();
 
@@ -367,9 +391,10 @@ describe("AppLayout update button", () => {
     expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
   });
 
-  it("is there in the mobile drawer too", async () => {
+  it.each(LAYOUTS)("is there in the mobile drawer of the %s layout too", async (_layout, stored) => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
+    if (stored) window.localStorage.setItem(ORIGINAL_LAYOUT, stored);
     desktopMatches = false;
     renderLayout();
 

@@ -287,7 +287,7 @@
   "nav.aside_label": "Navigation principale",
   "nav.nav_label": "Principale",
   "settings.appearance.sidebar_layout.label": "Disposition de la barre latérale",
-  "settings.appearance.sidebar_layout.hint": "La disposition communautaire place l'icône de l'application et la mention de l'édition communautaire en haut à gauche, le bouton Star à côté ; le compte, le repli de la barre latérale, le changement de thème et — quand une mise à jour est à installer — un bouton de mise à jour rond et vert occupent une seule ligne en bas, et le profil, les succès et les paramètres s'ouvrent depuis le menu du compte. La disposition d'origine est celle du projet original : le compte en haut, chaque page dans la liste, les boutons de thème, de mise à jour et Star en bas. Les deux font la même chose, et vous pouvez passer de l'une à l'autre à tout moment.",
+  "settings.appearance.sidebar_layout.hint": "La disposition communautaire place l'icône de l'application et la mention de l'édition communautaire en haut à gauche, le bouton Star à côté et, quand une mise à jour est à installer, un bouton de mise à jour rond et vert dessous ; le compte, le repli de la barre latérale et le changement de thème occupent une seule ligne en bas, et le profil, les succès et les paramètres s'ouvrent depuis le menu du compte. La disposition d'origine est celle du projet original : le compte en haut, chaque page dans la liste, les boutons de thème, de mise à jour et Star en bas. Les deux font la même chose, et vous pouvez passer de l'une à l'autre à tout moment.",
   "settings.appearance.sidebar_layout.community": "Communauté",
   "settings.appearance.sidebar_layout.official": "Originale",
   "nav.brand.edition": "Édition communautaire",

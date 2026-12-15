@@ -1196,7 +1196,7 @@
   "settings.appearance.sidebar.label": "顯示側邊欄",
   "settings.appearance.sidebar.hint": "寬視窗下顯示。關掉後頁面更寬，左下角的按鈕可以再打開。",
   "settings.appearance.sidebar_layout.label": "側邊欄樣式",
-  "settings.appearance.sidebar_layout.hint": "社群版把應用程式圖示和「社群版」標記放在左上角，Star 按鈕在它旁邊；底部一行是帳號、摺疊側邊欄、主題切換，有新版本時多一顆綠色的圓形更新按鈕；個人資料、成就、設定從帳號的選單裡開啟。官方原版是原作者的版面：帳號在頂端，所有頁面都在列表裡，主題、更新和 Star 在底部。兩種樣式的功能相同，隨時可以換。",
+  "settings.appearance.sidebar_layout.hint": "社群版把應用程式圖示和「社群版」標記放在左上角，Star 按鈕在它旁邊，有新版本時下面出現一顆綠色的圓形更新按鈕；底部一行是帳號、摺疊側邊欄和主題切換，個人資料、成就、設定從帳號的選單裡開啟。官方原版是原作者的版面：帳號在頂端，所有頁面都在列表裡，主題、更新和 Star 在底部。兩種樣式的功能相同，隨時可以換。",
   "settings.appearance.sidebar_layout.community": "社群版",
   "settings.appearance.sidebar_layout.official": "官方原版",
   "settings.appearance.view.label": "外觀頁面",

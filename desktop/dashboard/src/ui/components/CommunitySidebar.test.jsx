@@ -37,7 +37,7 @@ const LABELS = {
   "shared.app_name": "Token Tracker",
 };
 
-const updatesMock = vi.hoisted(() => ({ update: null, openUpdates: vi.fn() }));
+const updatesMock = vi.hoisted(() => ({ update: null, enabled: true, openUpdates: vi.fn() }));
 
 vi.mock("../../contexts/UpdatesContext.jsx", () => ({
   useUpdates: () => updatesMock,
@@ -156,6 +156,7 @@ function listWithoutAccountPages(nav) {
 describe("the sidebar's community layout", () => {
   beforeEach(() => {
     updatesMock.update = null;
+    updatesMock.enabled = true;
     updatesMock.openUpdates.mockReset();
   });
 
@@ -191,33 +192,49 @@ describe("the sidebar's community layout", () => {
     ]).toEqual([true, true]);
   });
 
-  it("keeps nothing under the brand, with or without an update to install: the update is a round button at the bottom, after the theme", () => {
+  it("keeps nothing under the brand without an update to install, and a round button there alone while there is one", () => {
     const quiet = renderSidebar();
     expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
     expect(quiet.sidebar.querySelector(".tt-sidebar-updates")).toBeNull();
     act(() => quiet.unmount());
 
     updatesMock.update = { tag: "v2.1.0" };
-    const { sidebar } = renderSidebar();
-    expect(sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
+    const { sidebar, account } = renderSidebar();
     const update = within(sidebar).getByRole("button", { name: AVAILABLE });
     expect(update).not.toHaveTextContent("v2.1.0");
     expect(update).toHaveAttribute("title", AVAILABLE);
     expect(update.querySelector(".tt-sidebar-updates-face")).not.toBeNull();
+    // Alone in a row under the brand's: that row is full with the brand and
+    // the star, and the bottom row stays the account's, the collapse control's
+    // and the theme's.
+    const actions = update.closest(".tt-sidebar-brand-actions");
+    expect(actions.children).toHaveLength(1);
+    expect(precedes(sidebar.querySelector(".tt-sidebar-brand-row"), actions)).toBe(true);
+    expect(within(actions).queryByRole("link")).toBeNull();
     const bottom = sidebar.querySelector(".tt-sidebar-utilities");
-    expect(precedes(within(bottom).getByRole("button", { name: THEME }), update)).toBe(true);
+    expect(within(bottom).queryByRole("button", { name: AVAILABLE })).toBeNull();
+    expect(bottom).toContainElement(account());
   });
 
-  it("keeps an update to install at the bottom once the sidebar is collapsed, after the theme", async () => {
+  it("keeps an update to install under the brand once the sidebar is collapsed, and nothing of it at the bottom", async () => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
     const { sidebar } = renderSidebar();
     await act(async () => user.click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
 
-    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
-    const update = within(bottom).getByRole("button", { name: AVAILABLE });
+    const header = sidebar.querySelector(".tt-sidebar-header");
+    const update = within(header).getByRole("button", { name: AVAILABLE });
     expect(update).not.toHaveTextContent("v2.1.0");
-    expect(precedes(within(bottom).getByRole("button", { name: THEME }), update)).toBe(true);
+    expect(precedes(within(header).getByRole("link", { name: STAR }), update)).toBe(true);
+    expect(within(sidebar.querySelector(".tt-sidebar-utilities")).queryByRole("button", { name: AVAILABLE })).toBeNull();
+  });
+
+  it("draws no row under the brand while update checks are off, whatever release is stored", () => {
+    updatesMock.update = { tag: "v2.1.0" };
+    updatesMock.enabled = false;
+    const { sidebar } = renderSidebar();
+    expect(sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
+    expect(sidebar.querySelector(".tt-sidebar-updates")).toBeNull();
   });
 
   it("keeps the account, the collapse control and the theme on one row at the bottom, in that order, and no star", () => {
@@ -278,8 +295,9 @@ describe("the sidebar's community layout", () => {
     expect(account()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("closes the drawer with the button beside the brand, the star as a pill under it, and no collapse control", async () => {
+  it("closes the drawer with the button beside the brand, the star as a pill under it and an update to install after the star, and no collapse control", async () => {
     const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
     renderSidebar();
     await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
 
@@ -288,13 +306,17 @@ describe("the sidebar's community layout", () => {
     const row = brand.closest(".tt-sidebar-brand-row");
     const close = within(row).getByRole("button", { name: "Close navigation menu" });
     expect(document.activeElement).toBe(close);
-    // The star is not in that place here: the close button is.
+    // The star and the update are not in that place here: the close button is.
     expect(within(row).queryByRole("link", { name: STAR })).toBeNull();
+    expect(within(row).queryByRole("button", { name: AVAILABLE })).toBeNull();
     const actions = within(drawer).getByText("Star").closest(".tt-sidebar-brand-actions");
-    expect(within(actions).getByRole("link", { name: STAR })).toBeInTheDocument();
+    const star = within(actions).getByRole("link", { name: STAR });
+    const update = within(actions).getByRole("button", { name: AVAILABLE });
+    expect(precedes(star, update)).toBe(true);
     const bottom = drawer.querySelector(".tt-sidebar-utilities");
     expect(bottom.querySelector(".tt-sidebar-toggle")).toBeNull();
     expect(within(bottom).getByRole("button", { name: THEME })).toBeInTheDocument();
+    expect(within(bottom).queryByRole("button", { name: AVAILABLE })).toBeNull();
 
     await act(async () => user.click(close));
     expect(screen.queryByRole("dialog", { name: "Main navigation" })).not.toBeInTheDocument();
@@ -304,6 +326,7 @@ describe("the sidebar's community layout", () => {
 describe("the choice between the two layouts", () => {
   beforeEach(() => {
     updatesMock.update = null;
+    updatesMock.enabled = true;
     updatesMock.openUpdates.mockReset();
   });
 
@@ -370,6 +393,7 @@ describe("the choice between the two layouts", () => {
 describe("what the community layout shares with the original", () => {
   beforeEach(() => {
     updatesMock.update = null;
+    updatesMock.enabled = true;
     updatesMock.openUpdates.mockReset();
   });
 

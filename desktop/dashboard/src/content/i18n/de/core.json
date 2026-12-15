@@ -993,7 +993,7 @@
   "settings.appearance.sidebar.label": "Seitenleiste anzeigen",
   "settings.appearance.sidebar.hint": "Wird in breiten Fenstern angezeigt. Aus macht die Seite breiter; die Schaltfläche unten links holt sie zurück.",
   "settings.appearance.sidebar_layout.label": "Seitenleisten-Layout",
-  "settings.appearance.sidebar_layout.hint": "Das Community-Layout bringt das App-Symbol und das Kennzeichen der Community-Edition nach oben links, die Star-Schaltfläche daneben; Konto, Einklappen, Designwechsel und — sobald ein Update aussteht — eine runde grüne Update-Schaltfläche stehen in einer Zeile unten, und Profil, Erfolge und Einstellungen öffnen über das Kontomenü. Das Original-Layout ist das des Originalprojekts: das Konto oben, jede Seite in der Liste, Design, Update und Star unten. Beide können dasselbe, und du kannst jederzeit wechseln.",
+  "settings.appearance.sidebar_layout.hint": "Das Community-Layout bringt das App-Symbol und das Kennzeichen der Community-Edition nach oben links, die Star-Schaltfläche daneben und — sobald ein Update aussteht — eine runde grüne Update-Schaltfläche darunter; Konto, Einklappen und Designwechsel stehen in einer Zeile unten, und Profil, Erfolge und Einstellungen öffnen über das Kontomenü. Das Original-Layout ist das des Originalprojekts: das Konto oben, jede Seite in der Liste, Design, Update und Star unten. Beide können dasselbe, und du kannst jederzeit wechseln.",
   "settings.appearance.sidebar_layout.community": "Community",
   "settings.appearance.sidebar_layout.official": "Original",
   "settings.appearance.view.label": "Erscheinungsbild-Seiten",

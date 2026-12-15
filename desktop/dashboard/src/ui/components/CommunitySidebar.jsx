@@ -5,6 +5,7 @@ import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { withoutAccountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { SidebarBrand } from "./SidebarBrand.jsx";
@@ -30,12 +31,17 @@ import {
 // differ only in where each stands:
 //
 //   community: the brand at the top left with the project's star beside it,
-//     the pages, then the account, the collapse control, the theme switch —
-//     and the update button, while there is an update — on one row at the
-//     bottom. The account's own pages — the profile, the achievements, the
-//     settings — are in the menu its control opens (SidebarAccountMenu.jsx),
-//     not in the list.
+//     and an update to install, while there is one, as a round button under
+//     them; the pages, then the account, the collapse control and the theme
+//     switch on one row at the bottom. The account's own pages — the profile,
+//     the achievements, the settings — are in the menu its control opens
+//     (SidebarAccountMenu.jsx), not in the list.
 //   upstream's: account at the top, pages, then theme, update and star below.
+//
+// The update button has a row of its own here, and only while there is an
+// update to install: the brand's row is full with the brand and the star, and
+// the bottom row holds the account, which a fourth control there leaves too
+// little of the sidebar for its name.
 //
 // Settings, Appearance, Sidebar chooses between them. The drawer's close
 // button is repeated below as upstream draws it, so that file need not change
@@ -128,6 +134,10 @@ export function CommunitySidebarBody({
   const location = useLocation();
   const pathname = location?.pathname || "/";
   const { theme, resolvedTheme, setTheme } = useTheme();
+  // Whether a round update button stands under the brand — the pill's own
+  // condition — which decides whether its row is drawn at all.
+  const { update, enabled: updatesEnabled } = useUpdates();
+  const updateWaiting = Boolean(update) && updatesEnabled !== false;
   const listed = useNavGroups();
   // The account's pages stand in the menu of the account at the bottom.
   const navGroups = useMemo(() => {
@@ -137,10 +147,10 @@ export function CommunitySidebarBody({
   return (
     <>
       {/* The brand and the star share the first row, where the collapse control
-          stood, and the pages start right after: the top says what this is,
-          and nothing else. An update to install is a round button at the
-          bottom, beside the theme. The drawer has its close button in the
-          star's place, and the star as a pill under the brand. */}
+          stood; an update to install sits under them while there is one, and
+          the pages start right after: the top says what this is, and nothing
+          else. The drawer has its close button in the star's place, and the
+          star as a pill under the brand. */}
       <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "flex-col gap-0.5")}>
         <div className={cn("tt-sidebar-brand-row flex w-full items-center", collapsed ? "flex-col" : "gap-1")}>
           <SidebarBrand
@@ -154,9 +164,10 @@ export function CommunitySidebarBody({
             <CornerStar glassChrome={glassChrome} />
           )}
         </div>
-        {showCloseButton && (
-          <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
-            <StarPill glassChrome={glassChrome} />
+        {(showCloseButton || updateWaiting) && (
+          <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
+            {showCloseButton && <StarPill glassChrome={glassChrome} />}
+            <UpdatesPill />
           </div>
         )}
       </div>
@@ -206,7 +217,6 @@ export function CommunitySidebarBody({
           <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
         <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-        <UpdatesPill />
       </div>
     </>
   );
