@@ -292,12 +292,14 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
 // Only there when there is something to install: a permanent changelog entry
 // made the footer look busy and said nothing. Without an update the release
 // notes are still reachable from About.
-// The version on it is the one from the last check, kept for hours: opening
-// the sheet asks GitHub again, so a release newer than the one named shows up
-// right there instead of a day later.
-function UpdatesPill({ collapsed, glassChrome = false }) {
+// A round green button the size of the theme one, with an arrow and nothing
+// else on it: the pill that named the version took too much of the row. The
+// version of the last check is the tooltip and the name a screen reader
+// reads; opening the sheet asks GitHub again, so a release newer than the
+// one named shows up right there instead of a day later.
+function UpdatesPill() {
   const { update, openUpdates, enabled } = useUpdates();
-  // Off means off: no pill even when a release is waiting.
+  // Off means off: no button even when a release is waiting.
   if (!update || enabled === false) return null;
   const label = copy("updates.sidebar.available", { version: update.tag });
   return (
@@ -306,18 +308,11 @@ function UpdatesPill({ collapsed, glassChrome = false }) {
       onClick={() => openUpdates({ refresh: true })}
       title={label}
       aria-label={label}
-      className={cn(
-        "tt-sidebar-updates inline-flex shrink-0 items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500",
-        utilityPillClass(glassChrome),
-        collapsed && "justify-center px-2 py-1.5",
-      )}
+      className="tt-sidebar-updates inline-flex items-center justify-center rounded-full no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
     >
-      <ArrowUpCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
-      {collapsed ? null : (
-        <span className="font-medium text-oai-gray-700 dark:text-oai-gray-300">
-          {update.tag || copy("updates.sidebar.label")}
-        </span>
-      )}
+      <span className="tt-sidebar-pill tt-sidebar-updates-face inline-flex items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-oai-gray-950 dark:hover:bg-emerald-400">
+        <ArrowUpCircle className="h-[18px] w-[18px]" aria-hidden />
+      </span>
     </button>
   );
 }
@@ -524,15 +519,18 @@ function SidebarBody({
         </NavigationTabs>
       </nav>
 
-      {/* Bottom: theme and GitHub utilities share a compact visual height. */}
+      {/* Bottom: the theme switch and, while there is an update, its green
+          button on the left, the star on the right; one compact height. */}
       <div
         className={cn(
           "tt-sidebar-utilities flex items-center px-2 py-2",
           collapsed ? "flex-col justify-center gap-2" : "justify-between gap-2",
         )}
       >
-        <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-        <UpdatesPill collapsed={collapsed} glassChrome={glassChrome} />
+        <div className={cn("flex items-center", collapsed ? "flex-col gap-2" : "gap-2")}>
+          <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+          <UpdatesPill />
+        </div>
         {!collapsed && <StarPill glassChrome={glassChrome} />}
       </div>
     </>

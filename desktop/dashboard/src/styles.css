@@ -1199,7 +1199,8 @@ html.native-windows-app .tt-native-glass-shell aside[data-native-sidebar] {
 }
 
 .tt-sidebar-theme,
-.tt-sidebar-toggle {
+.tt-sidebar-toggle,
+.tt-sidebar-updates {
   width: 44px;
   min-width: 44px;
   flex-shrink: 0;
@@ -1213,7 +1214,8 @@ html.native-windows-app .tt-native-glass-shell aside[data-native-sidebar] {
   white-space: nowrap;
 }
 
-.tt-sidebar-theme-face {
+.tt-sidebar-theme-face,
+.tt-sidebar-updates-face {
   width: 32px;
   min-width: 32px;
   aspect-ratio: 1;
@@ -1222,6 +1224,7 @@ html.native-windows-app .tt-native-glass-shell aside[data-native-sidebar] {
 .tt-sidebar-theme:focus-visible,
 .tt-sidebar-star:focus-visible,
 .tt-sidebar-toggle:focus-visible,
+.tt-sidebar-updates:focus-visible,
 .tt-sidebar-utilities [role="menuitem"]:focus-visible {
   outline: 2px solid var(--tt-cloud-ink, currentColor) !important;
   outline-offset: 2px;

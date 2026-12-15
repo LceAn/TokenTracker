@@ -304,42 +304,53 @@ describe("AppLayout sidebar controls", () => {
 
 // The utilities row's update button. It exists only while there is something
 // to install: a permanent changelog entry said nothing and made the footer
-// look busy. The release notes stay reachable from About.
+// look busy. The release notes stay reachable from About. It is a round green
+// button the size of the theme one: the version it names is read out and
+// shown on hover, and is not written on it.
 describe("AppLayout update button", () => {
-  const LABEL = "updates.sidebar.label";
   const AVAILABLE = 'updates.sidebar.available:{"version":"v2.1.0"}';
+  const THEME = "settings.appearance.theme.label";
+  const LAYOUTS = [["community", null], ["original", "official"]];
 
   beforeEach(() => {
     updatesMock.update = null;
     updatesMock.openUpdates.mockReset();
   });
 
-  it("is not in the sidebar while the version running is the latest", () => {
+  it.each(LAYOUTS)("is not in the %s sidebar while the version running is the latest", (_layout, stored) => {
+    if (stored) window.localStorage.setItem(ORIGINAL_LAYOUT, stored);
     desktopMatches = true;
     renderLayout();
 
-    expect(screen.queryByRole("button", { name: LABEL })).toBeNull();
     expect(screen.queryByRole("button", { name: AVAILABLE })).toBeNull();
+    expect(document.querySelector(".tt-sidebar-updates")).toBeNull();
   });
 
-  it("appears with the version name when a newer release exists", async () => {
+  it.each(LAYOUTS)("is a round button at the bottom of the %s sidebar when a newer release exists, with the version as its name and not on it", async (_layout, stored) => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
+    if (stored) window.localStorage.setItem(ORIGINAL_LAYOUT, stored);
     desktopMatches = true;
     renderLayout();
 
     const button = screen.getByRole("button", { name: AVAILABLE });
-    expect(button).toHaveTextContent("v2.1.0");
-    expect(screen.queryByRole("button", { name: LABEL })).toBeNull();
+    expect(button).not.toHaveTextContent("v2.1.0");
+    expect(button).toHaveAttribute("title", AVAILABLE);
+    expect(button.querySelector(".tt-sidebar-updates-face")).not.toBeNull();
+
+    // Beside the theme switch, at the bottom; nothing of it sits higher up.
+    const utilities = document.querySelector(".tt-sidebar-utilities");
+    expect(utilities).toContainElement(button);
+    expect(utilities).toContainElement(screen.getByRole("button", { name: THEME }));
 
     await act(async () => user.click(button));
 
-    // The pill names the version of the last check; the sheet asks again.
+    // The button names the version of the last check; the sheet asks again.
     expect(updatesMock.openUpdates).toHaveBeenCalledTimes(1);
     expect(updatesMock.openUpdates).toHaveBeenCalledWith({ refresh: true });
   });
 
-  it("keeps the icon, and drops the version name, in the collapsed sidebar", async () => {
+  it("is there in the collapsed sidebar too, as the same button", async () => {
     const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
     desktopMatches = true;
@@ -349,6 +360,7 @@ describe("AppLayout update button", () => {
 
     const collapsed = screen.getByRole("button", { name: AVAILABLE });
     expect(collapsed).not.toHaveTextContent("v2.1.0");
+    expect(collapsed.querySelector(".tt-sidebar-updates-face")).not.toBeNull();
 
     await act(async () => user.click(collapsed));
 

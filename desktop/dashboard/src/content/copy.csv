@@ -1543,7 +1543,6 @@ limits.apiKey.env_unset_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_no
 updates.title,ui,Updates,UpdatesDialog,title,What's new,,active
 updates.open,ui,SettingsPage,AboutSection,open,Open,,active
 updates.about.hint,ui,SettingsPage,AboutSection,about_hint,"Update channel, automatic updates, and the release notes of the latest versions.",,active
-updates.sidebar.label,ui,Sidebar,Sidebar,sidebar_label,What's new,,active
 updates.sidebar.available,ui,Sidebar,Sidebar,sidebar_available,Version {{version}} is available. Open to see what's new.,,active
 updates.current,ui,Updates,UpdatesDialog,current,Current version {{version}},,active
 updates.unknownVersion,ui,Updates,UpdatesDialog,unknown_version,unknown,,active
@@ -2610,7 +2609,7 @@ nav.show_sidebar,shared,*,Sidebar,show_sidebar,Show sidebar,,active
 settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Show sidebar,,active
 settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on wide windows. Turn it off for a wider page; the button at the bottom left brings it back.,,active
 settings.appearance.sidebar_layout.label,ui,SettingsPage,SidebarLayoutRow,label,Sidebar layout,,active
-settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"The community layout puts the app's icon and the community edition mark at the top left, with the Star button beside them and an update under them while there is one; the account, the collapse control and the theme switch share one row at the bottom, and the account's own pages — the profile, the achievements and the settings — open from the account's menu. The original layout is the one the original project draws: the account at the top, every page in the list, the theme, update and star buttons at the bottom. Both do the same things, and either can be chosen at any time.",,active
+settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"The community layout puts the app's icon and the community edition mark at the top left, with the Star button beside them; the account, the collapse control, the theme switch and — while there is an update to install — a green round update button share one row at the bottom, and the account's own pages — the profile, the achievements and the settings — open from the account's menu. The original layout is the one the original project draws: the account at the top, every page in the list, the theme, update and star buttons at the bottom. Both do the same things, and either can be chosen at any time.",,active
 settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,community,Community,,active
 settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,Original,,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active

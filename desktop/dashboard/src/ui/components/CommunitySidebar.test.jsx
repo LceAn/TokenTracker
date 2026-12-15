@@ -191,16 +191,33 @@ describe("the sidebar's community layout", () => {
     ]).toEqual([true, true]);
   });
 
-  it("keeps an update to install under the brand, and nothing else there while there is none", () => {
+  it("keeps nothing under the brand, with or without an update to install: the update is a round button at the bottom, after the theme", () => {
     const quiet = renderSidebar();
-    expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeEmptyDOMElement();
+    expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
+    expect(quiet.sidebar.querySelector(".tt-sidebar-updates")).toBeNull();
     act(() => quiet.unmount());
 
     updatesMock.update = { tag: "v2.1.0" };
     const { sidebar } = renderSidebar();
-    const actions = sidebar.querySelector(".tt-sidebar-brand-actions");
-    expect(within(actions).getByRole("button", { name: AVAILABLE })).toBeInTheDocument();
-    expect(within(actions).queryByRole("link")).toBeNull();
+    expect(sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
+    const update = within(sidebar).getByRole("button", { name: AVAILABLE });
+    expect(update).not.toHaveTextContent("v2.1.0");
+    expect(update).toHaveAttribute("title", AVAILABLE);
+    expect(update.querySelector(".tt-sidebar-updates-face")).not.toBeNull();
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    expect(precedes(within(bottom).getByRole("button", { name: THEME }), update)).toBe(true);
+  });
+
+  it("keeps an update to install at the bottom once the sidebar is collapsed, after the theme", async () => {
+    const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
+    const { sidebar } = renderSidebar();
+    await act(async () => user.click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
+
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    const update = within(bottom).getByRole("button", { name: AVAILABLE });
+    expect(update).not.toHaveTextContent("v2.1.0");
+    expect(precedes(within(bottom).getByRole("button", { name: THEME }), update)).toBe(true);
   });
 
   it("keeps the account, the collapse control and the theme on one row at the bottom, in that order, and no star", () => {

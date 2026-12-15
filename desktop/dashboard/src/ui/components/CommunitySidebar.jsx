@@ -30,10 +30,11 @@ import {
 // differ only in where each stands:
 //
 //   community: the brand at the top left with the project's star beside it,
-//     the pages, then the account, the collapse control and the theme switch
-//     on one row at the bottom. The account's own pages — the profile, the
-//     achievements, the settings — are in the menu its control opens
-//     (SidebarAccountMenu.jsx), not in the list.
+//     the pages, then the account, the collapse control, the theme switch —
+//     and the update button, while there is an update — on one row at the
+//     bottom. The account's own pages — the profile, the achievements, the
+//     settings — are in the menu its control opens (SidebarAccountMenu.jsx),
+//     not in the list.
 //   upstream's: account at the top, pages, then theme, update and star below.
 //
 // Settings, Appearance, Sidebar chooses between them. The drawer's close
@@ -136,10 +137,10 @@ export function CommunitySidebarBody({
   return (
     <>
       {/* The brand and the star share the first row, where the collapse control
-          stood; an update to install sits under them while there is one, and
-          the pages start right after: the top says what this is, and nothing
-          else. The drawer has its close button in the star's place, and the
-          star as a pill under the brand. */}
+          stood, and the pages start right after: the top says what this is,
+          and nothing else. An update to install is a round button at the
+          bottom, beside the theme. The drawer has its close button in the
+          star's place, and the star as a pill under the brand. */}
       <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "flex-col gap-0.5")}>
         <div className={cn("tt-sidebar-brand-row flex w-full items-center", collapsed ? "flex-col" : "gap-1")}>
           <SidebarBrand
@@ -156,12 +157,6 @@ export function CommunitySidebarBody({
         {showCloseButton && (
           <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
             <StarPill glassChrome={glassChrome} />
-            <UpdatesPill glassChrome={glassChrome} />
-          </div>
-        )}
-        {!showCloseButton && !collapsed && (
-          <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
-            <UpdatesPill glassChrome={glassChrome} />
           </div>
         )}
       </div>
@@ -196,8 +191,8 @@ export function CommunitySidebarBody({
       </nav>
 
       {/* Bottom: the account, the collapse control and the theme on one row, so
-          the top stays the brand's. Collapsed, the update joins them as an
-          icon, while there is one to install. */}
+          the top stays the brand's; an update to install joins the row as a
+          round green button while there is one. */}
       <div
         className={cn(
           "tt-sidebar-utilities flex shrink-0 items-center px-2 py-2",
@@ -211,7 +206,7 @@ export function CommunitySidebarBody({
           <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
         <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-        {collapsed && <UpdatesPill collapsed glassChrome={glassChrome} />}
+        <UpdatesPill />
       </div>
     </>
   );
