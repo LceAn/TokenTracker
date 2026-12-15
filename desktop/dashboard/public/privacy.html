@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>隐私政策 | Token Tracker 社区版</title><link rel="stylesheet" href="/legal.css"></head><body><header><a href="/">Token Tracker 社区版</a></header><main><h1>隐私政策</h1>
-<p><em>最后更新：2026-11-29 · 适用于本网站（本实例）、本分支发布的 Windows / macOS / Linux 程序，以及本分支的云端服务。</em></p>
+<p><em>最后更新：2026-12-15 · 适用于本网站（本实例）、本分支发布的 Windows / macOS / Linux 程序，以及本分支的云端服务。</em></p>
 
 <h2>中文</h2>
 <h3>谁在运营这个实例</h3>
@@ -26,6 +26,7 @@
 <li>你选择公开时，排行榜可见的汇总数据（总 token 数、模型分布、活跃天数等）</li>
 </ul>
 <p>同步是增量的，按用量桶合并。随时可以在设置里暂停同步或退出登录，之后不再上传新数据。</p>
+<p>从 2.2.5 起（随上游同步进来的功能），登录并开启同步后，程序还会把这台设备各个服务商额度窗口的最新读数报给实例：服务商、窗口、已用百分比和重置时间，不含服务商的原始响应、账号标识和凭据。本实例没有接收它的服务，收到即拒收，不保存任何读数。</p>
 
 <h3>本实例的日志与分析</h3>
 <p>本实例的网页不接入第三方行为分析，也不做会话录制。服务器为了排障会保留常规访问日志（IP、时间、路径、状态码），保留时间由维护者按容量决定。桌面程序内置匿名使用统计，可用环境变量 <code>TOKENTRACKER_NO_TELEMETRY=1</code> 或配置项 <code>"telemetry": false</code> 关闭。</p>
@@ -62,6 +63,7 @@
 <li>Aggregates visible on the leaderboard if you choose to publish them (total tokens, model mix, active days)</li>
 </ul>
 <p>Sync is incremental and merges by bucket. You can pause syncing or sign out at any time; no new data is uploaded afterwards.</p>
+<p>From 2.2.5 on (a feature that came with the upstream sync), once you are signed in with sync on, the app also offers the instance the latest reading of each of this device's provider quota windows: the provider, the window, the percentage used and the reset time — never the provider's raw response, account IDs or credentials. This instance does not run the service that receives it: the offer is refused and no reading is kept.</p>
 
 <h3>Logs and analytics on this instance</h3>
 <p>The web app served here ships no third-party product analytics and no session recording. The server keeps ordinary access logs (IP, time, path, status) for troubleshooting, for as long as capacity allows. The desktop app includes anonymous usage analytics, which you can disable with <code>TOKENTRACKER_NO_TELEMETRY=1</code> or <code>"telemetry": false</code>.</p>

@@ -123,9 +123,15 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 5. 侧边栏：社区版的布局在 `desktop/dashboard/src/ui/components/CommunitySidebar.jsx` 和 `SidebarBrand.jsx` 里，是单独的文件。原作者的 `Sidebar.jsx` 里本分支只加了四样：一行 `import`、两处把 `<SidebarBody` 换成 `<LayoutSidebarBody`、手机顶栏里的 `<TopBarBrand />`，和文件末尾一行 `export { … }`。同步时上游对 `Sidebar.jsx` 的改动照常合进来，不要把社区版的布局写回这个文件。上游如果改了导航列表、折叠按钮或抽屉关闭按钮的写法，`CommunitySidebar.test.jsx` 里逐字比对的三个测试会失败：把上游的新写法照抄到 `CommunitySidebar.jsx` 对应的位置就好。
 
+6. 本分支和上游各自做过同一件事时，取上游的做法：整块换成上游的实现，本分支为它写的测试、文案一起拿掉，两边规则相反的测试不能都留。合并提交之前，把每个冲突过的文件和上游的版本比一遍（`git diff --no-index`），上游有而合并结果里没有的行，逐行确认是有意拿掉的。
+
 重组之后的第一次同步是 2026-11-28 的 v1.5.29 → v1.5.34：上游的 98 处改动全部自动落位，13 个新增文件进了 `desktop/`，唯一的冲突是 `server/self-host/manifest.cjs`。
 
 第二次是 2026-12-05 的 v1.5.34 → v1.5.42。Cursor 导出诊断和 pi 按后端计价这两组文件按上面第 4 条取了上游的版本；`TokenTrackerWin/Program.cs` 和 `TrayApplicationContext.cs` 两边加的是不同的功能（本分支的 `--quit`、上游的静默启动），手动合成，两个都留。
+
+第三次是 2026-12-10 的 v1.5.42 → v1.5.44。法语是和其它四种语言一样按需加载的一份文案（`copy-catalogs/fr.js`），本分支自己加的文案还没有法语，显示英文；`minimax-m4-pricing.test.js` 读 Worker 的路径按第 2 条改成 `server/` 下的。
+
+第四次是 2026-12-15 的 v1.5.44 → v1.5.56，80 个文件冲突。本分支和上游各自做过同一件事的有四处——#1073 的按时刻筛选、#1163 的多个 Codex 账号、#1242 的 Qoder 文件读不到、#1084 的测试连接——都按第 6 条取了上游的。上游把液态玻璃控件（`liquid-glass/`）新增在 npm 包的根目录下，合并后挪进 `desktop/dashboard/vendor/components/`。全量测试的结果和同步前的那一份按测试标题比，不按行号（行号会挪）；这台电脑上装着那些工具时，上游有些测试会把 `%APPDATA%` 下真实的数据算进去，测试里要把 `APPDATA`、`LOCALAPPDATA` 也指到临时目录。
 
 ### 路线图和更新日志
 
@@ -302,9 +308,17 @@ When there are conflicts:
 
 4. A fix this fork proposed upstream has been merged there in a re-authored form, so the file now has a version on each side. Upstream's is the one its maintainer settled on: take the whole file from upstream, after checking that nothing else of the fork's is in it (a diff against upstream's file tells).
 
+5. The sidebar: the community layout is in `desktop/dashboard/src/ui/components/CommunitySidebar.jsx` and `SidebarBrand.jsx`, files of their own. This fork added only four things to the original `Sidebar.jsx`: an `import` line, two places where `<SidebarBody` became `<LayoutSidebarBody`, the `<TopBarBrand />` of the phone's top bar, and the `export { … }` line at the end. A sync brings upstream's changes to `Sidebar.jsx` in as usual; do not write the community layout back into that file. If upstream changed how the navigation list, the collapse control or the drawer's close button is written, the three tests in `CommunitySidebar.test.jsx` that compare wording fail: copy upstream's new wording to the matching place in `CommunitySidebar.jsx`.
+
+6. When this fork and upstream have each done the same thing, take upstream's: the whole of its implementation replaces the fork's, and the tests and copy written for the fork's go with it; tests of two opposite rules cannot both stay. Before the merge commit, compare every file that conflicted with upstream's version (`git diff --no-index`), and confirm line by line that a line upstream has and the result lacks was left out on purpose.
+
 The first sync after the restructure was v1.5.29 → v1.5.34 on 2026-11-28. All 98 of upstream's changes landed by themselves, its 13 new files went into `desktop/`, and the only conflict was `server/self-host/manifest.cjs`.
 
 The second was v1.5.34 → v1.5.42 on 2026-12-05. The Cursor export diagnostics and the pi pricing by backend were taken from upstream as in rule 4; `TokenTrackerWin/Program.cs` and `TrayApplicationContext.cs` had gained different features on the two sides (the fork's `--quit`, upstream's Silent Start) and were combined by hand, keeping both.
+
+The third was v1.5.42 → v1.5.44 on 2026-12-10. French is a catalog loaded on request like the other four (`copy-catalogs/fr.js`); what the fork added on its own has no French yet and falls back to English. The path by which `minimax-m4-pricing.test.js` reads the Worker was changed to the one under `server/`, as in rule 2.
+
+The fourth was v1.5.44 → v1.5.56 on 2026-12-15, with 80 files in conflict. Four things had been done on each side — the filter by time (#1073), several Codex accounts (#1163), Qoder files that cannot be read (#1242) and the connection test (#1084) — and upstream's was taken in all four, as in rule 6. Upstream added its Liquid Glass controls (`liquid-glass/`) at the root of the npm package; after the merge they were moved under `desktop/dashboard/vendor/components/`. A full test run is compared with the one from before the sync by test title and not by line number (lines move); on a computer that has those tools installed, some of upstream's tests count the real data under `%APPDATA%`, so a test has to point `APPDATA` and `LOCALAPPDATA` at its temporary folder too.
 
 ### Roadmap and changelog
 
@@ -318,6 +332,8 @@ The release notes are written once, in [CHANGELOG.md](../CHANGELOG.md) at the re
 ### Releasing the Windows build
 
 The fork numbers its releases itself. The version lives in `desktop/FORK_VERSION` (`x.y.z`) and starts at `2.0.0`: bump the last part for a fix or a small feature, the middle part when a batch of features deserves an introduction of its own, and the first part for a change that is not backwards compatible. The numbers do not correspond to upstream's. Upstream's version files stay identical to upstream, so a sync never conflicts on a version number; the sync commit's title and the changelog's headings name the upstream version a build carries.
+
+**The numbers go in order, and none is skipped.** A release takes the number right after the last one published: the last part plus one, carried into the middle or first part where the rule above says so. A number is published as itself even when a test build, or only the hosted web page, has worn it before; it is not jumped over for that, and whoever holds the older test build installs the release. Skipping a number is the owner of the repository's decision, and is not made at release time. (Set down on 2026-12-14: until then 2.2.3 had been a test build only, and the release folded 2.2.3 and what came after into v2.2.4, so the number went from v2.2.2 straight to v2.2.4.)
 
 The fork's first release, `1.5.29-fork.1`, was numbered after upstream. The updater still recognises it and treats every release published since as an update. New versions therefore have to stay at `2.0.0` or above; the release script checks this.
 

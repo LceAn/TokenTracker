@@ -10,6 +10,114 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- **同步了上游 v1.5.46 到 v1.5.56**（2026-12-12 到 12-14 的 11 个版本）。下面几条是其中在这台程序里用得上的。只对官方云有意义的三样没有带过来：iPhone 上的账号、Apple 登录、按设备同步额度读数（本分支的实例不收，见下面「已知限制」）。
+- **用量可以按时刻筛选，多了一张「分析」表**（上游 #1073）。「用量」页选自定义日期范围时，可以再填开始时间和结束时间：按本机时区，每 30 分钟一段，不含结束时间，从某天几点几分到另一天几点分的用量都能单独看。数据明细里多了一个「分析」页，按工具、按模型列出请求数、Token、缓存命中率和估算速度（速度只用本机有计时的请求算），可以打开缓存命中率那一列，也能点「查看 CSV」把表复制出去。
+- **排行榜有了「工具榜」**。榜单上方列出这段时间用得最多的工具、各有多少人在用、用了多少 Token（先列前五名，点「全部」看完整的）；点一个工具，榜就按这个工具的用量给开发者排名，点「所有工具总计」回到总榜。表格的列默认跟着工具榜前十名，也可以在「列」里自选，自选的列切换周期时保留，拖动排序照旧。连着官方云时是官方云的工具榜；自部署实例要重新部署两个排行榜函数才有，没升级的实例上写着「当前服务器暂不支持工具分榜」，榜单的其余部分照常。
+- **额度页多了「本机额度账号」**（上游 #1163）。Codex、Qoder、Qoder CN 可以按目录各加一个账号（填那个账号自己的数据目录，就是环境变量 `CODEX_HOME`、`QODER_CONFIG_DIR`、`QODERCN_CONFIG_DIR` 指的那一种），给账号起名字，单独刷新一个，或者移除；Qoder 的积分下面有一小段最近几次读到的历史；TRAE CN 的积分也在这一页。
+- **分享多了「战绩」和「星际」两张海报**（上游这一版新画的：用量趋势、最活跃的时段和各模型的占比），各带缩略图；「霓虹」（年度报告）还在。保存和分享的办法不变：复制图片、下载 PNG、分享到 X。
+- **液态玻璃控件**。按钮、输入框、菜单换成上游新的液态玻璃样式，默认开着；不习惯，或者显卡吃力，可以在「设置 → 外观 → 液态玻璃」关掉，回到原来的控件。
+- **本地成就「专情模型」**（上游 #1259，那里提议的名字是「单模型深潜」）。把一个模型用深：在同一个模型上累计的输出 Token，四档分别是 10 万、100 万、1000 万、1 亿。只算输出 Token，缓存回放和很长的上下文把总量撑大的那种不算。它和「项目游侠」「专情项目」「夜猫子」一样由这台设备自己算，登录了实例、开着「云同步」就跟着账号走。它还没有插画，显示的是一个图标。
+- **读取上的新变化**：能读 Orca（Antigravity 的对话）、Gemini 的 JSONL 记录和 OpenCode 的多个数据目录；kiro-cli 装在 `~/.local/bin` 里时也找得到（从 Finder 或菜单栏启动的 macOS 程序原来找不到）；Cursor 的 Grok Bot 用量改从账单明细里读，个人和团队两边都有的只算一次，很大的导出也能读完；在配置文件里打开 `splitScanRoots`（默认关）后，Claude 和 Codex 的每个额外配置目录各算一个来源（名字是「工具@目录名」），不再并进同一个工具里（上游 #1137）；Codex 恢复过的会话在 UTC 以东的时区不再算错时间。
+- **价格表**：MiniMax-M4-Highspeed、GPT-6.3 Astra 和 Healthcare、GPT-6.1 Terra、GPT-6 Luna Healthcare、Antigravity 的几个变体，本地的算法和官方云的一致。
+- **其它**：环境变量 `TOKENTRACKER_LOCAL_HOSTS` 可以让本机的接口也接受指向别的域名（比如局域网里的电脑名）的请求；离线启动的程序联网后自己恢复登录（「正在重新连接…」）；Claude 的活动钩子在后台执行，不再拖住命令；macOS 的菜单栏可以只显示数字，电脑睡眠时暂停刷新，菜单栏的弹出窗口可以跨桌面空间显示。
+
+#### 改进
+
+- **更新标志小了**。有新版本时，侧边栏底部、昼夜切换的旁边出现一颗绿色的圆钮，里面一个向上的箭头，不带版本号（原来带版本号的那一块太占地方）。鼠标停在上面、读屏软件读出来的还是「有新版本 vX.Y.Z」；点开是更新弹窗，打开时照旧向 GitHub 再问一次。社区版布局里它从品牌下方那一行挪到了底部，所以它出现时页面列表不再往下挪；侧边栏收成窄条和手机抽屉里也有。「官方原版」布局里位置不变，只是换成了圆钮。
+- **三处改用上游的做法**。这几样本分支原来各有一套，这次上游也做了，按上游的来：
+  - 用量的时间筛选（上游 #1073）。2.2.1 起的「每天只看某个时间段」没有了，换成上游的「从某天几点几分到另一天几点几分」，也就是 #1073 要的写法。
+  - 其它 Codex 账号的额度（上游 #1163）。2.2.1 起按配置文件 `scanRoots.codex` 自动列在 Codex 卡片里的那些栏没有了，换成上面的「本机额度账号」：在那一页把目录添加一次（填和配置文件里一样的目录），之后还能起名字、单独刷新。`scanRoots.codex` 本身照旧用于读取那些目录里的会话。
+  - 分享弹窗。2.2.4 的两栏排版换成上游的；本分支的「特刊」卡片上游已经拿掉，所以没有了，「霓虹」保留。
+- **Qoder 的会话文件读不到时，用量不再被清零**（上游 #1242）。本分支 2.2.1 先修过一半，这次换成上游的完整做法：有文件读不到的那一轮，读不到的不撤回，读得到的里面的新记录也先不采纳，等哪一轮能读全了一次补上。
+- Grok 和 Cursor 的记账修正（上游 #1128）：个人和团队两边都有的记录只算一次。
+- Codex 换了账号之后，不再沿用上一个账号的额度和它存在磁盘上的缓存。
+- 「保存前测试连接」改由页面自己探测：向填的地址发一个请求，有回应就算连得上，没有回应只说连不上。原来是本机的服务替页面去探，能单独指出证书有问题；这一步本机服务不再参与，那个接口也去掉了（上游合并 #1084 之后的做法）。
+- Windows：在程序里用 GitHub、Google 这类账号登录时，浏览器回到程序的那一页不再过早关掉，登录能走完（上游 #1275）；同步时建锁文件的那一瞬间被别的程序占着（EPERM）会重试几次，不再直接失败（上游 #1272）。
+
+### 升级
+
+- **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
+- **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
+- **Linux**：到发布页下载新的安装包。
+- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步。
+
+### 给自己部署实例的人
+
+- 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。
+- **排行榜**：重新部署函数会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`。回应改成上游 v1.5.56 的形状：榜单的回应多了一个 `tools` 清单（每个工具的人数和 Token），每个人的条目多了 `tool_tokens`（按工具的用量）；带上 `tools=1` 时条目才带 `tool_tokens`，不带 `agent` 时是总榜，带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数、不换网页，旧的网页照常显示它那一版按工具分列的榜。
+- **成就**：新成就「专情模型」（`model_devotion`）和另外三个一样，通过 `tokentracker-device-badges` 上报和读回。重新部署函数后它才跟着账号走；没重新部署的实例不认识它，会拒收带着它的整份报告，这时桌面程序只报另外三个，新成就在那一页只显示这台设备自己的。安装文件和数据库不用动。
+- **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志和新成就。先换函数还是先换网页都可以。
+
+### 已知限制
+
+- 「每天只看某个时间段」的筛选没有了（见上面「改进」）。要的话可以再做回来，和上游的写法并存。
+- 原来写在配置文件 `scanRoots.codex` 里的其它 Codex 账号，不会自动出现在「本机额度账号」里，要在那一页添加一次。
+- 分享的「特刊」卡片没有了。
+- 本分支的在线版还没有重新部署。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后。
+- 新成就「专情模型」还没有插画，用的是图标；阈值（10 万、100 万、1000 万、1 亿输出 Token）是估的，没有对着真实分布标过。
+- 液态玻璃控件、时间筛选、分析表、工具榜、本机额度账号、两张新海报和 Claude、Codex 配置目录分开读取，在这一版只经过自动测试和构建，没有在界面上逐个核对过。macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上运行过。
+- 上游的额度读数同步没有带到本分支的实例上：桌面程序会把各家额度窗口最近一次读数交给所连的实例，本分支的在线版和自部署实例都拒收，一份也不保存。隐私页里写了。
+- 和之前一样：官方云上才算的十二枚成就，本分支的实例上没有。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- **Upstream v1.5.46 to v1.5.56 is synced** (the eleven versions of 2026-12-12 to 12-14). The entries below are what reaches this app. The three that concern the official cloud alone did not come over: the iPhone account, Apple sign-in and the per-device sync of quota readings (which this fork's instances refuse; see "Known limitations" below).
+- **Usage can be filtered by time of day, and there is an Analysis table** (upstream #1073). With a custom date range on the Usage page, a start time and an end time can be given too: in this device's time zone, in 30-minute steps, the end time not included, so the usage from one day at a given time to another day at a given time can be read on its own. The data details gain an Analysis tab that lists, by tool and by model, the requests, the tokens, the cache hit rate and an estimated speed (from this device's timed requests alone); the cache hit rate column can be switched on, and "View CSV" copies the table out.
+- **The leaderboard has tool rankings.** Above the board stand the tools used most in the period, with how many people used each and how many tokens (the first five, and all of them under "All"); click a tool and the board ranks developers by their usage of it, and "All tools" comes back to the overall board. The table's columns follow the top ten tools by default, or can be chosen under "Columns", and a choice of one's own is kept when the period changes; dragging is as before. On the official cloud it is the official cloud's; on a self-hosted instance it takes the two leaderboard functions deployed again, and an instance not upgraded says "Tool rankings are unavailable on this server." with the rest of the board as it was.
+- **The Limits page has "Accounts on this device"** (upstream #1163). A Codex, Qoder or Qoder CN account can be added by its directory (the account's own data folder, the kind the environment variables `CODEX_HOME`, `QODER_CONFIG_DIR` and `QODERCN_CONFIG_DIR` name), given a name, refreshed on its own or removed; under Qoder's credits is a short history of the last few readings; TRAE CN's credits are on this page too.
+- **Two posters join the share dialog, "Stats" and "Orbit"** (drawn upstream for this version: the usage trend, the busiest hours and each model's share), each with a small picture of itself; "Neon" (the annual report) stays. Saving and sharing are as before: copy the image, download a PNG, share on X.
+- **Liquid Glass controls.** Buttons, text fields and menus take upstream's new Liquid Glass look, on by default; to have the former controls back, or when the graphics card is hard put to it, turn "Liquid Glass" off under Settings → Appearance.
+- **A local achievement, Model Devotion** (upstream #1259). For using one model in depth: the output tokens one person has had from a single model, in all, with the four tiers at 100 thousand, 1 million, 10 million and 100 million. Only output tokens count; a large total from cache replays and long contexts does not. Like Project Hopper, Project Devotion and Night Owl it is computed on this device and, signed in to an instance with cloud sync on, follows the account. It has no picture yet and shows an icon.
+- **New in what is read**: Orca (Antigravity's conversations), Gemini's JSONL records and OpenCode's several data folders; a kiro-cli in `~/.local/bin` is found too (a macOS app started from the Finder or the menu bar used to miss it); Cursor's Grok Bot usage is read from the billing items, an event in both the personal and the team feed is counted once, and very large exports are read to the end; with `splitScanRoots` on in the config file (off by default), each extra Claude or Codex profile folder is filed as a source of its own, "<tool>@<folder>", instead of being added into the same tool (upstream #1137); a session Codex resumed is no longer timed wrong east of UTC.
+- **Prices**: MiniMax-M4-Highspeed, GPT-6.3 Astra and Healthcare, GPT-6.1 Terra, GPT-6 Luna Healthcare and several Antigravity variants, the same on this device as on the official cloud.
+- **Also**: the environment variable `TOKENTRACKER_LOCAL_HOSTS` lets this device's API take requests addressed to other host names too (a computer's name on the local network, say); an app started offline recovers its sign-in by itself once it is online ("Reconnecting…"); Claude's activity hooks run in the background and no longer hold up a command; on macOS the menu bar can show numbers only, refresh pauses while the computer sleeps, and the menu bar's popover can show across desktop spaces.
+
+#### Improved
+
+- **The update mark is smaller.** When there is a newer release, a round green button with an upward arrow stands at the bottom of the sidebar beside the theme switch, with no version on it (the pill with the number took too much of the row). Its tooltip, and what a screen reader says, is still "Update available vX.Y.Z"; it opens the updates sheet, which asks GitHub again as it opens. In the community layout it moved from the row under the brand to the bottom, so the list of pages no longer moves down while it is there; it is in the collapsed rail and the phone's drawer as well. In the Original layout it is where it was, as a round button now.
+- **Three things follow upstream's way.** This fork had its own of each, upstream has made its own since, and upstream's is taken:
+  - The time filter of usage (upstream #1073). The "only between these hours, every day" of 2.2.1 is gone, for upstream's "from that day at that time to that day at that time", which is what #1073 asked for.
+  - The limits of other Codex accounts (upstream #1163). The columns that 2.2.1 listed under the Codex card from the config file's `scanRoots.codex` are gone, for "Accounts on this device" above: add the directory there once (the same directory as in the config file), and it can be named and refreshed on its own afterwards. `scanRoots.codex` is still what has the sessions in those folders read.
+  - The Share dialog. The two-column layout of 2.2.4 gives way to upstream's; this fork's "Broadsheet" card was dropped upstream and is gone, while "Neon" stays.
+- **Qoder's usage is no longer wiped when a session file cannot be read** (upstream #1242). This fork had mended half of it in 2.2.1; upstream's whole fix is taken now: in a round with a file it cannot read, nothing it cannot read is retracted and no new record in the files it can read is admitted either, until a round that reads everything and catches up at once.
+- Grok and Cursor accounting is set right (upstream #1128): a record in both the personal and the team feed is counted once.
+- After a switch of Codex account, the previous account's limits and what it kept on disk are not used again.
+- "Test the connection" now probes from the page itself: one request to the address, and any answer counts as reachable; when nothing answers, it says only that. It used to be this device's server that asked for the page, and could point at a certificate; the server has no part in it now, and that endpoint is gone (as upstream made it when #1084 was merged).
+- Windows: signing in with a GitHub or Google account inside the app now finishes — the page the browser comes back to no longer closes too soon (upstream #1275); a lock file that is held by another program for an instant while it is made (EPERM) is retried a few times instead of failing at once (upstream #1272).
+
+### Upgrading
+
+- **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
+- **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
+- **Linux**: download the new package from the release page.
+- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account.
+
+### For those who run their own instance
+
+- The install SQL and the database do not change, so an installed instance does not have to run the installer again.
+- **Leaderboard.** Deploying the functions replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. Their answers take upstream v1.5.56's shape: the board's answer gains a `tools` list (each tool's users and tokens) and each entry gains `tool_tokens` (its usage by tool); an entry carries `tool_tokens` only with `tools=1`; without `agent` the board is the overall one, with `agent=<tool>` it is ranked by that tool's usage. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so an older page on the new functions shows its own column-for-each-tool board as before.
+- **Achievements.** The new achievement, `model_devotion`, is reported and read back through `tokentracker-device-badges` like the other three. It follows the account once the functions are deployed again; an instance not deployed again does not know it and refuses the whole report that carries it, whereupon the desktop app reports the other three alone, and on that instance the new one shows what this device computed by itself. The install SQL and the database need nothing.
+- **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark and the new achievement. The functions and the page can go in either order.
+
+### Known limitations
+
+- The "only between these hours, every day" filter is gone (see under Improved). It can be made again, beside upstream's, if it is wanted.
+- The other Codex accounts listed in the config file's `scanRoots.codex` do not appear under "Accounts on this device" by themselves; add them there once.
+- The "Broadsheet" share card is gone.
+- This fork's hosted instance has not been deployed again. Tool rankings wait for it there, and so does Model Devotion's following the account.
+- The new achievement, Model Devotion, has no picture and shows an icon; its thresholds (100 thousand, 1 million, 10 million and 100 million output tokens) are an estimate and were not set against the real spread.
+- The Liquid Glass controls, the time filter, the Analysis table, tool rankings, accounts on this device, the two posters and the split of Claude and Codex profile folders have, in this version, only the automatic tests and the build behind them; nobody has gone through them one by one on screen. The macOS and Linux packages are built on GitHub's build machines and have not been run on a real Mac or Linux desktop.
+- Upstream's sync of quota readings is not on this fork's instances: the desktop app hands each provider's latest reading of its quota windows to the instance it is on, and this fork's hosted instance and a self-hosted one refuse it and keep none. The privacy page says so.
+- As before: the twelve achievements computed on the official cloud alone are not on this fork's instances.
+
 ## [2.2.4] — 2026-12-14 · 上游 v1.5.44
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.4

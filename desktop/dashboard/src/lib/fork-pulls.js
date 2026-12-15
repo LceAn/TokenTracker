@@ -25,15 +25,15 @@ function entry(number, title, state, createdAt) {
 // Newest first. `merged` covers a closed pull request that was merged; `closed`
 // is one that was closed without merging.
 export const FORK_PULLS_HISTORY = [
-  entry(1197, "fix(session-analytics): keep the backend each pi turn was routed through", "open", "2026-11-29"),
-  entry(1196, "fix(cursor): say when the usage export cannot be read", "open", "2026-11-29"),
+  entry(1197, "fix(session-analytics): keep the backend each pi turn was routed through", "closed", "2026-11-29"),
+  entry(1196, "fix(cursor): say when the usage export cannot be read", "closed", "2026-11-29"),
   entry(1195, "fix(antigravity): read T3 Code's own T3CODE_HOME when finding Antigravity profiles", "merged", "2026-11-29"),
   entry(1087, "feat(sessions): browse pi (@mariozechner/pi-coding-agent) sessions", "closed", "2026-11-09"),
-  entry(1086, "feat(settings): show the active server's health on the instance card", "open", "2026-11-09"),
-  entry(1085, "feat(settings): confirm a server switch that signs the user out", "open", "2026-11-09"),
-  entry(1084, "feat(settings): test a self-hosted server before switching to it", "open", "2026-11-09"),
-  entry(1082, "feat(settings): switch the cloud target to a self-hosted server from Settings > Cloud", "open", "2026-11-09"),
-  entry(1081, "feat(settings): add an About section with project intro and contributors", "open", "2026-11-09"),
+  entry(1086, "feat(settings): show the active server's health on the instance card", "merged", "2026-11-09"),
+  entry(1085, "feat(settings): confirm a server switch that signs the user out", "merged", "2026-11-09"),
+  entry(1084, "feat(settings): test a self-hosted server before switching to it", "merged", "2026-11-09"),
+  entry(1082, "feat(settings): switch the cloud target to a self-hosted server from Settings > Cloud", "merged", "2026-11-09"),
+  entry(1081, "feat(settings): add an About section with project intro and contributors", "closed", "2026-11-09"),
   entry(1079, "fix(settings): keep the cloud type scale inside the cloud panel so the page title matches other sections", "closed", "2026-11-09"),
   entry(615, "fix(windows): re-check for updates periodically while the tray is resident", "merged", "2026-09-11"),
   entry(601, "refactor(settings): split token number units into a dedicated row", "merged", "2026-09-09"),

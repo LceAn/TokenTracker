@@ -45,11 +45,11 @@ describe("PullRequestsPage", () => {
   it("counts what is merged, open and closed", () => {
     hook.result = state(FORK_PULLS_HISTORY);
     renderPage();
-    // 35 requests so far: 23 merged, 7 open, 5 closed without merging.
+    // 35 requests so far: 27 merged, none open, 8 closed without merging.
     expect(screen.getByText('settings.pulls.count.total:{"count":35}')).toBeInTheDocument();
-    expect(screen.getByText('settings.pulls.count.merged:{"count":23}')).toBeInTheDocument();
-    expect(screen.getByText('settings.pulls.count.open:{"count":7}')).toBeInTheDocument();
-    expect(screen.getByText('settings.pulls.count.closed:{"count":5}')).toBeInTheDocument();
+    expect(screen.getByText('settings.pulls.count.merged:{"count":27}')).toBeInTheDocument();
+    expect(screen.getByText('settings.pulls.count.open:{"count":0}')).toBeInTheDocument();
+    expect(screen.getByText('settings.pulls.count.closed:{"count":8}')).toBeInTheDocument();
   });
 
   it("links every row and the header to the pull request on GitHub", () => {
