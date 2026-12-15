@@ -133,6 +133,8 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 第四次是 2026-12-15 的 v1.5.44 → v1.5.56，80 个文件冲突。本分支和上游各自做过同一件事的有四处——#1073 的按时刻筛选、#1163 的多个 Codex 账号、#1242 的 Qoder 文件读不到、#1084 的测试连接——都按第 6 条取了上游的。上游把液态玻璃控件（`liquid-glass/`）新增在 npm 包的根目录下，合并后挪进 `desktop/dashboard/vendor/components/`。全量测试的结果和同步前的那一份按测试标题比，不按行号（行号会挪）；这台电脑上装着那些工具时，上游有些测试会把 `%APPDATA%` 下真实的数据算进去，测试里要把 `APPDATA`、`LOCALAPPDATA` 也指到临时目录。
 
+第四次漏过一处，到 GitHub 上的 macOS 测试才报出来：`CodexLimits` 里 `accountKey` 声明了两次——本分支为 #1110 加过，上游后来也加了，合并时两处都留下了——另有两个测试文件还留着本分支的测试，它们调用的接口已被上游的实现取代。所以：macOS 和 Linux 应用的源码（Swift、Rust）在这台 Windows 电脑上编译不了，只有 GitHub 上只跑测试的那次构建能编译它们，每次同步之后先推分支、跑一次它，再做别的；再把这两个应用目录下的每个文件和上游的同名文件比一遍（本分支在那里只改自己的仓库地址），不一样的逐个说明是什么。
+
 ### 路线图和更新日志
 
 发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 里；[ROADMAP.md](../ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
@@ -319,6 +321,8 @@ The second was v1.5.34 → v1.5.42 on 2026-12-05. The Cursor export diagnostics 
 The third was v1.5.42 → v1.5.44 on 2026-12-10. French is a catalog loaded on request like the other four (`copy-catalogs/fr.js`); what the fork added on its own has no French yet and falls back to English. The path by which `minimax-m4-pricing.test.js` reads the Worker was changed to the one under `server/`, as in rule 2.
 
 The fourth was v1.5.44 → v1.5.56 on 2026-12-15, with 80 files in conflict. Four things had been done on each side — the filter by time (#1073), several Codex accounts (#1163), Qoder files that cannot be read (#1242) and the connection test (#1084) — and upstream's was taken in all four, as in rule 6. Upstream added its Liquid Glass controls (`liquid-glass/`) at the root of the npm package; after the merge they were moved under `desktop/dashboard/vendor/components/`. A full test run is compared with the one from before the sync by test title and not by line number (lines move); on a computer that has those tools installed, some of upstream's tests count the real data under `%APPDATA%`, so a test has to point `APPDATA` and `LOCALAPPDATA` at its temporary folder too.
+
+The fourth let one slip through, and only the macOS tests on GitHub reported it: `accountKey` was declared twice in `CodexLimits` — the fork had added it for #1110, upstream added it later, and the merge kept both — and two test files still held tests of the fork's that called an interface upstream's implementation had replaced. So: the sources of the macOS and Linux apps (Swift, Rust) cannot be compiled on this Windows machine, and only the tests-only build on GitHub compiles them; after every sync, push the branch and run it before anything else. Then compare every file under those two apps with upstream's file of the same name (the fork changes only its own repository addresses there), and say what each difference is.
 
 ### Roadmap and changelog
 
