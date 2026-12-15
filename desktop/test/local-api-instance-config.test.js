@@ -252,6 +252,91 @@ test("restoring the official cloud overrides a custom environment base URL", asy
   }
 });
 
+test("the Cloudflare endpoint is official and switching never carries the old device identity", async () => {
+  const queue = setupQueue();
+  const handler = freshHandler(queue);
+  const token = await authToken(handler);
+  const { CLOUDFLARE_API_URL } = require("../src/lib/runtime-config");
+  fs.writeFileSync(configPath(), JSON.stringify({
+    baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY, machineId: "machine-abcdef12",
+    deviceTokenBaseUrl: SELF_HOSTED_URL, deviceToken: "fixture-only", user_id: "fixture",
+  }));
+  const res = await call(handler, {
+    method: "POST", endpoint: "/functions/tokentracker-instance-config",
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ baseUrl: CLOUDFLARE_API_URL }),
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().custom, false);
+  assert.equal(res.json().officialUrl, CLOUDFLARE_API_URL);
+  const persisted = JSON.parse(fs.readFileSync(configPath(), "utf8"));
+  assert.equal(persisted.baseUrl, CLOUDFLARE_API_URL);
+  assert.equal(persisted.machineId, "machine-abcdef12");
+  assert.equal(persisted.deviceToken, undefined);
+  assert.equal(persisted.user_id, undefined);
+});
+
+test("a server switch never replaces malformed config with a partial configuration", async () => {
+  const queue = setupQueue();
+  const handler = freshHandler(queue);
+  const token = await authToken(handler);
+  const damaged = '{"machineId":"fixture",';
+  fs.writeFileSync(configPath(), damaged);
+  const res = await call(handler, {
+    method: "POST", endpoint: "/functions/tokentracker-instance-config",
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ baseUrl: SELF_HOSTED_URL, anonKey: ANON_KEY }),
+  });
+  assert.ok(res.statusCode >= 400);
+  assert.equal(fs.readFileSync(configPath(), "utf8"), damaged);
+});
+
+test("instance settings remain repairable after saving if runtime cleanup is interrupted", async t => {
+  const queue = setupQueue();
+  const handler = freshHandler(queue);
+  const token = await authToken(handler);
+  const endpoint = "/functions/tokentracker-instance-config";
+  const post = (baseUrl) => call(handler, {
+    method: "POST", endpoint,
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ baseUrl, anonKey: ANON_KEY }),
+  });
+  const write = fs.writeFileSync;
+  const denied = t.mock.method(fs, "writeFileSync", (file, ...args) => {
+    if (path.basename(String(file)) === "runtime-instance.json") {
+      throw Object.assign(new Error("fixture: interrupted marker write"), { code: "EACCES" });
+    }
+    return write(file, ...args);
+  });
+  const interrupted = await post(SELF_HOSTED_URL);
+  assert.equal(interrupted.statusCode, 503);
+  assert.equal(interrupted.json().error, "instance_cleanup_failed");
+  assert.equal(interrupted.json().baseUrl, SELF_HOSTED_URL);
+  assert.ok(!JSON.stringify(interrupted.json()).includes(ANON_KEY));
+  assert.ok(await authToken(handler));
+  const current = await call(handler, { endpoint });
+  assert.equal(current.statusCode, 200);
+  assert.equal(current.json().configurationError, "instance_cleanup_failed");
+  assert.equal(current.json().baseUrl, SELF_HOSTED_URL);
+  denied.mock.restore();
+  const retry = await post(SELF_HOSTED_URL);
+  assert.equal(retry.statusCode, 200);
+  assert.equal(retry.json().configurationError, null);
+});
+
+test("the instance URL must be a string", async () => {
+  const handler = freshHandler(setupQueue());
+  const token = await authToken(handler);
+  const result = await call(handler, {
+    method: "POST", endpoint: "/functions/tokentracker-instance-config",
+    headers: { "content-type": "application/json", "x-tokentracker-local-auth": token },
+    body: JSON.stringify({ baseUrl: [SELF_HOSTED_URL], anonKey: ANON_KEY }),
+  });
+  assert.equal(result.statusCode, 400);
+  assert.equal(result.json().error, "invalid_instance_url");
+});
+
+
 test("POST instance-test requires auth and a valid URL", async () => {
   const queuePath = setupQueue();
   const handler = freshHandler(queuePath);
@@ -330,7 +415,9 @@ test("the official cloud counts as official on both of its addresses", async () 
     assert.equal(body.baseUrl, CLOUDFLARE_API_URL);
     assert.equal(body.official, true);
     assert.equal(body.custom, false);
-    assert.equal(body.officialUrl, DEFAULT_BASE_URL);
+    // The official address offered to the page is the one in use (upstream
+    // v1.5.56), so choosing the official cloud again changes nothing.
+    assert.equal(body.officialUrl, CLOUDFLARE_API_URL);
     assert.equal(body.preset, null);
   } finally {
     delete process.env.TOKENTRACKER_SESSION_MIGRATION;

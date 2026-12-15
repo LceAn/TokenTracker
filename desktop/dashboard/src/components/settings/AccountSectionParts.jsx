@@ -1,3 +1,4 @@
+import { GlassTextField } from "../../ui/components/GlassControls.jsx";
 import React from "react";
 import { Pencil } from "lucide-react";
 import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
@@ -32,10 +33,10 @@ function InlineEditorActions({ disabled, onCancel, onSave, saveLabel = copy("set
 function EditNameControls({ nameInput, setEditingName, setNameInput, profileSaving, handleSaveName }) {
   return (
     <div className="mt-2 flex items-center gap-2">
-      <input
+      <GlassTextField glassClassName="w-full !shrink sm:flex-1"
         type="text"
         value={nameInput}
-        onChange={(e) => setNameInput(e.target.value)}
+        onValueChange={(value) => setNameInput(value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") handleSaveName();
           if (e.key === "Escape") setEditingName(false);
@@ -67,11 +68,11 @@ function EditGithubControls({
   return (
     <div className="mt-2">
       <div className="flex items-center gap-2">
-        <input
+        <GlassTextField glassClassName="w-full !shrink sm:flex-1"
           type="text"
           value={githubInput}
-          onChange={(event) => {
-            setGithubInput(event.target.value);
+          onValueChange={(value) => {
+            setGithubInput(value);
             if (githubError) setGithubError(null);
           }}
           onKeyDown={(event) => {
@@ -261,6 +262,7 @@ export function SignedOutAccountSection() {
         <Button
           variant="primary"
           size="sm"
+          glass={false}
           onClick={openLoginModal}
         >
           {copy("settings.account.signIn")}

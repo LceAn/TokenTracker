@@ -1,7 +1,7 @@
 import React from "react";
 import { copy } from "../../../lib/copy";
 import { formatUsdCurrency } from "../../../lib/format";
-import { toolLabel } from "../../../lib/leaderboard-board";
+import { toolColumn } from "../../../lib/leaderboard-columns";
 import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { cn } from "../../../lib/cn";
 import { ProviderIcon } from "../../../ui/dashboard/components/ProviderIcon.jsx";
@@ -120,7 +120,7 @@ export function ProfileToolsList({ tools }) {
       {list.map((tool) => {
         const tokens = count(tool.total_tokens);
         const share = Math.max(0, Math.min(1, Number(tool.percent) || 0));
-        const label = toolLabel(tool.source);
+        const label = toolColumn(tool.source).label;
         return (
           <li key={tool.source} className="text-xs">
             <div className="flex items-center gap-2">

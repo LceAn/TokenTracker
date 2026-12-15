@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Control, GlassTextField } from "../../components/GlassControls.jsx";
 import { Laptop, Monitor, MonitorSmartphone, Pencil, Check, X, Merge } from "lucide-react";
 import { Card, Select } from "../../components";
 import { copy } from "../../../lib/copy";
@@ -219,13 +220,13 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <PlatformIcon platform={d.platform} className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400" />
-                      <input
+                      <GlassTextField glassClassName="w-full !shrink sm:flex-1"
                         autoFocus
                         value={draft}
                         disabled={saving}
                         maxLength={60}
                         placeholder={copy("dashboard.device_card.rename_placeholder")}
-                        onChange={(e) => setDraft(e.target.value)}
+                        onValueChange={(value) => setDraft(value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") commitEdit(d);
                           else if (e.key === "Escape") cancelEdit();
@@ -234,7 +235,7 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                       />
                     </div>
                     <div className="shrink-0 flex items-center gap-0.5">
-                      <button
+                      <Control
                         type="button"
                         aria-label={copy("dashboard.device_card.rename_save")}
                         disabled={saving || !draft.trim()}
@@ -242,8 +243,8 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                         className="text-oai-gray-400 hover:text-oai-brand dark:hover:text-white disabled:opacity-30 transition-colors p-0.5"
                       >
                         <Check className="h-3.5 w-3.5" />
-                      </button>
-                      <button
+                      </Control>
+                      <Control
                         type="button"
                         aria-label={copy("dashboard.device_card.rename_cancel")}
                         disabled={saving}
@@ -251,7 +252,7 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                         className="text-oai-gray-400 hover:text-oai-black dark:hover:text-white disabled:opacity-30 transition-colors p-0.5"
                       >
                         <X className="h-3.5 w-3.5" />
-                      </button>
+                      </Control>
                     </div>
                   </div>
 
@@ -413,24 +414,24 @@ export function DeviceUsageCard({ devices = [], accountSources = [], currentDevi
                         /* The row's actions, over the usage figure. */
                         <div className="absolute right-2 top-1.5 flex items-center gap-2 text-oai-gray-400 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
                           {canMerge && (
-                            <button
+                            <Control
                               type="button"
                               aria-label={copy("dashboard.device_card.merge_aria")}
                               onClick={() => beginMerge(d)}
                               className="flex h-4 items-center hover:text-oai-brand focus:outline-none"
                             >
                               <Merge className="h-3 w-3" />
-                            </button>
+                            </Control>
                           )}
                           {canRename && (
-                            <button
+                            <Control
                               type="button"
                               aria-label={copy("dashboard.device_card.rename_aria")}
                               onClick={() => beginEdit(d)}
                               className="flex h-4 items-center hover:text-oai-brand focus:outline-none"
                             >
                               <Pencil className="h-3 w-3" />
-                            </button>
+                            </Control>
                           )}
                         </div>
                       )}

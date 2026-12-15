@@ -6,9 +6,7 @@ const { describe, it, beforeEach } = require("node:test");
 
 const { getUsageLimits, resetUsageLimitsCache } = require("./helpers/usage-limits");
 
-// The Kiro read runs as on a Mac in these tests (see baseOptions), so its
-// lookup probe is the Mac's.
-const BINARY_PROBE = "which";
+const BINARY_PROBE = process.platform === "win32" ? "where" : "which";
 const KIRO_PTY_COMMANDS = new Set(["/usr/bin/script", "script"]);
 
 const KIRO_USAGE_OUTPUT = `
@@ -64,6 +62,8 @@ const allProvidersFail = () => Promise.resolve({ ok: false, status: 500, json: a
 function baseOptions(home, commandRunner) {
   return {
     home,
+    // Isolate the directory fallback from any host Kiro install (#1245).
+    globalBinDirs: [],
     env: {},
     // The Windows runner has no PTY transport (kiroPtyInvocation returns null
     // there), so pin the darwin shape the stub answers — same pin the

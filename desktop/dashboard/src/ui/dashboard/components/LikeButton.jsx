@@ -1,3 +1,4 @@
+import { Control } from "../../components/GlassControls.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Heart } from "lucide-react";
 import { copy } from "../../../lib/copy";
@@ -76,23 +77,21 @@ export function LikeButton({ userId }) {
   }, [signedIn, getAccessToken]);
 
   useEffect(() => {
-    // Effect-local cancellation: a fresh `cancelled` per mount avoids the
-    // shared-ref race where a new effect resets the flag to false before an
-    // in-flight previous fetch resolves into the new user's state.
-    let cancelled = false;
+    // Cancel only superseded reads. A user-initiated write must finish.
+    const controller = new AbortController();
+    const { signal } = controller;
     if (!userId) {
       setReady(false);
-      return () => {
-        cancelled = true;
-      };
+      return;
     }
     setReady(false);
     setMissing(false);
     (async () => {
       const creds = await resolveCreds();
+      if (signal.aborted) return;
       try {
-        const res = await getProfileLikes({ userId, ...creds });
-        if (cancelled) return;
+        const res = await getProfileLikes({ userId, ...creds, signal });
+        if (signal.aborted) return;
         setLikesCount(Number(res?.count) || 0);
         // `liked` is now server truth (per account / per anon id), so it survives
         // reloads, cache clears on other devices, and is consistent cross-device
@@ -100,7 +99,7 @@ export function LikeButton({ userId }) {
         setIsLiked(Boolean(res?.liked));
         setReady(true);
       } catch (err) {
-        if (cancelled) return;
+        if (signal.aborted) return;
         // Where the server has no likes, there is no button: one that counts
         // nothing and forgets every press is worse than none.
         if (isFunctionMissingError(err)) {
@@ -111,7 +110,7 @@ export function LikeButton({ userId }) {
         // is asked once more, the way the page asks of its other functions: one
         // that has no likes is known then, and no button that cannot work is left.
         const hasLikes = await probeInstanceFunction("tokentracker-profile-likes").catch(() => null);
-        if (cancelled) return;
+        if (signal.aborted) return;
         if (hasLikes === false) {
           setMissing(true);
           return;
@@ -121,9 +120,7 @@ export function LikeButton({ userId }) {
         setReady(true);
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
     // resolveCreds changes when auth flips (login/logout) → re-fetch liked state.
   }, [userId, resolveCreds]);
 
@@ -265,7 +262,7 @@ export function LikeButton({ userId }) {
         </span>
       ))}
 
-      <button
+      <Control
         type="button"
         onClick={handleLikeClick}
         disabled={!ready || pending}
@@ -296,7 +293,7 @@ export function LikeButton({ userId }) {
         >
           {ready ? likesCount : "·"}
         </span>
-      </button>
+      </Control>
 
     </div>
   );

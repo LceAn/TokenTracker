@@ -1,5 +1,6 @@
+import { Control } from "../ui/components/GlassControls.jsx";
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SearchX, TriangleAlert, Trophy, Download } from "lucide-react";
 import { MetalFx } from "metal-fx";
 import { copy } from "../lib/copy";
@@ -47,7 +48,11 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
     return null;
   }, [auth, authTokenAllowed]);
 
-  const state = useLeaderboardProfileData({ userId, period: "total", accessToken });
+  // The period of the board is the period of the page: the leaderboard opens a profile for the one it shows.
+  const [params] = useSearchParams();
+  const requested = params.get("period");
+  const period = requested === "week" || requested === "month" ? requested : "total";
+  const state = useLeaderboardProfileData({ userId, period, accessToken });
   const viewerId = realUser?.id || null;
   const isOwn = Boolean(viewerId && state.data?.user?.user_id && viewerId === state.data.user.user_id);
 
@@ -67,9 +72,10 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
               <HeaderGithubStar />
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Link
-              to="/leaderboard"
+          <div className="tt-profile-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Control as={Link}
+              aria-label={copy("leaderboard.profile.nav.back")}
+              to={period === "total" ? "/leaderboard" : `/leaderboard?period=${period}`}
               className="group no-underline inline-flex shrink-0 items-center gap-1.5 h-8 px-3 text-xs font-bold rounded-full border border-oai-gray-200 dark:border-white/10 bg-transparent text-oai-gray-700 dark:text-oai-gray-300 hover:bg-oai-gray-100 dark:hover:bg-white/5 hover:text-oai-black dark:hover:text-white transition-all duration-200 active:scale-95 shadow-sm"
             >
               <Trophy
@@ -78,8 +84,8 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
                 aria-hidden
                 className="transition-transform duration-150 ease-out group-hover:scale-110 group-hover:rotate-6"
               />
-              <span>{copy("leaderboard.profile.nav.back")}</span>
-            </Link>
+              <span className="tt-profile-back-label">{copy("leaderboard.profile.nav.back")}</span>
+            </Control>
 
             {showDownload && (
               <MetalFx
@@ -90,8 +96,9 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
                 disableGlow
                 className="!bg-black"
               >
-                <a
+                <Control as="a" material="tinted"
                   href={RELEASE_URL}
+                  aria-label={copy("leaderboard.profile.nav.download")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group no-underline inline-flex h-8 items-center gap-1.5 px-3 text-xs font-bold rounded-full bg-black text-white transition-transform duration-200 active:scale-[0.98]"
@@ -103,7 +110,7 @@ export function LeaderboardProfilePage({ auth, signedIn, sessionSoftExpired, use
                     className="transition-transform duration-150 ease-out group-hover:translate-y-0.5"
                   />
                   <span className="hidden sm:inline">{copy("leaderboard.profile.nav.download")}</span>
-                </a>
+                </Control>
               </MetalFx>
             )}
 

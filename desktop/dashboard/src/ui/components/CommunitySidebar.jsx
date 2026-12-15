@@ -9,6 +9,8 @@ import { withoutAccountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { SidebarBrand } from "./SidebarBrand.jsx";
 import { SidebarAccountMenu } from "./SidebarAccountMenu.jsx";
+import { NavigationTabs } from "./GlassControls.jsx";
+import { isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
 import {
   isActive,
   NavGroupLabel,
@@ -167,24 +169,30 @@ export function CommunitySidebarBody({
       {/* Nav: the pages, as upstream's layout lists them. */}
       <nav
         aria-label={copy("nav.nav_label")}
-        className="flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
+        className="tt-sidebar-nav flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
       >
-        {navGroups.map((group, groupIdx) => (
-          <div key={group.id} className="flex flex-col">
-            <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((item) => (
-                <NavItem
-                  key={item.id}
-                  item={item}
-                  collapsed={collapsed}
-                  active={isActive(pathname, location?.search, item)}
-                  onClick={onItemClick}
-                />
-              ))}
+        <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
+          {navGroups.map((group, groupIdx) => (
+            <div key={group.id} className="flex flex-col">
+              <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
+              <div className="flex flex-col gap-0.5">
+                {group.items
+                  // Widgets is a macOS-only feature (system widget gallery); hide it in
+                  // the Windows and Linux apps.
+                  .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
+                  .map((item) => (
+                    <NavItem
+                      key={item.id}
+                      item={item}
+                      collapsed={collapsed}
+                      active={isActive(pathname, location?.search, item)}
+                      onClick={onItemClick}
+                    />
+                  ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </NavigationTabs>
       </nav>
 
       {/* Bottom: the account, the collapse control and the theme on one row, so

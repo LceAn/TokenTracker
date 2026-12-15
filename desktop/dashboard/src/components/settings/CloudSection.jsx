@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { Check, Loader2, RefreshCw } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { clearCloudPromptIntent, recordCloudPromptIntent, readCloudPromptState } from "../../lib/cloud-prompt-policy.js";
@@ -101,8 +101,9 @@ function CloudSettingsSection({ settings, active }) {
 }
 
 export function CloudSyncRow({ settings }) {
+  const hintId = useId();
   const prompt = readCloudPromptState(settings.userId);
-  const canRebuild = isOfficialInsforgeInstance() && prompt.membership?.status !== "self_hosted" &&
+  const officialCloud = isOfficialInsforgeInstance() && prompt.membership?.status !== "self_hosted" &&
     prompt.membership?.hosting_mode !== "self_hosted" && prompt.catalog?.policy?.hosting_mode !== "self_hosted";
   return (
     <>
@@ -128,9 +129,14 @@ export function CloudSyncRow({ settings }) {
                 return settings.handleCloudSyncToggle();
               }}
               ariaLabel={copy("settings.account.cloudSync")}
+              ariaDescribedBy={hintId}
             />
           </span>
         </span>
+      </div>
+      <div id={hintId} className="pb-3 text-xs leading-relaxed text-oai-gray-600 dark:text-oai-gray-400 sm:pl-7">
+        <p>{copy("settings.account.cloudSyncHint")}</p>
+        <p>{officialCloud ? copy("settings.account.cloudQuotaHint") : copy("cloud.self_host.sync_hint")}</p>
       </div>
       {settings.cloudSyncOn && settings.cloudSyncPending ? (
         <p role="status" className="flex items-center gap-2 py-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
@@ -152,7 +158,7 @@ export function CloudSyncRow({ settings }) {
           clearCloudPromptIntent(settings.userId);
           if (settings.cloudSyncOn) settings.handleCloudSyncDisable();
         }} />
-      {settings.cloudSyncOn && canRebuild ? <CloudRebuildControl settings={settings} /> : null}
+      {settings.cloudSyncOn && officialCloud ? <CloudRebuildControl settings={settings} /> : null}
     </>
   );
 }

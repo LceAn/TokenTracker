@@ -12,6 +12,7 @@ import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
 import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { Select } from "../../ui/components";
+import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { SectionTabs } from "./SectionTabs.jsx";
 import { SidebarNavManager } from "./SidebarNavManager.jsx";
@@ -63,6 +64,7 @@ function LanguageDropdown({ locale, setLocale }) {
   const options = buildLanguageOptions();
   return (
     <Select
+      compactWidth="!w-36"
       value={locale}
       onValueChange={setLocale}
       options={options}
@@ -85,6 +87,7 @@ function CurrencyDropdown({ currency, setCurrency }) {
   }));
   return (
     <Select
+      compactWidth="!w-36"
       value={currency}
       onValueChange={setCurrency}
       options={options}
@@ -128,6 +131,7 @@ const VIEW_OPTIONS = [
 ];
 
 export function AppearanceSection() {
+  const controls = useAppearance();
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useLocale();
   const { currency, rate, rateSource, rateFetchedAt, setCurrency } = useCurrency();
@@ -162,8 +166,24 @@ export function AppearanceSection() {
           <SettingsRow
             label={copy("settings.appearance.theme.label")}
             hint={copy("settings.appearance.theme.hint")}
-            control={<SegmentedControl options={buildThemeOptions()} value={theme} onChange={setTheme} />}
+            control={<SegmentedControl ariaLabel={copy("settings.appearance.theme.label")} options={buildThemeOptions()} value={theme} onChange={setTheme} />}
           />
+          {/* Liquid Glass controls, where the browser can draw them (upstream
+              v1.5.56); off, the classic controls are used and less GPU with
+              them. */}
+          {controls && (
+            <SettingsRow
+              label={copy("settings.appearance.glass.label")}
+              hint={copy("settings.appearance.glass.hint")}
+              control={
+                <ToggleSwitch
+                  checked={controls.appearance === "glass"}
+                  onChange={() => controls.setAppearance(controls.appearance === "glass" ? "classic" : "glass")}
+                  ariaLabel={copy("settings.appearance.glass.label")}
+                />
+              }
+            />
+          )}
           <SettingsRow
             label={copy("settings.appearance.language.label")}
             hint={copy("settings.appearance.language.hint")}
@@ -186,6 +206,7 @@ export function AppearanceSection() {
             hint={copy("settings.appearance.token_format.hint")}
             control={
               <SegmentedControl
+                ariaLabel={copy("settings.appearance.token_format.label")}
                 options={[
                   {
                     value: TOKEN_FORMAT_MODES.COMPACT,
@@ -206,6 +227,7 @@ export function AppearanceSection() {
             hint={copy("settings.appearance.token_unit.hint")}
             control={
               <SegmentedControl
+                ariaLabel={copy("settings.appearance.token_unit.label")}
                 disabled={tokenFormatMode !== TOKEN_FORMAT_MODES.COMPACT}
                 options={[
                   {
@@ -227,6 +249,7 @@ export function AppearanceSection() {
             hint={copy("settings.appearance.token_grouping.hint")}
             control={
               <SegmentedControl
+                ariaLabel={copy("settings.appearance.token_grouping.label")}
                 options={[
                   {
                     value: TOKEN_GROUPINGS.THOUSAND,

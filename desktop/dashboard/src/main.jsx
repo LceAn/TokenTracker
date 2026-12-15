@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { InsforgeAuthProvider } from "./contexts/InsforgeAuthContext.jsx";
 import { AccountViewProvider } from "./contexts/AccountViewContext.jsx";
 import { LocaleProvider } from "./ui/foundation/LocaleProvider.jsx";
+import { AppearanceProvider } from "./ui/foundation/AppearanceProvider.jsx";
 import { CurrencyProvider } from "./ui/foundation/CurrencyProvider.jsx";
 import { TokenFormatProvider } from "./ui/foundation/TokenFormatProvider.jsx";
 import App from "./App.jsx";
@@ -16,6 +17,7 @@ import "@fontsource/geist-mono/500.css";
 import "@fontsource/geist-mono/700.css";
 import "@fontsource/geist-mono/900.css";
 import "./styles.css";
+import "./glass-controls.css";
 
 initSentry();
 initAnalytics();
@@ -42,7 +44,9 @@ loadCopyLocale(getCopyLocale()).then(() => {
           <CurrencyProvider>
             <InsforgeAuthProvider>
               <AccountViewProvider>
-                <RouterProvider router={router} />
+                <AppearanceProvider>
+                  <RouterProvider router={router} />
+                </AppearanceProvider>
               </AccountViewProvider>
             </InsforgeAuthProvider>
           </CurrencyProvider>

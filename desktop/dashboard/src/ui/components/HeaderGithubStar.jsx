@@ -1,3 +1,4 @@
+import { Control } from "./GlassControls.jsx";
 import React, { useEffect, useState } from "react";
 import { shouldFetchGithubStars } from "../dashboard/util/should-fetch-github-stars.js";
 import { copy } from "../../lib/copy";
@@ -30,7 +31,7 @@ export function HeaderGithubStar({ repo = RELEASE_REPO }) {
   }, [repo]);
 
   return (
-    <a
+    <Control as="a"
       href={`https://github.com/${repo}`}
       target="_blank"
       rel="noopener noreferrer"
@@ -47,6 +48,6 @@ export function HeaderGithubStar({ repo = RELEASE_REPO }) {
           {stars}
         </span>
       )}
-    </a>
+    </Control>
   );
 }

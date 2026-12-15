@@ -63,8 +63,8 @@ export interface BoardClient {
   database: { rpc: (name: string, args: Record<string, unknown>) => Promise<{ data?: unknown; error?: { message?: string } | null }> };
 }
 
-// Where a source's tokens are counted on a board entry, as upstream's board
-// counts them.
+// Where a tool's tokens are counted on a board entry, as upstream's board
+// counts them for the tools it had columns for.
 const SOURCE_COLUMNS: Record<string, string> = {
   codex: "gpt_tokens",
   claude: "claude_tokens",
@@ -80,6 +80,36 @@ const SOURCE_COLUMNS: Record<string, string> = {
   "pi-anthropic": "claude_tokens",
   kimi: "kimi_tokens",
 };
+
+// The tools whose tokens upstream's board counted under a column of their own
+// before it ranked tools by use (report-public.ts, agentColumns). A board may
+// be asked for one of them by name, and "other" is among them.
+export const TOOL_COLUMNS: ReadonlyMap<string, string> = new Map([
+  ["codex", "gpt_tokens"], ["claude", "claude_tokens"], ["gemini", "gemini_tokens"],
+  ["cursor", "cursor_tokens"], ["kiro", "kiro_tokens"], ["copilot", "copilot_tokens"],
+  ["kimi", "kimi_tokens"], ["opencode", "opencode_tokens"], ["openclaw", "openclaw_tokens"],
+  ["hermes", "hermes_tokens"], ["other", "other_tokens"],
+]);
+
+// A few sources go by another name on a board (report-refresh.ts).
+const TOOL_NAMES: Record<string, string> = { kilocode: "kilo-code", deepseek: "dsh", "kimi-code": "kimi" };
+
+/** The names a board may be asked for a tool by, as the dashboard's catalog has them. */
+export const TOOL_NAME_PATTERN = /^(?:pi-|prime-agent-)?[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/** Whether a name stands for a tool: none of these is one. */
+export function isToolName(name: string): boolean {
+  return TOOL_NAME_PATTERN.test(name) && !["other", "unknown", "constructor", "prototype"].includes(name);
+}
+
+/** A usage row's source under the name its tool goes by; a row that names no tool is "other". */
+export function boardSource(source: unknown): string {
+  const text = typeof source === "string" ? source.trim().toLowerCase() : "";
+  const at = text.indexOf("@");
+  const own = at < 0 ? text : text.slice(0, at).trim();
+  const name = TOOL_NAMES[own] || own;
+  return isToolName(name) ? name : "other";
+}
 
 // The boards the dashboard asks for: a week, a month, and everything.
 export const BOARD_PERIODS = ["week", "month", "total"];
@@ -115,12 +145,6 @@ export function boardWindow(period: string, now: Date = new Date()): BoardWindow
 
 const number = (value: unknown): number => Number(value) || 0;
 
-/** A usage row's source under its own name; a row that names no tool is "other". */
-export function boardSource(source: unknown): string {
-  const name = typeof source === "string" ? source.trim().toLowerCase() : "";
-  return name && name !== "unknown" ? name : "other";
-}
-
 /**
  * Ranks every user with usage in a window by tokens, the one with more first
  * and ties by their id so the order holds from one ask to the next. A user
@@ -138,16 +162,52 @@ export function rankRows(rows: BoardRow[], priceRow: (row: BoardRow) => number):
       byUser.set(id, user);
     }
     const tokens = number(row.total_tokens);
-    const column = SOURCE_COLUMNS[row.source] ?? "other_tokens";
+    const tool = boardSource(row.source);
+    const column = SOURCE_COLUMNS[tool] ?? "other_tokens";
     user.bySource[column] = (user.bySource[column] || 0) + tokens;
-    const source = boardSource(row.source);
-    user.sources[source] = (user.sources[source] || 0) + tokens;
+    user.sources[tool] = (user.sources[tool] || 0) + tokens;
     user.total_tokens += tokens;
     user.estimated_cost_usd += priceRow(row);
   }
   return [...byUser.values()]
     .filter((user) => user.total_tokens > 0)
     .sort((a, b) => b.total_tokens - a.total_tokens || (a.user_id < b.user_id ? -1 : a.user_id > b.user_id ? 1 : 0));
+}
+
+/** The tokens a user spent on one tool; "other" is what names no tool, as on the entry's columns. */
+export function toolTokens(user: RankedUser, tool: string): number {
+  return user.sources?.[tool] || 0;
+}
+
+/** A user's tokens by tool, each under its own name, as a board entry carries them (`tool_tokens`). "other" is not a tool. */
+export function toolTokensOf(user: RankedUser): Record<string, number> {
+  const tokens: Record<string, number> = {};
+  for (const [tool, count] of Object.entries(user.sources || {})) {
+    if (tool !== "other" && count > 0) tokens[tool] = count;
+  }
+  return tokens;
+}
+
+/**
+ * Every tool on a board with its tokens over the whole board and the number of
+ * users who used it, the largest first and ties by name: the board's catalog
+ * of tools (`tools`), of which the dashboard's tool strip and its columns are
+ * made. It counts the users on the board only, and all of them, whichever page
+ * was asked for.
+ */
+export function boardTools(ranked: RankedUser[]): { source: string; tokens: number; users: number }[] {
+  const totals = new Map<string, { tokens: number; users: number }>();
+  for (const user of ranked) {
+    for (const [tool, count] of Object.entries(toolTokensOf(user))) {
+      const total = totals.get(tool) || { tokens: 0, users: 0 };
+      total.tokens += count;
+      total.users += 1;
+      totals.set(tool, total);
+    }
+  }
+  return [...totals]
+    .map(([source, { tokens, users }]) => ({ source, tokens, users }))
+    .sort((a, b) => b.tokens - a.tokens || (a.source < b.source ? -1 : a.source > b.source ? 1 : 0));
 }
 
 /**

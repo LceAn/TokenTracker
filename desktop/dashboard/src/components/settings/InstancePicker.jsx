@@ -162,9 +162,11 @@ export function InstancePicker({
   // instance is visible at a glance instead of surfacing as vague login or
   // sync failures elsewhere.
   useEffect(() => {
-    if (!available || !config.baseUrl) return undefined;
-    let active = true;
     setHealth(null);
+    // Opening Settings on a local-only machine must not contact the cloud
+    // (upstream v1.5.56).
+    if (!available || !signedIn || !config.baseUrl) return undefined;
+    let active = true;
     test(config.baseUrl)
       .then((result) => {
         if (active) setHealth(result.reachable ? "reachable" : "unreachable");
@@ -173,7 +175,7 @@ export function InstancePicker({
     return () => {
       active = false;
     };
-  }, [available, config.baseUrl, test]);
+  }, [available, signedIn, config.baseUrl, test]);
 
   // A pending availability check is not the same as an unavailable API: show a
   // loading line until the probe settles, and only render nothing once the
@@ -203,6 +205,9 @@ export function InstancePicker({
       resetInsforgeClientForInstanceChange();
       window.setTimeout(() => window.location.reload(), 600);
     } catch (reason) {
+      // Saved, but the old server's session could not be cleared: the page's
+      // client belongs to the server just left all the same (upstream v1.5.56).
+      if (reason?.message === "instance_cleanup_failed") resetInsforgeClientForInstanceChange();
       setError(errorMessage(reason));
       setBusy(false);
     }
@@ -321,7 +326,11 @@ export function InstancePicker({
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
         {config.configurationError ? (
-          <span className="text-red-600 dark:text-red-400">{copy("settings.instance.error.invalidConfig")}</span>
+          <span className="text-red-600 dark:text-red-400">
+            {config.configurationError === "instance_cleanup_failed"
+              ? copy("settings.instance.error.cleanup")
+              : copy("settings.instance.error.invalidConfig")}
+          </span>
         ) : null}
         {selection === OFFICIAL ? (
           <span className={OFFICIAL_BADGE_CLASS}>{copy("settings.instance.badge.official")}</span>

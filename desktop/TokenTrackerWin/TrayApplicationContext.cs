@@ -426,6 +426,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _starItem.Text = _strings.StarOnGitHub;
         _quitItem.Text = _strings.Quit;
         RefreshUpdateMenuItem();
+        PushDashboardNativeSettings();
 
         ApplyThemeToMenu();
 
@@ -824,6 +825,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _dashboard.PushNativeSettings(new
         {
             platform = "windows",
+            appearance = NativeTheme.Appearance,
             autoUpdateEnabled = _updateChecker.AutoUpdateEnabled,
             // Which releases to follow ("fork" / "official" / "custom"). Only a
             // fork build offers the choice; an official build has a single
@@ -875,6 +877,11 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         switch (key)
         {
+            case "appearance" when value is string appearance:
+                NativeTheme.StoreAppearance(appearance);
+                _menu.Invalidate();
+                _petMenu.Invalidate();
+                break;
             case "autoUpdateEnabled" when value is bool enabled:
                 _updateChecker.AutoUpdateEnabled = enabled;
                 break;
@@ -938,6 +945,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         PushDashboardNativeSettings();
     }
 
+    /// <summary>Dispatch an action requested by the dashboard WebView bridge.</summary>
     private void RunDashboardNativeAction(string name)
     {
         switch (name)

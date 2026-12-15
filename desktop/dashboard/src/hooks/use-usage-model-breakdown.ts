@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAccessTokenReady, resolveAuthAccessToken } from "../lib/auth-token";
-import { timeWindowCacheKey } from "../lib/date-range";
 import { isMockEnabled } from "../lib/mock-data";
 import { getTimeZoneCacheKey } from "../lib/timezone";
 import { fetchCloudUsageModelBreakdown, getUsageModelBreakdown } from "../lib/api";
+import { isLocalDashboardHost } from "../lib/host-mode";
 import { useLatestRequestGuard } from "./use-latest-request-guard";
 
 export function useUsageModelBreakdown({
@@ -12,11 +12,10 @@ export function useUsageModelBreakdown({
   guestAllowed = false,
   from,
   to,
-  fromTime,
-  toTime,
   cacheKey,
   timeZone,
   tzOffsetMinutes,
+  timeWindow = "",
   accountView = false,
   accountAccessToken = null,
   accountRevision = 0,
@@ -24,9 +23,7 @@ export function useUsageModelBreakdown({
   deviceId = null,
 }: any = {}) {
   const useCloud = Boolean(accountView && accountAccessToken);
-  const scopeKey = useCloud ? "cloud" : "local";
-  // Only the local CLI narrows a range by time of day (see use-usage-data).
-  const timeKey = useCloud ? "" : timeWindowCacheKey(fromTime, toTime);
+  const scopeKey = useCloud ? "cloud" : timeWindow ? `local.${timeWindow}` : "local";
   const [breakdown, setBreakdown] = useState<any | null>(null);
   const [source, setSource] = useState<string>("edge");
   const [loading, setLoading] = useState(false);
@@ -39,8 +36,8 @@ export function useUsageModelBreakdown({
     if (!cacheKey) return null;
     const host = safeHost(baseUrl) || "default";
     const tzKey = getTimeZoneCacheKey({ timeZone, offsetMinutes: tzOffsetMinutes });
-    return `tokentracker.modelBreakdown.${cacheKey}.${scopeKey}.${host}.${from}.${to}${timeKey}.${tzKey}.${deviceId || "all"}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
-  }, [baseUrl, cacheKey, deviceId, from, scopeKey, timeZone, timeKey, to, tzOffsetMinutes, useCloud, accountRevision]);
+    return `tokentracker.modelBreakdown.${cacheKey}.${scopeKey}.${host}.${from}.${to}.${tzKey}.${deviceId || "all"}${useCloud || !accountRevision ? "" : `.r${accountRevision}`}`;
+  }, [baseUrl, cacheKey, deviceId, from, scopeKey, timeZone, to, tzOffsetMinutes, useCloud, accountRevision]);
 
   const readCache = useCallback(() => {
     if (!storageKey || typeof window === "undefined") return null;
@@ -76,15 +73,12 @@ export function useUsageModelBreakdown({
     }
   }, [storageKey]);
 
-  const isLocalMode = typeof window !== "undefined" &&
-    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  const isLocalMode = isLocalDashboardHost();
 
   const beginRequest = useLatestRequestGuard([
     baseUrl,
     from,
     to,
-    fromTime,
-    toTime,
     scopeKey,
     accessToken,
     accountAccessToken,
@@ -92,6 +86,7 @@ export function useUsageModelBreakdown({
     deviceId,
     timeZone,
     tzOffsetMinutes,
+    timeWindow,
     // Keep auth and scope gates in the request identity so an old provider
     // response cannot repopulate the card after a view transition.
     guestAllowed,
@@ -135,10 +130,10 @@ export function useUsageModelBreakdown({
         accessToken: tokenForFetch,
         from,
         to,
-        ...(useCloud ? {} : { fromTime, toTime }),
         device: deviceId,
         timeZone,
         tzOffsetMinutes,
+        ...(timeWindow && !useCloud ? { timeWindow } : {}),
       });
       if (!isCurrent()) return;
       setBreakdown(res || null);
@@ -175,8 +170,6 @@ export function useUsageModelBreakdown({
     accessToken,
     baseUrl,
     from,
-    fromTime,
-    toTime,
     mockEnabled,
     guestAllowed,
     cacheAllowed,
@@ -185,6 +178,7 @@ export function useUsageModelBreakdown({
     to,
     tokenReady,
     tzOffsetMinutes,
+    timeWindow,
     clearCache,
     writeCache,
     isLocalMode,

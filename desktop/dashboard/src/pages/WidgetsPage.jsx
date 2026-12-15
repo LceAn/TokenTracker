@@ -1,3 +1,4 @@
+import { Control } from "../ui/components/GlassControls.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Download, Monitor } from "lucide-react";
 import { copy } from "../lib/copy";
@@ -327,10 +328,11 @@ function fillTwoSlots(ids, availableItems) {
  * "none" icon style and the numbers on, the character is left out, as it is
  * in the menu bar itself.
  */
-function MenuBarPreview({ slotConfigs, showStats, showIcon = true }) {
-  // Without numbers the native item falls back to the character, whatever the
-  // style, and so does the preview.
-  const withIcon = !showStats || showIcon;
+function MenuBarPreview({ slotConfigs, showStats, iconStyle }) {
+  const visibleSlots = slotConfigs.filter(({ item }) => {
+    return item && item.category !== "none";
+  });
+  const showIcon = iconStyle !== "none" || !showStats || visibleSlots.length === 0;
   return (
     <div className="flex justify-center rounded-xl bg-gradient-to-b from-oai-gray-100 to-oai-gray-200 px-6 py-8 dark:from-oai-gray-950/80 dark:to-oai-gray-900/80">
       <div
@@ -341,7 +343,7 @@ function MenuBarPreview({ slotConfigs, showStats, showIcon = true }) {
             character close to the first metric since there's no separator
             between them. Character is sized to read like a real macOS
             menu-bar glyph rather than a hero illustration. */}
-        {withIcon ? (
+        {showIcon && (
           <div className="flex items-center pl-2 pr-1 py-2.5">
             <img
               src="/clawd/mini/idle-tight.svg"
@@ -352,11 +354,9 @@ function MenuBarPreview({ slotConfigs, showStats, showIcon = true }) {
               draggable="false"
             />
           </div>
-        ) : null}
+        )}
         {showStats
-          ? slotConfigs
-              .filter(({ item }) => item?.category !== "none")
-              .map(({ slot, item }, idx) => (
+          ? visibleSlots.map(({ slot, item }, idx) => (
               <React.Fragment key={slot}>
                 {idx > 0 ? (
                   <span className="my-1 w-px bg-white/20" aria-hidden="true" />
@@ -365,7 +365,7 @@ function MenuBarPreview({ slotConfigs, showStats, showIcon = true }) {
                   "flex min-w-[52px] flex-col items-center justify-center py-1.5",
                   // First metric column hugs closer to the icon (no separator
                   // there); subsequent columns get even padding around the divider.
-                  idx === 0 ? (withIcon ? "pl-1 pr-2" : "pl-2 pr-2") : "px-2",
+                  idx === 0 && showIcon ? "pl-1 pr-2" : "px-2",
                 )}>
                   <span className="text-[13px] font-semibold leading-none tabular-nums text-white">
                     {item?.previewValue || "--"}
@@ -486,8 +486,6 @@ function MenuBarDisplayCard() {
     return { slot, currentValue, options, item };
   });
 
-  // "none" (macOS from this version on) shows the numbers without a character
-  // in front of them.
   const iconStyles = ["clawd", "bot", "cat", "pet", "static", "none"];
   const iconStyle = iconStyles.includes(settings?.menuBarIconStyle)
     ? settings.menuBarIconStyle
@@ -497,7 +495,7 @@ function MenuBarDisplayCard() {
 
   return (
     <article className="rounded-xl border border-oai-gray-200 bg-white p-5 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-6">
-      <MenuBarPreview slotConfigs={slotConfigs} showStats={showStats} showIcon={iconStyle !== "none"} />
+      <MenuBarPreview slotConfigs={slotConfigs} showStats={showStats} iconStyle={iconStyle} />
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
         {slotConfigs.map(({ slot, currentValue, options }) => (
@@ -591,20 +589,21 @@ function HeaderCta() {
 
   if (platform === "native") {
     return (
-      <button
+      <Control
+        material="tinted"
         type="button"
         onClick={() => nativeAction("openWidgetGallery")}
         className="inline-flex h-10 items-center gap-2 rounded-lg bg-oai-black px-4 text-sm font-medium text-white transition-colors hover:bg-oai-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 focus-visible:ring-offset-2 dark:bg-white dark:text-oai-black dark:hover:bg-oai-gray-200"
       >
         {copy("widgets.cta.open_gallery")}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-      </button>
+      </Control>
     );
   }
 
   if (platform === "mac-web") {
     return (
-      <a
+      <Control as="a" material="tinted"
         href={LATEST_RELEASE_URL}
         target="_blank"
         rel="noopener noreferrer"
@@ -612,7 +611,7 @@ function HeaderCta() {
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         {copy("widgets.cta.download")}
-      </a>
+      </Control>
     );
   }
 

@@ -223,7 +223,8 @@ describe("InstancePicker", () => {
 
   it("says the hosted instance is free for good and shows whether it answers", async () => {
     const instance = makeInstance({ config: hostedConfig });
-    render(<InstancePicker instance={instance} />);
+    // The server is asked how it is only for someone signed in to it.
+    render(<InstancePicker instance={instance} signedIn />);
     await act(async () => {});
 
     // The button names the instance by where its web page is.
@@ -526,12 +527,29 @@ describe("InstancePicker", () => {
     expect(screen.getByText("settings.instance.error.invalidConfig")).toBeTruthy();
   });
 
+  it("says when the server was saved but the old session could not be cleared", () => {
+    render(<InstancePicker instance={makeInstance({ config: { ...customConfig, configurationError: "instance_cleanup_failed" } })} />);
+    expect(screen.getByText("settings.instance.error.cleanup")).toBeTruthy();
+    expect(screen.queryByText("settings.instance.error.invalidConfig")).toBeNull();
+  });
+
   it("shows an unreachable server as such", async () => {
     const instance = makeInstance({ config: hostedConfig });
     instance.test.mockResolvedValue({ reachable: false, status: null, error: "unreachable" });
-    render(<InstancePicker instance={instance} />);
+    render(<InstancePicker instance={instance} signedIn />);
     await act(async () => {});
     expect(screen.getByText("settings.instance.health.unreachable")).toBeTruthy();
+  });
+
+  it("does not contact the server for someone who is not signed in", async () => {
+    // Opening Settings on a machine used without an account must not reach
+    // the cloud (upstream v1.5.56).
+    const instance = makeInstance({ config: hostedConfig });
+    render(<InstancePicker instance={instance} />);
+    await act(async () => {});
+    expect(instance.test).not.toHaveBeenCalled();
+    expect(screen.queryByText("settings.instance.health.ok")).toBeNull();
+    expect(screen.queryByText("settings.instance.health.unreachable")).toBeNull();
   });
 
   it("keeps the client where it is when the server refuses the new account", async () => {

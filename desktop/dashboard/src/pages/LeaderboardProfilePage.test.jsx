@@ -10,10 +10,11 @@ const world = vi.hoisted(() => ({
   native: false,
   openLoginModal: vi.fn(),
   body: vi.fn(),
+  ask: vi.fn(),
 }));
 vi.mock("../components/leaderboard/LeaderboardProfileModal.jsx", () => ({
   ProfileFailure: ({ error }) => <p>{error === "unavailable" ? "This server has no public profile pages." : "Failed to load profile."}</p>,
-  useLeaderboardProfileData: () => world.state,
+  useLeaderboardProfileData: (args) => { world.ask(args); return world.state; },
 }));
 vi.mock("../components/leaderboard/profile/ProfilePageBody.jsx", () => ({
   ProfilePageBody: (props) => { world.body(props); return <p data-testid="body">{props.data.user.display_name}</p>; },
@@ -36,6 +37,7 @@ afterEach(() => {
   world.auth = { signedIn: false, loading: false, user: null };
   world.native = false;
   world.body.mockClear();
+  world.ask.mockClear();
 });
 
 describe("a profile page", () => {
@@ -85,5 +87,25 @@ describe("a profile page", () => {
     const brand = screen.getAllByRole("link", { name: "Token Tracker Community edition" });
     expect(brand).toHaveLength(2);
     expect(brand[1]).toHaveAttribute("href", "/landing");
+  });
+
+  // Upstream's: the period a shared link names is asked for, and kept in the way back.
+  it.each([
+    ["?period=week", "week"],
+    ["?period=month", "month"],
+    ["?ref=share", "total"],
+    ["?period=other", "total"],
+  ])("keeps the period a shared link names (%s) in what it asks for and in the way back", (search, period) => {
+    world.state = { loading: false, error: null, data: profile };
+    render(
+      <MemoryRouter initialEntries={["/u/ada" + search]}>
+        <LeaderboardProfilePage userId="ada" />
+      </MemoryRouter>,
+    );
+    expect(world.ask).toHaveBeenLastCalledWith({ userId: "ada", period, accessToken: null });
+    expect(screen.getAllByRole("link", { name: "Leaderboard" })[0]).toHaveAttribute(
+      "href",
+      period === "total" ? "/leaderboard" : "/leaderboard?period=" + period,
+    );
   });
 });

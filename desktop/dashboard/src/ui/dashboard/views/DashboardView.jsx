@@ -120,6 +120,7 @@ export function DashboardView(props) {
     projectUsageLimit,
     setProjectUsageLimit,
     projectDetailQuery,
+    canTimeModels,
     topModels,
     signedIn,
     publicMode,
@@ -145,12 +146,9 @@ export function DashboardView(props) {
     periodsForDisplay,
     setSelectedPeriod,
     customFrom,
+    allowTimes,
+    customTimes,
     customTo,
-    customFromTime,
-    customToTime,
-    showTimePicker,
-    timeWindowApplies,
-    usageTimeZoneLabel,
     onCustomRangeApply,
     customRangeOpen,
     onCustomRangeOpenChange,
@@ -200,6 +198,9 @@ export function DashboardView(props) {
     deviceOptions,
     selectedDevice,
     onDeviceChange,
+    profileOptions,
+    selectedProfile,
+    onProfileChange,
     deviceUsageBlock,
     localHistoryOnly,
     localHistoryRevision,
@@ -334,12 +335,9 @@ export function DashboardView(props) {
               announceLoading={announceUsageLoading}
               onOpenShare={screenshotMode ? null : onOpenShare}
               customFrom={customFrom}
+              allowTimes={allowTimes}
+              customTimes={customTimes}
               customTo={customTo}
-              customFromTime={customFromTime}
-              customToTime={customToTime}
-              showTimePicker={showTimePicker}
-              timeWindowApplies={timeWindowApplies}
-              timeZoneLabel={usageTimeZoneLabel}
               onCustomRangeApply={onCustomRangeApply}
               customRangeOpen={customRangeOpen}
               onCustomRangeOpenChange={onCustomRangeOpenChange}
@@ -349,6 +347,9 @@ export function DashboardView(props) {
               selectedDevice={selectedDevice}
               dataRevision={localHistoryRevision}
               onDeviceChange={onDeviceChange}
+              profileOptions={profileOptions}
+              selectedProfile={selectedProfile}
+              onProfileChange={onProfileChange}
             />
           </FadeIn>
         );
@@ -361,6 +362,8 @@ export function DashboardView(props) {
               projectLimit={projectUsageLimit}
               onProjectLimitChange={setProjectUsageLimit}
               projectDetailQuery={projectDetailQuery}
+              fleetData={selectedProfile ? (fleetData || []).filter(row => row.source === selectedProfile) : fleetData}
+              canTimeModels={canTimeModels}
               copy={copy}
               hasDetailsActual={hasDetailsActual}
               dailyEmptyPrefix={dailyEmptyPrefix}

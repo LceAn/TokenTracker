@@ -24,6 +24,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { Control, GLASS_GROUP_TINT, NavigationTab, NavigationTabs } from "./GlassControls.jsx";
+import { useGlass } from "../foundation/AppearanceProvider.jsx";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
@@ -182,7 +184,9 @@ function NavGroupLabel({ label, collapsed, first }) {
 function NavItem({ item, collapsed, active, onClick }) {
   const Icon = item.icon;
   return (
-    <Link
+    <NavigationTab
+      as={Link}
+      active={active}
       to={item.to}
       onClick={onClick}
       title={collapsed ? item.label : undefined}
@@ -200,7 +204,7 @@ function NavItem({ item, collapsed, active, onClick }) {
         <Icon className="h-[15px] w-[15px]" aria-hidden />
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
-    </Link>
+    </NavigationTab>
   );
 }
 
@@ -220,9 +224,9 @@ function IconButton({ as = "button", buttonRef, title, onClick, href, children, 
     );
   }
   return (
-    <button ref={buttonRef} type="button" title={title} aria-label={title} onClick={onClick} className={className} {...rest}>
+    <Control ref={buttonRef} type="button" title={title} aria-label={title} onClick={onClick} className={className} {...rest}>
       {children}
-    </button>
+    </Control>
   );
 }
 
@@ -265,7 +269,12 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
       aria-label={stars !== null ? `Star on GitHub (${stars})` : "Star on GitHub"}
       className="tt-sidebar-star inline-flex shrink-0 items-center rounded-full no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
     >
-      <span className={utilityPillClass(glassChrome)}>
+      <Control as="span" className={cn(
+        "tt-sidebar-pill inline-flex items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors",
+        glassChrome
+          ? "border border-gray-500/20 dark:border-gray-500/30 bg-gray-500/[0.04] dark:bg-gray-500/[0.06] backdrop-blur-[2px] text-oai-gray-700 dark:text-oai-gray-300 hover:bg-gray-500/10 dark:hover:bg-gray-500/12 hover:border-gray-500/30 dark:hover:border-gray-500/40 hover:text-oai-black dark:hover:text-white"
+          : "border border-oai-gray-200 dark:border-oai-gray-700 text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/60 dark:hover:bg-oai-gray-800 hover:text-oai-black dark:hover:text-white hover:border-oai-gray-300 dark:hover:border-oai-gray-600",
+      )}>
       <svg height="12" viewBox="0 0 16 16" width="12" className="shrink-0 fill-current">
         <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" />
       </svg>
@@ -275,7 +284,7 @@ function StarPill({ repo = RELEASE_REPO, glassChrome = false }) {
           {stars}
         </span>
       )}
-      </span>
+      </Control>
     </a>
   );
 }
@@ -318,6 +327,7 @@ function UpdatesPill({ collapsed, glassChrome = false }) {
  * The popover opens upward from the sidebar footer.
  */
 function ThemePill({ theme, resolvedTheme, onSetTheme, glassChrome = false }) {
+  const kit = useGlass();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const ActiveIcon = resolvedTheme === "dark" ? Moon : Sun;
@@ -340,6 +350,34 @@ function ThemePill({ theme, resolvedTheme, onSetTheme, glassChrome = false }) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  if (kit && typeof HTMLElement.prototype.showPopover === "function") {
+    return (
+      <kit.GlassMenu>
+        <kit.GlassButtonGroup aria-label={copy("settings.appearance.theme.label")} size="sm" className={GLASS_GROUP_TINT}>
+          <kit.GlassMenuTrigger asChild>
+            <kit.GlassButtonGroupItem
+              aria-label={copy("settings.appearance.theme.label")}
+              title={copy("settings.appearance.theme.label")}
+              className="!px-0"
+            >
+              <ActiveIcon aria-hidden />
+            </kit.GlassButtonGroupItem>
+          </kit.GlassMenuTrigger>
+        </kit.GlassButtonGroup>
+        <kit.GlassMenuContent side="top" align="start">
+          <kit.GlassMenuRadioGroup value={theme} onValueChange={onSetTheme}>
+            {themeOptions.map(({ value, label, Icon }) => (
+              <kit.GlassMenuRadioItem key={value} value={value} closeOnSelect className="!h-8 !text-sm">
+                <Icon aria-hidden />
+                {label}
+              </kit.GlassMenuRadioItem>
+            ))}
+          </kit.GlassMenuRadioGroup>
+        </kit.GlassMenuContent>
+      </kit.GlassMenu>
+    );
+  }
 
   return (
     <div ref={wrapRef} className="relative">
@@ -460,24 +498,30 @@ function SidebarBody({
       {/* Nav */}
       <nav
         aria-label={copy("nav.nav_label")}
-        className="flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
+        className="tt-sidebar-nav flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
       >
-        {navGroups.map((group, groupIdx) => (
-          <div key={group.id} className="flex flex-col">
-            <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((item) => (
-                <NavItem
-                  key={item.id}
-                  item={item}
-                  collapsed={collapsed}
-                  active={isActive(pathname, location?.search, item)}
-                  onClick={onItemClick}
-                />
-              ))}
+        <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
+          {navGroups.map((group, groupIdx) => (
+            <div key={group.id} className="flex flex-col">
+              <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
+              <div className="flex flex-col gap-0.5">
+                {group.items
+                  // Widgets is a macOS-only feature (system widget gallery); hide it in
+                  // the Windows and Linux apps.
+                  .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
+                  .map((item) => (
+                    <NavItem
+                      key={item.id}
+                      item={item}
+                      collapsed={collapsed}
+                      active={isActive(pathname, location?.search, item)}
+                      onClick={onItemClick}
+                    />
+                  ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </NavigationTabs>
       </nav>
 
       {/* Bottom: theme and GitHub utilities share a compact visual height. */}

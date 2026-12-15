@@ -12,7 +12,7 @@ const values = vi.hoisted(() => ({ userId: "", cloudSyncOn: false, toggle: vi.fn
 vi.mock("./useAccountProfileSettings.js", async () => {
   const { useState } = await vi.importActual("react");
   return { useAccountProfileSettings: () => {
-    const [cloudSyncOn, setCloudSyncOn] = useState(false);
+    const [cloudSyncOn, setCloudSyncOn] = useState(values.cloudSyncOn);
     return {
   enabled: true, signedIn: true, userId: values.userId, email: "", name: {}, github: {},
   showLocalCloudSync: true, cloudSyncOn, handleCloudSyncToggle: () => {
@@ -85,3 +85,23 @@ it("does not sell a trial after sync when the account only has one registered de
   expect(screen.getByRole("link", { name: "Learn about Cloud" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Try Cloud free" })).not.toBeInTheDocument();
 });
+
+it.each(["en", "zh-CN", "zh-TW", "ja", "ko", "de", "fr"])(
+  "shows the quota disclosure for an existing Cloud opt-in in %s without re-enabling sync",
+  // An account that turned sync on before: the control is on when the page
+  // opens, and the quota disclosure is what it says, in every language.
+  (locale) => {
+    const english = copy("settings.account.cloudSyncHint");
+    setCopyLocale(locale);
+    values.cloudSyncOn = true;
+    mount();
+    const toggle = screen.getByRole("switch", { name: copy("settings.account.cloudSync") });
+    const hint = copy("settings.account.cloudSyncHint");
+    if (locale !== "en") expect(hint).not.toBe(english);
+    expect(hint).toContain(copy("nav.limits"));
+    expect(screen.getByText(hint)).toBeVisible();
+    expect(toggle).toHaveAccessibleDescription(/24/);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(values.toggle).not.toHaveBeenCalled();
+  },
+);

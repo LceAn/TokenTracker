@@ -95,16 +95,6 @@ type CodexResetCredits = {
   readonly credits: readonly CodexResetCredit[];
 };
 
-// Another Codex account on this machine (xiufengsun/TokenTracker#1163): the
-// same windows as the primary one, named after its Codex home. Its sign-in
-// is never refreshed, so an expired one arrives as `auth_action_required`.
-type CodexExtraAccount = Omit<CodexUsageLimits, "configured"> & {
-  readonly configured: boolean;
-  readonly label: string;
-  readonly plan_type?: string | null;
-  readonly auth_action_required?: string | null;
-};
-
 type CodexUsageLimits = {
   readonly configured: boolean;
   readonly error?: string | null;
@@ -115,8 +105,6 @@ type CodexUsageLimits = {
   readonly spark_primary_window?: CodexLimitWindow | null;
   readonly spark_secondary_window?: CodexLimitWindow | null;
   readonly reset_credits?: CodexResetCredits | null;
-  /** Other signed-in Codex homes listed under scanRoots.codex; absent when there are none. */
-  readonly extra_accounts?: readonly CodexExtraAccount[] | null;
 };
 
 interface UsageLimitsData {
@@ -200,6 +188,18 @@ interface UsageLimitsData {
     credential_source?: string | null;
     stale?: boolean;
     cached_at?: string | null;
+  };
+  muse?: {
+    configured: boolean;
+    error?: string | null;
+    plan_label?: string | null;
+    auth_action_required?: string | null;
+    primary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null;
+    secondary_window?: { used_percent: number; reset_at?: string | null; limit_window_seconds?: number | null } | null;
+    cached?: boolean;
+    stale?: boolean;
+    cached_at?: string | null;
+    source?: string | null;
   };
 }
 

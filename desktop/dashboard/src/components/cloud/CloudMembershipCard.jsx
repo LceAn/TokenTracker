@@ -1,3 +1,4 @@
+import { GlassTextField } from "../../ui/components/GlassControls.jsx";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getInsforgeInstanceFingerprint } from "../../lib/insforge-config";
 import { Tooltip } from "@base-ui/react/tooltip";
@@ -412,12 +413,12 @@ function RestoreCloudOrder({ recent, pendingOrders, conflictOrders, userId, auth
           {copy("cloud.checkout.order_id")}
         </label>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <input
+          <GlassTextField glassClassName="w-full !shrink sm:flex-1"
             id={`${lookupId}-input`}
             ref={inputRef}
             value={orderId}
-            onChange={(event) => {
-              setOrderId(event.target.value);
+            onValueChange={(value) => {
+              setOrderId(value);
               setInvalid(false);
             }}
             placeholder={copy("cloud.restore.placeholder")}
@@ -621,6 +622,15 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
   // The picker is the server page's, wherever it was handed to the card.
   const picker = inPages ? null : instanceControl;
 
+  if (auth?.loading && !auth.signedIn) {
+    return (
+      <SectionCard title={heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"))}>
+        <p role="status" className="py-3 text-sm text-oai-gray-500">
+          {copy(auth.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
+        </p>
+      </SectionCard>
+    );
+  }
   if (!auth?.signedIn) {
     return <CloudSignInPrompt instanceControl={picker} title={cardTitle} />;
   }

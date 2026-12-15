@@ -18,8 +18,24 @@
  * the signed-in user only marks their row. InsForge's gateway answers a bad
  * token with an opaque 500 before a function runs, and a board must open for
  * everybody.
+ *
+ * A dashboard since upstream v1.5.56 asks for more than the list (report-public.ts):
+ *   tools=1        each entry's tokens by tool (`tool_tokens`), and every tool
+ *                  on the board (`tools`: its tokens and how many used it)
+ *   agent=<tool>   a board of that tool alone, ranked by what each user spent
+ *                  on it; without tools=1 the entries are the short form
+ * A tool that nobody on the board used and that had no column of its own is
+ * not known here: asked for by itself it is refused, as upstream does, and
+ * asked for with the tools it is an empty board.
+ *
+ * What the list had before, each entry's tokens under the fixed columns and by
+ * the tool's own name (`by_source`), and the board's `sources`, stays in every
+ * answer for the dashboards released before, which ask for neither of the two.
  */
-import { boardPeriod, boardSources, boardWindow, rankedBoard, shownOf } from "self-host-leaderboard-shared";
+import {
+  BOARD_PERIODS, TOOL_COLUMNS, TOOL_NAME_PATTERN, boardPeriod, boardSources, boardTools, boardWindow,
+  rankedBoard, shownOf, toolTokens, toolTokensOf,
+} from "self-host-leaderboard-shared";
 import type { BoardUser, BoardWindow, RankedUser } from "self-host-leaderboard-shared";
 
 const TOKEN_COLUMNS = [
@@ -46,10 +62,18 @@ export default async function (req: Request): Promise<Response> {
   if (req.method !== "GET") return boardJson({ error: "Method not allowed" }, 405);
 
   const url = new URL(req.url);
-  const period = boardPeriod(url.searchParams.get("period"));
   const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "20") || 20, 1), 100);
   const offset = Math.max(parseInt(url.searchParams.get("offset") || "0") || 0, 0);
   const requestedUserId = url.searchParams.get("user_id") || url.searchParams.get("userId") || null;
+  const includeTools = url.searchParams.get("tools") === "1";
+  // A board of one tool: `null` when none was asked for, the name otherwise, whatever it is.
+  const agent = url.searchParams.get("agent");
+  const askedPeriod = url.searchParams.get("period") || "week";
+  // As upstream: a tool's board is asked for by a name that can be one and for one of the three periods.
+  if (agent !== null && (!TOOL_NAME_PATTERN.test(agent) || !BOARD_PERIODS.includes(askedPeriod))) {
+    return boardJson({ error: "Unknown leaderboard agent or period" }, 400);
+  }
+  const period = boardPeriod(askedPeriod);
 
   const client = getClient();
   const now = new Date();
@@ -60,12 +84,9 @@ export default async function (req: Request): Promise<Response> {
   } catch {
     return boardJson({ error: "Failed to fetch leaderboard" }, 500);
   }
-  const page = ranked.slice(offset, offset + limit);
-  // The signed-in user's row comes from wherever it is on the board, not only
-  // from the page asked for.
-  const me = requestedUserId ? ranked.find((user) => user.user_id === requestedUserId) ?? null : null;
 
-  const entryOf = (user: RankedUser) => {
+  // What the board shows of a user, and the entry the list has always had.
+  const entryOf = (user: RankedUser, rank: number) => {
     const tokens: Record<string, number> = {};
     for (const column of TOKEN_COLUMNS) tokens[column] = user.bySource[column] || 0;
     return {
@@ -73,9 +94,9 @@ export default async function (req: Request): Promise<Response> {
       period,
       from_day: window.from_day,
       to_day: window.to_day,
-      rank: user.rank,
+      rank,
       ...tokens,
-      // The same tokens by the source's own name, for a dashboard that lays
+      // The same tokens by the tool's own name, for a dashboard that lays
       // out its own columns; the columns above stay for the ones that read them.
       by_source: user.sources,
       total_tokens: user.total_tokens,
@@ -86,15 +107,57 @@ export default async function (req: Request): Promise<Response> {
     };
   };
   // Achievements and Pro marks are the official cloud's; neither is shown here.
-  const shown = (user: RankedUser) => ({ ...entryOf(user), badges: [], badge_count: 0, pro_active: false, is_me: Boolean(me) && me.user_id === user.user_id });
+  const shown = (user: RankedUser, rank: number) =>
+    ({ ...entryOf(user, rank), badges: [], badge_count: 0, pro_active: false });
+
+  // One tool's board: the users on the board who used it, the one with more first.
+  const board = agent === null ? ranked : ranked
+    .filter((user) => toolTokens(user, agent) > 0)
+    .sort((a, b) => toolTokens(b, agent) - toolTokens(a, agent) || (a.user_id < b.user_id ? -1 : a.user_id > b.user_id ? 1 : 0));
+  const total = board.length;
+  // A tool with no column of the old list and no use on the board is not one
+  // this instance knows — said so unless the tools were asked for as well.
+  if (agent !== null && !includeTools && !total && !TOOL_COLUMNS.has(agent)) {
+    return boardJson({ error: "Unknown leaderboard agent or period" }, 400);
+  }
+  // A place on the board asked for, which for one tool is its own board.
+  const placeOf = (user: RankedUser) => board.indexOf(user) + 1;
+  const page = board.slice(offset, offset + limit);
+  // The signed-in user's row comes from wherever it is on the board, not only
+  // from the page asked for.
+  const mine = requestedUserId ? board.find((user) => user.user_id === requestedUserId) ?? null : null;
+
+  /** One user's entry, in the form the ask was made in. */
+  const entryOfAsk = (user: RankedUser): Record<string, unknown> => {
+    const rank = placeOf(user);
+    if (agent === null) return { ...shown(user, rank), ...(includeTools ? { tool_tokens: toolTokensOf(user) } : {}) };
+    const tokens = toolTokens(user, agent);
+    if (!includeTools) {
+      // The short form, as upstream keeps it for the clients that had it.
+      const { display_name, avatar_url, is_anonymous } = shownOf(known?.get(user.user_id));
+      return {
+        rank, user_id: user.user_id, is_public: true, display_name, avatar_url, is_anonymous,
+        total_tokens: tokens, estimated_cost_usd: null, badges: [], badge_count: 0, pro_active: false,
+      };
+    }
+    // In full: the tool's tokens are the entry's, and all the user's tokens follow.
+    return {
+      ...shown(user, rank), total_tokens: tokens, all_tokens: user.total_tokens,
+      estimated_cost_usd: null, tool_tokens: toolTokensOf(user),
+    };
+  };
+  const entries = page.map((user) => ({ ...entryOfAsk(user), is_me: mine?.user_id === user.user_id }));
+  const me = mine ? { ...entryOfAsk(mine), is_me: true } : null;
 
   return boardJson({
-    entries: page.map(shown),
-    me: me ? shown(me) : null,
-    total_entries: ranked.length,
-    total_pages: Math.ceil(ranked.length / limit),
-    // Every source on the whole board, so a dashboard knows its columns
-    // without having to turn every page.
+    ...(agent !== null ? { agent } : {}),
+    ...(includeTools ? { tools: boardTools(ranked) } : {}),
+    entries,
+    me,
+    total_entries: total,
+    total_pages: Math.ceil(total / limit),
+    // Every tool on the whole board under the form the list had before, so a
+    // dashboard knows its columns without having to turn every page.
     sources: boardSources(ranked),
     from: window.from_day,
     to: window.to_day,

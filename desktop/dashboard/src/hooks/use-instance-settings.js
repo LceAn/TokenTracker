@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { isLocalDashboardHost } from "../lib/host-mode";
+import { isLocalDashboardHost, isLoopbackHostname } from "../lib/host-mode";
 import { postWithAuthRefresh } from "../lib/local-api-post";
 
 const INSTANCE_CONFIG_PATH = "/functions/tokentracker-instance-config";
-const INSTANCE_TEST_PATH = "/functions/tokentracker-instance-test";
 const INSTANCE_SIGNUP_PATH = "/functions/tokentracker-instance-signup";
 
 const DEFAULT_CONFIG = {
@@ -68,7 +67,9 @@ export function useInstanceSettings() {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
 
   useEffect(() => {
-    if (!isLocalDashboardHost()) {
+    // Vite's SDK and auth proxy are statically configured. Only a served
+    // dashboard can reload into the newly selected runtime configuration.
+    if (import.meta.env.MODE === "development" || !isLocalDashboardHost()) {
       setAvailable(false);
       setLoading(false);
       return;
@@ -119,6 +120,10 @@ export function useInstanceSettings() {
     const res = await postWithAuthRefresh(INSTANCE_CONFIG_PATH, payload);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data || data.ok !== true) {
+      if (data?.error === "instance_cleanup_failed") {
+        const pending = normalizeLoaded(data);
+        if (pending) setConfig(pending);
+      }
       throw new Error(
         (data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`,
       );
@@ -128,20 +133,39 @@ export function useInstanceSettings() {
     return loaded || data;
   }, []);
 
-  /**
-   * Probe a candidate server address server-side (avoids CORS: self-hosted
-   * instances rarely allow the dashboard origin). Any HTTP response counts as
-   * reachable; only network-level failures do not.
-   */
+  // The browser can test reachability without granting the local CLI a
+  // general-purpose network request endpoint. An opaque reply proves only
+  // that a server responded; it does not validate the deployment or login.
   const test = useCallback(async (baseUrl) => {
-    const res = await postWithAuthRefresh(INSTANCE_TEST_PATH, { baseUrl });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data || data.ok !== true) {
-      throw new Error(
-        (data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`,
-      );
+    let target;
+    try {
+      target = new URL(baseUrl);
+    } catch {
+      throw new Error("invalid_instance_url");
     }
-    return { reachable: data.reachable === true, status: data.status ?? null, error: data.error || null };
+    if (target.username || target.password || target.search || target.hash ||
+        !(target.protocol === "https:" ||
+          (target.protocol === "http:" && isLoopbackHostname(target.hostname)))) {
+      throw new Error("invalid_instance_url");
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(target.href, {
+        method: "HEAD",
+        mode: "no-cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+      });
+      return { reachable: true, status: res.status || null, error: null };
+    } catch {
+      return { reachable: false, status: null, error: "unreachable" };
+    } finally {
+      clearTimeout(timeout);
+    }
   }, []);
 
   /**

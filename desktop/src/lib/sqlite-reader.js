@@ -110,7 +110,7 @@ function warnSqliteResultTooLarge({ dbPath, label, error, stderr }) {
   );
 }
 
-function readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes }) {
+function readSqliteRowsWithNode(dbPath, sql, { requireFn, consumeRows, maxResultBytes }) {
   const { DatabaseSync } = requireFn("node:sqlite");
   if (typeof DatabaseSync !== "function") {
     throw new Error("node:sqlite DatabaseSync is unavailable");
@@ -118,6 +118,9 @@ function readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes }) {
   const db = new DatabaseSync(dbPath, { readOnly: true });
   try {
     const statement = db.prepare(sql);
+    // Some callers can consume the result inside the read transaction. Avoid
+    // retaining both a large raw SQLite result and its parsed representation.
+    if (consumeRows) return consumeRows(statement.iterate ? statement.iterate() : statement.all());
     // A runtime without the iterator is read as before.
     if (typeof statement.iterate !== "function") {
       const rows = statement.all();
@@ -159,14 +162,15 @@ function readSqliteJsonRows(dbPath, sql, options = {}) {
 
   let cliError = null;
   try {
-    return readSqliteRowsWithCli(dbPath, sql, { execFileSync, timeout, maxBuffer, readOnly: Boolean(options.readOnly) });
+    const rows = readSqliteRowsWithCli(dbPath, sql, { execFileSync, timeout, maxBuffer, readOnly: Boolean(options.readOnly) });
+    return options.consumeRows ? options.consumeRows(rows) : rows;
   } catch (err) {
     cliError = err;
   }
 
   let nodeSqliteError = null;
   try {
-    return readSqliteRowsWithNode(dbPath, sql, { requireFn, maxResultBytes: options.maxResultBytes });
+    return readSqliteRowsWithNode(dbPath, sql, { requireFn, consumeRows: options.consumeRows, maxResultBytes: options.maxResultBytes });
   } catch (err) {
     nodeSqliteError = err;
     if (err?.code === "SQLITE_RESULT_TOO_LARGE") {

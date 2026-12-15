@@ -60,6 +60,7 @@ describe("useInstanceSettings", () => {
       configurable: true,
     });
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("stays unavailable off a local dashboard host", () => {
@@ -67,6 +68,33 @@ describe("useInstanceSettings", () => {
     const { result } = renderHook(() => useInstanceSettings());
     expect(result.current.available).toBe(false);
     expect(result.current.loading).toBe(false);
+  });
+
+  it("does not edit a live runtime through a statically configured Vite dev server", () => {
+    setHostname("localhost");
+    vi.stubEnv("MODE", "development");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useInstanceSettings());
+    expect(result.current.available).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the persisted target, not the old server, if cleanup needs a retry", async () => {
+    setHostname("localhost");
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) =>
+      init.method === "POST" ? jsonResponse(503, {
+        ...GET_BODY, baseUrl: SELF_HOSTED, custom: true, ok: false,
+        configurationError: "instance_cleanup_failed", error: "instance_cleanup_failed",
+      }) : jsonResponse(200, GET_BODY)));
+    const { result } = renderHook(() => useInstanceSettings());
+    await waitFor(() => expect(result.current.available).toBe(true));
+    await act(async () => {
+      await expect(result.current.save({ baseUrl: SELF_HOSTED, anonKey: "anon_key" }))
+        .rejects.toThrow("instance_cleanup_failed");
+    });
+    expect(result.current.config.baseUrl).toBe(SELF_HOSTED);
+    expect(result.current.config.configurationError).toBe("instance_cleanup_failed");
   });
 
   it("loads the instance state on a local host", async () => {
@@ -130,24 +158,29 @@ describe("useInstanceSettings", () => {
     expect(result.current.config.configurationError).toBe("invalid_insforge_base_url");
   });
 
-  it("probes a candidate address through the server-side test endpoint", async () => {
+  it("checks reachability without sharing cookies, local auth, or redirects", async () => {
     setHostname("localhost");
-    const fetchMock = vi.fn(async (url, init) => {
-      if (init?.method === "POST" && String(url).includes("instance-test")) {
-        return jsonResponse(200, { ok: true, reachable: true, status: 404, error: null });
-      }
+    const fetchMock = vi.fn(async (_url, init) => {
+      if (init?.method === "HEAD") return { type: "opaque", status: 0 };
       return jsonResponse(200, GET_BODY);
     });
     vi.stubGlobal("fetch", fetchMock);
-
     const { result } = renderHook(() => useInstanceSettings());
     await waitFor(() => expect(result.current.available).toBe(true));
-
-    let outcome;
-    await act(async () => {
-      outcome = await result.current.test(SELF_HOSTED);
+    expect(await result.current.test(SELF_HOSTED)).toEqual({ reachable: true, status: null, error: null });
+    const [target, init] = fetchMock.mock.calls.at(-1);
+    expect(target).toBe(SELF_HOSTED + "/");
+    expect(init).toMatchObject({
+      method: "HEAD", mode: "no-cors", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
     });
-    expect(outcome).toEqual({ reachable: true, status: 404, error: null });
+    expect(init.headers).toBeUndefined();
+    expect(init.body).toBeUndefined();
+    const calls = fetchMock.mock.calls.length;
+    await expect(result.current.test("invalid")).rejects.toThrow("invalid_instance_url");
+    await expect(result.current.test("http://example.test")).rejects.toThrow("invalid_instance_url");
+    expect(fetchMock).toHaveBeenCalledTimes(calls);
+    fetchMock.mockRejectedValueOnce(new TypeError("unavailable"));
+    expect(await result.current.test("http://localhost:8787")).toEqual({ reachable: false, status: null, error: "unreachable" });
   });
 
   it("surfaces server rejections after the retry", async () => {

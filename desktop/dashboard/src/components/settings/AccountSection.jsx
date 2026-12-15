@@ -63,8 +63,18 @@ function ProfilePages({ settings, active }) {
           onChange={selectView}
         />
       )}
-      {view === ACCOUNT_VIEW && settings.signedIn ? <AccountPage settings={settings} /> : null}
-      {view === ACCOUNT_VIEW && !settings.signedIn ? <SignedOutAccountSection /> : null}
+      {/* While the session is still being restored the account is not known
+          yet: say so, instead of showing the signed-out page for a moment
+          (upstream v1.5.56). */}
+      {view === ACCOUNT_VIEW && settings.loading ? (
+        <SectionCard title={copy("settings.section.account")}>
+          <p role="status" className="py-3 text-sm text-oai-gray-500">
+            {copy(settings.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
+          </p>
+        </SectionCard>
+      ) : null}
+      {view === ACCOUNT_VIEW && !settings.loading && settings.signedIn ? <AccountPage settings={settings} /> : null}
+      {view === ACCOUNT_VIEW && !settings.loading && !settings.signedIn ? <SignedOutAccountSection /> : null}
       {view === PROFILE_VIEW ? <PublicProfilePage settings={settings} /> : null}
       {/* Set in from the edge and joined to its tab, the way a page under
           another one is marked in the sidebar. The type scale, and the width

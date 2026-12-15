@@ -6,8 +6,8 @@
     "rawText": "JSX text nodes containing letters or digits"
   },
   "totals": {
-    "colors": 404,
-    "rawText": 188
+    "colors": 399,
+    "rawText": 183
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -559,21 +559,15 @@
       "rawText": 0,
       "rawTextTokens": []
     },
-    "dashboard/src/ui/share/HeatmapStrip.jsx": {
-      "colors": 5,
-      "rawText": 1,
-      "rawTextTokens": [
-        "= 7) return null; const level = normalizeLevel(cell); const x = wi * (cellSize + gap); const y = di * (cellSize + gap); const fill = level === null ? empty : innerPalette[level]; return ("
-      ]
-    },
     "dashboard/src/ui/share/ShareModal.tsx": {
       "colors": 1,
-      "rawText": 4,
+      "rawText": 5,
       "rawTextTokens": [
         "(\"\"); const [variant, setVariant] = useState",
         "(\"annual-report\"); const cardRef = useRef",
         "(null); const [handleOverride, setHandleOverride] = useState",
-        "(null); const timerRef = useRef"
+        "(null); const timerRef = useRef",
+        "PNG"
       ]
     },
     "dashboard/src/ui/share/variants/AnnualReportCard.jsx": {
@@ -582,14 +576,6 @@
       "rawTextTokens": [
         "!v||v",
         "Token Tracker"
-      ]
-    },
-    "dashboard/src/ui/share/variants/BroadsheetCard.jsx": {
-      "colors": 0,
-      "rawText": 2,
-      "rawTextTokens": [
-        "0; return (",
-        "The Token Tracker"
       ]
     },
     "dashboard/src/components/settings/AboutSection.jsx": {
@@ -657,15 +643,6 @@
       "rawText": 1,
       "rawTextTokens": [
         "failure(500); render("
-      ]
-    },
-    "dashboard/src/ui/share/ShareModal.test.jsx": {
-      "colors": 0,
-      "rawText": 3,
-      "rawTextTokens": [
-        "); expect(container.querySelector(\"[data-share-preview]\")).toBeNull(); rerender(",
-        "null); world.copyImage.mockClear(); render(",
-        "world.blob); world.copyImage.mockClear(); render("
       ]
     }
   }

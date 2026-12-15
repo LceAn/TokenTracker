@@ -222,9 +222,13 @@ test("the limits endpoint answers the saved payload while the providers work, an
   assert.equal(Date.parse(quick.body.fetched_at), twoMinutesAgo, "the payload keeps its own age");
   assert.ok(quick.ms < SLOW, `answered before the providers finished (${quick.ms} ms)`);
 
-  // The round went on behind it and replaced the saved payload.
-  await sleep(SLOW + 150);
-  assert.equal(snapshot.readUsageLimitsSnapshot({ trackerDir, key: KEY }).claude.plan_label, "Max");
+  // The round went on behind it and replaced the saved payload. Waited for and
+  // not slept through: on a busy machine the round outlasts its own pause.
+  const replacedBy = Date.now() + 10_000;
+  while (snapshot.readUsageLimitsSnapshot({ trackerDir, key: KEY })?.claude?.plan_label !== "Max") {
+    assert.ok(Date.now() < replacedBy, "the round behind the first read replaces the saved payload");
+    await sleep(20);
+  }
 
   // The refresh button's read waits for the providers and says nothing about a saved payload.
   calls.length = 0;

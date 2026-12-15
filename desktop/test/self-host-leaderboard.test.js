@@ -346,6 +346,116 @@ test("an entry says what each source had under its own name, and the board names
   assert.deepEqual(providers,[["zcode",340],["workbuddy",120],["other",7]]);
 });
 
+// The tools of the tests below: one user on each of the tools upstream had
+// columns for, one on a tool it goes by another name, and one across three —
+// the same tool under the name it is uploaded as, with an account after an
+// "@"; a tool that is known under another name; and one that names no tool.
+const toolsOfTheWeek=async()=>{
+  const gold=await player(300,{},{name:"Gold"});
+  const silver=await player(200,{source:"claude",model:"claude-sonnet-4-5"},{name:"Silver"});
+  const mixed=await instance.user({name:"Mixed"});
+  const device=await issue(mixed,"Mixed");
+  await upload(device,[
+    usage(120,{source:"kilocode",model:"kilo"}),
+    usage(30,{source:"claude@work",model:"claude-sonnet-4-5"}),
+    usage(5,{source:"unknown",model:"mystery"}),
+  ]);
+  const kilo=await player(80,{source:"kilocode",model:"kilo"},{name:"Kilo"});
+  const lastMonth=await player(50,{source:"claude",model:"claude-sonnet-4-5",hour_start:day(-20)+"T12:00:00Z"},{name:"Last month"});
+  // Like player(), the account under its own key: an id, and its device.
+  return {gold,silver,mixed:{owner:mixed,device},kilo,lastMonth};
+};
+
+test("asked for the tools, each entry says its tokens by tool and the board names every tool on it; unasked, the list is as it was",async t=>{
+  setClock(t);
+  const {mixed,kilo}=await toolsOfTheWeek();
+  // A dashboard from before upstream v1.5.56 asks for neither: it has the list it had.
+  const before=(await board()).data;
+  assert.equal("tools" in before,false);
+  assert.equal("tool_tokens" in before.entries[0],false);
+  assert.equal(before.me,null);
+  assert.deepEqual(before.sources,[{source:"codex",total_tokens:300},{source:"claude",total_tokens:230},
+    {source:"kilo-code",total_tokens:200},{source:"other",total_tokens:5}]);
+  // The catalog: every tool of the whole board, its tokens and how many used it, the largest first.
+  const withTools=(await board("tools=1")).data;
+  assert.deepEqual(withTools.tools,[{source:"codex",tokens:300,users:1},{source:"claude",tokens:230,users:2},
+    {source:"kilo-code",tokens:200,users:2}]);
+  const byName=Object.fromEntries(withTools.entries.map(entry=>[entry.display_name,entry]));
+  // A tool is keyed by the name it goes by, both uploads of it together; what names no tool is not one of them.
+  assert.deepEqual(byName.Mixed.tool_tokens,{"kilo-code":120,claude:30});
+  assert.deepEqual(byName.Kilo.tool_tokens,{"kilo-code":80});
+  assert.deepEqual(byName.Gold.tool_tokens,{codex:300});
+  // The entry is the one it was, the tokens by tool added. A tool with no column of its own is on "other"'s, as ever.
+  assert.deepEqual([byName.Mixed.total_tokens,byName.Mixed.other_tokens,byName.Mixed.claude_tokens,byName.Mixed.rank,byName.Mixed.all_tokens],
+    [155,125,30,3,undefined]);
+  assert.deepEqual([byName.Kilo.total_tokens,byName.Kilo.other_tokens],[80,80]);
+  assert.deepEqual(byName.Mixed.by_source,{"kilo-code":120,claude:30,other:5});
+  // And the signed-in user's own row, from wherever it is.
+  const mine=(await board("tools=1&user_id="+mixed.owner)).data.me;
+  assert.deepEqual([mine.user_id,mine.rank,mine.is_me,mine.tool_tokens],[mixed.owner,3,true,{"kilo-code":120,claude:30}]);
+  // The catalog is the whole board's, whichever page is asked for.
+  assert.deepEqual((await board("tools=1&limit=1&offset=3")).data.tools,withTools.tools);
+});
+
+test("a board of one tool ranks the users by what they spent on it, and comes short by default and in full with the tools",async t=>{
+  setClock(t);
+  const {silver,mixed,kilo,lastMonth}=await toolsOfTheWeek();
+  const claude=(await board("agent=claude")).data;
+  assert.equal(claude.agent,"claude");
+  assert.deepEqual(claude.entries.map(entry=>[entry.user_id,entry.rank,entry.total_tokens,entry.display_name]),
+    [[silver.owner,1,200,"Silver"],[mixed.owner,2,30,"Mixed"]]);
+  // The short form, as upstream keeps it for the clients that had it: no cost, and nothing but the board.
+  const [first,second]=claude.entries;
+  assert.deepEqual(Object.keys(first).sort(),["avatar_url","badge_count","badges","display_name","estimated_cost_usd","is_anonymous",
+    "is_me","is_public","pro_active","rank","total_tokens","user_id"]);
+  assert.deepEqual([first.is_public,first.is_anonymous,first.avatar_url,first.estimated_cost_usd,first.is_me,first.total_tokens],
+    [true,false,null,null,false,200]);
+  assert.deepEqual([claude.total_entries,claude.total_pages,claude.me,claude.sources,claude.from,claude.to],
+    [2,1,null,[{source:"codex",total_tokens:300},{source:"claude",total_tokens:230},{source:"kilo-code",total_tokens:200},{source:"other",total_tokens:5}],
+      day(-2),day(0)]);
+  // In full: the tool's tokens are the entry's, all the user's tokens follow, and the catalog comes with it.
+  const full=(await board("agent=claude&tools=1")).data;
+  assert.deepEqual(full.tools,[{source:"codex",tokens:300,users:1},{source:"claude",tokens:230,users:2},{source:"kilo-code",tokens:200,users:2}]);
+  assert.deepEqual(full.entries.map(entry=>[entry.rank,entry.total_tokens,entry.all_tokens,entry.estimated_cost_usd,entry.tool_tokens,entry.period]),
+    [[1,200,200,null,{claude:200},"week"],[2,30,155,null,{"kilo-code":120,claude:30},"week"]]);
+  // The signed-in user's row comes from wherever it is on that board, whichever page is asked for.
+  const pageTwo=await board("agent=claude&tools=1&limit=1&offset=1&user_id="+silver.owner);
+  assert.deepEqual(pageTwo.data.entries.map(entry=>[entry.user_id,entry.rank]),[[mixed.owner,2]]);
+  assert.deepEqual([pageTwo.data.me.user_id,pageTwo.data.me.rank,pageTwo.data.me.is_me,pageTwo.data.me.total_tokens],[silver.owner,1,true,200]);
+  // A tool's board holds the week only, and what names no tool is a board of its own.
+  // Everything holds the weeks of the tests before as well, so only this week's users are looked for, in the board's order.
+  const all=(await board("agent=claude&period=total")).data.entries;
+  const byId=Object.fromEntries(all.map(entry=>[entry.user_id,entry.total_tokens]));
+  assert.deepEqual([byId[silver.owner],byId[mixed.owner],byId[lastMonth.owner]],[200,30,50]);
+  assert.ok(all.every((entry,index)=>index===0||all[index-1].total_tokens>=entry.total_tokens));
+  assert.ok(all.map(entry=>entry.rank).every((rank,index)=>rank===index+1));
+  assert.deepEqual((await board("agent=other")).data.entries.map(entry=>[entry.user_id,entry.total_tokens]),[[mixed.owner,5]]);
+  assert.deepEqual((await board("agent=kilo-code")).data.entries.map(entry=>[entry.user_id,entry.total_tokens]),[[mixed.owner,120],[kilo.owner,80]]);
+});
+
+test("a tool nobody on the board used is refused when asked for by itself, and is an empty board with the tools",async t=>{
+  setClock(t);
+  await player(200,{source:"claude",model:"claude-sonnet-4-5"},{name:"Silver"});
+  // A name that cannot be one, or a period that is none of the three, is refused outright.
+  for(const query of ["agent=Other","agent=claude&period=year","agent=claude%20code","agent=pi-","agent="+"a".repeat(66)]) {
+    const refused=await board(query);
+    assert.equal(refused.response.status,400,query);
+    assert.deepEqual(refused.data,{error:"Unknown leaderboard agent or period"});
+  }
+  // A tool with a column of its own is known though nobody used it this week: an empty board.
+  const empty=(await board("agent=codex")).data;
+  assert.deepEqual([empty.agent,empty.entries,empty.total_entries,empty.total_pages,empty.me],["codex",[],0,0,null]);
+  // A tool with neither is not known: refused by itself, as upstream does, and empty with the tools.
+  for(const agent of ["nobody","constructor","prototype","unknown"]) {
+    const alone=await board("agent="+agent);
+    assert.deepEqual([alone.response.status,alone.data],[400,{error:"Unknown leaderboard agent or period"}],agent);
+    const withTools=await board("agent="+agent+"&tools=1");
+    assert.equal(withTools.response.status,200,agent);
+    assert.deepEqual([withTools.data.agent,withTools.data.entries,withTools.data.total_entries,withTools.data.tools],
+      [agent,[],0,[{source:"claude",tokens:200,users:1}]]);
+  }
+});
+
 test("the leaderboard's tables and functions are reached through the server role alone",async()=>{
   const privileges=(await instance.db.query(`SELECT
     has_table_privilege('anon','tokentracker_user_settings','SELECT') AS anon_settings,

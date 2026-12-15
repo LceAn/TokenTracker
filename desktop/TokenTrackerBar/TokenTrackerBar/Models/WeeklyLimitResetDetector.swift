@@ -26,6 +26,7 @@ enum LimitResetProviderIconCatalog {
         return LimitsSettingsStore.iconNames[provider]
     }
 
+    /// Bundled brand-logo SVG filename for providers rendered from `Resources/brand-logos`, or `nil` for asset-catalog icons.
     static func svgFilename(for provider: String) -> String? {
         switch provider {
         case "cursor": return "cursor.svg"
@@ -42,6 +43,7 @@ enum LimitResetProviderIconCatalog {
         case "devin": return "devin.svg"
         case "workbuddy": return "codebuddy.svg"
         case "workbuddyAi": return "codebuddy.svg"
+        case "muse": return "muse.svg"
         default: return nil
         }
     }
@@ -68,38 +70,43 @@ struct WeeklyLimitResetDetector {
     var cooldown: TimeInterval = 3600
 
     struct Snapshot: Codable, Equatable {
+        var codexAccountKey: String?
         var lastPercent: [String: Double] = [:]
         var lastEventAt: [String: Double] = [:]   // unix seconds
         var lastResetAt: [String: Double] = [:]   // unix seconds — last seen window reset_at
-        var lastIdentity: [String: String] = [:]   // provider → account, where a reading names it
 
         init() {}
 
-        /// Tolerate older persisted snapshots that predate `lastResetAt` or
-        /// `lastIdentity` (or any missing field) so an upgrade keeps the existing
-        /// baseline + cooldown memory instead of discarding it.
+        /// Tolerate older persisted snapshots that predate `lastResetAt` (or any
+        /// missing field) so an upgrade keeps the existing baseline + cooldown
+        /// memory instead of discarding it.
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
+            codexAccountKey = try c.decodeIfPresent(String.self, forKey: .codexAccountKey)
             lastPercent = try c.decodeIfPresent([String: Double].self, forKey: .lastPercent) ?? [:]
             lastEventAt = try c.decodeIfPresent([String: Double].self, forKey: .lastEventAt) ?? [:]
             lastResetAt = try c.decodeIfPresent([String: Double].self, forKey: .lastResetAt) ?? [:]
-            lastIdentity = try c.decodeIfPresent([String: String].self, forKey: .lastIdentity) ?? [:]
         }
     }
 
     /// Given the persisted snapshot and the current readings, return the events to
     /// celebrate plus the snapshot to persist for next time. The snapshot *is* the
     /// memory of the previous reading, so callers need not track the prior response.
-    ///
-    /// `identities` names the account a provider's readings belong to, for the
-    /// providers whose response says so. A reading under an account other than the
-    /// last one is a first observation of that account and celebrates nothing.
     func evaluate(
         readings: [(provider: String, windowKey: String, windowLabel: String, usedPercent: Double, resetAt: Double?)],
         snapshot: Snapshot,
         now: Double,
-        identities: [String: String] = [:]
+        codexAccountKey: String? = nil
     ) -> (events: [LimitResetEvent], snapshot: Snapshot) {
+        var snapshot = snapshot
+        // A different account has independent windows, including ones missing
+        // from its first response. Keep all other providers' history intact.
+        if snapshot.codexAccountKey != codexAccountKey, readings.contains(where: { $0.provider == "codex" }) {
+            snapshot.codexAccountKey = codexAccountKey
+            snapshot.lastPercent = snapshot.lastPercent.filter { !$0.key.hasPrefix("codex.") }
+            snapshot.lastResetAt = snapshot.lastResetAt.filter { !$0.key.hasPrefix("codex.") }
+            snapshot.lastEventAt = snapshot.lastEventAt.filter { !$0.key.hasPrefix("codex.") }
+        }
         var updated = snapshot
         var events: [LimitResetEvent] = []
 
@@ -114,15 +121,6 @@ struct WeeklyLimitResetDetector {
             let prevReset = snapshot.lastResetAt[key]
             updated.lastPercent[key] = reading.usedPercent
             updated.lastResetAt[key] = curReset
-
-            // Another account is not a window that rolled over. After a switch of
-            // accounts the windows carry the new account's reset times and, often,
-            // less usage, although no time has passed (upstream #1110). What was
-            // written above is the new account's baseline; nothing is celebrated.
-            if let identity = identities[reading.provider] {
-                updated.lastIdentity[reading.provider] = identity
-                if let known = snapshot.lastIdentity[reading.provider], known != identity { continue }
-            }
 
             // Need a full prior baseline (percent + reset time). First observation only
             // records a baseline — never celebrates.
@@ -331,17 +329,13 @@ extension UsageLimitsResponse {
                 ("secondary", Strings.workbuddyAddonLabel, workbuddyAi.secondaryWindow),
             ])
         }
+        if let muse {
+            addGeneric("muse", muse.configured, muse.error, [
+                ("primary", "5h", muse.primaryWindow),
+                ("secondary", "Weekly", muse.secondaryWindow),
+            ])
+        }
 
-        return out
-    }
-
-    /// The account each provider's readings belong to, where the response says.
-    /// Only Codex names it today (`account_key`, a name the server derives from
-    /// the account, not the id itself). A provider left out is judged by its
-    /// numbers alone, as before.
-    func limitWindowIdentities() -> [String: String] {
-        var out: [String: String] = [:]
-        if let accountKey = codex.accountKey, !accountKey.isEmpty { out["codex"] = accountKey }
         return out
     }
 }

@@ -133,6 +133,7 @@ function ProjectDetailModalContent({ entry, query = {}, onClose }) {
     toTime: query.toTime,
     timeZone: query.timeZone,
     tzOffsetMinutes: query.tzOffsetMinutes,
+    timeWindow: query.timeWindow,
   });
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
   // The dashboard's range may be narrowed by a time of day; the title shows

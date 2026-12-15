@@ -163,7 +163,8 @@ describe("OfficialAccountCard", () => {
       expect(screen.getByText("No official cloud account is bound.")).toBeInTheDocument();
       view.unmount();
     }
-  });
+    // Eight refusals, each through the whole dialog: longer than a test's usual five seconds.
+  }, 30_000);
 
   it("unbinds on confirmation and is back to unbound", async () => {
     backend.get.mockResolvedValue({ linked: true, official: ADA });

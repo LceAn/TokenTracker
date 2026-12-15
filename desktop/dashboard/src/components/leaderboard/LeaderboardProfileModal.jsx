@@ -1,3 +1,4 @@
+import { Control } from "../../ui/components/GlassControls.jsx";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, ArrowUpRight, Check, ChevronRight, Code2, Link2 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -5,7 +6,7 @@ import { Link } from "react-router-dom";
 import { copy } from "../../lib/copy";
 import { siteUrl } from "../../lib/config";
 import { formatCompactNumber, formatUsdCurrency } from "../../lib/format";
-import { toolLabel } from "../../lib/leaderboard-board";
+import { toolColumn } from "../../lib/leaderboard-columns";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { TOKEN_FORMAT_MODES } from "../../lib/token-format.js";
@@ -106,6 +107,9 @@ const shimmerStyle = `
       rgba(255, 255, 255, 0) 100%
     );
   }
+  @media (prefers-reduced-motion: reduce) {
+    .tt-shimmer-bar::after { animation: none; }
+  }
 `;
 
 /**
@@ -114,10 +118,11 @@ const shimmerStyle = `
  * to avoid layout shift on resolve. (The standalone /u/:userId page has a
  * layout of its own, and a skeleton of its own with it.)
  */
-export function ProfileSkeleton() {
-  const bar = "rounded bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar";
+export function ProfileSkeleton({ variant = "modal" }) {
+  const bar = "max-w-full rounded bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar";
+  const isPage = variant === "page";
   return (
-    <div>
+    <div aria-hidden="true" className={isPage ? undefined : "h-[min(60rem,calc(100dvh-2rem))] overflow-hidden"}>
       <style dangerouslySetInnerHTML={{ __html: shimmerStyle }} />
       <div className="flex items-start gap-4 px-6 pt-6 pb-5 border-b border-oai-gray-200/80 dark:border-oai-gray-800/60 animate-fade-in">
         <div className="h-14 w-14 rounded-full bg-oai-gray-200/50 dark:bg-oai-gray-800/40 tt-shimmer-bar shrink-0" />
@@ -146,9 +151,14 @@ export function ProfileSkeleton() {
         </div>
         <div className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
           <div className={cn(bar, "h-3 w-44 mb-4")} />
-          <div className="grid grid-cols-[repeat(52,1fr)] gap-[2px]">
-            {Array.from({ length: 7 * 52 }).map((_, i) => (
-              <div key={i} className="aspect-square rounded-[2px] bg-oai-gray-200/40 dark:bg-oai-gray-800/30 tt-shimmer-bar" />
+          {/* One shimmer across the grid avoids 364 independent animations while opening. */}
+          <div className="tt-shimmer-bar grid aspect-[52/7] grid-rows-7 gap-[2px]">
+            {Array.from({ length: 7 }, (_, i) => (
+              <div key={i} className="rounded-[2px] text-oai-gray-200/40 dark:text-oai-gray-800/30"
+                style={{
+                  backgroundImage: "linear-gradient(to right, currentColor calc(100% - 2px), transparent 0)",
+                  backgroundSize: "calc(100% / 52) 100%",
+                }} />
             ))}
           </div>
         </div>
@@ -299,7 +309,7 @@ function ProviderList({ data }) {
               <ProviderIcon provider={String(p.source).toUpperCase()} size={14} />
             </span>
             <span className="max-w-32 text-oai-gray-700 dark:text-oai-gray-300">
-              {toolLabel(p.source)}
+              {toolColumn(p.source).label}
             </span>
             <span className="h-[3px] rounded-full bg-oai-gray-200/60 dark:bg-oai-gray-800/80 overflow-hidden">
               <span
@@ -336,7 +346,7 @@ function CopyAction({ icon: Icon, label, value }) {
     }
   };
   return (
-    <button
+    <Control
       type="button"
       onClick={onClick}
       className={cn(
@@ -348,7 +358,7 @@ function CopyAction({ icon: Icon, label, value }) {
     >
       {copied ? <Check size={13} strokeWidth={2} aria-hidden /> : <Icon size={13} strokeWidth={2} aria-hidden />}
       <span>{copied ? copy("leaderboard.profile_modal.badge.copied") : label}</span>
-    </button>
+    </Control>
   );
 }
 
@@ -384,7 +394,11 @@ export function ProfileContent({ data, currency, rate, onClose }) {
   // leaderboard user_id matches the signed-in InsForge auth user id.
   const auth = useInsforgeAuth();
   const isOwnProfile = Boolean(auth?.user?.id && user?.user_id && auth.user.id === user.user_id);
-  const profileUrl = user?.user_id ? siteUrl(`/u/${user.user_id}`) : null;
+  const profilePath = user?.user_id ? `/u/${encodeURIComponent(user.user_id)}` : null;
+  const profileUrl = profilePath ? siteUrl(profilePath) : null;
+  // The full view continues the current report. The reusable profile URL
+  // and README badge still point to the canonical lifetime profile.
+  const periodQuery = period?.kind === "week" || period?.kind === "month" ? `?period=${period.kind}` : "";
   const badgeSnippet = user?.user_id
     ? `[![My AI coding usage](${getInsforgeRemoteUrl()}/functions/tokentracker-embed-svg?user_id=${user.user_id}&theme=dark)](${profileUrl}?ref=readme)`
     : null;
@@ -538,7 +552,7 @@ export function ProfileContent({ data, currency, rate, onClose }) {
             {onClose &&
               (isNativeApp() ? (
                 <a
-                  href={profileUrl}
+                  href={profileUrl + periodQuery}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onClose}
@@ -549,7 +563,7 @@ export function ProfileContent({ data, currency, rate, onClose }) {
                 </a>
               ) : (
                 <Link
-                  to={`/u/${user.user_id}`}
+                  to={profilePath + periodQuery}
                   onClick={onClose}
                   className="group inline-flex items-center gap-1 text-xs font-medium text-oai-gray-700 hover:text-oai-gray-950 dark:text-oai-gray-300 dark:hover:text-oai-white transition-colors"
                 >
@@ -594,44 +608,55 @@ export function ProfileContent({ data, currency, rate, onClose }) {
  * is not public.
  */
 export function useLeaderboardProfileData({ userId, period, accessToken, enabled = true }) {
-  const [state, setState] = useState({ loading: false, error: null, data: null });
+  const [settled, setSettled] = useState(null);
+  const { user: viewer } = useInsforgeAuth();
   const timeZone = useMemo(() => getBrowserTimeZone(), []);
   const tzOffsetMinutes = useMemo(() => getBrowserTimeZoneOffsetMinutes(), []);
+  // The dialog stays mounted for its exit animation. Match the result during
+  // render so a new open, viewer change or route change cannot briefly mount
+  // the previous profile, its private badges or its like button.
+  const request = useMemo(
+    () => enabled && userId ? { userId, period: period || "week", viewerId: viewer?.id } : null,
+    [enabled, userId, period, viewer?.id, accessToken],
+  );
 
   useEffect(() => {
-    if (!enabled || !userId) return undefined;
-    let active = true;
-    setState({ loading: true, error: null, data: null });
+    if (!request) {
+      setSettled(null);
+      return;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
     (async () => {
       try {
         const token = accessToken ? await resolveAuthAccessTokenWithRetry(accessToken) : null;
-        if (!active) return;
+        if (signal.aborted) return;
         const data = await getLeaderboardProfile({
           accessToken: token,
-          userId,
-          period: period || "week",
+          userId: request.userId,
+          period: request.period,
           timeZone,
           tzOffsetMinutes,
+          signal,
         });
-        if (!active) return;
-        setState({ loading: false, error: null, data });
+        if (!signal.aborted) setSettled({ request, error: null, data });
       } catch (err) {
-        if (!active) return;
+        if (signal.aborted) return;
+        // A server deployed from a bundle that had no profile function says
+        // so itself: that is a server without profile pages, not a failed one.
         if (isFunctionMissingError(err)) {
-          setState({ loading: false, error: "unavailable", data: null });
-        } else if (err?.status === 404) {
-          setState({ loading: false, error: null, data: null });
+          setSettled({ request, error: "unavailable", data: null });
         } else {
-          setState({ loading: false, error: err?.message || String(err), data: null });
+          setSettled({ request, error: err?.status === 404 ? null : err?.message || String(err), data: null });
         }
       }
     })();
-    return () => {
-      active = false;
-    };
-  }, [enabled, userId, period, accessToken, timeZone, tzOffsetMinutes]);
+    return () => controller.abort();
+  }, [request, accessToken, timeZone, tzOffsetMinutes]);
 
-  return state;
+  if (!request || settled?.request !== request)
+    return { loading: Boolean(request), error: null, data: null };
+  return { loading: false, error: settled.error, data: settled.data };
 }
 
 /** What a profile says when it could not be opened: that the server has no such pages, or that loading failed. */

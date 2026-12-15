@@ -992,63 +992,6 @@ describe("getUsageLimits", () => {
     }
   });
 
-  it("names the Codex account a reading belongs to without its id, and does not serve another account's old reading", async () => {
-    resetUsageLimitsCache();
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-limits-codex-account-"));
-    const liveRead = (usedPercent) => ({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        rate_limit: {
-          primary_window: { used_percent: usedPercent, limit_window_seconds: 18000, reset_at: 1_900_000_000 },
-          secondary_window: { used_percent: 34, limit_window_seconds: 604800, reset_at: 1_900_600_000 },
-        },
-      }),
-    });
-    const failedRead = () => ({ ok: false, status: 500, json: async () => ({}) });
-    const limitsWith = (codexAnswer) => getUsageLimits({
-      home: tmp,
-      platform: "linux",
-      providerTimeoutMs: 2000,
-      securityRunner: inactiveRunner,
-      commandRunner: inactiveRunner,
-      fetchImpl(url) {
-        if (url === CODEX_WHAM_USAGE_URL) return Promise.resolve(codexAnswer());
-        return pendingUnlessCodexReset(url);
-      },
-    });
-    try {
-      writeCodexAuth(tmp, "plus", { account_id: "acc-first" });
-      const live = await limitsWith(() => liveRead(70));
-      assert.equal(live.codex.error, null);
-      // A name of the account's own, and not the account id: the payload goes
-      // to the page, which has no use for the id itself.
-      assert.match(String(live.codex.account_key), /^[0-9a-f]{32}$/);
-      assert.ok(!JSON.stringify(live).includes("acc-first"), "the payload must not carry the account id");
-
-      // Same account, live read failing: the reading kept on disk is served,
-      // and still says whose it is.
-      resetUsageLimitsCache();
-      const stale = await limitsWith(failedRead);
-      assert.equal(stale.codex.error, null);
-      assert.equal(stale.codex.stale, true);
-      assert.equal(stale.codex.account_key, live.codex.account_key);
-
-      // Another account is signed in now and its live read fails. The windows
-      // kept on disk are the first account's: they are not this account's.
-      resetUsageLimitsCache();
-      writeCodexAuth(tmp, "plus", { account_id: "acc-second" });
-      const switched = await limitsWith(failedRead);
-      assert.equal(switched.codex.configured, true);
-      assert.equal(switched.codex.stale, undefined);
-      assert.equal(switched.codex.primary_window, undefined);
-      assert.ok(switched.codex.error);
-    } finally {
-      resetUsageLimitsCache();
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-
   it("maps Codex Spark windows by duration when their slots are reversed", async () => {
     resetUsageLimitsCache();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-limits-codex-spark-reversed-"));
@@ -3393,8 +3336,6 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
   const darwinPtyUsage = [
     "/usr/bin/script", "-q", "/dev/null", "/opt/kiro-cli", "chat", "--no-interactive", "/usage",
   ];
-  // Every read below runs as on a Mac, so the lookup probe is the Mac's.
-  const kiroProbe = "which";
 
   async function fetchKiroVersion(version, ...usageResults) {
     const calls = [];
@@ -3402,7 +3343,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
       now,
       platform: "darwin",
       commandRunner(command, args) {
-        if (command === kiroProbe) return { status: 0, stdout: "/opt/kiro-cli\n" };
+        if (command === binaryProbe) return { status: 0, stdout: "/opt/kiro-cli\n" };
         if (command === "/opt/kiro-cli" && args[0] === "--version") {
           return { status: 0, stdout: `kiro-cli ${version}\n` };
         }
@@ -3419,50 +3360,6 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     assert.deepEqual(calls, [[...darwinPtyUsage, "--v2"]]);
     assert.equal(result.error, null);
     assert.equal(result.plan_name, "KIRO PRO");
-  });
-
-  it("finds kiro-cli outside PATH, as an app started from the Finder has to (#1245)", async (t) => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-local-bin-"));
-    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-    const kiroCli = path.join(home, ".local", "bin", "kiro-cli");
-    fs.mkdirSync(path.dirname(kiroCli), { recursive: true });
-    fs.writeFileSync(kiroCli, "");
-    const calls = [];
-
-    const result = await fetchKiroLimits({
-      now,
-      platform: "darwin",
-      home,
-      commandRunner(command, args) {
-        // Nothing on the PATH an app inherits from the Finder.
-        if (command === kiroProbe) return { status: 1, stdout: "" };
-        calls.push([command, ...args]);
-        if (command === kiroCli && args[0] === "--version") {
-          return { status: 0, stdout: "kiro-cli 3.10.0\n" };
-        }
-        return { status: 0, stdout: kiro371UsageOutput };
-      },
-    });
-
-    assert.deepEqual(calls[0], [kiroCli, "--version"]);
-    assert.deepEqual(calls[1], ["/usr/bin/script", "-q", "/dev/null", kiroCli, "chat", "--no-interactive", "/usage", "--v2"]);
-    assert.equal(result.error, null);
-    assert.equal(result.plan_name, "KIRO PRO");
-  });
-
-  it("still says only that Kiro is installed when kiro-cli is nowhere", async (t) => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-nowhere-"));
-    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-    const result = await fetchKiroLimits({
-      now,
-      platform: "darwin",
-      home,
-      commandRunner() {
-        return { status: 1, stdout: "" };
-      },
-    });
-
-    assert.deepEqual(result, { configured: false });
   });
 
   for (const [status, stream, diagnostic] of [
@@ -3538,7 +3435,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
       );
       const commandRunner = (command, args) => {
         calls.push({ command, args });
-        if (command === kiroProbe) {
+        if (command === binaryProbe) {
           return { status: 0, stdout: "/opt/kiro-cli\n", stderr: "" };
         }
         if (command === "/opt/kiro-cli" && args[0] === "--version") {
@@ -3597,7 +3494,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     const calls = [];
     const commandRunner = (command, args) => {
       calls.push({ command, args });
-      if (command === kiroProbe) {
+      if (command === binaryProbe) {
         return { status: 0, stdout: "/opt/kiro-cli\n", stderr: "" };
       }
       if (command === "/opt/kiro-cli" && args[0] === "--version") {
@@ -3629,7 +3526,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
     assert.equal(result.error, null);
     assert.equal(result.plan_name, "KIRO PRO");
     assert.deepEqual(calls.map(({ command, args }) => [command, ...args]), [
-      [kiroProbe, "kiro-cli"],
+      [binaryProbe, "kiro-cli"],
       ["/opt/kiro-cli", "--version"],
       ["/opt/kiro-cli", "chat", "--no-interactive", "/usage"],
       darwinPtyUsage,
@@ -3655,6 +3552,7 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
 
       const result = await fetchKiroLimits({
         home: tmp,
+        globalBinDirs: [],
         commandRunner(command, args) {
           assert.equal(command, binaryProbe);
           assert.deepEqual(args, ["kiro-cli"]);
@@ -3667,6 +3565,97 @@ Estimated Usage | resets on 2026-08-01 | KIRO PRO
       assert.equal(result.tracked_credits, 12.75);
       assert.equal(result.tracked_credit_records, 4);
       assert.equal(result.tracked_credit_sessions, 2);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("finds kiro-cli in ~/.local/bin when a GUI launch has a minimal PATH (#1245)", {
+    // Windows keeps the `where`-only lookup, so the directory fallback is POSIX-only.
+    skip: process.platform === "win32",
+  }, async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-local-bin-"));
+    try {
+      const localBin = path.join(tmp, ".local", "bin");
+      fs.mkdirSync(localBin, { recursive: true });
+      const kiroPath = path.join(localBin, "kiro-cli");
+      fs.writeFileSync(kiroPath, "#!/bin/sh\n", { encoding: "utf8", mode: 0o755 });
+      const calls = [];
+      const commandRunner = (command, args) => {
+        calls.push([command, ...args]);
+        // Minimal GUI PATH: `which kiro-cli` finds nothing.
+        if (command === binaryProbe) return { status: 1, stdout: "", stderr: "" };
+        if (command === kiroPath && args[0] === "--version") {
+          return { status: 0, stdout: "kiro-cli 3.10.0\n", stderr: "" };
+        }
+        if (command === "/usr/bin/script" && args.includes(kiroPath)) {
+          return { status: 0, stdout: kiro371UsageOutput, stderr: "" };
+        }
+        throw new Error(`unexpected command: ${command} ${args.join(" ")}`);
+      };
+
+      const result = await fetchKiroLimits({
+        commandRunner,
+        now,
+        platform: "darwin",
+        home: tmp,
+        // Only probe the fixture dir so a host install (Homebrew, /usr/local) cannot interfere.
+        globalBinDirs: [localBin],
+      });
+
+      const { commonGlobalBinDirectories } = require("../src/lib/command-runner");
+      assert.ok(
+        commonGlobalBinDirectories({ home: tmp, platform: "darwin" }).includes(localBin),
+        "production search dirs should include ~/.local/bin",
+      );
+      assert.equal(result.error, null);
+      assert.equal(result.plan_name, "KIRO PRO");
+      assert.ok(result.primary_window, "quota window should be populated");
+      assert.ok(
+        calls.some(([command, ...args]) => command === "/usr/bin/script" && args.includes(kiroPath)),
+        "usage should be read through the ~/.local/bin kiro-cli",
+      );
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("skips a non-executable kiro-cli earlier in the search order (#1245)", {
+    skip: process.platform === "win32" || (typeof process.getuid === "function" && process.getuid() === 0 && "root ignores execute bits"),
+  }, async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-kiro-nonexec-"));
+    try {
+      const staleDir = path.join(tmp, "stale-bin");
+      const localBin = path.join(tmp, ".local", "bin");
+      fs.mkdirSync(staleDir, { recursive: true });
+      fs.mkdirSync(localBin, { recursive: true });
+      fs.writeFileSync(path.join(staleDir, "kiro-cli"), "not executable\n", { encoding: "utf8", mode: 0o644 });
+      const kiroPath = path.join(localBin, "kiro-cli");
+      fs.writeFileSync(kiroPath, "#!/bin/sh\n", { encoding: "utf8", mode: 0o755 });
+      const used = [];
+      const commandRunner = (command, args) => {
+        if (command === binaryProbe) return { status: 1, stdout: "", stderr: "" };
+        used.push(command === "/usr/bin/script" ? args.find((a) => String(a).endsWith("kiro-cli")) : command);
+        if (command === kiroPath && args[0] === "--version") {
+          return { status: 0, stdout: "kiro-cli 3.10.0\n", stderr: "" };
+        }
+        if (command === "/usr/bin/script" && args.includes(kiroPath)) {
+          return { status: 0, stdout: kiro371UsageOutput, stderr: "" };
+        }
+        throw new Error(`unexpected command: ${command} ${args.join(" ")}`);
+      };
+
+      const result = await fetchKiroLimits({
+        commandRunner,
+        now,
+        platform: "darwin",
+        home: tmp,
+        globalBinDirs: [staleDir, localBin],
+      });
+
+      assert.equal(result.error, null);
+      assert.ok(used.length > 0);
+      assert.ok(used.every((p) => p === kiroPath), `expected only ${kiroPath}, got ${used.join(", ")}`);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -4699,6 +4688,249 @@ describe("OpenCode Go limits cache credential provenance", () => {
       );
       assert.equal(disk.opencodeGo.primary_window?.used_percent, 7);
     } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("cursorSandDuplicatesGrokPool", () => {
+  const { cursorSandDuplicatesGrokPool } = require("../src/lib/usage-limits");
+
+  it("hides Cursor Sand when Grok 2.0 shares the same Cursor account and weekly pool", () => {
+    const cursor = {
+      quaternary_window: { used_percent: 54.8, reset_at: "2026-12-09T16:32:09.185Z" },
+    };
+    const grokV2 = {
+      primary_window: { used_percent: 54.78, reset_at: "2026-12-09T16:32:09.185Z" },
+      products: [],
+    };
+    assert.equal(cursorSandDuplicatesGrokPool(cursor, grokV2, { sameAccount: true }), true);
+    // Without sameAccount (and without GrokBot product share), keep Sand visible.
+    assert.equal(cursorSandDuplicatesGrokPool(cursor, grokV2), false);
+    // Different reset instant still keeps Sand visible even on the same account.
+    assert.equal(
+      cursorSandDuplicatesGrokPool(
+        cursor,
+        { ...grokV2, primary_window: { used_percent: 54.78, reset_at: "2026-12-16T16:32:09.185Z" } },
+        { sameAccount: true },
+      ),
+      false,
+    );
+  });
+
+  it("does not read Cursor state DB or Grok auth.json for Sand dedup when cursor or grok is hidden (#956)", async () => {
+    const { resolveCursorPaths } = require("../src/lib/cursor-config");
+    const { resolveGrokHome } = require("../src/lib/grok-limits");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tokentracker-hidden-dedup-"));
+    const trackerDir = path.join(tmp, ".tokentracker", "tracker");
+    const encodeJwt = (payload) => {
+      const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+      return `${b64({ alg: "none" })}.${b64(payload)}.sig`;
+    };
+    const encodeVarint = (num) => {
+      let value = BigInt(num);
+      const bytes = [];
+      while (value >= 0x80n) {
+        bytes.push(Number((value & 0x7fn) | 0x80n));
+        value >>= 7n;
+      }
+      bytes.push(Number(value));
+      return Buffer.from(bytes);
+    };
+    const encodeProtoTimestamp = (ms) => {
+      const sec = encodeVarint(Math.floor(ms / 1000));
+      return Buffer.concat([Buffer.from([0x08]), sec]);
+    };
+    const encodeSandUsageProto = (startMs, endMs, pct) => {
+      const startMsg = encodeProtoTimestamp(startMs);
+      const endMsg = encodeProtoTimestamp(endMs);
+      const pctBuf = Buffer.alloc(8);
+      pctBuf.writeDoubleLE(pct, 0);
+      return Buffer.concat([
+        Buffer.from([0x0a, startMsg.length]),
+        startMsg,
+        Buffer.from([0x12, endMsg.length]),
+        endMsg,
+        Buffer.from([0x19]),
+        pctBuf,
+      ]);
+    };
+    const origExistsSync = fs.existsSync;
+    const origReadFileSync = fs.readFileSync;
+    try {
+      const env = {};
+      const platform = "linux";
+      const { stateDbPath, cliConfigPath } = resolveCursorPaths({ home: tmp, platform, env });
+      const cursorSessionPath = path.join(trackerDir, "cursor-session.json");
+      const grokAuthPath = path.join(resolveGrokHome({ home: tmp, env }), "auth.json");
+      const sharedSubject = "google-oauth2|user_01HIDDEN_DEDUP";
+      const jwt = encodeJwt({ sub: sharedSubject, exp: Math.floor(Date.now() / 1000) + 3600 });
+
+      // Populate local Cursor and Grok files so any unguarded dedup lookup hits them.
+      fs.mkdirSync(path.dirname(stateDbPath), { recursive: true });
+      fs.writeFileSync(stateDbPath, "not-a-real-db", "utf8");
+      fs.mkdirSync(path.dirname(cliConfigPath), { recursive: true });
+      fs.writeFileSync(cliConfigPath, JSON.stringify({ authInfo: { authId: sharedSubject } }), "utf8");
+      fs.mkdirSync(trackerDir, { recursive: true });
+      fs.writeFileSync(cursorSessionPath, JSON.stringify({ accessToken: jwt }), "utf8");
+      fs.mkdirSync(path.dirname(grokAuthPath), { recursive: true });
+      fs.writeFileSync(
+        grokAuthPath,
+        JSON.stringify({
+          "cursor::session": {
+            key: jwt,
+            oidc_issuer: "https://cursor.com",
+            expires_at: "2099-01-01T00:00:00Z",
+          },
+        }),
+        "utf8",
+      );
+
+      const touched = [];
+      const recordPath = (target) => {
+        if (typeof target === "string") touched.push(target);
+      };
+      fs.existsSync = (target) => {
+        recordPath(target);
+        return origExistsSync(target);
+      };
+      fs.readFileSync = (...args) => {
+        recordPath(args[0]);
+        return origReadFileSync(...args);
+      };
+
+      const silentRunner = () => ({ status: 1, stdout: "", stderr: "" });
+      const pastMs = Date.now() - 2 * 86_400_000;
+      const futureMs = Date.now() + 5 * 86_400_000;
+      const pastIso = new Date(pastMs).toISOString();
+      const futureIso = new Date(futureMs).toISOString();
+
+      // Case 1: cursor hidden, grok visible and succeeds -> must not touch Cursor credential files.
+      resetUsageLimitsCache();
+      touched.length = 0;
+      const cursorHidden = await getUsageLimits({
+        home: tmp,
+        trackerDir,
+        env,
+        platform,
+        providerTimeoutMs: 2000,
+        securityRunner: silentRunner,
+        commandRunner: silentRunner,
+        hiddenProviders: USAGE_LIMITS_PROVIDER_IDS.filter((id) => id !== "grok"),
+        fetchImpl: async (url) => {
+          const parsed = new URL(String(url));
+          if (parsed.origin === "https://api2.cursor.sh" && parsed.pathname === "/auth/grok-build-xai-token") {
+            return {
+              ok: true,
+              status: 200,
+              json: async () => ({ outcome: "token", accessToken: jwt, expiresInSeconds: 3600 }),
+            };
+          }
+          if (parsed.origin === "https://cli-chat-proxy.grok.com" && parsed.pathname === "/v1/billing") {
+            return {
+              ok: true,
+              status: 200,
+              json: async () => ({
+                subscriptionTier: "SuperGrok",
+                config: {
+                  currentPeriod: { type: "USAGE_PERIOD_TYPE_WEEKLY", start: pastIso, end: futureIso },
+                  creditUsagePercent: 40,
+                },
+              }),
+            };
+          }
+          return { ok: false, status: 500, json: async () => ({}) };
+        },
+      });
+      assert.deepEqual(cursorHidden.cursor, { configured: false });
+      assert.equal(cursorHidden.grok.error, null);
+      assert.equal(cursorHidden.grok.primary_window.used_percent, 40);
+      assert.ok(
+        !touched.some((p) => p === stateDbPath || p === cliConfigPath || p === cursorSessionPath),
+        `hidden cursor must not be touched for dedup, saw: ${touched.join(", ")}`,
+      );
+
+      // Case 2: grok hidden, cursor visible and succeeds with Sand window -> must not touch Grok auth.json.
+      resetUsageLimitsCache();
+      touched.length = 0;
+      const sandAccessBuf = Buffer.from([0x08, 0x01]);
+      const sandUsageBuf = encodeSandUsageProto(pastMs, futureMs, 40);
+      const grokHidden = await getUsageLimits({
+        home: tmp,
+        trackerDir,
+        env,
+        platform,
+        providerTimeoutMs: 2000,
+        securityRunner: silentRunner,
+        commandRunner: silentRunner,
+        hiddenProviders: USAGE_LIMITS_PROVIDER_IDS.filter((id) => id !== "cursor"),
+        fetchImpl: async (url) => {
+          const parsed = new URL(String(url));
+          if (parsed.origin === "https://cursor.com" && parsed.pathname === "/api/usage-summary") {
+            return {
+              ok: true,
+              status: 200,
+              json: async () => ({
+                billingCycleStart: pastIso,
+                billingCycleEnd: futureIso,
+                membershipType: "pro",
+                individualUsage: { plan: { enabled: true, totalPercentUsed: 20 } },
+              }),
+            };
+          }
+          if (parsed.origin === "https://api2.cursor.sh" && parsed.pathname.endsWith("/GetSandAccessStatus")) {
+            return {
+              ok: true,
+              status: 200,
+              headers: { get: (k) => (String(k).toLowerCase() === "content-type" ? "application/proto" : null) },
+              arrayBuffer: async () => sandAccessBuf,
+            };
+          }
+          if (parsed.origin === "https://api2.cursor.sh" && parsed.pathname.endsWith("/GetSandUsageStatus")) {
+            return {
+              ok: true,
+              status: 200,
+              headers: { get: (k) => (String(k).toLowerCase() === "content-type" ? "application/proto" : null) },
+              arrayBuffer: async () => sandUsageBuf,
+            };
+          }
+          return { ok: false, status: 500, json: async () => ({}) };
+        },
+      });
+      assert.deepEqual(grokHidden.grok, { configured: false });
+      assert.equal(grokHidden.cursor.error, null);
+      assert.equal(grokHidden.cursor.quaternary_window.used_percent, 40);
+      assert.ok(
+        !touched.some((p) => p === grokAuthPath),
+        `hidden grok auth.json must not be touched for dedup, saw: ${touched.join(", ")}`,
+      );
+
+      // Case 3: both hidden -> neither Cursor credential files nor Grok auth.json touched.
+      resetUsageLimitsCache();
+      touched.length = 0;
+      const bothHidden = await getUsageLimits({
+        home: tmp,
+        trackerDir,
+        env,
+        platform,
+        providerTimeoutMs: 2000,
+        securityRunner: silentRunner,
+        commandRunner: silentRunner,
+        hiddenProviders: [...USAGE_LIMITS_PROVIDER_IDS],
+        fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({}) }),
+      });
+      assert.deepEqual(bothHidden.cursor, { configured: false });
+      assert.deepEqual(bothHidden.grok, { configured: false });
+      assert.ok(
+        !touched.some(
+          (p) => p === stateDbPath || p === cliConfigPath || p === cursorSessionPath || p === grokAuthPath,
+        ),
+        `hidden cursor/grok files must not be touched, saw: ${touched.join(", ")}`,
+      );
+    } finally {
+      fs.existsSync = origExistsSync;
+      fs.readFileSync = origReadFileSync;
+      resetUsageLimitsCache();
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });

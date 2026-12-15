@@ -16,6 +16,7 @@ import { LeaderboardPage } from "./LeaderboardPage.jsx";
 import { copy } from "../lib/copy";
 
 const openLoginModalMock = vi.hoisted(() => vi.fn());
+const communityRead = vi.hoisted(() => vi.fn());
 const statsModalMock = vi.hoisted(() => ({ load: vi.fn(), render: vi.fn(), unmount: vi.fn() }));
 const insforgeAuthMock = vi.hoisted(() => ({
   signedIn: true,
@@ -26,6 +27,7 @@ const insforgeAuthMock = vi.hoisted(() => ({
 vi.mock("../lib/api", () => ({
   getLeaderboard: vi.fn(),
   refreshLeaderboard: vi.fn(),
+  getPublicVisibility: () => new Promise(() => {}),
 }));
 
 vi.mock("../lib/cloud-sync", () => ({
@@ -54,7 +56,10 @@ vi.mock("../hooks/useCurrency.js", () => ({
 }));
 
 vi.mock("../hooks/use-community-stats.js", () => ({
-  useCommunityStats: () => ({ status: "ready", tokenFloor: 1000, totalEntries: 10 }),
+  useCommunityStats: options => {
+    communityRead(options);
+    return { status: "ready", tokenFloor: 1000, totalEntries: 10 };
+  },
 }));
 
 vi.mock("../components/leaderboard/CommunityStatsModal.jsx", () => {
@@ -72,6 +77,7 @@ vi.mock("../components/leaderboard/CommunityStatsModal.jsx", () => {
 
 vi.mock("../components/LeaderboardSkeleton.jsx", () => ({
   LeaderboardSkeleton: () => <div data-testid="leaderboard-skeleton" />,
+  LeaderboardToolsSkeleton: () => <div data-testid="leaderboard-tools-skeleton" />,
 }));
 
 vi.mock("../components/LeaderboardAvatar.jsx", () => ({
@@ -122,6 +128,93 @@ describe("LeaderboardPage window-session cache reuse", () => {
     insforgeAuthMock.user = { id: "user-1" };
     window.localStorage.clear();
   });
+
+  it("filters the entire board, keeps the pinned tool value and restores the all-tool view", async () => {
+    const user = userEvent.setup();
+    const tools = [
+      { source: "gemini", tokens: 1500, users: 1 },
+      { source: "antigravity", tokens: 1200, users: 5 },
+      { source: "codex", tokens: 1000, users: 8 },
+    ];
+    const me = { rank: 23, tool_tokens: { antigravity: 456 }, total_tokens: 789 };
+    getLeaderboard.mockImplementation(async ({ agent }) => ({
+      ...preloadedData, agent, tools,
+      me: agent ? { ...me, rank: 2, total_tokens: 456, all_tokens: 789 } : me,
+    }));
+    const { container } = renderLeaderboard();
+    await screen.findByRole("heading", { name: "Tool rankings" });
+    expect(container.querySelector('[data-column-key="gemini_tokens"]')).not.toBeNull();
+    const selector = 'td[data-column-key="antigravity_tokens"]';
+    expect(container.querySelector(selector)).toHaveTextContent("456");
+    await act(async () => { await user.click(container.querySelector("thead button[aria-label*='Antigravity'][aria-label^='Rank']")); });
+    await waitFor(() => expect(getLeaderboard).toHaveBeenLastCalledWith(expect.objectContaining({
+      agent: "antigravity", offset: 0, period: "total",
+    })));
+    expect(container.querySelector(selector)).toBeNull();
+    expect(container.querySelector("tbody tr")).toHaveTextContent("456");
+    expect(container.querySelector("tbody tr")).toHaveTextContent("789");
+    await act(async () => { await user.click(screen.getByRole("button", { name: "Show all developers" })); });
+    await waitFor(() => expect(container.querySelector(selector)).toHaveTextContent("456"));
+  });
+
+  it("keeps v1 drag order without freezing the old tool list", async () => {
+    window.localStorage.setItem("tokentracker.leaderboard.columnOrder.v1",
+      JSON.stringify(["claude_tokens", "gpt_tokens", "other_tokens", "gemini_tokens"]));
+    getLeaderboard.mockResolvedValue({
+      ...preloadedData,
+      tools: ["antigravity", "codex", "claude"].map((source, index) => ({
+        source, tokens: 300 - index, users: 2,
+      })),
+    });
+    const { container } = renderLeaderboard();
+    await screen.findByRole("heading", { name: "Tool rankings" });
+    const columns = [...container.querySelectorAll("tbody td[data-column-key]")].map(cell => cell.dataset.columnKey);
+    expect(columns).toEqual(["claude_tokens", "gpt_tokens", "antigravity_tokens"]);
+  });
+
+  it("shows the top five tools above ten default columns and lets any supported tool be selected", async () => {
+    const user = userEvent.setup();
+    const sources = ["codex", "claude", "cursor", "kiro", "new-tool", "ollama", "pi-dots",
+      "qoder-cn", "hermes", "devin", "copilot", "antigravity"];
+    getLeaderboard.mockResolvedValue({
+      ...preloadedData,
+      tools: sources.map((source, i) => ({
+        source, tokens: 100 - i, users: 1 + i,
+      })),
+    });
+    const { container } = renderLeaderboard();
+    const selection = () => [...container.querySelectorAll("tbody td[data-column-key]")].map(c => c.dataset.columnKey);
+    const button = name => screen.getByRole("button", { name });
+    const click = async name => act(async () => { await user.click(button(name)); });
+    await screen.findByRole("heading", { name: "Tool rankings" });
+    expect(selection()).toHaveLength(10);
+    expect(selection()).toContain("new-tool_tokens");
+    expect(selection()).not.toContain("antigravity_tokens");
+    expect(container.querySelectorAll("section button[aria-description]")).toHaveLength(5);
+    await click("All 12");
+    expect(container.querySelectorAll("section button[aria-description]")).toHaveLength(12);
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    await click("Collapse");
+    await click("Columns");
+    expect(screen.getByRole("checkbox", { name: "Kilo Code" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Antigravity" })).not.toBeChecked();
+    await act(async () => { await user.click(screen.getByRole("checkbox", { name: "Kilo Code" })); });
+    await act(async () => { await user.type(screen.getByRole("searchbox"), "anti-gravity"); });
+    await act(async () => { await user.click(screen.getByRole("checkbox", { name: "Antigravity" })); });
+    await click("Apply (12)");
+    expect(selection()).toHaveLength(12);
+    expect(selection()).toContain("kilo-code_tokens");
+    expect(selection()).toContain("antigravity_tokens");
+    expect(localStorage.getItem("tokentracker.leaderboard.columns.v2")).toContain("antigravity");
+    await click("Week");
+    await waitFor(() => expect(selection()).toHaveLength(12));
+    await click("Columns");
+    await click("Restore top 10");
+    expect(selection()).toHaveLength(10);
+    expect(selection()).not.toContain("antigravity_tokens");
+    await click("Users");
+    expect(selection()[0]).toBe("antigravity_tokens");
+  }, 15000);
 
   it("loads global metrics only when opened and unmounts them when closed", async () => {
     const contextKey = getLeaderboardPreloadContextKey({ accessMode: "cloud", baseUrl: "https://edge.example", mockEnabled: false, userId: "user-1" });
@@ -189,6 +282,7 @@ describe("LeaderboardPage window-session cache reuse", () => {
     expect(screen.getAllByText("Preloaded User").length).toBeGreaterThan(0);
     expect(screen.queryByTestId("leaderboard-skeleton")).not.toBeInTheDocument();
     expect(getLeaderboard).toHaveBeenCalledWith({
+      includeTools: true,
       baseUrl: "https://edge.example",
       userId: "user-1",
       period: "total",
@@ -456,6 +550,7 @@ describe("LeaderboardPage window-session cache reuse", () => {
     expect(screen.queryByText("Preloaded User")).not.toBeInTheDocument();
     expect(screen.getByTestId("leaderboard-skeleton")).toBeInTheDocument();
     expect(getLeaderboard).toHaveBeenCalledWith({
+      includeTools: true,
       baseUrl: "https://edge.example",
       userId: "user-1",
       period: "total",
@@ -483,6 +578,10 @@ describe("LeaderboardPage window-session cache reuse", () => {
     renderLeaderboard();
 
     expect(getLeaderboard).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("leaderboard-tools-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("leaderboard-skeleton")).toBeInTheDocument();
+    expect(communityRead).toHaveBeenLastCalledWith({ enabled: false, boardCount: undefined });
     expect(screen.queryAllByText("Preloaded User")).toHaveLength(0);
     expect(readLeaderboardPreloadState(cloudContextKey)).toMatchObject({ data: preloadedData });
     expect(
@@ -495,6 +594,17 @@ describe("LeaderboardPage window-session cache reuse", () => {
         }),
       ),
     ).toBeNull();
+  });
+
+  it("resumes a guest's tool ranking after login and drops unrelated query parameters", async () => {
+    insforgeAuthMock.signedIn = false;
+    insforgeAuthMock.user = null;
+    getLeaderboard.mockResolvedValue({ ...preloadedData, agent: "antigravity" });
+    renderLeaderboard("/leaderboard?period=month&agent=antigravity&code=unrelated", { signedIn: false });
+    const signIn = await screen.findByRole("button", { name: "Sign in to continue" });
+    await act(async () => { await userEvent.click(signIn); });
+    expect(openLoginModalMock).toHaveBeenCalledWith({ nextPath: "/leaderboard?period=month&agent=antigravity" });
+    expect(runCloudUsageSyncNow).not.toHaveBeenCalled();
   });
 
   it("keeps signed-out public leaderboard reads available when base URL is configured", async () => {
@@ -516,9 +626,13 @@ describe("LeaderboardPage window-session cache reuse", () => {
     getLeaderboard.mockResolvedValue(publicData);
 
     renderLeaderboard("/leaderboard", { signedIn: false });
+    expect(await screen.findByRole("dialog", { name: "Join leaderboard" })).toBeInTheDocument();
+    expect(openLoginModalMock).not.toHaveBeenCalled();
+    await act(async () => { await userEvent.click(screen.getByRole("button", { name: "Maybe later" })); });
 
     await waitFor(() => {
       expect(getLeaderboard).toHaveBeenCalledWith({
+        includeTools: true,
         baseUrl: "https://edge.example",
         userId: null,
         period: "total",
@@ -576,6 +690,7 @@ describe("LeaderboardPage window-session cache reuse", () => {
 
     expect(screen.getAllByText("Preloaded User").length).toBeGreaterThan(0);
     expect(getLeaderboard).toHaveBeenCalledWith({
+      includeTools: true,
       baseUrl: "https://edge.example",
       userId: "user-1",
       period: "total",
@@ -657,79 +772,5 @@ describe("LeaderboardPage window-session cache reuse", () => {
 
     expect(screen.queryAllByText("Preloaded User")).toHaveLength(0);
     expect(screen.getByTestId("leaderboard-skeleton")).toBeInTheDocument();
-  });
-});
-
-describe("LeaderboardPage columns by tool", () => {
-  // What the board functions of this fork send: every source on the board, and
-  // of each entry what each source had.
-  const board = {
-    entries: [
-      { rank: 1, user_id: "ada", display_name: "Ada", total_tokens: 467, estimated_cost_usd: 1, other_tokens: 467, by_source: { zcode: 340, workbuddy: 120, other: 7 } },
-      { rank: 2, user_id: "grace", display_name: "Grace", total_tokens: 50, estimated_cost_usd: 0, other_tokens: 50, by_source: { antigravity: 50 } },
-    ],
-    me: { rank: 3, user_id: "user-1", display_name: "Me", total_tokens: 30, estimated_cost_usd: 0, other_tokens: 30, by_source: { cursor: 30 } },
-    page: 1,
-    total_pages: 1,
-    total_entries: 3,
-    from: null,
-    to: null,
-    generated_at: null,
-    sources: [
-      { source: "zcode", total_tokens: 340 }, { source: "workbuddy", total_tokens: 120 }, { source: "antigravity", total_tokens: 50 },
-      { source: "cursor", total_tokens: 30 }, { source: "other", total_tokens: 7 },
-    ],
-  };
-  // A column that can be dragged is a button to the accessibility tree, so the headings are read from the table.
-  const headings = () => [...document.querySelectorAll("table thead th")].map((th) => th.textContent.trim());
-  // A name is on the page twice — the table's row, and the phone's. The table's is read.
-  const rowOf = (name) => screen.getAllByText(name).find((element) => element.closest("tbody")).closest("tr");
-  const cellsOf = (name) => [...rowOf(name).querySelectorAll("td[data-column-key]")].map((td) => td.textContent.trim());
-
-  beforeEach(() => {
-    resetDashboardPreload();
-    getLeaderboard.mockReset();
-    insforgeAuthMock.signedIn = true;
-    insforgeAuthMock.loading = false;
-    insforgeAuthMock.user = { id: "user-1" };
-    window.localStorage.clear();
-  });
-
-  it("gives each tool on the board a column of its own, and none to a tool nobody used", async () => {
-    getLeaderboard.mockResolvedValue(board);
-    renderLeaderboard();
-    await screen.findAllByText("Grace");
-
-    expect(headings()).toEqual(["Rank", "User", "Total", "Est. Cost", "ZCode", "WorkBuddy", "Antigravity", "Cursor", "Supplemental"]);
-    // What a row has under each column, with the rest in other; the signed-in user's own row comes from wherever it is.
-    expect(cellsOf("Ada")).toEqual(["340", "120", "0", "0", "7"]);
-    expect(cellsOf("Grace")).toEqual(["0", "0", "50", "0", "0"]);
-    expect(cellsOf("You")).toEqual(["0", "0", "0", "30", "0"]);
-  });
-
-  it("draws the columns in the order that was remembered", async () => {
-    window.localStorage.setItem("tokentracker.leaderboard.columnOrder.v1", JSON.stringify(["tool_zcode", "tool_antigravity"]));
-    getLeaderboard.mockResolvedValue(board);
-    renderLeaderboard();
-    await screen.findAllByText("Grace");
-
-    expect(headings().slice(4)).toEqual(["ZCode", "Antigravity", "WorkBuddy", "Cursor", "Supplemental"]);
-  });
-
-  it("keeps the ten fixed columns for a board that names no sources", async () => {
-    getLeaderboard.mockResolvedValue({
-      ...board,
-      sources: undefined,
-      entries: [{ rank: 1, user_id: "ada", display_name: "Ada", total_tokens: 350, estimated_cost_usd: 1, gpt_tokens: 300, other_tokens: 50 }],
-      me: null,
-      total_entries: 1,
-    });
-    renderLeaderboard();
-    await screen.findAllByText("Ada");
-
-    expect(headings().slice(4, 8)).toEqual(["Codex", "Claude", "Gemini", "Cursor"]);
-    expect(headings()).toHaveLength(15);
-    // A column the entry does not carry is shown as nothing, as it always was.
-    expect(cellsOf("Ada")).toEqual(["300", "-", "-", "-", "-", "-", "-", "-", "-", "-", "50"]);
   });
 });

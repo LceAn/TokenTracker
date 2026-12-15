@@ -266,6 +266,14 @@ final class StatusBarController: NSObject {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.closePopoverIfShown() }
         }
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.closePopoverIfShown() }
+        }
     }
 
     // MARK: - Status Item
@@ -453,8 +461,7 @@ final class StatusBarController: NSObject {
             let compositeImage = makeDisplayMenuBarImage(
                 icon: animator?.currentImage ?? button.image,
                 textImage: textLayer.image,
-                textWidth: textLayer.width,
-                showsIcon: animator?.iconStyle.showsCharacterInMenuBar ?? true
+                textWidth: textLayer.width
             )
 
             button.title = ""
@@ -767,12 +774,8 @@ final class StatusBarController: NSObject {
         return (image, imageWidth)
     }
 
-    private func makeDisplayMenuBarImage(
-        icon: NSImage?,
-        textImage: NSImage,
-        textWidth: CGFloat,
-        showsIcon: Bool = true
-    ) -> NSImage {
+    private func makeDisplayMenuBarImage(icon: NSImage?, textImage: NSImage, textWidth: CGFloat) -> NSImage {
+        if animator?.iconStyle == MenuBarIconStyle.none { return textImage }
         let iconTrailingPadding: CGFloat = 6
 
         // Respect the icon's own aspect ratio: Clawd frames are 22×22 but the
@@ -781,17 +784,15 @@ final class StatusBarController: NSObject {
             guard let icon, icon.size.width > 0, icon.size.height > 0 else { return menuBarIconSize }
             return icon.size
         }()
-        // With no character in front of the stats its slot is left out
-        // altogether, not left empty: the numbers start at the left edge.
-        let iconWidth = showsIcon ? iconSize.width : 0
-        let textOriginX = iconWidth > 0 ? iconWidth + iconTrailingPadding : 0
+        let iconWidth = iconSize.width
+        let textOriginX = iconWidth + iconTrailingPadding
         let totalWidth = ceil(textOriginX + textWidth)
         let imageSize = NSSize(width: totalWidth, height: menuBarHeight)
 
         let image = NSImage(size: imageSize, flipped: false) { [weak self] _ in
             guard let self else { return false }
 
-            if showsIcon, let icon {
+            if let icon {
                 let iconRect = NSRect(
                     origin: NSPoint(x: 0, y: floor((self.menuBarHeight - iconSize.height) / 2)),
                     size: iconSize
@@ -880,14 +881,22 @@ final class StatusBarController: NSObject {
         guard let button = statusItem.button else { return }
 
         if popover.isShown {
-            // The revealed auto-hiding menu bar over a full-screen Space can
-            // dispatch the status button's action twice for one physical click
-            // (macOS 26), which closed the popover before the user ever saw it.
-            // Swallow a "close" toggle arriving right after the popover opened.
-            if ProcessInfo.processInfo.systemUptime - popoverShownAt > 0.5 {
+            // Check if the popover is still admitted on the active Space. If it
+            // was left behind on another desktop or Space, dismiss it immediately
+            // so this click can cleanly re-open it on the current active Space.
+            let popoverOnActiveSpace = popover.contentViewController?.view.window?.isOnActiveSpace ?? true
+            if !popoverOnActiveSpace {
                 closePopoverIfShown()
+            } else {
+                // The revealed auto-hiding menu bar over a full-screen Space can
+                // dispatch the status button's action twice for one physical click
+                // (macOS 26), which closed the popover before the user ever saw it.
+                // Swallow a "close" toggle arriving right after the popover opened.
+                if ProcessInfo.processInfo.systemUptime - popoverShownAt > 0.5 {
+                    closePopoverIfShown()
+                }
+                return
             }
-            return
         }
 
         // Prefer the status-item button as the positioning view on its own
@@ -1105,7 +1114,7 @@ final class StatusBarController: NSObject {
         window.hasShadow = false
         window.ignoresMouseEvents = true
         window.level = .statusBar
-        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         window.isReleasedWhenClosed = false
         return window
     }
@@ -1528,7 +1537,7 @@ final class StatusBarController: NSObject {
         case .cat: return Strings.iconStyleCat
         case .pet: return Strings.iconStyleMyPet
         case .static: return Strings.iconStyleStatic
-        case .noIcon: return Strings.iconStyleNone
+        case .none: return Strings.iconStyleNone
         }
     }
 

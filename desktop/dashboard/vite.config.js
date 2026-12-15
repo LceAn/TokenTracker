@@ -8,6 +8,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import os from "node:os";
 import { copyRegistryPlugin } from "./scripts/copy-registry-plugin.mjs";
+import { addLeaderboardPreloads, leaderboardModules, profileDocument } from "./scripts/leaderboard-preload.mjs";
+import { glassShaderSources } from "./scripts/glass-shader-sources.mjs";
 import { validateInsforgeBuildEnv } from "./src/lib/insforge-deployment-config.mjs";
 
 const COPY_REQUIRED_KEYS = [
@@ -430,11 +432,22 @@ function instancePublicFilesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
 }
 
 function routeSeoPagesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
+  let basePath;
+  let distDir;
+  let modules = [];
+  let profileModules = [];
   return {
     name: "tokentracker-route-seo-pages",
     apply: "build",
+    configResolved(config) {
+      basePath = config.base;
+      distDir = path.resolve(config.root, config.build.outDir);
+    },
+    generateBundle(_options, bundle) {
+      modules = leaderboardModules(bundle, basePath);
+      profileModules = leaderboardModules(bundle, basePath, "LeaderboardProfilePage");
+    },
     closeBundle() {
-      const distDir = path.resolve(ROOT_DIR, "dist");
       const indexPath = path.join(distDir, "index.html");
       let base;
       try {
@@ -443,6 +456,9 @@ function routeSeoPagesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
         console.warn("[tokentracker] route SEO: dist/index.html not found, skipping.", error.message);
         return;
       }
+      // A single static shell for /u/:id. No identifier or response is
+      // embedded here. The existing client still resolves access per visit.
+      fs.writeFileSync(path.join(distDir, "profile.html"), profileDocument(base, profileModules), "utf8");
       for (const route of ROUTE_SEO_PAGES) {
         let html = base;
         const title = escapeHtml(route.title);
@@ -464,6 +480,7 @@ function routeSeoPagesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
         // Route metadata above is authored against the official site; rewrite
         // it to whichever instance this build is for.
         html = html.replaceAll(OFFICIAL_SITE_ORIGIN, siteOrigin);
+        if (route.file === "leaderboard.html") html = addLeaderboardPreloads(html, modules);
         fs.writeFileSync(path.join(distDir, route.file), html, "utf8");
         console.log(`[tokentracker] route SEO page emitted: dist/${route.file}`);
       }
@@ -1254,6 +1271,9 @@ async function proxyToLocalCli(req, res) {
 }
 
 function localDataApiPlugin() {
+  // Match bin/tracker.js. A dev server must not flip an official Cloudflare
+  // session back to the legacy origin and reset its cookies and upload cursor.
+  process.env.TOKENTRACKER_SESSION_MIGRATION ??= "1";
   // Pet packages are implemented in the current checkout's local API. Do not
   // proxy these routes to :7680: a developer may have an older packaged app
   // running there, which would make the import UI silently disappear even
@@ -1296,12 +1316,6 @@ function localDataApiPlugin() {
           // (cycle field, corrupt-store backups); a stale packaged app on
           // :7680 would 404 the Limits-page subscription UI in dev mode.
           || url.pathname === "/functions/tokentracker-subscription-manager"
-          // The instance config/test endpoints must share /api/local-auth's
-          // handler: proxying only them to :7680 issues a different local-auth
-          // token, so every save 401s in dev mode even though the packaged app
-          // (one handler for both) works.
-          || url.pathname === "/functions/tokentracker-instance-config"
-          || url.pathname === "/functions/tokentracker-instance-test"
           || url.pathname === "/api/pets/import"
           || url.pathname.startsWith("/api/pets/local/")
           || url.pathname.startsWith("/api/pets/codex/");
@@ -1398,7 +1412,14 @@ export default defineConfig(({ mode, command }) => {
   }
 
   return {
+    resolve: {
+      alias: {
+        "@/components/liquid-glass": path.join(ROOT_DIR, "vendor/components/liquid-glass"),
+        "@": path.join(ROOT_DIR, "src"),
+      },
+    },
     plugins: [
+      glassShaderSources(),
       copyRegistryPlugin(),
       {
         name: "tokentracker-third-party-notices",
