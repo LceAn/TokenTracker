@@ -44,6 +44,18 @@ on:
         description: "Branch or commit the test jobs check out instead of the tag, to try a fix before the tag exists"
         required: false
         type: string
+      # The arm64 machines are scarce: a job they do not take in about a
+      # quarter of an hour is cancelled by the platform. The Intel image has
+      # the same Xcode and builds the universal app the same way, as in
+      # upstream's own release-dmg.yml, which offers the same two.
+      macos_runner:
+        description: "Hosted runner for the macOS jobs; macos-26-intel when the arm64 machines are not to be had"
+        required: false
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
 
 permissions:
   contents: read
@@ -61,7 +73,7 @@ jobs:
   macos:
     name: macOS DMG (universal)
     if: ${{ inputs.only != 'linux' && inputs.only != 'tests' }}
-    runs-on: macos-26
+    runs-on: ${{ inputs.macos_runner }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
@@ -698,7 +710,7 @@ jobs:
   tests-macos:
     name: macOS test suites
     if: ${{ inputs.run_tests && inputs.only != 'linux' }}
-    runs-on: macos-26
+    runs-on: ${{ inputs.macos_runner }}
     timeout-minutes: 75
     continue-on-error: true
     steps:
