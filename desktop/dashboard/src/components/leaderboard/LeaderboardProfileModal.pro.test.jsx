@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { ProfileContent, ProfileSkeleton } from "./LeaderboardProfileModal.jsx";
@@ -28,6 +28,12 @@ describe("Pro identity in shared public profile content", () => {
     expect(screen.getByText("claude-opus-5-5")).toBeInTheDocument();
     const detail = container.querySelector("details");
     expect(detail).not.toHaveAttribute("open");
+    // The make-up is drawn when the row is opened, and until then is not.
+    expect(detail.querySelectorAll("dt")).toHaveLength(0);
+    act(() => {
+      detail.open = true;
+      fireEvent(detail, new Event("toggle"));
+    });
     expect(detail.querySelectorAll("dt")).toHaveLength(5);
     expect([...detail.querySelectorAll("dd")].map((item) => item.getAttribute("title"))).toEqual(["10", "100", "15", "20", "5"]);
   });

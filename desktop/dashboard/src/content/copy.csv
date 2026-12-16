@@ -1383,6 +1383,10 @@ leaderboard.profile_modal.streak.days,dashboard,LeaderboardProfileModal,Streak,d
 leaderboard.profile_modal.best_day.title,dashboard,LeaderboardProfileModal,BestDay,title,"Best Day",,active
 leaderboard.profile_modal.best_day.none,dashboard,LeaderboardProfileModal,BestDay,none,"—",,active
 leaderboard.profile_modal.models.count,dashboard,LeaderboardProfileModal,Models,count,"{{count}} models used",,active
+leaderboard.profile_modal.models.showAll,dashboard,LeaderboardProfileModal,Models,show_all,Show all {{count}} models,,active
+leaderboard.profile_modal.models.showFewer,dashboard,LeaderboardProfileModal,Models,show_fewer,Show the first few again,,active
+leaderboard.profile_modal.models.filter,dashboard,LeaderboardProfileModal,Models,filter,Find a model by name,,active
+leaderboard.profile_modal.models.filterNone,dashboard,LeaderboardProfileModal,Models,filter_none,No model has that name.,,active
 leaderboard.profile_modal.models.favorite,dashboard,LeaderboardProfileModal,Models,favorite,"Favorite",,active
 leaderboard.profile_modal.models.none,dashboard,LeaderboardProfileModal,Models,none,"No models tracked",,active
 leaderboard.profile_modal.heatmap.title,dashboard,LeaderboardProfileModal,Heatmap,title,"Activity (last 365 days)",,active

@@ -363,6 +363,41 @@ function CopyAction({ icon: Icon, label, value }) {
   );
 }
 
+// How many models are listed before the rest wait behind a button.
+const MODEL_PREVIEW = 10;
+
+// The make-up of one model — input, cache, output — shown when its row is
+// opened, and only then: a list of thousands stays as light as its names.
+function ModelRow({ model, currency, rate, formatTokens, formatTokensTooltip }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="group border-b border-oai-gray-100 py-2 text-xs dark:border-oai-gray-800"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="flex cursor-pointer list-none items-baseline gap-x-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden="true" strokeWidth={2.5} className="size-3 shrink-0 self-center text-oai-gray-400 transition-transform group-open:rotate-90 dark:text-oai-gray-500" />
+        <span className="min-w-0 flex-1 truncate font-medium">{model.model_name}</span>
+        <span className="shrink-0 tabular-nums" title={formatTokensTooltip(model.total_tokens)}>{formatTokens(model.total_tokens)}</span>
+        <span className="w-[5.5rem] shrink-0 text-right tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{formatUsdCurrency(model.estimated_cost_usd, { currency, rate })}</span>
+      </summary>
+      {open ? (
+        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-oai-gray-500">
+          {[
+            ["input_tokens", "dashboard.projects.detail.comp_input"],
+            ["cached_input_tokens", "dashboard.projects.detail.comp_cached"],
+            ["cache_creation_input_tokens", "dashboard.projects.detail.comp_cache_write"],
+            ["output_tokens", "dashboard.projects.detail.comp_output"],
+            ["reasoning_output_tokens", "dashboard.projects.detail.comp_reasoning"],
+          ].map(([field, label]) => (
+            <div key={field} className="flex gap-1"><dt>{copy(label)}</dt><dd title={formatTokensTooltip(model[field])}>{formatTokens(model[field])}</dd></div>
+          ))}
+        </dl>
+      ) : null}
+    </details>
+  );
+}
+
 /**
  * The content of the leaderboard's profile dialog. The standalone /u/:userId
  * page reads the same profile and lays it out as a page of its own
@@ -410,6 +445,17 @@ export function ProfileContent({ data, currency, rate, onClose }) {
     enabled: isOwnProfile && Boolean(user?.user_id),
     params: { user_id: user?.user_id },
   });
+  // The list of every model: the first few, or all of them once asked for,
+  // narrowed by name while all are shown.
+  const modelList = Array.isArray(models?.breakdown) ? models.breakdown : [];
+  const [allModels, setAllModels] = useState(false);
+  const [modelQuery, setModelQuery] = useState("");
+  const needle = modelQuery.trim().toLowerCase();
+  const shownModels = !allModels
+    ? modelList.slice(0, MODEL_PREVIEW)
+    : needle
+      ? modelList.filter((model) => String(model?.model_name || "").toLowerCase().includes(needle))
+      : modelList;
 
   return (
     <>
@@ -491,33 +537,6 @@ export function ProfileContent({ data, currency, rate, onClose }) {
           </FactRow>
         </dl>
 
-        {Array.isArray(models?.breakdown) && Boolean(models.breakdown.length) && (
-          <section className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
-            <SectionLabel>{copy("usage.overview.all_models")}</SectionLabel>
-            {models.breakdown.map((model) => (
-              <details key={model.model_name} className="group border-b border-oai-gray-100 py-2 text-xs dark:border-oai-gray-800">
-                <summary className="flex cursor-pointer list-none items-baseline gap-x-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 [&::-webkit-details-marker]:hidden">
-                  <ChevronRight aria-hidden="true" strokeWidth={2.5} className="size-3 shrink-0 self-center text-oai-gray-400 transition-transform group-open:rotate-90 dark:text-oai-gray-500" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{model.model_name}</span>
-                  <span className="shrink-0 tabular-nums" title={formatTokensTooltip(model.total_tokens)}>{formatTokens(model.total_tokens)}</span>
-                  <span className="w-[5.5rem] shrink-0 text-right tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{formatUsdCurrency(model.estimated_cost_usd, { currency, rate })}</span>
-                </summary>
-                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-oai-gray-500">
-                  {[
-                    ["input_tokens", "dashboard.projects.detail.comp_input"],
-                    ["cached_input_tokens", "dashboard.projects.detail.comp_cached"],
-                    ["cache_creation_input_tokens", "dashboard.projects.detail.comp_cache_write"],
-                    ["output_tokens", "dashboard.projects.detail.comp_output"],
-                    ["reasoning_output_tokens", "dashboard.projects.detail.comp_reasoning"],
-                  ].map(([field, label]) => (
-                    <div key={field} className="flex gap-1"><dt>{copy(label)}</dt><dd title={formatTokensTooltip(model[field])}>{formatTokens(model[field])}</dd></div>
-                  ))}
-                </dl>
-              </details>
-            ))}
-          </section>
-        )}
-
         {/* Achievements. The modal is space-constrained: one overlapping
             coin strip (click a coin for details). A server that has none shows
             no section at all, rather than a heading with nothing under it. */}
@@ -581,6 +600,54 @@ export function ProfileContent({ data, currency, rate, onClose }) {
               </div>
             )}
           </div>
+        )}
+
+        {/* Every model, last of all: somebody who used thousands of them
+            should not have to scroll past the list to reach anything. The
+            first few are shown, the rest wait behind a button, and once out
+            the list scrolls inside a box of its own. */}
+        {modelList.length > 0 && (
+          <section className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
+            <SectionLabel>{copy("usage.overview.all_models")}</SectionLabel>
+            {allModels && modelList.length > MODEL_PREVIEW ? (
+              <input
+                type="search"
+                value={modelQuery}
+                onChange={(event) => setModelQuery(event.target.value)}
+                aria-label={copy("leaderboard.profile_modal.models.filter")}
+                placeholder={copy("leaderboard.profile_modal.models.filter")}
+                className="mb-2 w-full rounded-md border border-oai-gray-200 bg-transparent px-2 py-1 text-xs text-oai-gray-900 placeholder-oai-gray-400 focus:outline-none focus:ring-2 focus:ring-oai-brand-500 dark:border-oai-gray-800 dark:text-white dark:placeholder-oai-gray-600"
+              />
+            ) : null}
+            <div className={cn(allModels && "max-h-[26rem] overflow-y-auto oai-scrollbar")}>
+              {shownModels.map((model) => (
+                <ModelRow
+                  key={model.model_name}
+                  model={model}
+                  currency={currency}
+                  rate={rate}
+                  formatTokens={formatTokens}
+                  formatTokensTooltip={formatTokensTooltip}
+                />
+              ))}
+            </div>
+            {shownModels.length === 0 ? (
+              <p className="py-2 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                {copy("leaderboard.profile_modal.models.filterNone")}
+              </p>
+            ) : null}
+            {modelList.length > MODEL_PREVIEW ? (
+              <button
+                type="button"
+                onClick={() => { setAllModels(!allModels); setModelQuery(""); }}
+                aria-expanded={allModels}
+                className="mt-2 inline-flex items-center gap-1 rounded px-1 py-0.5 text-xs font-medium text-oai-gray-700 underline-offset-2 hover:text-oai-black hover:underline dark:text-oai-gray-300 dark:hover:text-white"
+              >
+                <ChevronRight aria-hidden="true" strokeWidth={2.5} className={cn("size-3 transition-transform", allModels && "rotate-90")} />
+                {copy(allModels ? "leaderboard.profile_modal.models.showFewer" : "leaderboard.profile_modal.models.showAll", { count: modelList.length })}
+              </button>
+            ) : null}
+          </section>
         )}
       </div>
 

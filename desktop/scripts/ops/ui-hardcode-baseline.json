@@ -7,7 +7,7 @@
   },
   "totals": {
     "colors": 398,
-    "rawText": 180
+    "rawText": 184
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -37,11 +37,13 @@
     },
     "dashboard/src/components/leaderboard/LeaderboardProfileModal.jsx": {
       "colors": 6,
-      "rawText": 3,
+      "rawText": 7,
       "rawTextTokens": [
         "0 && (",
         "0 && n",
-        "1 && ("
+        "1 && (",
+        "MODEL_PREVIEW ? (",
+        "String(model?.model_name || \"\").toLowerCase().includes(needle)) : modelList; return ("
       ]
     },
     "dashboard/src/components/leaderboard/LeaderboardProfileModal.tidy.test.jsx": {

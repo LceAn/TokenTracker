@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProfileContent } from "./LeaderboardProfileModal.jsx";
@@ -68,5 +68,55 @@ describe("what the profile dialog leaves out, and what it says", () => {
     expect(summary).toHaveClass("flex");
     expect([...summary.querySelectorAll("span")].map((part) => part.textContent)).toEqual(["glm-5.4", "1.5K", "$2.00"]);
     expect(summary.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+// Somebody who used thousands of models: the list comes after the activity
+// and the tools, shows its first rows only, and gives the rest on request.
+describe("the list of every model", () => {
+  const model = (index) => ({ model_name: `model-${index}`, total_tokens: 1000 + index, estimated_cost_usd: 1 });
+  const many = (count) => ({ ...profile, models: { breakdown: Array.from({ length: count }, (_, index) => model(index)) }, heatmap: [], by_provider: [] });
+  const rows = (container) => container.querySelectorAll("details");
+
+  it("stands after the tools, with the way out to the full page above it", () => {
+    const { container } = dialog(many(12));
+    const at = (text) => container.textContent.indexOf(text);
+    // All three are on the page, the tools and the way out before the list.
+    expect(at("By provider")).toBeGreaterThan(-1);
+    expect(at("View full profile")).toBeGreaterThan(at("By provider"));
+    expect(at("All models")).toBeGreaterThan(at("View full profile"));
+  });
+
+  it("shows the first rows and keeps the rest behind a button that says how many there are", () => {
+    const { container } = dialog(many(12));
+    expect(rows(container)).toHaveLength(10);
+    const button = screen.getByRole("button", { name: "Show all 12 models" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("searchbox")).toBeNull();
+
+    fireEvent.click(button);
+
+    expect(rows(container)).toHaveLength(12);
+    expect(screen.getByRole("button", { name: "Show the first few again" })).toHaveAttribute("aria-expanded", "true");
+    // With them all out, a name narrows the list.
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "model-1" } });
+    expect([...rows(container)].map((row) => row.textContent)).toEqual([
+      expect.stringContaining("model-1"), expect.stringContaining("model-10"), expect.stringContaining("model-11"),
+    ]);
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "nothing-called-this" } });
+    expect(rows(container)).toHaveLength(0);
+    expect(screen.getByText("No model has that name.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show the first few again" }));
+    expect(rows(container)).toHaveLength(10);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("offers no button and no search where every model fits", () => {
+    const { container } = dialog(many(10));
+    expect(rows(container)).toHaveLength(10);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /models/ })).toBeNull();
   });
 });
