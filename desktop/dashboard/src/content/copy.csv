@@ -37,7 +37,7 @@ login.error.no_mail,shared,LoginPage,LoginPage,error_no_mail,"This server has no
 login.error.no_mail_admin,shared,LoginPage,LoginPage,error_no_mail_admin,Ask this server's administrator to set a new password.,,active
 login.error.no_mail_admin_hosted,shared,LoginPage,LoginPage,error_no_mail_admin_hosted,Accounts on the hosted instance are recovered by its maintainer: open an issue at {{url}}.,,active
 login.refused.create,shared,LoginPage,LoginPage,refused_create,No account here yet? Create one,,active
-login.refused.change_server,shared,LoginPage,LoginPage,refused_change_server,The account is on another server? Change servers under Settings → Account → Cloud.,,active
+login.refused.change_server,shared,LoginPage,LoginPage,refused_change_server,The account is on another server? Change servers under Settings → Cloud.,,active
 reset_password.back_to_sign_in,shared,ResetPasswordPage,ResetPasswordPage,back_to_sign_in,"Back to sign in",,active
 reset_password.title,shared,ResetPasswordPage,ResetPasswordPage,title,"Reset password",,active
 reset_password.subtitle,shared,ResetPasswordPage,ResetPasswordPage,subtitle,"Enter your email to receive a reset link.",,active
@@ -357,7 +357,7 @@ dashboard.install.card.machine_body,dashboard,DashboardPage,InstallCard,machine_
 dashboard.install.card.account_title,dashboard,DashboardPage,InstallCard,account_title,This account has no usage yet,,active
 dashboard.install.card.account_body,dashboard,DashboardPage,InstallCard,account_body,What the web shows is usage synced up from your computers. Either way works:,,active
 dashboard.install.card.desktop_title,dashboard,DashboardPage,InstallCard,desktop_title,Desktop app,,active
-dashboard.install.card.desktop_body,dashboard,DashboardPage,InstallCard,desktop_body,"Download this fork's Windows, macOS or Linux app, make sure the server under Settings → Account → Cloud is this one, sign in to the same account, and turn cloud sync on.",,active
+dashboard.install.card.desktop_body,dashboard,DashboardPage,InstallCard,desktop_body,"Download this fork's Windows, macOS or Linux app, make sure the server under Settings → Cloud is this one, sign in to the same account, and turn cloud sync on.",,active
 dashboard.install.card.desktop_action,dashboard,DashboardPage,InstallCard,desktop_action,Download the app,,active
 dashboard.install.card.cli_title,dashboard,DashboardPage,InstallCard,cli_title,Command line,,active
 dashboard.install.card.cli_body,dashboard,DashboardPage,InstallCard,cli_body,Install Node.js 18+ and run:,,active
@@ -373,8 +373,8 @@ nav.limits,shared,*,Sidebar,nav_limits,"Limits",,active
 nav.widgets,shared,*,Sidebar,nav_widgets,"Menu Bar & Widgets",,active
 nav.leaderboard,shared,*,Sidebar,nav_leaderboard,"Leaderboard",,active
 nav.collapse,shared,*,Sidebar,nav_collapse,"Collapse sidebar",,active
-nav.account_menu.profile,shared,*,Sidebar,account_menu_profile,Profile,,active
-settings.appearance.sidebar.accountMenuHint,ui,SettingsPage,SidebarNavManager,account_menu_hint,"Profile, Achievements and Settings are in the account menu at the bottom left of the sidebar, not in this list.",,active
+nav.account_menu.profile,shared,*,Sidebar,account_menu_profile,Account,,active
+settings.appearance.sidebar.accountMenuHint,ui,SettingsPage,SidebarNavManager,account_menu_hint,"Account, Achievements and Settings are in the account menu at the bottom left of the sidebar, not in this list.",,active
 nav.expand,shared,*,Sidebar,nav_expand,"Expand sidebar",,active
 nav.menu,shared,*,Sidebar,nav_menu,"Open navigation menu",,active
 nav.close_menu,shared,*,Sidebar,nav_close_menu,"Close navigation menu",,active
@@ -466,10 +466,10 @@ settings.page.title,ui,SettingsPage,SettingsPage,title,"Settings",,active
 settings.page.subtitle,ui,SettingsPage,SettingsPage,subtitle,"Manage your account, appearance, and display preferences.",,active
 settings.section.appearance,ui,SettingsPage,SettingsPage,sec_appearance,"Appearance",,active
 settings.section.appearance.description,ui,SettingsPage,SettingsPage,sec_appearance_description,"Theme, language, currency, number formatting, and the sidebar.",,active
-settings.section.account,ui,SettingsPage,SettingsPage,sec_account,"Account",,active
-settings.section.account.description,ui,SettingsPage,SettingsPage,sec_account_description,"Public profile and account details.",,active
+settings.section.account,ui,SettingsPage,SettingsPage,sec_account,Account,,active
+settings.section.account.description,ui,SettingsPage,SettingsPage,sec_account_description,"Sign in, the account you are signed in with, and its public page.",,active
 settings.section.cloud,ui,SettingsPage,CloudSection,sec_cloud,"Cloud",,active
-settings.section.cloud.description,ui,SettingsPage,CloudSection,sec_cloud_description,"Manage Cloud membership, billing, and device sync.",,active
+settings.section.cloud.description,ui,SettingsPage,CloudSection,sec_cloud_description,"The server to talk to, the account with its devices on it, billing and sync.",,active
 settings.section.limits,ui,SettingsPage,SettingsPage,sec_limits,"Usage & Limits",,active
 settings.section.limits.description,ui,SettingsPage,SettingsPage,sec_limits_description,"Choose how usage is shown and configure limit providers.",,active
 settings.section.network,ui,SettingsPage,NetworkSection,sec_network,"Network",,active
@@ -600,7 +600,6 @@ settings.instance.wizard.error.rateLimited,ui,SettingsPage,SwitchServerWizard,er
 settings.instance.wizard.error.rejectedWithMessage,ui,SettingsPage,SwitchServerWizard,error_rejected_message,{{target}} refused the request: {{message}},,active
 settings.instance.wizard.error.rejected,ui,SettingsPage,SwitchServerWizard,error_rejected,{{target}} refused the request. Nothing has changed.,,active
 settings.instance.switched.title,ui,SettingsPage,InstancePicker,switched_title,Switched to {{target}},,active
-settings.instance.switched.body,ui,SettingsPage,InstancePicker,switched_body,Sign in to the account you have there.,,active
 settings.instance.switched.created,ui,SettingsPage,InstancePicker,switched_created,The account {{email}} is ready. Sign in with the password you just set.,,active
 settings.instance.switched.verify,ui,SettingsPage,InstancePicker,switched_verify,"The account {{email}} is created. Verify the email first, then sign in.",,active
 settings.instance.switched.loginSubtitle,ui,SettingsPage,InstancePicker,switched_login_subtitle,Sign in to {{target}}.,,active
@@ -784,7 +783,7 @@ leaderboard.summary.jump_to_me,ui,LeaderboardPage,LeaderboardMeChip,summary_jump
 leaderboard.summary.view_profile,ui,LeaderboardPage,LeaderboardMeChip,summary_view_profile,"View your profile",,active
 settings.account.signOut,ui,SettingsPage,SettingsPage,sign_out,"Sign out",,active
 settings.account.signIn,ui,SettingsPage,SettingsPage,sign_in,"Sign in",,active
-settings.account.signedOutHint,ui,SettingsPage,SettingsPage,signed_out_hint,"Sign in to manage your public profile and account details.",,active
+settings.account.signedOutHint,ui,SettingsPage,SettingsPage,signed_out_hint,"Sign in to manage your account, and to sync this device's usage to it.",,active
 settings.section.menubar,ui,SettingsPage,SettingsPage,sec_menubar,App,,active
 settings.section.menubar.description,ui,SettingsPage,SettingsPage,sec_menubar_description,"How the app starts, and what its menu bar shows.",,active
 settings.menubar.showStats,ui,SettingsPage,SettingsPage,mb_show_stats,"Show stats in menu bar",,active
@@ -2150,15 +2149,15 @@ cloud.history.refunded,cloud,*,Cloud,text,Refunded {{amount}},,active
 cloud.error.auth,cloud,*,Cloud,text,Your sign-in needs refreshing. Sign in again with the account that owns this order.,,active
 cloud.error.unavailable,cloud,*,Cloud,text,"Cloud billing is not available yet. You can keep using the complete free local app.",,active
 cloud.error.provider,cloud,*,Cloud,text,This payment method is not available right now.,,active
-cloud.error.subscription_exists,cloud,*,Cloud,text,An active subscription already exists. Manage it in Settings → Account → Cloud before choosing another plan.,,active
+cloud.error.subscription_exists,cloud,*,Cloud,text,An active subscription already exists. Manage it in Settings → Cloud before choosing another plan.,,active
 cloud.error.fixed_term,cloud,*,Cloud,text,Your current fixed-term membership is still active. Wait until it ends before starting an automatically renewing subscription.,,active
 cloud.error.trial,cloud,*,Cloud,text,"This account cannot start another free trial. View Cloud plans or manage your current cloud access.",,active
 cloud.error.order_not_found,cloud,*,Cloud,text,This order was not found for your account. Check the order ID and sign in with the account used at checkout.,,active
 cloud.error.expired,cloud,*,Cloud,text,The checkout has expired. Check the order before creating another purchase.,,active
-cloud.error.request_conflict,cloud,*,Cloud,text,A previous purchase is still unresolved. Resume it in Settings → Account → Cloud before creating a different purchase.,,active
+cloud.error.request_conflict,cloud,*,Cloud,text,A previous purchase is still unresolved. Resume it in Settings → Cloud before creating a different purchase.,,active
 cloud.error.network,cloud,*,Cloud,text,The connection was interrupted. Your purchase request is kept. Retry or recover the same order before paying again.,,active
 cloud.error.browser,cloud,*,Cloud,text,The payment page did not open. Reopen checkout or recover this order; no new purchase is needed.,,active
-cloud.error.machines,cloud,*,Cloud,text,This account has reached its Cloud sync device limit. Review devices in Settings → Account → Cloud.,,active
+cloud.error.machines,cloud,*,Cloud,text,This account has reached its Cloud sync device limit. Review devices in Settings → Cloud.,,active
 cloud.error.generic,cloud,*,Cloud,text,We could not confirm this operation. Refresh your account or check this order again. Your local app continues to work.,,active
 cloud.error.catalog,cloud,*,Cloud,text,"Cloud plans could not be loaded. Payments are disabled until the service is available.",,active
 cloud.devices.count_unknown,cloud,*,Cloud,text,Device count unavailable,,active
@@ -2169,11 +2168,11 @@ cloud.devices.paused,cloud,*,Cloud,text,Paused · no sync slot used,,active
 cloud.devices.active,cloud,*,Cloud,text,Sync slot in use,,active
 cloud.devices.resumed,cloud,*,Cloud,text,Cloud sync resumed. The device reconnects with a fresh connection on its next permitted sync.,,active
 cloud.devices.no_slot,cloud,*,Cloud,text,Pause another device to free a sync slot.,,active
-cloud.error.machine_paused,cloud,*,Cloud,text,This device is paused. Resume it explicitly in Settings → Account → Cloud before syncing again.,,active
+cloud.error.machine_paused,cloud,*,Cloud,text,This device is paused. Resume it explicitly in Settings → Cloud before syncing again.,,active
 cloud.error.membership,cloud,*,Cloud,text,"Choose a Cloud plan to resume cloud access. Local tracking and exports remain free.",,active
 cloud.error.account_network,cloud,*,Cloud,text,The connection was interrupted. Refresh your account to check the latest state before trying again.,,active
 cloud.checkout.refunded,cloud,*,Cloud,text,This payment has been refunded,,active
-cloud.checkout.refunded_detail,cloud,*,Cloud,text,The server confirmed a full refund for this payment. Check Settings → Account → Cloud for your current access and payment history.,,active
+cloud.checkout.refunded_detail,cloud,*,Cloud,text,The server confirmed a full refund for this payment. Check Settings → Cloud for your current access and payment history.,,active
 cloud.checkout.term_ended,cloud,*,Cloud,text,This membership period has ended,,active
 cloud.checkout.term_ended_detail,cloud,*,Cloud,text,"This payment remains in your account history. Choose a plan to renew Cloud; local features remain free.",,active
 cloud.error.account_provider,cloud,*,Cloud,text,Subscription management is unavailable right now. Refresh your account to confirm the current renewal status.,,active
@@ -2259,7 +2258,7 @@ cloud.self_host.manage_devices,cloud,*,Cloud,text,Manage sync devices,,active
 cloud.devices.unlimited_self_hosted,cloud,*,Cloud,text,{{count}} registered sync devices,,active
 cloud.self_host.sync_hint,cloud,*,Cloud,text,"Uploads go to this self-hosted instance. Its operator manages synchronization, storage and retention without an official Cloud membership.",,active
 instance.connection.destination,cloud,*,Cloud,text,Sign in to {{host}}. Your credentials will be sent to this instance.,,active
-instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, this fork's hosted instance included, will not work here. To change servers, open Settings → Account → Cloud.",,active
+instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, this fork's hosted instance included, will not work here. To change servers, open Settings → Cloud.",,active
 legal.nav.pricing,ui,*,LegalLinks,pricing,"Pricing",,active
 legal.nav.terms,ui,*,LegalLinks,terms,Terms of Service,,active
 legal.nav.support,ui,*,LegalLinks,support,Feedback,,active
@@ -2409,8 +2408,8 @@ cloud.plan.renewal_off,cloud,CloudPage,CloudPage,text,"· Pay once",,active
 cloud.plan.skip_trial,cloud,CloudPage,CloudPage,text,"Buy Cloud",,active
 cloud.plan.anywhere,cloud,CloudPage,CloudPage,text,"All your devices, in one browser dashboard",,active
 cloud.plan.retained_history,cloud,CloudPage,CloudPage,text,"{{days}} days of hourly detail · {{months}} months of daily history",,active
-cloud.onboarding.local_next,cloud,CloudPage,CloudPage,text,Enable sync in Settings → Account → Cloud to connect this device. Sign in with the same account on your other computers to see their usage together.,,active
-cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the TokenTracker app on each computer, sign in with this account and enable sync in Settings → Account → Cloud. Your usage will then appear here.",,active
+cloud.onboarding.local_next,cloud,CloudPage,CloudPage,text,Enable sync in Settings → Cloud to connect this device. Sign in with the same account on your other computers to see their usage together.,,active
+cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the TokenTracker app on each computer, sign in with this account and enable sync in Settings → Cloud. Your usage will then appear here.",,active
 cloud.action.setup_sync,cloud,*,Cloud,action,"Set up Cloud sync",,active
 cloud.login.trial_context,cloud,*,Cloud,text,"Sign in to start your Cloud trial. Your plan selection is saved.",,active
 cloud.login.purchase_context,cloud,*,Cloud,text,"Sign in to continue your Cloud purchase. Your plan selection is saved.",,active
@@ -2630,7 +2629,8 @@ settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,off
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
 settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account,,active
 settings.section.account.profile,ui,SettingsPage,SettingsPage,profile,Profile,,active
-settings.account.view.label,ui,SettingsPage,AccountSection,view_label,Profile pages,,active
+settings.account.unavailable,ui,SettingsPage,AccountSection,unavailable,"This server has no sign-in. Usage on this device is tracked all the same, and stays on it.",,active
+settings.account.view.label,ui,SettingsPage,AccountSection,view_label,Account pages,,active
 settings.account.view.account,ui,SettingsPage,AccountSection,view_account,Account,,active
 settings.account.view.profile,ui,SettingsPage,AccountSection,view_profile,Public profile,,active
 settings.nav.group.other,ui,SettingsPage,SettingsPage,other,Other,,active

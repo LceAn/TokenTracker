@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-13T13:08:03.168Z",
+  "generatedAt": "2026-12-16T18:19:03.948Z",
   "root": "dashboard/src",
   "rules": {
     "colors": "hex/rgb(a) literals",
     "rawText": "JSX text nodes containing letters or digits"
   },
   "totals": {
-    "colors": 399,
-    "rawText": 183
+    "colors": 398,
+    "rawText": 178
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -18,23 +18,12 @@
         ") : initialsFromName(displayName) === \"?\" ? ("
       ]
     },
-    "dashboard/src/components/LeaderboardSummaryCard.test.jsx": {
-      "colors": 1,
-      "rawText": 0,
-      "rawTextTokens": []
-    },
-    "dashboard/src/components/LoginCard.jsx": {
-      "colors": 4,
-      "rawText": 2,
+    "dashboard/src/components/InstanceSwitchSignIn.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
       "rawTextTokens": [
-        "); // The four squares of the mark, in the colour of the text beside them: GitHub's // is drawn the same way, and so it reads on a light page and a dark one. const MICROSOFT_ICON = (",
-        "); const GITHUB_ICON = ("
+        "render("
       ]
-    },
-    "dashboard/src/components/SortableColumnHeader.jsx": {
-      "colors": 4,
-      "rawText": 0,
-      "rawTextTokens": []
     },
     "dashboard/src/components/leaderboard/CommunityStatsModal.jsx": {
       "colors": 0,
@@ -55,12 +44,83 @@
         "1 && ("
       ]
     },
+    "dashboard/src/components/leaderboard/LeaderboardProfileModal.tidy.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "render("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfileActivityChart.jsx": {
+      "colors": 0,
+      "rawText": 5,
+      "rawTextTokens": [
+        "0 && index",
+        "0 ? (",
+        "0 ? (bucket.tokens / max) * 100 : 0; const lit = shown === index; return (",
+        "0.88 ? -85 : -50; return (",
+        "1 ? ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfileBreakdowns.jsx": {
+      "colors": 0,
+      "rawText": 3,
+      "rawTextTokens": [
+        "0 ? (",
+        "0 ? tokens / total : 0; const parts = partsOf(model); const name = String(model.model_name); return (",
+        "0)); return ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfilePageBody.jsx": {
+      "colors": 0,
+      "rawText": 9,
+      "rawTextTokens": [
+        ") : null; return (",
+        ") : onSignIn ? (",
+        ") : viewerId ? (",
+        "0 && n",
+        "0 ? (",
+        "tool && tool.source) : []; return ("
+      ]
+    },
+    "dashboard/src/components/leaderboard/profile/ProfilePageBody.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "); const rows = [...container.querySelectorAll(\"li\")]; expect(rows[0]).toHaveTextContent(\"ZCode\"); expect(rows[0]).toHaveTextContent(\"72%\"); expect(rows[1]).toHaveTextContent(\"DeepSeek Harness\"); expect(rows[1]).toHaveTextContent(\""
+      ]
+    },
+    "dashboard/src/components/LeaderboardSummaryCard.test.jsx": {
+      "colors": 1,
+      "rawText": 0,
+      "rawTextTokens": []
+    },
+    "dashboard/src/components/LoginCard.jsx": {
+      "colors": 4,
+      "rawText": 2,
+      "rawTextTokens": [
+        "); // The four squares of the mark, in the colour of the text beside them: GitHub's // is drawn the same way, and so it reads on a light page and a dark one. const MICROSOFT_ICON = (",
+        "); const GITHUB_ICON = ("
+      ]
+    },
+    "dashboard/src/components/settings/AboutSection.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "0 ? ("
+      ]
+    },
     "dashboard/src/components/settings/MenuBarSection.jsx": {
       "colors": 0,
       "rawText": 1,
       "rawTextTokens": [
         "GitHub"
       ]
+    },
+    "dashboard/src/components/SortableColumnHeader.jsx": {
+      "colors": 4,
+      "rawText": 0,
+      "rawTextTokens": []
     },
     "dashboard/src/hooks/use-trend-data.issue360.test.tsx": {
       "colors": 2,
@@ -137,6 +197,13 @@
       "rawText": 1,
       "rawTextTokens": [
         ") : realSignedIn ? ("
+      ]
+    },
+    "dashboard/src/pages/LeaderboardProfilePage.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "render("
       ]
     },
     "dashboard/src/pages/SessionsPage.jsx": {
@@ -272,14 +339,6 @@
       "rawText": 1,
       "rawTextTokens": [
         "Token Tracker"
-      ]
-    },
-    "dashboard/src/ui/components/Sidebar.jsx": {
-      "colors": 0,
-      "rawText": 2,
-      "rawTextTokens": [
-        "Token Tracker",
-        "getNavGroups(), [resolvedLocale]); return ("
       ]
     },
     "dashboard/src/ui/dashboard/components/ActivityHeatmap.jsx": {
@@ -502,15 +561,6 @@
         "grouping"
       ]
     },
-    "dashboard/src/ui/marketing/MarketingLanding.jsx": {
-      "colors": 0,
-      "rawText": 3,
-      "rawTextTokens": [
-        ") : ( // 未登录：Sign In 展示为主行动实色按钮，点击唤起 Modal",
-        ") : signedIn ? ( // 已登录：Open Dashboard 升级为主行动实色按钮",
-        "Token Tracker"
-      ]
-    },
     "dashboard/src/ui/marketing/components/BorderGlow.jsx": {
       "colors": 6,
       "rawText": 0,
@@ -520,6 +570,15 @@
       "colors": 2,
       "rawText": 0,
       "rawTextTokens": []
+    },
+    "dashboard/src/ui/marketing/MarketingLanding.jsx": {
+      "colors": 0,
+      "rawText": 3,
+      "rawTextTokens": [
+        ") : ( // 未登录：Sign In 展示为主行动实色按钮，点击唤起 Modal",
+        ") : signedIn ? ( // 已登录：Open Dashboard 升级为主行动实色按钮",
+        "Token Tracker"
+      ]
     },
     "dashboard/src/ui/marketing/v3/CapabilitiesSection.jsx": {
       "colors": 1,
@@ -549,23 +608,20 @@
         "0 ? Math.max(6, Math.round((tokens / maxTokens) * 100)) : 0; return ("
       ]
     },
-    "dashboard/src/ui/marketing/v3/TokenGalaxy.jsx": {
-      "colors": 2,
-      "rawText": 0,
-      "rawTextTokens": []
-    },
     "dashboard/src/ui/marketing/v3/palette.js": {
       "colors": 21,
       "rawText": 0,
       "rawTextTokens": []
     },
+    "dashboard/src/ui/marketing/v3/TokenGalaxy.jsx": {
+      "colors": 2,
+      "rawText": 0,
+      "rawTextTokens": []
+    },
     "dashboard/src/ui/share/ShareModal.tsx": {
-      "colors": 1,
-      "rawText": 5,
+      "colors": 0,
+      "rawText": 2,
       "rawTextTokens": [
-        "(\"\"); const [variant, setVariant] = useState",
-        "(\"annual-report\"); const cardRef = useRef",
-        "(null); const [handleOverride, setHandleOverride] = useState",
         "(null); const timerRef = useRef",
         "PNG"
       ]
@@ -576,73 +632,6 @@
       "rawTextTokens": [
         "!v||v",
         "Token Tracker"
-      ]
-    },
-    "dashboard/src/components/settings/AboutSection.jsx": {
-      "colors": 0,
-      "rawText": 1,
-      "rawTextTokens": [
-        "0 ? ("
-      ]
-    },
-    "dashboard/src/components/leaderboard/LeaderboardProfileModal.tidy.test.jsx": {
-      "colors": 0,
-      "rawText": 1,
-      "rawTextTokens": [
-        "render("
-      ]
-    },
-    "dashboard/src/components/leaderboard/profile/ProfileActivityChart.jsx": {
-      "colors": 0,
-      "rawText": 5,
-      "rawTextTokens": [
-        "0 && index",
-        "0 ? (",
-        "0 ? (bucket.tokens / max) * 100 : 0; const lit = shown === index; return (",
-        "0.88 ? -85 : -50; return (",
-        "1 ? ("
-      ]
-    },
-    "dashboard/src/components/leaderboard/profile/ProfileBreakdowns.jsx": {
-      "colors": 0,
-      "rawText": 3,
-      "rawTextTokens": [
-        "0 ? (",
-        "0 ? tokens / total : 0; const parts = partsOf(model); const name = String(model.model_name); return (",
-        "0)); return ("
-      ]
-    },
-    "dashboard/src/components/leaderboard/profile/ProfilePageBody.jsx": {
-      "colors": 0,
-      "rawText": 9,
-      "rawTextTokens": [
-        ") : null; return (",
-        ") : onSignIn ? (",
-        ") : viewerId ? (",
-        "0 && n",
-        "0 ? (",
-        "tool && tool.source) : []; return ("
-      ]
-    },
-    "dashboard/src/components/leaderboard/profile/ProfilePageBody.test.jsx": {
-      "colors": 0,
-      "rawText": 1,
-      "rawTextTokens": [
-        "); const rows = [...container.querySelectorAll(\"li\")]; expect(rows[0]).toHaveTextContent(\"ZCode\"); expect(rows[0]).toHaveTextContent(\"72%\"); expect(rows[1]).toHaveTextContent(\"DeepSeek Harness\"); expect(rows[1]).toHaveTextContent(\""
-      ]
-    },
-    "dashboard/src/pages/LeaderboardProfilePage.test.jsx": {
-      "colors": 0,
-      "rawText": 1,
-      "rawTextTokens": [
-        "render("
-      ]
-    },
-    "dashboard/src/ui/dashboard/components/LikeButton.test.jsx": {
-      "colors": 0,
-      "rawText": 1,
-      "rawTextTokens": [
-        "failure(500); render("
       ]
     }
   }

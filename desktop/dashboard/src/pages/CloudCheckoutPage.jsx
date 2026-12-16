@@ -357,7 +357,7 @@ export function CloudCheckoutPage() {
       return;
     }
     if (hasGiftAccess || openSubscription || (hasPaidTerm && billingMode !== "fixed") || paymentConflict) {
-      navigate("/settings?section=cloud", { replace: true });
+      navigate("/settings?section=cloud&view=account", { replace: true });
       return;
     }
     const purchase = readCloudPurchase(userId);
@@ -493,10 +493,10 @@ export function CloudCheckoutPage() {
             {copy(localHost ? "cloud.onboarding.local_next" : "cloud.onboarding.web_next")}
           </p>
         ) : null}
-        <Button as={Link} to={needsSyncSetup ? "/settings?section=cloud" : "/dashboard"} className="w-full no-underline">
+        <Button as={Link} to={needsSyncSetup ? "/settings?section=cloud&view=account" : "/dashboard"} className="w-full no-underline">
           {copy(needsSyncSetup ? "cloud.action.setup_sync" : "cloud.action.open_dashboard")}
         </Button>
-        <Link to={needsSyncSetup ? "/dashboard" : "/settings?section=cloud"} className="flex min-h-10 items-center justify-center text-sm underline underline-offset-4">
+        <Link to={needsSyncSetup ? "/dashboard" : "/settings?section=cloud&view=account"} className="flex min-h-10 items-center justify-center text-sm underline underline-offset-4">
           {copy(needsSyncSetup ? "cloud.action.open_dashboard" : "cloud.action.manage_membership")}
         </Link>
       </div>
@@ -505,7 +505,7 @@ export function CloudCheckoutPage() {
     contentNode = (
       <div className="space-y-5">
         <BillingNotice>{copy("cloud.gift.error_active")}</BillingNotice>
-        <Button as={Link} to="/settings?section=cloud" variant="secondary" className="w-full no-underline">
+        <Button as={Link} to="/settings?section=cloud&view=account" variant="secondary" className="w-full no-underline">
           {copy("cloud.action.manage_membership")}
         </Button>
       </div>
@@ -677,7 +677,7 @@ export function CloudCheckoutPage() {
           </Link>
         ) : null}
         {state === "refunded" ? (
-          <Button as={Link} to="/settings?section=cloud" className="w-full no-underline">
+          <Button as={Link} to="/settings?section=cloud&view=account" className="w-full no-underline">
             {copy("cloud.action.manage_membership")}
           </Button>
         ) : null}
@@ -732,7 +732,7 @@ export function CloudCheckoutPage() {
       ].includes(displayError.code || displayError.message) ? (
         <Button
           as={Link}
-          to="/settings?section=cloud"
+          to="/settings?section=cloud&view=account"
           variant="secondary"
           className="no-underline"
         >

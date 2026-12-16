@@ -7,6 +7,7 @@ import { copy } from "./lib/copy";
 import { ThemeProvider } from "./ui/foundation/ThemeProvider.jsx";
 import { useInsforgeAuth } from "./contexts/InsforgeAuthContext.jsx";
 import { LoginModalProvider } from "./contexts/LoginModalContext.jsx";
+import { InstanceSwitchSignIn } from "./components/InstanceSwitchSignIn.jsx";
 import { UpdatesProvider } from "./contexts/UpdatesContext.jsx";
 import { cloudLoginNextPath } from "./lib/login-return-path.js";
 import { getBackendBaseUrl, getLeaderboardBaseUrl } from "./lib/config";
@@ -441,6 +442,7 @@ export default function App() {
             </LoginModalProvider>
           </UpdatesProvider>
         </ToastProvider>
+                <InstanceSwitchSignIn />
       </ThemeProvider>
     </ErrorBoundary>
   );

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { copy, setCopyLocale } from "../../lib/copy";
 import { AccountSection } from "./AccountSection.jsx";
 
-const state = vi.hoisted(() => ({ settings: vi.fn(), signOut: vi.fn(), cloudActive: null }));
+const state = vi.hoisted(() => ({ settings: vi.fn(), signOut: vi.fn() }));
 vi.mock("./useAccountProfileSettings.js", () => ({ useAccountProfileSettings: state.settings }));
 vi.mock("./OfficialAccountCard.jsx", () => ({
   OfficialAccountCard: (props) => (
@@ -14,17 +14,6 @@ vi.mock("./OfficialAccountCard.jsx", () => ({
     </div>
   ),
 }));
-// The cloud page stands in as where it is and whether it is the one shown;
-// its own tests have what it holds.
-vi.mock("./CloudSection.jsx", async () => {
-  const { CLOUD_VIEW, CLOUD_VIEWS, isCloudView } = await vi.importActual("./CloudSection.jsx");
-  return {
-    CLOUD_VIEW,
-    CLOUD_VIEWS,
-    isCloudView,
-    CloudSection: ({ active }) => { state.cloudActive = active; return <div data-testid="cloud-content" />; },
-  };
-});
 
 // A private instance, named by its host, as the runtime configuration would
 // name it after a server switch. Without it the client is on the official cloud.
@@ -38,25 +27,23 @@ const SIGNED_IN = {
 };
 const headings = () => screen.queryAllByRole("heading").map((node) => node.textContent);
 const signedOn = () => screen.getByText("Signed in on").nextElementSibling.textContent;
-const tabs = () => within(screen.getByRole("tablist", { name: "Profile pages" }));
+const tabs = () => within(screen.getByRole("tablist", { name: "Account pages" }));
 const tabNames = () => tabs().getAllByRole("tab").map((tab) => tab.textContent);
 const PROFILE = copy("settings.account.view.profile");
-const cloudPage = () => screen.getByTestId("cloud-content").closest("[data-settings-panel='cloud']");
 
 function Location() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname + location.search}</output>;
 }
 // The section reads its page from the address, as it does under Settings.
-function mount(path = "/settings?section=account", { active = true } = {}) {
-  return render(<MemoryRouter initialEntries={[path]}><AccountSection active={active} /><Location /></MemoryRouter>);
+function mount(path = "/settings?section=account") {
+  return render(<MemoryRouter initialEntries={[path]}><AccountSection /><Location /></MemoryRouter>);
 }
 const openProfilePage = () => fireEvent.click(tabs().getByRole("tab", { name: PROFILE }));
 
 beforeEach(() => {
   setCopyLocale("en");
   state.signOut.mockReset();
-  state.cloudActive = null;
   window.__TOKENTRACKER_RUNTIME_CONFIG__ = { ...PRIVATE };
 });
 afterEach(() => {
@@ -64,20 +51,18 @@ afterEach(() => {
   delete window.__TOKENTRACKER_RUNTIME_CONFIG__;
 });
 
-describe("the pages of Profile", () => {
-  it("opens on the account, with the account, the public profile and the cloud service to choose from", () => {
+// The account section is where to sign in and who is signed in; the cloud
+// service, with its server, devices and billing, is a section of its own.
+describe("the pages of Account", () => {
+  it("opens on the account, with the account and the public profile to choose from", () => {
     state.settings.mockReturnValue({ ...SIGNED_IN, signOut: state.signOut });
     mount();
-    expect(tabNames()).toEqual(["Account", "Public profile", "Cloud"]);
+    expect(tabNames()).toEqual(["Account", "Public profile"]);
     expect(tabs().getByRole("tab", { name: "Account" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account");
     // Only the account is on this page; the public profile has its own.
     expect(headings()).toEqual(["Current account"]);
     expect(screen.queryByRole("switch", { name: copy("settings.account.showOnLeaderboard") })).not.toBeInTheDocument();
-    // The cloud service is kept mounted behind the page shown, as it was as a
-    // section of its own, and told that it is not the one being looked at.
-    expect(cloudPage()).toHaveAttribute("hidden");
-    expect(state.cloudActive).toBe(false);
   });
 
   it("shows the public profile on its page alone, named in the address", () => {
@@ -96,38 +81,40 @@ describe("the pages of Profile", () => {
     expect(headings()).toEqual(["Current account"]);
   });
 
-  it("counts the cloud service as chosen while any of its own pages is open", () => {
-    state.settings.mockReturnValue({ ...SIGNED_IN, signOut: state.signOut });
-    mount("/settings?section=account&view=cloud-tools");
-    expect(tabs().getByRole("tab", { name: "Cloud" })).toHaveAttribute("aria-selected", "true");
-    expect(cloudPage()).not.toHaveAttribute("hidden");
-    expect(state.cloudActive).toBe(true);
-    expect(headings()).toEqual([]);
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud-tools");
-  });
-
-  it("tells the cloud cards when the section is not the one shown", () => {
-    state.settings.mockReturnValue({ ...SIGNED_IN, signOut: state.signOut });
-    mount("/settings?section=account&view=cloud", { active: false });
-    expect(state.cloudActive).toBe(false);
-  });
-
-  it("offers a guest the account and the cloud service, and no public profile", () => {
+  it("offers a guest the way in and no pages to choose between", () => {
     state.settings.mockReturnValue({ enabled: true, signedIn: false });
     mount();
-    expect(tabNames()).toEqual(["Account", "Cloud"]);
+    expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Current account" })).toBeNull();
     expect(screen.queryByTestId("official-card")).toBeNull();
   });
 
-  it("has nothing of its own where the server has no sign-in, and leaves the cloud service as its only page", () => {
+  it("reads a page that is not its own, or that only a signed-in reader has, as the account", () => {
+    state.settings.mockReturnValue({ enabled: true, signedIn: false });
+    mount("/settings?section=account&view=profile");
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+
+    cleanup();
+    state.settings.mockReturnValue({ ...SIGNED_IN, signOut: state.signOut });
+    mount("/settings?section=account&view=cloud-tools");
+    expect(headings()).toEqual(["Current account"]);
+  });
+
+  it("says where the server has no sign-in, and offers none", () => {
     state.settings.mockReturnValue({ enabled: false, signedIn: false });
     mount();
-    expect(screen.queryByRole("tablist", { name: "Profile pages" })).not.toBeInTheDocument();
+    expect(screen.getByText(copy("settings.account.unavailable"))).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
-    expect(cloudPage()).not.toHaveAttribute("hidden");
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account");
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(headings()).toEqual(["Account"]);
+  });
+
+  it("says the session is still being restored, instead of the signed-out page", () => {
+    state.settings.mockReturnValue({ enabled: true, signedIn: false, loading: true });
+    mount();
+    expect(screen.getByText(copy("auth.callback.processing"))).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
   });
 });
 

@@ -72,6 +72,8 @@ vi.mock("./hooks/use-cloud-usage-sync", () => ({
   useCloudUsageSync: vi.fn(),
 }));
 vi.mock("./hooks/use-device-badge-sync.js", () => ({ useDeviceBadgeSync: vi.fn() }));
+// The sign-in asked for after a server switch has its own tests.
+vi.mock("./components/InstanceSwitchSignIn.jsx", () => ({ InstanceSwitchSignIn: () => null }));
 
 vi.mock("./lib/mock-mode", () => ({
   isMockEnabled: () => false,

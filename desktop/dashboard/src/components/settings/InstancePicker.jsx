@@ -217,10 +217,14 @@ export function InstancePicker({
   // the signed-in session: every server keeps its own accounts, and a new key
   // invalidates the session material. A signed-in user therefore goes through
   // the wizard for another server, and a confirmation for a new key here;
-  // anything else applies immediately.
+  // anything else applies immediately. A switch is remembered for the page
+  // that comes back after the reload whether the user was signed in or not:
+  // that page comes back signed out on the new server and asks about signing
+  // in there at once (InstanceSwitchSignIn).
   const request = (payload) => {
     if (!signedIn) {
-      persist(payload);
+      const target = sameServer(payload.baseUrl, config.baseUrl) ? null : targetOf(payload, config);
+      persist(payload, target ? { label: target.label, kind: target.kind } : undefined);
       return;
     }
     if (!sameServer(payload.baseUrl, config.baseUrl)) {

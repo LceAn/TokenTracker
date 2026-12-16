@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { copy, setCopyLocale } from "../../lib/copy";
-import { AccountSection } from "./AccountSection.jsx";
 import { CloudSection } from "./CloudSection.jsx";
 
 const state = vi.hoisted(() => ({ useSettings: vi.fn(), signedIn: false, membershipActive: null, membershipProps: {}, pickerProps: null, instance: null, refresh: vi.fn() }));
@@ -47,9 +46,8 @@ function Location() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname + location.search}</output>;
 }
-// Cloud is a page of the Profile section, so its pages are named in that
-// section's address.
-function tree(settings, { active = true, path = "/settings?section=account" } = {}) {
+// Cloud is a section of its own, so its pages are named in its own address.
+function tree(settings, { active = true, path = "/settings?section=cloud" } = {}) {
   return <MemoryRouter initialEntries={[path]}><CloudSection settings={settings} active={active} /><Location /></MemoryRouter>;
 }
 const tabs = () => within(screen.getByRole("tablist", { name: copy("settings.cloud.view.label") }));
@@ -71,32 +69,69 @@ afterEach(cleanup);
 describe("Cloud pages", () => {
   beforeEach(() => { state.signedIn = true; });
 
-  it("opens on the account page, with the three pages to choose from where servers can be switched", () => {
+  // The section is most often opened to change the server, so that is the
+  // page it opens on where there is one.
+  it("opens on the server page where servers can be switched, with the three pages to choose from", () => {
     state.instance = instanceState(HOSTED, true);
     render(tree(SIGNED_IN));
     expect(tabNames()).toEqual([SERVER, ACCOUNT, TOOLS]);
+    expect(tabs().getByRole("tab", { name: SERVER })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud");
+    // The picker is the section's; the account's card is not asked for.
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(state.membershipProps).toEqual({});
+  });
+
+  it("shows the account page only when it is asked for, named in the address, and nothing of the server", () => {
+    state.instance = instanceState(HOSTED, true);
+    render(tree(SIGNED_IN));
+
+    fireEvent.click(tabs().getByRole("tab", { name: ACCOUNT }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud&view=account");
     expect(tabs().getByRole("tab", { name: ACCOUNT })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     // The card is asked for the account page, and is not handed the picker.
     expect(state.membershipProps).toMatchObject({ view: "account", active: true, hosted: true });
     expect(state.membershipProps.instanceControl).toBeUndefined();
-    expect(state.pickerProps).toBeNull();
   });
 
-  it("shows the server page only when it is asked for, with the picker and nothing of the account", () => {
+  it("carries the sync row to the tools page, and back to the account page by its name", () => {
+    state.instance = instanceState(HOSTED, true);
+    render(tree({ ...SIGNED_IN, showLocalCloudSync: true }));
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+
+    fireEvent.click(tabs().getByRole("tab", { name: TOOLS }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud&view=tools");
+    expect(state.membershipProps.view).toBe("tools");
+    expect(screen.getByRole("switch", { name: copy("settings.account.cloudSync") })).toBeInTheDocument();
+
+    fireEvent.click(tabs().getByRole("tab", { name: ACCOUNT }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud&view=account");
+    expect(state.membershipProps.view).toBe("account");
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  });
+
+  it("has no server page where servers cannot be switched, and reads an address asking for it as the account", () => {
+    render(tree({ ...SIGNED_IN, showLocalCloudSync: true }, { path: "/settings?section=cloud&view=server" }));
+    expect(tabNames()).toEqual([ACCOUNT, TOOLS]);
+    expect(state.membershipProps.view).toBe("account");
+    expect(tabs().getByRole("tab", { name: ACCOUNT })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("keeps the server page while the local service is still being asked", () => {
+    state.instance = { ...instanceState(HOSTED, true), available: false, loading: true };
+    render(tree(SIGNED_IN));
+    expect(tabNames()).toEqual([SERVER, ACCOUNT, TOOLS]);
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    // Nothing is known of the account's server yet, so only the state is handed over.
+    expect(state.pickerProps).toEqual({ instance: state.instance });
+  });
+
+  it("hands the picker the shared instance state, whether the user is signed in, the account a switch may carry over, and whether usage is being uploaded", () => {
     state.instance = instanceState(HOSTED, true);
     render(tree(SIGNED_IN));
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-
-    fireEvent.click(tabs().getByRole("tab", { name: SERVER }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud-server");
-    expect(tabs().getByRole("tab", { name: SERVER })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByTestId("membership")).not.toBeInTheDocument();
-    // The card is not asked for the server page: the picker is the section's.
-    expect(state.membershipProps.view).toBe("account");
-    // The picker gets the shared instance state, whether the user is signed
-    // in, the account a switch may carry over, and whether usage is being
-    // uploaded — the cloud name over the provider's when there is one.
+    // The cloud name over the provider's when there is one.
     expect(state.pickerProps).toMatchObject({
       signedIn: true,
       instance: state.instance,
@@ -105,46 +140,11 @@ describe("Cloud pages", () => {
     });
   });
 
-  it("carries the sync row to the tools page, and names the account page in the address when it is gone back to", () => {
+  it("reads a page that is not one of Cloud's as the first one it has", () => {
     state.instance = instanceState(HOSTED, true);
-    render(tree({ ...SIGNED_IN, showLocalCloudSync: true }));
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-
-    fireEvent.click(tabs().getByRole("tab", { name: TOOLS }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud-tools");
-    expect(state.membershipProps.view).toBe("tools");
-    expect(screen.getByRole("switch", { name: copy("settings.account.cloudSync") })).toBeInTheDocument();
-
-    // The account page is Cloud's own, not the section's: with no view in the
-    // address the section would show its account page instead.
-    fireEvent.click(tabs().getByRole("tab", { name: ACCOUNT }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud");
-    expect(state.membershipProps.view).toBe("account");
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-  });
-
-  it("has no server page where servers cannot be switched, and reads an address asking for it as the account", () => {
-    render(tree({ ...SIGNED_IN, showLocalCloudSync: true }, { path: "/settings?section=account&view=cloud-server" }));
-    expect(tabNames()).toEqual([ACCOUNT, TOOLS]);
-    expect(state.membershipProps.view).toBe("account");
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-  });
-
-  it("keeps the server page while the local service is still being asked", () => {
-    state.instance = { ...instanceState(HOSTED, true), available: false, loading: true };
-    render(tree(SIGNED_IN));
-    expect(tabNames()).toEqual([SERVER, ACCOUNT, TOOLS]);
-    fireEvent.click(tabs().getByRole("tab", { name: SERVER }));
+    render(tree(SIGNED_IN, { path: "/settings?section=cloud&view=features" }));
     expect(screen.getByRole("combobox")).toBeInTheDocument();
-    // Nothing is known of the account's server yet, so only the state is handed over.
-    expect(state.pickerProps).toEqual({ instance: state.instance });
-  });
-
-  it("reads a page that is not one of Cloud's, or another section's, as the account", () => {
-    state.instance = instanceState(HOSTED, true);
-    render(tree(SIGNED_IN, { path: "/settings?section=account&view=features" }));
-    expect(state.membershipProps.view).toBe("account");
-    expect(tabs().getByRole("tab", { name: ACCOUNT })).toHaveAttribute("aria-selected", "true");
+    expect(tabs().getByRole("tab", { name: SERVER })).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -161,28 +161,24 @@ describe("Cloud section", () => {
     state.instance = instanceState(HOSTED, true);
     view.rerender(tree(SIGNED_IN));
     expect(tabNames()).toEqual([SERVER, ACCOUNT, TOOLS]);
-    expect(state.membershipProps).toMatchObject({ view: "account", hosted: true });
-    fireEvent.click(tabs().getByRole("tab", { name: SERVER }));
     expect(screen.getByRole("combobox")).toBeInTheDocument();
+    fireEvent.click(tabs().getByRole("tab", { name: ACCOUNT }));
+    expect(state.membershipProps).toMatchObject({ view: "account", hosted: true });
   });
 
   it("forwards panel activity without recreating shared account settings", () => {
     const settings = { enabled: false, signedIn: false, showLocalCloudSync: false };
-    const view = render(tree(settings));
+    const view = render(tree(settings, { path: "/settings?section=cloud&view=account" }));
     expect(state.membershipActive).toBe(true);
-    view.rerender(tree(settings, { active: false }));
+    view.rerender(tree(settings, { active: false, path: "/settings?section=cloud&view=account" }));
     expect(state.membershipActive).toBe(false);
     expect(state.useSettings).not.toHaveBeenCalled();
   });
 
   it("keeps Cloud sign-in management available to a guest on a server without account settings", () => {
-    // Nothing of an account to show there, so the cloud service is the only
-    // page of the Profile section, and it takes a guest.
     const settings = { enabled: false, signedIn: false, showLocalCloudSync: false };
-    render(<MemoryRouter><AccountSection settings={settings} /></MemoryRouter>);
+    render(tree(settings, { path: "/settings?section=cloud&view=account" }));
     expect(screen.getByRole("button", { name: copy("cloud.action.sign_in_continue") })).toBeEnabled();
-    // One page, so the section offers no pages of its own to choose from.
-    expect(screen.queryByRole("tablist", { name: copy("settings.account.view.label") })).not.toBeInTheDocument();
     expect(screen.getByRole("tablist", { name: copy("settings.cloud.view.label") })).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(state.useSettings).not.toHaveBeenCalled();
@@ -193,15 +189,5 @@ describe("Cloud section", () => {
     expect(state.useSettings).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: copy("cloud.action.sign_in_continue") })).toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: copy("settings.account.showOnLeaderboard") })).not.toBeInTheDocument();
-  });
-
-  it("keeps the account page of the Profile section free of Cloud management", () => {
-    state.useSettings.mockReturnValue({ enabled: true, signedIn: true, userId: "profile-user", email: "person@example.com",
-      name: {}, github: {}, publicProfileOn: false, publicProfileAvailable: true, signOut: vi.fn(), handlePublicProfileToggle: vi.fn() });
-    render(<MemoryRouter><AccountSection /></MemoryRouter>);
-    expect(state.useSettings).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("profile-user")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: copy("cloud.action.sign_in_continue") })).not.toBeInTheDocument();
   });
 });

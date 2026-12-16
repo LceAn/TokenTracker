@@ -225,11 +225,11 @@ describe("Cloud pricing and checkout", () => {
       mocks.gifts = gifts;
       const view = show("/cloud", CloudPage);
       expect(screen.queryByRole("button", { name: "Subscribe to Cloud" })).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+      expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
       view.unmount();
       show("/billing/checkout?sku=cloud_usd_monthly");
       expect(screen.queryByRole("button", { name: /Continue to payment/ })).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+      expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
       expect(mocks.request).not.toHaveBeenCalled();
     },
   );
@@ -257,7 +257,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.gifts = [{ id: "gift-1", state: "pending" }];
     show(path);
     expect(screen.getByText(/active or upcoming Cloud gift/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: /Continue to payment|Start 7-day trial/ })).not.toBeInTheDocument();
     expect(mocks.request).not.toHaveBeenCalled();
   });
@@ -322,7 +322,7 @@ describe("Cloud pricing and checkout", () => {
     show(`/billing/checkout?order=${orderId}`);
     await screen.findByRole("alert");
     expect(screen.getByRole("alert")).toHaveTextContent(/both the original and replacement orders/);
-    expect(screen.getByRole("link", { name: "View payment bills" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "View payment bills" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: "Close checkout and try again" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open secure checkout" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Choose a plan" })).not.toBeInTheDocument();
@@ -629,7 +629,7 @@ describe("Cloud pricing and checkout", () => {
     show(`/billing/checkout?order=${orderId}`);
     await act(async () => {});
     expect(screen.getByRole("heading", { name: "This payment has been refunded" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: "I've paid · Check status" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Checkout expires/)).not.toBeInTheDocument();
     const requests=mocks.request.mock.calls.length;
@@ -669,7 +669,7 @@ describe("Cloud pricing and checkout", () => {
     show("/billing/checkout?sku=cloud_usd_yearly");
     await click(screen.getByRole("button", { name: "Continue to payment · $39.99" }));
     expect(screen.getByRole("alert")).toHaveTextContent(/previous purchase is still unresolved/);
-    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
   });
   it("keeps a failed reconciliation visible across passive reads and retries the same order", async () => {
     const order = { ...prices[1], id: orderId, provider: "waffo", status: "pending" };
@@ -811,7 +811,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.accountMembership = { status: "expired", trial_available: false };
     mocks.subscriptions = [{ status, cancel_at_period_end: false }];
     show("/cloud", CloudPage);
-    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: "Subscribe to Cloud" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Try free for/ })).not.toBeInTheDocument();
     expect(screen.queryByText("No card required. No automatic charge.")).not.toBeInTheDocument();
@@ -979,7 +979,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.accountMembership = { status: "active", trial_available: false, access_source: "payment", expires_at: "2099-10-11T00:00:00Z" };
     const path = beginCloudAction({ trial: false, sku: prices[3].sku, userId: mocks.userId });
     show(path);
-    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud"));
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud&view=account"));
     expect(mocks.request).not.toHaveBeenCalled();
     expect(mocks.external).not.toHaveBeenCalled();
   });
@@ -1233,7 +1233,7 @@ describe("Cloud pricing and checkout", () => {
     await screen.findByRole("heading", {
       name: "Your Cloud trial has started",
     });
-    expect(screen.getByRole("link", { name: "Set up Cloud sync" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Set up Cloud sync" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.getByRole("link", { name: "Open dashboard" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByText(copy("cloud.onboarding.local_next"))).toBeInTheDocument();
   });
@@ -1248,7 +1248,7 @@ describe("Cloud pricing and checkout", () => {
       show(`/billing/checkout?order=${orderId}`);
       await screen.findByRole("heading", { name: "Your Cloud membership is active" });
       if (localHost && !syncOn) {
-        expect(screen.getByRole("link", { name: "Set up Cloud sync" })).toHaveAttribute("href", "/settings?section=cloud");
+        expect(screen.getByRole("link", { name: "Set up Cloud sync" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
       } else {
         expect(screen.queryByRole("link", { name: "Set up Cloud sync" })).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Open dashboard" })).toHaveAttribute("href", "/dashboard");

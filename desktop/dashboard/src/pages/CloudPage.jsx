@@ -280,7 +280,7 @@ export function CloudPlanView({ catalogState, accountState, initialSelection, se
               </div> : null}
             </div>
             <div ref={proActionsRef}>
-              {managesCurrentPlan ? <Button as={Link} to="/settings?section=cloud" className="w-full no-underline">{copy("cloud.action.manage_membership")}</Button> : null}
+              {managesCurrentPlan ? <Button as={Link} to="/settings?section=cloud&view=account" className="w-full no-underline">{copy("cloud.action.manage_membership")}</Button> : null}
               {!managesCurrentPlan && offersTrial ? <Button type="button" onClick={() => checkout(true)} disabled={!hasSelectedSku || !launched || loading || error || accountPending || !trialAvailable || paymentConflict} className="w-full">
                   {copy("cloud.action.try", { days: catalog?.limits?.trial_days || 7 })}<ArrowRight size={16} className="ml-2" aria-hidden />
                 </Button> : null}
@@ -291,7 +291,7 @@ export function CloudPlanView({ catalogState, accountState, initialSelection, se
               {hasCloud && !managesCurrentPlan ? <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 <span>{cloudMembershipLabel(membership?.status)}</span>
                 {membershipExpiry ? <span>· {copy("cloud.membership.expires", { date: formatCloudDate(membershipExpiry) })}</span> : null}
-                <Link to="/settings?section=cloud" className="inline-flex min-h-8 items-center underline underline-offset-4">{copy("cloud.action.manage_membership")}</Link>
+                <Link to="/settings?section=cloud&view=account" className="inline-flex min-h-8 items-center underline underline-offset-4">{copy("cloud.action.manage_membership")}</Link>
               </div> : null}
               {hasGiftAccess ? <p>{copy("cloud.gift.error_active")}</p> : null}
             </div>

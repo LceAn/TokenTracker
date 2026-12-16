@@ -1,9 +1,9 @@
 import React from "react";
-import { Coins, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
+import { Cloud, Coins, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
 import { AccountSection } from "../components/settings/AccountSection.jsx";
-import { CLOUD_VIEW } from "../components/settings/CloudSection.jsx";
+import { CloudSection } from "../components/settings/CloudSection.jsx";
 import { ModelPricesPage } from "../components/settings/ModelPricesPage.jsx";
 import { useAccountProfileSettings } from "../components/settings/useAccountProfileSettings.js";
 import { AppearanceSection } from "../components/settings/AppearanceSection.jsx";
@@ -27,30 +27,38 @@ const SETTINGS_SECTION_IDS = {
   LOCAL_DATA: "local-data",
   ABOUT: "about",
   ACCOUNT: "account",
-  // No section of its own any more: the cloud service is a page of Profile.
-  // The address that used to open it is answered at the top of this page.
   CLOUD: "cloud",
   LIMITS: "limits",
   PRICES: "prices",
   LABS: "labs",
 };
 
-// What the cloud section's own `view=` named, in the pages it has now.
-const CLOUD_SECTION_PAGES = { account: CLOUD_VIEW, server: "cloud-server", tools: "cloud-tools" };
+// The cloud service was a page of the account section from 2.2.1 to 2.2.4,
+// and its pages were named there. These are those names beside the ones the
+// cloud section's pages have now, which is where such an address leads.
+const CLOUD_PAGES_THEN = { cloud: "account", "cloud-server": "server", "cloud-tools": "tools" };
+const CLOUD_PAGE_NOW = { server: "server", account: "account", tools: "tools" };
+// The page the cloud section opens on where it has a server page; the
+// address leaves it out.
+const CLOUD_FIRST_PAGE = "server";
 
 export function SettingsPage() {
   const [searchParams] = useSearchParams();
-  // The cloud service was a section of its own until 2.2.1. Its address now
-  // opens the page of that name under Profile, keeping everything else the
-  // address carried.
-  if (searchParams.get("section") === SETTINGS_SECTION_IDS.CLOUD) {
-    const next = new URLSearchParams();
-    next.set("section", SETTINGS_SECTION_IDS.ACCOUNT);
-    next.set("view", CLOUD_SECTION_PAGES[searchParams.get("view")] || CLOUD_VIEW);
-    for (const [key, value] of searchParams) {
-      if (key !== "section" && key !== "view") next.append(key, value);
+  const section = searchParams.get("section");
+  const view = searchParams.get("view");
+  if (section === SETTINGS_SECTION_IDS.CLOUD || section === SETTINGS_SECTION_IDS.ACCOUNT) {
+    // An address of the account section naming one of Cloud's pages, or of
+    // the cloud section under a name its page no longer has.
+    const page = section === SETTINGS_SECTION_IDS.ACCOUNT ? CLOUD_PAGES_THEN[view] : CLOUD_PAGE_NOW[view] ? null : CLOUD_PAGES_THEN[view];
+    if (page) {
+      const next = new URLSearchParams();
+      next.set("section", SETTINGS_SECTION_IDS.CLOUD);
+      if (page !== CLOUD_FIRST_PAGE) next.set("view", page);
+      for (const [key, value] of searchParams) {
+        if (key !== "section" && key !== "view") next.append(key, value);
+      }
+      return <Navigate to={`/settings?${next}`} replace />;
     }
-    return <Navigate to={`/settings?${next}`} replace />;
   }
   return <SettingsSections />;
 }
@@ -146,12 +154,22 @@ function SettingsSections() {
     },
     {
       id: SETTINGS_SECTION_IDS.ACCOUNT,
-      label: copy("settings.section.account.profile"),
+      label: copy("settings.section.account"),
       description: copy("settings.section.account.description"),
       group: SETTINGS_GROUP_IDS.ACCOUNT,
       Icon: UserRound,
-      // The account, the public profile and the cloud service are its pages.
-      content: <AccountSection settings={accountSettings} active={activeSection === SETTINGS_SECTION_IDS.ACCOUNT} />,
+      // The account itself and the public profile are its pages.
+      content: <AccountSection settings={accountSettings} />,
+    },
+    {
+      // A section of its own, as it was until 2.2.0: the server is changed
+      // from here, and everything under the account follows from it.
+      id: SETTINGS_SECTION_IDS.CLOUD,
+      label: copy("settings.section.cloud"),
+      description: copy("settings.section.cloud.description"),
+      group: SETTINGS_GROUP_IDS.ACCOUNT,
+      Icon: Cloud,
+      content: <CloudSection settings={accountSettings} active={activeSection === SETTINGS_SECTION_IDS.CLOUD} />,
     },
     {
       id: SETTINGS_SECTION_IDS.ABOUT,
@@ -265,6 +283,9 @@ function SettingsSections() {
                   aria-labelledby={`settings-nav-${id}`}
                   aria-label={label}
                   data-settings-panel={id}
+                  // Set in from the edge: the type scale, and the width its
+                  // cards are laid out by, are the cloud section's own.
+                  className={id === SETTINGS_SECTION_IDS.CLOUD ? "tt-cloud-settings" : undefined}
                   hidden={activeSection !== id}
                 >
                   <GlassScope active={activeSection === id}>{content}</GlassScope>

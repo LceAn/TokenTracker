@@ -194,7 +194,7 @@ export function cloudContextualPromptDecision({ userId, intentional = false, sce
       titleKey: expired ? "cloud.notice.expired.title" : "cloud.notice.free.title",
       bodyKey: expired ? "cloud.notice.expired.body" : "cloud.notice.free.body",
       ctaKey: expired ? "cloud.notice.restore" : "cloud.notice.learn",
-      href: expired ? "/settings?section=cloud" : "/cloud" };
+      href: expired ? "/settings?section=cloud&view=account" : "/cloud" };
   }
   if (!userId || !intentional || !scenes.has(scene) || paymentConflict ||
     membership?.status === "self_hosted" || membership?.hosting_mode === "self_hosted" ||
@@ -211,14 +211,14 @@ export function cloudContextualPromptDecision({ userId, intentional = false, sce
     const cooldown = cooling(userId, promptScene, false, now, storage);
     if (cooldown.hidden) return null;
     return { scene: promptScene, kind: "operation", bodyKey: "cloud.prompt.billing_recovery",
-      ctaKey: "cloud.action.view_bills", href: "/settings?section=cloud" };
+      ctaKey: "cloud.action.view_bills", href: "/settings?section=cloud&view=account" };
   }
   if (paid || (available && scene !== "sync") || (deviceIssue && !membership)) {
     if (!deviceIssue && !historyIssue) return null;
     const cooldown = cooling(userId, promptScene, false, now, storage);
     if (cooldown.hidden) return null;
     return { scene: promptScene, kind: "operation", bodyKey: deviceIssue ? "cloud.prompt.devices_manage" : "cloud.prompt.history_window",
-      ctaKey: "cloud.action.manage_membership", href: "/settings?section=cloud" };
+      ctaKey: "cloud.action.manage_membership", href: "/settings?section=cloud&view=account" };
   }
   if (membership?.can_upload_cloud) return null;
   if (scene !== "sync" && !limited) return null;

@@ -21,8 +21,11 @@ const proxySettingsMock = vi.hoisted(() => ({
 }));
 const profileSettingsMock = vi.hoisted(() => ({
   settings: { enabled: false, signedIn: false, userId: "shared-settings-user" },
-  hook: vi.fn(), accountReceived: null, accountActive: null, navigate: null,
+  hook: vi.fn(), accountReceived: null, navigate: null,
 }));
+
+// The cloud section stands in as what it was handed and whether it is shown.
+const cloudMock = vi.hoisted(() => ({ received: null, active: null }));
 
 const LABELS = {
   "settings.page.title": "Settings",
@@ -30,13 +33,15 @@ const LABELS = {
   "settings.nav.group.general": "General",
   "settings.nav.group.account": "Account",
   "settings.nav.group.other": "Other",
-  "settings.section.account.profile": "Profile",
+  // Apart from the group's own name, so that one is not mistaken for it.
+  "settings.section.account": "The account",
   "settings.section.appearance": "Appearance",
   "settings.section.appearance.description": "Theme and display preferences",
   "settings.section.menubar": "App",
   "settings.section.menubar.description": "How the app starts",
-  "settings.section.account": "Account",
-  "settings.section.account.description": "Public profile and account details",
+  "settings.section.account.description": "Sign-in, the current account and its public page",
+  "settings.section.cloud": "Cloud",
+  "settings.section.cloud.description": "The server, the account on it, billing and sync",
   "settings.section.prices": "Model prices",
   "settings.section.limits": "Usage & Limits",
   "settings.section.limits.description": "Usage display and providers",
@@ -111,10 +116,16 @@ vi.mock("../components/settings/MenuBarSection.jsx", () => ({
 }));
 
 vi.mock("../components/settings/AccountSection.jsx", () => ({
-  AccountSection: ({ settings, active }) => {
+  AccountSection: ({ settings }) => {
     profileSettingsMock.accountReceived = settings;
-    profileSettingsMock.accountActive = active;
     return <div data-testid="account-content" />;
+  },
+}));
+vi.mock("../components/settings/CloudSection.jsx", () => ({
+  CloudSection: ({ settings, active }) => {
+    cloudMock.received = settings;
+    cloudMock.active = active;
+    return <div data-testid="cloud-content" />;
   },
 }));
 vi.mock("../components/settings/useAccountProfileSettings.js", () => ({
@@ -175,6 +186,8 @@ function renderSettings(initialPath = "/settings") {
     </MemoryRouter>,
   );
 }
+// True when the first element comes before the second in the document.
+const precedes = (first, second) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe("SettingsPage category navigation", () => {
   beforeEach(() => {
@@ -187,6 +200,8 @@ describe("SettingsPage category navigation", () => {
     profileSettingsMock.hook.mockReset();
     profileSettingsMock.accountReceived = null;
     profileSettingsMock.accountActive = null;
+    cloudMock.received = null;
+    cloudMock.active = null;
   });
 
   it("switches the visible category while keeping every section mounted", async () => {
@@ -194,13 +209,13 @@ describe("SettingsPage category navigation", () => {
     const { container } = renderSettings();
 
     const appearanceButton = screen.getByRole("button", { name: "Appearance" });
-    const accountButton = screen.getByRole("button", { name: "Profile" });
+    const accountButton = screen.getByRole("button", { name: "The account" });
     const appearancePanel = container.querySelector('[data-settings-panel="appearance"]');
     const accountPanel = container.querySelector('[data-settings-panel="account"]');
 
     expect(screen.getByText("Manage your preferences")).toBeInTheDocument();
     expect(screen.getByText("General")).toBeInTheDocument();
-    expect(screen.getByText("Account")).toBeInTheDocument();
+    expect(screen.getAllByText("Account").length).toBeGreaterThan(0);
     expect(screen.getByText("Other")).toBeInTheDocument();
     expect(appearanceButton).toHaveAttribute("aria-current", "page");
     expect(appearancePanel).not.toHaveAttribute("hidden");
@@ -216,50 +231,73 @@ describe("SettingsPage category navigation", () => {
     expect(appearanceButton).not.toHaveAttribute("aria-current");
     expect(appearancePanel).toHaveAttribute("hidden");
     expect(accountPanel).not.toHaveAttribute("hidden");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account");
   });
 
-  it("answers the address the cloud service had as a section with its page under Profile, keeping what else the address carried", async () => {
-    const { container } = renderSettings("/settings?section=cloud&source=trial");
-    const accountButton = screen.getByRole("button", { name: "Profile", exact: true });
-    const accountPanel = container.querySelector('[data-settings-panel="account"]');
+  // The cloud service is a section of its own again, as it was until 2.2.0:
+  // the server is changed from here without going through another section.
+  it("gives the cloud service a section of its own, after the account, and shares the account settings with it", () => {
+    const { container } = renderSettings("/settings?section=cloud");
+    const cloudButton = screen.getByRole("button", { name: "Cloud" });
+    const cloudPanel = container.querySelector('[data-settings-panel="cloud"]');
+    const accountButton = screen.getByRole("button", { name: "The account" });
 
-    // No section of its own any more: the address becomes that of its page.
-    expect(screen.queryByRole("button", { name: "Cloud", exact: true })).toBeNull();
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud&source=trial");
+    expect(cloudButton).toHaveAttribute("aria-current", "page");
+    expect(cloudButton).toHaveAttribute("aria-controls", "settings-panel-cloud");
+    expect(cloudPanel).toHaveAttribute("aria-labelledby", "settings-nav-cloud");
+    expect(cloudPanel).not.toHaveAttribute("hidden");
+    // Set in from the edge: the type scale and the width its cards are laid
+    // out by are the cloud page's own.
+    expect(cloudPanel).toHaveClass("tt-cloud-settings");
+    expect(container.querySelector('[data-settings-panel="account"]')).toHaveAttribute("hidden");
+    expect(cloudMock.received).toBe(profileSettingsMock.settings);
+    expect(cloudMock.active).toBe(true);
+    expect(screen.getByTestId("cloud-content")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud");
+    // It stands in the account's group, after the account itself.
+    expect(cloudButton.closest("nav").textContent).toContain("Account");
+    expect(precedes(accountButton, cloudButton)).toBe(true);
+    // One reading of the settings for both sections.
     expect(profileSettingsMock.hook).toHaveBeenCalledTimes(1);
-    expect(profileSettingsMock.accountReceived).toBe(profileSettingsMock.settings);
-    expect(profileSettingsMock.accountActive).toBe(true);
-    expect(accountButton).toHaveAttribute("aria-current", "page");
-    expect(accountButton).toHaveAttribute("aria-controls", "settings-panel-account");
-    expect(accountPanel).toHaveAttribute("aria-labelledby", "settings-nav-account");
-    expect(accountPanel).not.toHaveAttribute("hidden");
-    expect(accountButton.closest("nav").textContent).toContain("Account");
-    expect(container.querySelector('[data-settings-panel="cloud"]')).toBeNull();
-    expect(container.firstChild).not.toHaveClass("tt-cloud-settings");
-    expect(screen.getByTestId("account-content")).toBeInTheDocument();
 
-    await act(async () => { await userEvent.click(screen.getByRole("button", { name: "Appearance" })); });
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?source=trial");
-    // Another section is shown now, and Profile is told so for what it holds.
-    expect(accountPanel).toHaveAttribute("hidden");
-    expect(profileSettingsMock.accountActive).toBe(false);
+    act(() => { profileSettingsMock.navigate("/settings?section=about"); });
+
+    expect(cloudPanel).toHaveAttribute("hidden");
+    expect(cloudMock.active).toBe(false);
   });
 
-  it("carries the page the old cloud address named over to the one it has now", () => {
-    renderSettings("/settings?section=cloud&view=tools");
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud-tools");
+  // From 2.2.1 to 2.2.4 the cloud service was a page of the account section,
+  // and its pages had these names there.
+  it.each([
+    ["cloud", "account"],
+    ["cloud-server", null],
+    ["cloud-tools", "tools"],
+  ])("answers the address the cloud page %s had under the account section with the cloud section's own", (then, now) => {
+    renderSettings(`/settings?section=account&view=${then}&source=trial`);
+
+    const expected = `/settings?section=cloud${now ? `&view=${now}` : ""}&source=trial`;
+    expect(screen.getByTestId("location")).toHaveTextContent(expected);
+    expect(screen.getByRole("button", { name: "Cloud" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("tells the account section when it stops being the one shown, as on browser Back", async () => {
-    renderSettings(["/settings?section=account&view=cloud", "/settings?section=about"]);
-    expect(profileSettingsMock.accountActive).toBe(false);
+  it("leaves the account's own pages to the account section", () => {
+    renderSettings("/settings?section=account&view=profile");
+
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=profile");
+    expect(screen.getByRole("button", { name: "The account" })).toHaveAttribute("aria-current", "page");
+    expect(cloudMock.active).toBe(false);
+  });
+
+  it("tells the cloud section when it stops being the one shown, as on browser Back", async () => {
+    renderSettings(["/settings?section=cloud", "/settings?section=about"]);
+    expect(cloudMock.active).toBe(false);
     await act(async () => { profileSettingsMock.navigate(-1); });
-    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=account&view=cloud");
-    expect(profileSettingsMock.accountActive).toBe(true);
-    expect(screen.getByTestId("account-content")).toBeInTheDocument();
-    expect(profileSettingsMock.accountReceived).toBe(profileSettingsMock.settings);
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=cloud");
+    expect(cloudMock.active).toBe(true);
+    expect(screen.getByTestId("cloud-content")).toBeInTheDocument();
+    expect(cloudMock.received).toBe(profileSettingsMock.settings);
     await act(async () => { profileSettingsMock.navigate(1); });
-    expect(profileSettingsMock.accountActive).toBe(false);
+    expect(cloudMock.active).toBe(false);
   });
 
   it("omits the network category when the local proxy API is unavailable", () => {
@@ -292,7 +330,7 @@ describe("SettingsPage category navigation", () => {
     const { container } = renderSettings();
 
     const labels = [...container.querySelector("nav").querySelectorAll("button")].map((button) => button.textContent);
-    expect(labels).toEqual(["Appearance", "App", "Model prices", "Data", "Usage & Limits", "Profile", "About", "Labs"]);
+    expect(labels).toEqual(["Appearance", "App", "Model prices", "Data", "Usage & Limits", "The account", "Cloud", "About", "Labs"]);
   });
 
   it("leaves a section's sub-page behind when another section is chosen", async () => {

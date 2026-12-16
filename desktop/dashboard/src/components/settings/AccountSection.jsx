@@ -5,7 +5,6 @@ import { siteUrl } from "../../lib/config";
 import { copy } from "../../lib/copy";
 import { isOfficialInsforgeInstance } from "../../lib/insforge-config";
 import { useSectionView } from "../../hooks/use-section-view.js";
-import { CLOUD_VIEW, CLOUD_VIEWS, CloudSection, isCloudView } from "./CloudSection.jsx";
 import { useAccountProfileSettings } from "./useAccountProfileSettings.js";
 import { PublicProfileFields, SignedOutAccountSection } from "./AccountSectionParts.jsx";
 import { OfficialAccountCard } from "./OfficialAccountCard.jsx";
@@ -13,53 +12,43 @@ import { SectionCard, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { SectionTabs } from "./SectionTabs.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 
-// Profile has pages of its own, chosen at the top: the account itself, the
-// public profile others can see, and the cloud service, which brings pages of
-// its own under that. The public profile is there only for someone signed in;
-// where this server has no sign-in at all, only the cloud service is left,
-// as it takes a guest too.
+// Account has two pages of its own, chosen at the top: the account itself —
+// where to sign in, who is signed in — and the public profile others can see.
+// The public profile is there only for someone signed in; where this server
+// has no sign-in at all, the account page says so. The cloud service, with
+// its server, devices and billing, is a section of its own.
 const ACCOUNT_VIEW = "account";
 const PROFILE_VIEW = "profile";
 const VIEW_OPTIONS = [
   { id: ACCOUNT_VIEW, label: "settings.account.view.account" },
   { id: PROFILE_VIEW, label: "settings.account.view.profile" },
-  { id: CLOUD_VIEW, label: "settings.section.cloud" },
 ];
 
 /**
  * @param {object} props
  * @param {object} [props.settings] - the shared account settings; read here
  *   when not handed over.
- * @param {boolean} [props.active] - whether Profile is the section shown.
- *   Sections stay mounted while hidden, so the cloud cards wait for this.
  */
-export function AccountSection({ settings, active = true } = {}) {
-  return settings ? <ProfilePages settings={settings} active={active} /> : <StandaloneProfileSection active={active} />;
+export function AccountSection({ settings } = {}) {
+  return settings ? <AccountPages settings={settings} /> : <StandaloneAccountSection />;
 }
 
-function StandaloneProfileSection({ active }) {
+function StandaloneAccountSection() {
   const settings = useAccountProfileSettings();
-  return <ProfilePages settings={settings} active={active} />;
+  return <AccountPages settings={settings} />;
 }
 
-function ProfilePages({ settings, active }) {
-  const ownPages = !settings.enabled ? [] : settings.signedIn ? [ACCOUNT_VIEW, PROFILE_VIEW] : [ACCOUNT_VIEW];
-  // Every page Cloud has is one of this section's views too, so the address
-  // can name any of them.
-  const views = [...ownPages, ...CLOUD_VIEWS];
-  const { view, selectView } = useSectionView(views, ownPages.length ? undefined : { defaultView: CLOUD_VIEW });
-  const cloud = isCloudView(view);
-  // One page needs no choosing: with none of its own the section is Cloud's
-  // alone, and no view is named in the address.
-  const pages = [...ownPages, CLOUD_VIEW];
+function AccountPages({ settings }) {
+  const pages = settings.signedIn ? [ACCOUNT_VIEW, PROFILE_VIEW] : [ACCOUNT_VIEW];
+  const { view, selectView } = useSectionView(pages);
   return (
     <div className="space-y-4">
+      {/* One page needs no choosing: only someone signed in has a second. */}
       {pages.length === 1 ? null : (
         <SectionTabs
           ariaLabel="settings.account.view.label"
-          options={VIEW_OPTIONS.filter((option) => pages.includes(option.id))}
-          // Whichever of Cloud's pages is open, its tab is the one shown as chosen.
-          value={cloud ? CLOUD_VIEW : view}
+          options={VIEW_OPTIONS}
+          value={view}
           onChange={selectView}
         />
       )}
@@ -74,20 +63,15 @@ function ProfilePages({ settings, active }) {
         </SectionCard>
       ) : null}
       {view === ACCOUNT_VIEW && !settings.loading && settings.signedIn ? <AccountPage settings={settings} /> : null}
-      {view === ACCOUNT_VIEW && !settings.loading && !settings.signedIn ? <SignedOutAccountSection /> : null}
+      {view === ACCOUNT_VIEW && !settings.loading && !settings.signedIn && settings.enabled ? <SignedOutAccountSection /> : null}
+      {view === ACCOUNT_VIEW && !settings.loading && !settings.enabled ? (
+        <SectionCard title={copy("settings.section.account")}>
+          <p className="py-3 text-sm leading-6 text-oai-gray-500 dark:text-oai-gray-400">
+            {copy("settings.account.unavailable")}
+          </p>
+        </SectionCard>
+      ) : null}
       {view === PROFILE_VIEW ? <PublicProfilePage settings={settings} /> : null}
-      {/* Set in from the edge and joined to its tab, the way a page under
-          another one is marked in the sidebar. The type scale, and the width
-          its cards are laid out by, are the cloud page's own. It keeps what it
-          loaded while another page is shown, as it did as a section of its
-          own; `active` tells its cards to wait until it is the one shown. */}
-      <div
-        data-settings-panel="cloud"
-        className="tt-cloud-settings border-l-2 border-oai-gray-200 pl-4 dark:border-oai-gray-800"
-        hidden={!cloud}
-      >
-        <CloudSection settings={settings} active={active && cloud} />
-      </div>
     </div>
   );
 }

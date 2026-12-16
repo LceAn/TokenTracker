@@ -182,7 +182,7 @@ describe("explicit Settings Cloud sync", () => {
 
 describe("Settings sync feedback", () => {
   it("discloses quota uploads without applying hosted retention rules to private instances", () => {
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     expect(screen.getByText(copy("settings.account.cloudSyncHint"))).toBeVisible();
     expect(screen.getByText(copy("cloud.self_host.sync_hint"))).toBeVisible();
     expect(screen.queryByText(copy("settings.account.cloudQuotaHint"))).not.toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("Settings sync feedback", () => {
   it("disables the pending toggle and offers an inline retry after failure without promising upload success", async () => {
     const pending = deferred();
     state.sync.mockReturnValueOnce(pending.promise);
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     const toggle = screen.getByRole("switch", { name: copy("settings.account.cloudSync") });
     await act(async () => { await userEvent.click(toggle); });
     expect(toggle).toBeDisabled();
@@ -212,7 +212,7 @@ describe("Settings sync feedback", () => {
     publishCloudPromptBilling("catalog", { environment: "live", checkout_verified: true, policy: { phase: "active", launch_at: "2000-01-01" }, providers: { waffo: true } }, null);
     publishCloudPromptBilling("account", { membership, machine_count: 2 }, state.ownerId);
     state.sync.mockRejectedValueOnce({ code: "cloud_membership_required", membership });
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     await act(async () => { await userEvent.click(screen.getByRole("switch", { name: copy("settings.account.cloudSync") })); });
     expect(screen.getByRole("link", { name: copy("cloud.prompt.try") })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -271,7 +271,7 @@ describe("a sync asked for by hand, in the Cloud pages", () => {
   const syncSwitch = () => screen.getByRole("switch", { name: copy("settings.account.cloudSync") });
 
   it("is offered only while sync is on, and asks for a sync without touching the switch", async () => {
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     expect(screen.queryByRole("button", { name: copy("settings.account.cloudSyncNow") })).not.toBeInTheDocument();
     await act(async () => { await userEvent.click(syncSwitch()); });
     expect(syncNow()).toBeEnabled();
@@ -285,7 +285,7 @@ describe("a sync asked for by hand, in the Cloud pages", () => {
   });
 
   it("waits while the sync runs, and says when it uploaded", async () => {
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     await act(async () => { await userEvent.click(syncSwitch()); });
     const pending = deferred();
     state.sync.mockReturnValueOnce(pending.promise);
@@ -308,7 +308,7 @@ describe("a sync asked for by hand, in the Cloud pages", () => {
   });
 
   it("leaves with the switch when sync is turned off", async () => {
-    render(<MemoryRouter><CloudSection /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/settings?section=cloud&view=tools"]}><CloudSection /></MemoryRouter>);
     await act(async () => { await userEvent.click(syncSwitch()); });
     expect(syncNow()).toBeInTheDocument();
     await act(async () => { await userEvent.click(syncSwitch()); });

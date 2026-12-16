@@ -329,8 +329,30 @@ describe("InstancePicker", () => {
     });
     expect(instance.save).toHaveBeenCalledWith({ baseUrl: SELF_HOSTED, anonKey: ANON_KEY });
     expect(resetMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("status").textContent).toBe("settings.instance.applied");
+    expect(screen.getByText("settings.instance.applied")).toBeInTheDocument();
+    // The switch is remembered for the page that comes back after the reload,
+    // signed in or not: that page asks about signing in to the new server.
+    expect(notice()).toMatchObject({ label: "insforge.self.example.com", kind: "custom", email: null, created: false });
     await savedAndReloaded();
+  });
+
+  it("leaves no note when a signed-out reader only changes the key of the server they are on", async () => {
+    const user = userEvent.setup();
+    const instance = makeInstance({ config: customConfig });
+    render(<InstancePicker instance={instance} />);
+
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.action.edit" }));
+    });
+    await act(async () => {
+      await user.type(screen.getByLabelText("settings.instance.field.anonKey"), ANON_KEY);
+    });
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "settings.instance.action.save" }));
+    });
+
+    expect(instance.save).toHaveBeenCalledWith({ baseUrl: SELF_HOSTED, anonKey: ANON_KEY });
+    expect(notice()).toBeNull();
   });
 
   it("closes the form without saving when cancelled", async () => {

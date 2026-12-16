@@ -41,7 +41,7 @@ describe("contextual Cloud panels", () => {
     publishCloudPromptBilling("account", { membership: { ...membership, status: "expired", can_read_cloud: true } }, userId, now);
     show({ panel: "overview" });
     expect(screen.getByRole("status", { name: "Cloud options" })).toHaveTextContent("Pro expired");
-    expect(screen.getByRole("link", { name: "Restore sync" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Restore sync" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
   });
@@ -166,7 +166,7 @@ describe("contextual Cloud panels", () => {
     recordCloudPromptFailure(userId, "cloud_machine_limit", null, "account-devices");
     show();
     expect(screen.getByText(/sync allowance is full/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "Manage membership" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("link", { name: "Try Cloud free" })).not.toBeInTheDocument();
   });
   it.each(["past_due", "active"])("shows billing recovery rather than trial or plans for an expired account with a %s renewal contract", (status) => {
@@ -176,7 +176,7 @@ describe("contextual Cloud panels", () => {
     recordCloudPromptIntent(userId, "sync");
     show();
     expect(screen.getByText(/automatic-renewal subscription is still open/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View payment bills" })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: "View payment bills" })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("link", { name: "Try Cloud free" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "View Cloud plans" })).not.toBeInTheDocument();
     expect(screen.getByText(/leaderboard participation do not require membership/)).toBeInTheDocument();

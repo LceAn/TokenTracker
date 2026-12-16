@@ -125,7 +125,7 @@ describe("Cloud paid-term renewal", () => {
   it.each(["active", "trialing", "past_due", "paused"])("keeps an uncanceled %s subscription in management", (status) => {
     state.account.subscriptions = [{ status, cancel_at_period_end: false }];
     render(<Page />);
-    expect(screen.getByRole("link", { name: copy("cloud.action.manage_membership") })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: copy("cloud.action.manage_membership") })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: copy("cloud.action.renew") })).not.toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: copy("cloud.billing_mode.recurring") })).not.toBeInTheDocument();
   });
@@ -133,7 +133,7 @@ describe("Cloud paid-term renewal", () => {
   it("keeps gifted active access in management even without the optional gift list", () => {
     state.account.membership = { ...activeMembership, access_source: "gift" };
     render(<Page />);
-    expect(screen.getByRole("link", { name: copy("cloud.action.manage_membership") })).toHaveAttribute("href", "/settings?section=cloud");
+    expect(screen.getByRole("link", { name: copy("cloud.action.manage_membership") })).toHaveAttribute("href", "/settings?section=cloud&view=account");
     expect(screen.queryByRole("button", { name: copy("cloud.action.renew") })).not.toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: copy("cloud.billing_mode.recurring") })).not.toBeInTheDocument();
   });

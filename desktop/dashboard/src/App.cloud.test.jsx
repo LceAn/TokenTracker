@@ -35,6 +35,8 @@ vi.mock("./components/updates/UpdatesDialog.jsx", () => ({ UpdatesDialog: () => 
 vi.mock("./hooks/use-cloud-usage-sync", () => ({ useCloudUsageSync: vi.fn() }));
 vi.mock("./hooks/use-device-badge-sync.js", () => ({ useDeviceBadgeSync: vi.fn() }));
 vi.mock("./lib/mock-mode", () => ({ isMockEnabled: () => false }));
+// The sign-in asked for after a server switch has its own tests.
+vi.mock("./components/InstanceSwitchSignIn.jsx", () => ({ InstanceSwitchSignIn: () => null }));
 vi.mock("./lib/dashboard-preload.js", () => ({
   getLeaderboardPreloadContextKey: () => "test",
   markDashboardMainContentVisible: vi.fn(),
