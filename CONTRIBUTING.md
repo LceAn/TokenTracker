@@ -189,7 +189,7 @@ curl -sS -X POST \
 
 测试任务里的各项检查各自独立运行，一项失败不会跳过后面的。包平时挂在草稿 Release 上；如果 Release 因为构建被 GitHub 暂停而先发了、之后才补包，用 `fork-attach-release-packages.yml` 并把 `published` 打开，它会把包加到已经公开的那个 Release 上。
 
-已知限制：Linux 版不检查更新，有新版本时要手动下载安装包。macOS 版自带的更新检查从 2.2.1 起连的是本分支的发布，地址在 `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`，改地址时同步改 `UpdateReleaseClientTests.swift` 里的常量；2.2.0 及更早的 macOS 版连的还是上游，要手动下载一次 DMG。三个平台的仪表盘都会提示本分支的新版本：有新版本时，侧边栏出现带版本号的「更新」按钮，点开是更新内容。
+已知限制：Linux 版不检查更新，有新版本时要手动下载安装包。macOS 版自带的更新检查从 2.2.1 起连的是本分支的发布，地址在 `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`，改地址时同步改 `UpdateReleaseClientTests.swift` 里的常量；2.2.0 及更早的 macOS 版连的还是上游，要手动下载一次 DMG。三个平台的仪表盘都会提示本分支的新版本：有新版本时，侧边栏出现一颗绿色的「更新」圆钮（「社区版 V1」样式里是带版本号的那一块），点开是更新内容。
 
 ---
 
@@ -380,4 +380,4 @@ The workflow only produces build artifacts; it does not publish. They are under 
 
 Inside a test job the checks run whatever the ones before them did, so one failure does not skip the rest. The packages normally go onto the draft release; when a release went out before its packages existed because GitHub had paused the builds, `fork-attach-release-packages.yml` with `published` set adds them to the release that is public already.
 
-Known limit: the Linux app does not check for updates, so a new version is downloaded by hand. From 2.2.1 on the macOS app's own update check follows this fork's releases; the addresses are in `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`, and when they change so do the constants in `UpdateReleaseClientTests.swift`. The 2.2.0 and earlier macOS apps still follow upstream and need one DMG downloaded by hand. The dashboard on all three platforms does show this fork's new releases, though: when there is one, an update button with its version name appears in the sidebar and opens the notes.
+Known limit: the Linux app does not check for updates, so a new version is downloaded by hand. From 2.2.1 on the macOS app's own update check follows this fork's releases; the addresses are in `desktop/TokenTrackerBar/TokenTrackerBar/Services/UpdateReleaseClient.swift`, and when they change so do the constants in `UpdateReleaseClientTests.swift`. The 2.2.0 and earlier macOS apps still follow upstream and need one DMG downloaded by hand. The dashboard on all three platforms does show this fork's new releases, though: when there is one, a round green update button appears in the sidebar (the mark with the version on it, in the Community V1 layout) and opens the notes.
