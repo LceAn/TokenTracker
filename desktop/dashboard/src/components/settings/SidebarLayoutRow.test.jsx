@@ -29,8 +29,9 @@ const LABELS = {
   "nav.brand.edition": "Community edition",
   "nav.brand.title": "The community edition of Token Tracker",
   "settings.appearance.sidebar_layout.label": "Sidebar layout",
-  "settings.appearance.sidebar_layout.hint": "Both do the same things.",
-  "settings.appearance.sidebar_layout.community": "Community",
+  "settings.appearance.sidebar_layout.hint": "All three do the same things.",
+  "settings.appearance.sidebar_layout.community": "Community V2",
+  "settings.appearance.sidebar_layout.communityV1": "Community V1",
   "settings.appearance.sidebar_layout.official": "Original",
 };
 
@@ -85,10 +86,11 @@ describe("the sidebar layout setting", () => {
     window.localStorage.clear();
   });
 
-  it("starts on the community layout", () => {
+  it("starts on the community layout, with the earlier one and the original beside it", () => {
     renderRowBesideSidebar();
 
-    expect(screen.getByRole("button", { name: "Community" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Community V2" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Community V1" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Original" })).toHaveAttribute("aria-pressed", "false");
     expect(window.localStorage.getItem(CHOICE)).toBeNull();
   });
@@ -109,16 +111,35 @@ describe("the sidebar layout setting", () => {
     expect(screen.getByRole("button", { name: "Original" })).toHaveAttribute("aria-pressed", "true");
     expect(within(second.sidebar).queryByRole("link", { name: BRAND })).toBeNull();
 
-    await act(async () => user.click(screen.getByRole("button", { name: "Community" })));
+    await act(async () => user.click(screen.getByRole("button", { name: "Community V2" })));
 
     expect(within(second.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
+  });
+
+  // The earlier community layout keeps the brand and the account's menu; only
+  // the update differs, and that has its own tests.
+  it("offers the earlier community layout, which keeps the brand and the account's menu", async () => {
+    const user = userEvent.setup();
+    const view = renderRowBesideSidebar();
+
+    await act(async () => user.click(screen.getByRole("button", { name: "Community V1" })));
+
+    expect(screen.getByRole("button", { name: "Community V1" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(view.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
+    expect(within(view.sidebar).getByRole("button", { name: "Account control" })).toBeInTheDocument();
+    expect(window.localStorage.getItem(CHOICE)).toBe("community-v1");
+
+    view.unmount();
+    const again = renderRowBesideSidebar();
+    expect(screen.getByRole("button", { name: "Community V1" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(again.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
   });
 
   it("reads as the community layout when what is stored is not a layout", () => {
     window.localStorage.setItem(CHOICE, "compact");
     renderRowBesideSidebar();
 
-    expect(screen.getByRole("button", { name: "Community" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Community V2" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("follows a change made in another window", () => {

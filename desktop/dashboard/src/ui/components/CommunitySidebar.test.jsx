@@ -323,11 +323,38 @@ describe("the sidebar's community layout", () => {
   });
 });
 
-describe("the choice between the two layouts", () => {
+describe("the choice between the layouts", () => {
   beforeEach(() => {
     updatesMock.update = null;
     updatesMock.enabled = true;
     updatesMock.openUpdates.mockReset();
+  });
+
+  // The earlier community layout, as drawn from 2.2.2 to 2.2.4: the same
+  // sidebar, except that an update is a pill naming its version under the
+  // brand, and the arrow alone in the bottom row once the sidebar is collapsed.
+  it("draws the earlier community layout when that is chosen, an update being a pill that names its version", async () => {
+    const quiet = renderSidebar({ layout: "community-v1" });
+    expect(within(quiet.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
+    expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
+    // The account's pages are in the account's menu there too.
+    expect(within(quiet.nav).queryByRole("link", { name: "Settings" })).toBeNull();
+    act(() => quiet.unmount());
+
+    updatesMock.update = { tag: "v2.1.0" };
+    const { sidebar } = renderSidebar({ layout: "community-v1" });
+    const update = within(sidebar).getByRole("button", { name: AVAILABLE });
+    expect(update).toHaveTextContent("v2.1.0");
+    expect(update.closest(".tt-sidebar-brand-actions")).not.toBeNull();
+    expect(sidebar.querySelector(".tt-sidebar-updates-face")).toBeNull();
+    expect(within(sidebar.querySelector(".tt-sidebar-utilities")).queryByRole("button", { name: AVAILABLE })).toBeNull();
+
+    await act(async () => userEvent.setup().click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
+
+    // Collapsed, the pill is the arrow alone, and it stands at the bottom.
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    expect(within(bottom).getByRole("button", { name: AVAILABLE })).not.toHaveTextContent("v2.1.0");
+    expect(within(sidebar.querySelector(".tt-sidebar-header")).queryByRole("button", { name: AVAILABLE })).toBeNull();
   });
 
   it("shows the layout upstream draws when that is chosen: no brand, the account at the top, every page in the list", () => {

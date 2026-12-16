@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
-import { useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { COMMUNITY_V1_LAYOUT, isCommunityLayout, OFFICIAL_LAYOUT, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { withoutAccountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
@@ -20,6 +20,7 @@ import {
   StarPill,
   ThemePill,
   UpdatesPill,
+  UpdateVersionPill,
   useNavGroups,
   utilityPillClass,
 } from "./Sidebar.jsx";
@@ -36,6 +37,9 @@ import {
 //     switch on one row at the bottom. The account's own pages — the profile,
 //     the achievements, the settings — are in the menu its control opens
 //     (SidebarAccountMenu.jsx), not in the list.
+//   community V1: the same, as it was drawn from 2.2.2 to 2.2.4, except that
+//     an update shows as a pill naming its version under the brand, and as
+//     the arrow alone in the bottom row where the sidebar is collapsed.
 //   upstream's: account at the top, pages, then theme, update and star below.
 //
 // The update button has a row of its own here, and only while there is an
@@ -130,6 +134,7 @@ export function CommunitySidebarBody({
   onClose,
   closeButtonRef,
   glassChrome = false,
+  earlier = false,
 }) {
   const location = useLocation();
   const pathname = location?.pathname || "/";
@@ -164,11 +169,23 @@ export function CommunitySidebarBody({
             <CornerStar glassChrome={glassChrome} />
           )}
         </div>
-        {(showCloseButton || updateWaiting) && (
-          <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
-            {showCloseButton && <StarPill glassChrome={glassChrome} />}
-            <UpdatesPill />
-          </div>
+        {earlier ? (
+          // As drawn until 2.2.4: the versioned pill under the brand while
+          // the sidebar is open; the drawer has the star beside it; collapsed,
+          // the pill is in the bottom row instead.
+          (showCloseButton || (!collapsed && updateWaiting)) && (
+            <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
+              {showCloseButton && <StarPill glassChrome={glassChrome} />}
+              <UpdateVersionPill glassChrome={glassChrome} />
+            </div>
+          )
+        ) : (
+          (showCloseButton || updateWaiting) && (
+            <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
+              {showCloseButton && <StarPill glassChrome={glassChrome} />}
+              <UpdatesPill />
+            </div>
+          )
         )}
       </div>
 
@@ -217,6 +234,9 @@ export function CommunitySidebarBody({
           <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
         <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+        {/* In the earlier layout an update joins this row as its arrow alone
+            while the sidebar is collapsed. */}
+        {earlier && collapsed && !showCloseButton && <UpdateVersionPill collapsed glassChrome={glassChrome} />}
       </div>
     </>
   );
@@ -229,17 +249,20 @@ export function CommunitySidebarBody({
  */
 export function LayoutSidebarBody(props) {
   const [layout] = useSidebarLayout();
-  return layout === "community" ? <CommunitySidebarBody {...props} /> : <SidebarBody {...props} />;
+  if (!isCommunityLayout(layout)) return <SidebarBody {...props} />;
+  // The two community layouts run the same hooks; which one is drawn is a
+  // property of the same component, so switching between them keeps its state.
+  return <CommunitySidebarBody {...props} earlier={layout === COMMUNITY_V1_LAYOUT} />;
 }
 
 /**
  * The phone's top bar names the app the way the sidebar in use does: with the
- * community edition's mark in the community layout, as upstream drew it
+ * community edition's mark in either of its layouts, as upstream drew it
  * otherwise.
  */
 export function TopBarBrand() {
   const [layout] = useSidebarLayout();
-  if (layout === "community") {
+  if (isCommunityLayout(layout)) {
     return <SidebarBrand className="shrink-0" />;
   }
   return (

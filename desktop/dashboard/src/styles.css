@@ -1269,6 +1269,7 @@ html.native-windows-app .tt-native-glass-shell aside[data-native-sidebar] {
 .tt-sidebar-star:focus-visible,
 .tt-sidebar-toggle:focus-visible,
 .tt-sidebar-updates:focus-visible,
+.tt-sidebar-updates-pill:focus-visible,
 .tt-sidebar-utilities [role="menuitem"]:focus-visible {
   outline: 2px solid var(--tt-cloud-ink, currentColor) !important;
   outline-offset: 2px;

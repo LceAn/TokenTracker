@@ -47,8 +47,11 @@ vi.mock("../../hooks/useLocale.js", () => ({
 // in the layout the original draws, where every page is in it.
 const layout = vi.hoisted(() => ({ current: "official" }));
 
+// The two community layouts put the account's pages in the account's menu.
 vi.mock("../../hooks/use-sidebar-layout.js", () => ({
   COMMUNITY_LAYOUT: "community",
+  COMMUNITY_V1_LAYOUT: "community-v1",
+  isCommunityLayout: (value) => value === "community" || value === "community-v1",
   useSidebarLayout: () => [layout.current, vi.fn()],
 }));
 
@@ -109,6 +112,17 @@ describe("SidebarNavManager in the community edition's layout", () => {
     expect(screen.getByText(`${KEY}accountMenuHint`)).toBeInTheDocument();
     // Nothing was changed by drawing the list.
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  // The earlier community layout has the same account menu, so the same pages
+  // are left out there.
+  it("leaves them out in the earlier community layout as well", () => {
+    layout.current = "community-v1";
+    const { container } = mount();
+
+    expect(rows(container)).toEqual(LISTED_ROWS);
+    expect(screen.queryByRole("group", { name: "Account" })).toBeNull();
+    expect(screen.getByText(`${KEY}accountMenuHint`)).toBeInTheDocument();
   });
 
   it("has the arrows step over them: the last page listed has nowhere to go down", () => {

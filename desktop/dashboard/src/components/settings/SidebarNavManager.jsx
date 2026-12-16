@@ -19,7 +19,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { useLocale } from "../../hooks/useLocale.js";
-import { COMMUNITY_LAYOUT, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { isCommunityLayout, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { ALWAYS_SHOWN, groupHeadTarget, groupSpaceTarget, isGroupTarget, readGroupTarget } from "../../lib/sidebar-nav.js";
 import { ACCOUNT_MENU_PAGE_IDS } from "../../lib/sidebar-account-menu.js";
@@ -190,10 +190,10 @@ function PageRow({ item, hidden, fixed, first, last, onShift, onToggle, dragStyl
 export function SidebarNavManager() {
   const { resolvedLocale } = useLocale();
   const [layout] = useSidebarLayout();
-  // In the community edition's layout the account's pages are in the menu of
+  // In the community edition's layouts the account's pages are in the menu of
   // the account at the bottom of the sidebar: this list leaves them out, as
   // the sidebar does, and the arrows step over them.
-  const omit = layout === COMMUNITY_LAYOUT ? ACCOUNT_MENU_PAGE_IDS : undefined;
+  const omit = isCommunityLayout(layout) ? ACCOUNT_MENU_PAGE_IDS : undefined;
   // copy() is read in there, so the pages are asked for again when the language changes.
   const defaults = useMemo(() => getNavGroups(), [resolvedLocale]);
   const { prefs, modified, dropItem, shiftItem, setHidden, reset } = useSidebarNavPrefs(defaults, { omit });

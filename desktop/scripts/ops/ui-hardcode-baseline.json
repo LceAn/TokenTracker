@@ -7,7 +7,7 @@
   },
   "totals": {
     "colors": 398,
-    "rawText": 178
+    "rawText": 180
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -306,6 +306,14 @@
       "colors": 40,
       "rawText": 0,
       "rawTextTokens": []
+    },
+    "dashboard/src/ui/components/CommunitySidebar.jsx": {
+      "colors": 0,
+      "rawText": 2,
+      "rawTextTokens": [
+        ") ) : ( (showCloseButton || updateWaiting) && (",
+        "; // The two community layouts run the same hooks; which one is drawn is a // property of the same component, so switching between them keeps its state. return"
+      ]
     },
     "dashboard/src/ui/components/ConfirmModal.jsx": {
       "colors": 2,

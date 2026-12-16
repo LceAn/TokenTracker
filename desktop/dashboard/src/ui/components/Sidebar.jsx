@@ -317,6 +317,36 @@ function UpdatesPill() {
   );
 }
 
+// The pill the community edition drew until 2.2.4, kept for its earlier
+// layout (Community V1): an arrow with the version of the waiting release
+// beside it, and the arrow alone where the sidebar is collapsed. It waits for
+// the same thing and opens the same sheet as the round button.
+function UpdateVersionPill({ collapsed = false, glassChrome = false }) {
+  const { update, openUpdates, enabled } = useUpdates();
+  if (!update || enabled === false) return null;
+  const label = copy("updates.sidebar.available", { version: update.tag });
+  return (
+    <button
+      type="button"
+      onClick={() => openUpdates({ refresh: true })}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "tt-sidebar-updates-pill inline-flex shrink-0 items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500",
+        utilityPillClass(glassChrome),
+        collapsed && "justify-center px-2 py-1.5",
+      )}
+    >
+      <ArrowUpCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+      {collapsed ? null : (
+        <span className="font-medium text-oai-gray-700 dark:text-oai-gray-300">
+          {update.tag || copy("nav.update_confirm_title")}
+        </span>
+      )}
+    </button>
+  );
+}
+
 /**
  * Compact theme control with a larger, transparent pointer target.
  * The popover opens upward from the sidebar footer.
@@ -797,4 +827,4 @@ export function AppLayout({ children }) {
 // For CommunitySidebar.jsx: upstream's own layout, which stays a choice away
 // under Settings, Appearance, Sidebar, and the pieces of it the community
 // layout draws too, unchanged.
-export { SidebarBody, isActive, NavGroupLabel, NavItem, StarPill, ThemePill, UpdatesPill, utilityPillClass };
+export { SidebarBody, isActive, NavGroupLabel, NavItem, StarPill, ThemePill, UpdatesPill, UpdateVersionPill, utilityPillClass };

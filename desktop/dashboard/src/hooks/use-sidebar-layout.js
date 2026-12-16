@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
 
 // Which arrangement of the sidebar this machine shows. The community edition
-// lays it out its own way and starts on that; the layout the original project
-// draws stays a choice away, for readers who prefer it. Either is chosen under
-// Settings, Appearance, Sidebar. Like the sidebar's other choices it is per
-// machine, lives in storage, and reaches every open window: the `storage`
-// event never fires in the window that made a change, so a window event tells
-// this window and the storage event the others.
+// lays it out its own way and starts on that; the arrangement it had before
+// (2.2.2 to 2.2.4) and the layout the original project draws stay a choice
+// away, for readers who prefer either. One is chosen under Settings,
+// Appearance, Sidebar. Like the sidebar's other choices it is per machine,
+// lives in storage, and reaches every open window: the `storage` event never
+// fires in the window that made a change, so a window event tells this window
+// and the storage event the others.
+//
+// The two community layouts differ in one thing: how an update shows. In the
+// current one it is a round green button under the brand, and in the earlier
+// one a pill that names the version.
 export const COMMUNITY_LAYOUT = "community";
+export const COMMUNITY_V1_LAYOUT = "community-v1";
 export const OFFICIAL_LAYOUT = "official";
-export const SIDEBAR_LAYOUTS = [COMMUNITY_LAYOUT, OFFICIAL_LAYOUT];
+export const SIDEBAR_LAYOUTS = [COMMUNITY_LAYOUT, COMMUNITY_V1_LAYOUT, OFFICIAL_LAYOUT];
 const DEFAULT_LAYOUT = COMMUNITY_LAYOUT;
 const STORAGE_KEY = "tt.sidebarLayout.v1";
 const EVENT = "tt:sidebar-layout-changed";
+
+// Whether a layout is one of the community edition's two, as against the
+// original project's: the brand, the account's menu and the bottom row are
+// theirs in common.
+export function isCommunityLayout(layout) {
+  return layout === COMMUNITY_LAYOUT || layout === COMMUNITY_V1_LAYOUT;
+}
 
 // The layout named, or the community edition's when the value is anything
 // else: nothing stored, a value a later version stopped knowing, unreadable.
