@@ -793,5 +793,8 @@
   "usage.analysis.tps": "{{value}} トークン/秒",
   "usage.analysis.empty": "この期間の使用量はありません。",
   "usage.analysis.speed_failed": "計測サンプルを取得できませんでした。",
-  "usage.analysis.cost": "推定料金"
+  "usage.analysis.cost": "推定料金",
+  "cloud.features.title": "コミュニティ版で追加されたこと",
+  "cloud.features.body": "ハイライトと、このフォークのアプリ、無料のホスト版、公式クラウドがそれぞれ何をできるかを並べて示します。",
+  "cloud.features.cta": "追加された機能を見る"
 }

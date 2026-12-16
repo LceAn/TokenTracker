@@ -793,5 +793,8 @@
   "usage.analysis.tps": "{{value}} 토큰/초",
   "usage.analysis.empty": "선택한 기간에 사용량이 없습니다.",
   "usage.analysis.speed_failed": "측정 표본을 읽지 못했습니다.",
-  "usage.analysis.cost": "예상 비용"
+  "usage.analysis.cost": "예상 비용",
+  "cloud.features.title": "커뮤니티 에디션에서 추가된 것",
+  "cloud.features.body": "하이라이트와 이 포크의 앱, 무료 호스팅 인스턴스, 공식 클라우드가 각각 무엇을 할 수 있는지 나란히 보여 줍니다.",
+  "cloud.features.cta": "추가된 기능 보기"
 }

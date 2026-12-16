@@ -7,7 +7,7 @@
   },
   "totals": {
     "colors": 398,
-    "rawText": 184
+    "rawText": 185
   },
   "files": {
     "dashboard/src/components/InsforgeUserHeaderControls.jsx": {
@@ -162,6 +162,13 @@
       "colors": 1,
       "rawText": 0,
       "rawTextTokens": []
+    },
+    "dashboard/src/pages/FeaturesPage.test.jsx": {
+      "colors": 0,
+      "rawText": 1,
+      "rawTextTokens": [
+        "the guide"
+      ]
     },
     "dashboard/src/pages/IpCheckPage.jsx": {
       "colors": 12,

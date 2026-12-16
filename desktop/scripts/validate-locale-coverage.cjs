@@ -36,6 +36,7 @@ const SOURCE_IDENTICAL_KEY_ALLOWLIST = [
   /^limits[.]provider[.]/,
   /^limits[.]zcode[.]region[.](?:zai|bigmodel)$/, // Region brand names.
   /^settings[.]instance[.]field[.]anonKeyPlaceholder$/, // JWT-shaped format hint, identical across locales.
+  /^settings[.]plans[.]cell[.]hosted[.]community$/, // The hosted instance's address: the same in every language.
   /^limits[.]zcode[.]other_region[.]title$/, // Formatting-only label.
   /^limits[.]apiKey[.]env_unset_command$/,
   /^limits[.]antigravity[.]status[.]command_(?:unix|windows)$/,

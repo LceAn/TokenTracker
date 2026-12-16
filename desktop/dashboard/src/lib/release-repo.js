@@ -11,3 +11,10 @@ export const RELEASES_URL = `${REPO_URL}/releases`;
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const UPSTREAM_REPO_URL = "https://github.com/xiufengsun/TokenTracker";
+
+// The fork's hosted instance, and the public page that says what the fork
+// adds and how the three ways of running it compare. Fixed addresses of the
+// fork's own, wherever the app in hand points — a reader on the official
+// cloud, or on an instance of their own, is sent to the fork's page for this.
+export const FORK_SITE_URL = "https://token.lcean.com";
+export const FEATURES_URL = `${FORK_SITE_URL}/features`;

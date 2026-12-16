@@ -119,6 +119,9 @@ const CloudCheckoutPage = lazy(() =>
 const SelfHostPage = lazy(() =>
   import("./pages/SelfHostPage.jsx").then((m) => ({ default: m.SelfHostPage })),
 );
+const FeaturesPage = lazy(() =>
+  import("./pages/FeaturesPage.jsx").then((m) => ({ default: m.FeaturesPage })),
+);
 const SkillsPage = lazy(() =>
   import("./pages/SkillsPage.jsx").then((m) => ({ default: m.SkillsPage })),
 );
@@ -270,6 +273,7 @@ export default function App() {
   const isCloudPath = normalizedPath === "/cloud";
   const isCheckoutPath = normalizedPath === "/billing/checkout";
   const isSelfHostPath = normalizedPath === "/self-host";
+  const isFeaturesPath = normalizedPath === "/features";
   const isSkillsPath = normalizedPath === "/skills";
   const isSessionsPath = normalizedPath === "/sessions";
   const isWidgetsPath = normalizedPath === "/widgets";
@@ -277,7 +281,7 @@ export default function App() {
   const isIpCheckPath = normalizedPath === "/ip-check";
   const isServiceStatusPath = normalizedPath === "/service-status";
   const isAchievementsPath = normalizedPath === "/achievements";
-  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
+  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
   if (profileUserId) {
@@ -294,6 +298,8 @@ export default function App() {
     PageComponent = CloudCheckoutPage;
   } else if (isSelfHostPath) {
     PageComponent = SelfHostPage;
+  } else if (isFeaturesPath) {
+    PageComponent = FeaturesPage;
   } else if (isSkillsPath) {
     PageComponent = SkillsPage;
   } else if (isSessionsPath) {
@@ -312,7 +318,7 @@ export default function App() {
 
   const showSidebar =
     !publicMode &&
-    (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath) &&
+    (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath) &&
     (normalizedPath === "/dashboard" ||
       normalizedPath === "/" ||
       isLeaderboardPath ||
@@ -321,6 +327,7 @@ export default function App() {
       isCloudPath ||
       isCheckoutPath ||
       isSelfHostPath ||
+      isFeaturesPath ||
       isSkillsPath ||
       isSessionsPath ||
       isWidgetsPath ||
@@ -347,6 +354,7 @@ export default function App() {
     !isCloudPath &&
     !isCheckoutPath &&
     !isSelfHostPath &&
+    !isFeaturesPath &&
     !profileUserId &&
     normalizedPath !== "/login" &&
     normalizedPath !== "/reset-password" &&
@@ -434,6 +442,7 @@ export default function App() {
               )}
               <Suspense fallback={null}>
                 {showSidebar ? <CommandPalette /> : null}
+                <InstanceSwitchSignIn />
                 <LoginModal />
                 <UpdatesDialog />
                 <Analytics />
@@ -442,7 +451,6 @@ export default function App() {
             </LoginModalProvider>
           </UpdatesProvider>
         </ToastProvider>
-                <InstanceSwitchSignIn />
       </ThemeProvider>
     </ErrorBoundary>
   );

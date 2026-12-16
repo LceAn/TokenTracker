@@ -1584,6 +1584,40 @@ updates.installingNow,ui,Updates,UpdatesDialog,installing_now,Installing the upd
 settings.about.view.label,ui,SettingsPage,AboutSection,view_label,About pages,,active
 settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
 settings.about.view.features,ui,SettingsPage,AboutSection,view_features,Compare,,active
+features.title,ui,FeaturesPage,FeatureGuide,title,What the community edition adds,,active
+features.intro,ui,FeaturesPage,FeatureGuide,intro,"Every basic ability of Token Tracker comes from the original project, and all of it is kept as it is. This fork adds what stands below: a cloud you can choose, an instance that is free, and the parts that make a server of your own worth running. All of it is free — there is no subscription.",,active
+features.highlights,ui,FeaturesPage,FeatureGuide,highlights,Highlights,,active
+features.highlight.pick.title,ui,FeaturesPage,FeatureGuide,hl_pick_title,Choose the cloud you talk to,,active
+features.highlight.pick.body,ui,FeaturesPage,FeatureGuide,hl_pick_body,"The official cloud, this fork's hosted instance, or a server of your own — picked from a list in Settings and switched back any time. A new install starts on the hosted instance.",,active
+features.highlight.hosted.title,ui,FeaturesPage,FeatureGuide,hl_hosted_title,A free hosted instance,,active
+features.highlight.hosted.body,ui,FeaturesPage,FeatureGuide,hl_hosted_body,"token.lcean.com is run by this fork: sync across devices and the dashboard in a browser, free, with no subscription and nothing to buy inside the app.",,active
+features.highlight.own.title,ui,FeaturesPage,FeatureGuide,hl_own_title,"Your own server, from an empty machine",,active
+features.highlight.own.body,ui,FeaturesPage,FeatureGuide,hl_own_body,"A package with every function and a guide that starts from nothing and has been walked through from zero. The instance gets accounts, sync, a leaderboard and public pages of its own.",,active
+features.highlight.badges.title,ui,FeaturesPage,FeatureGuide,hl_badges_title,Badges that follow the account,,active
+features.highlight.badges.body,ui,FeaturesPage,FeatureGuide,hl_badges_body,"Four badges are worked out on the device and follow the account: every device signed in with it shows the best result among them. Only the results are uploaded, never the usage behind them.",,active
+features.highlight.history.title,ui,FeaturesPage,FeatureGuide,hl_history_title,Bring your history along,,active
+features.highlight.history.body,ui,FeaturesPage,FeatureGuide,hl_history_body,"What the official cloud keeps for your devices, or a file the desktop app exported, can be imported into another server — so you do not start from zero when you move.",,active
+features.highlight.merge.title,ui,FeaturesPage,FeatureGuide,hl_merge_title,"One computer, one record",,active
+features.highlight.merge.body,ui,FeaturesPage,FeatureGuide,hl_merge_body,"A computer that was renamed, or a history that was imported, can be merged into one device record. The result is shown first, and nothing is counted twice afterwards.",,active
+features.highlight.updates.title,ui,FeaturesPage,FeatureGuide,hl_updates_title,Updates on your terms,,active
+features.highlight.updates.body,ui,FeaturesPage,FeatureGuide,hl_updates_body,"Turn checks off, say how often they run, follow stable or pre-releases, pull from GitHub or a mirror, and choose which project's releases to follow. Every version's notes are one click away.",,active
+features.highlight.prices.title,ui,FeaturesPage,FeatureGuide,hl_prices_title,Prices you can see and set,,active
+features.highlight.prices.body,ui,FeaturesPage,FeatureGuide,hl_prices_body,"A reference table with the rates of thousands of models, and rules for the ones it does not know: price a model as another, name four rates, or set a multiplier.",,active
+features.highlight.layout.title,ui,FeaturesPage,FeatureGuide,hl_layout_title,An interface you can arrange,,active
+features.highlight.layout.body,ui,FeaturesPage,FeatureGuide,hl_layout_body,"Settings in pages, a sidebar whose pages can be hidden and reordered, and three layouts to switch between: this fork's current one, its earlier one, and the original's.",,active
+features.since,ui,FeaturesPage,FeatureGuide,since,Since {{version}},,active
+features.choose.title,ui,FeaturesPage,FeatureGuide,choose_title,Which one is for you,,active
+features.choose.local.title,ui,FeaturesPage,FeatureGuide,choose_local_title,Only on your devices,,active
+features.choose.local.body,ui,FeaturesPage,FeatureGuide,choose_local_body,"Install the app and you are done: no account, no server, and nothing leaves the machine.",,active
+features.choose.hosted.title,ui,FeaturesPage,FeatureGuide,choose_hosted_title,"Several devices, nothing to run",,active
+features.choose.hosted.body,ui,FeaturesPage,FeatureGuide,choose_hosted_body,"Sign in to the hosted instance from each device and turn sync on. It is free, and somebody else keeps it running.",,active
+features.choose.self.title,ui,FeaturesPage,FeatureGuide,choose_self_title,"Your server, your rules",,active
+features.choose.self.body,ui,FeaturesPage,FeatureGuide,choose_self_body,"Follow the guide on an empty machine. The instance is yours: accounts, data, and who may sign up.",,active
+features.action.download,ui,FeaturesPage,FeatureGuide,action_download,Download the app,,active
+features.action.hosted,ui,FeaturesPage,FeatureGuide,action_hosted,Open token.lcean.com,,active
+features.action.selfHost,ui,FeaturesPage,FeatureGuide,action_self_host,Read the self-hosting guide,,active
+features.share,ui,FeaturesPage,FeatureGuide,share,Copy the link to this page,,active
+features.shareCopied,ui,FeaturesPage,FeatureGuide,share_copied,Copied,,active
 settings.menubar.updates.footerCore,ui,SettingsPage,NativeAppFooter,updates_footer_core,"TokenTracker v{{version}}",,active
 settings.menubar.updates.footerCombined,ui,SettingsPage,NativeAppFooter,updates_footer_combined,"TokenTrackerBar v{{barVersion}} (Core v{{coreVersion}})",,active
 nav.pet,shared,*,Sidebar,nav_pet,"Pet",,active
@@ -2191,6 +2225,9 @@ cloud.feature.sync_title,cloud,*,Cloud,text,Managed synchronization,,active
 cloud.self_host.title,cloud,*,Cloud,text,Prefer your own server?,,active
 cloud.self_host.body,cloud,*,Cloud,text,"Self-host the open-source backend on your VPS. The software is free; you manage hosting, backups, and upgrades. Deployment is currently a technical preview.",,active
 cloud.self_host.cta,cloud,*,Cloud,text,Read deployment guidance,,active
+cloud.features.title,cloud,CloudPage,CloudPage,features_title,What the community edition adds,,active
+cloud.features.body,cloud,CloudPage,CloudPage,features_body,"The highlights, and what this fork's apps, its free instance and the original cloud each can do, side by side.",,active
+cloud.features.cta,cloud,CloudPage,CloudPage,features_cta,See what is added,,active
 self_host.back,cloud,*,Cloud,text,"Back to Cloud plans",,active
 self_host.status,cloud,*,Cloud,text,Technical preview,,active
 self_host.title,cloud,*,Cloud,text,Run your own backend.,,active
@@ -2556,8 +2593,8 @@ settings.pulls.state.closed,ui,SettingsPage,PullRequestsPage,state_closed,Closed
 settings.plans.title,ui,SettingsPage,FeatureGuide,title,Compare the three ways to run it,,active
 settings.plans.subtitle,ui,SettingsPage,FeatureGuide,subtitle,"Local apps, this community cloud, and the original project's cloud, side by side.",,active
 settings.plans.capability,ui,SettingsPage,FeatureGuide,capability,Capability,,active
-settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"One program, three ways to run it. The local apps are free and need no account; the community cloud is this instance, also free; the official cloud is run by the original author and may charge.",,active
-settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,The official cloud's plans and prices are set by the original project, not by this fork. This table ships with the app and is checked and updated with every release.,,active
+settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"One program, three ways to run it. The local apps are free and need no account. The community cloud — this fork's hosted instance, or one you run yourself — is free too. The official cloud is run by the original author and may charge.",,active
+settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"The official cloud's plans and prices are set by the original project, not by this fork. This table ships inside the app and is only ever as new as the build: it was read against the original project's v1.5.57 on 2026-12-16.",,active
 settings.plans.value.yes,ui,SettingsPage,FeatureGuide,yes,Included,,active
 settings.plans.value.partial,ui,SettingsPage,FeatureGuide,partial,Partly,,active
 settings.plans.value.no,ui,SettingsPage,FeatureGuide,no,Not available,,active
@@ -2573,8 +2610,8 @@ settings.plans.group.cloud,ui,SettingsPage,FeatureGuide,cloud,Cloud,,active
 settings.plans.group.cloudHint,ui,SettingsPage,FeatureGuide,cloudHint,The parts that need an account and a server.,,active
 settings.plans.group.fork,ui,SettingsPage,FeatureGuide,fork,Only in this fork,,active
 settings.plans.group.forkHint,ui,SettingsPage,FeatureGuide,forkHint,Built here; offered upstream where it fits.,,active
-settings.plans.item.tools,ui,SettingsPage,FeatureGuide,tools,Usage from 48 AI coding tools,,active
-settings.plans.item.pricing,ui,SettingsPage,FeatureGuide,pricing,"Cost estimates for 2,200+ models",,active
+settings.plans.item.tools,ui,SettingsPage,FeatureGuide,tools,Usage from many AI coding tools,,active
+settings.plans.item.pricing,ui,SettingsPage,FeatureGuide,pricing,Costs by each model's published rates,,active
 settings.plans.item.projects,ui,SettingsPage,FeatureGuide,projects,"Projects, sessions, trends and heatmap",,active
 settings.plans.item.limits,ui,SettingsPage,FeatureGuide,limits,Usage limits and quota warnings,,active
 settings.plans.item.desktop,ui,SettingsPage,FeatureGuide,desktop,Desktop pet and widgets,,active
@@ -2587,13 +2624,53 @@ settings.plans.item.leaderboard,ui,SettingsPage,FeatureGuide,leaderboard,Public 
 settings.plans.item.profile,ui,SettingsPage,FeatureGuide,profile,Profile page and README badge,,active
 settings.plans.item.switch,ui,SettingsPage,FeatureGuide,switch,Switch the cloud backend in Settings,,active
 settings.plans.item.test,ui,SettingsPage,FeatureGuide,test,Connection test before switching,,active
-settings.plans.item.channel,ui,SettingsPage,FeatureGuide,channel,Choose the update channel (Windows),,active
-settings.plans.item.deploy,ui,SettingsPage,FeatureGuide,deploy,Self-host package and deploy tooling,,active
+settings.plans.item.channel,ui,SettingsPage,FeatureGuide,channel,Choose which project's releases to follow,,active
+settings.plans.item.deploy,ui,SettingsPage,FeatureGuide,deploy,A complete self-host package,,active
 settings.plans.item.achievements,ui,SettingsPage,FeatureGuide,item_achievements,Achievements and badges,,active
 settings.plans.item.avatar,ui,SettingsPage,FeatureGuide,item_avatar,Custom profile picture,,active
-settings.plans.item.prices,ui,SettingsPage,FeatureGuide,item_prices,Model prices reference table,,active
-settings.plans.item.notes,ui,SettingsPage,FeatureGuide,item_notes,"Every version's notes, under About",,active
+settings.plans.item.prices,ui,SettingsPage,FeatureGuide,item_prices,"Model prices: a reference table, and your own",,active
 settings.plans.item.sidebar,ui,SettingsPage,FeatureGuide,item_sidebar,"Show, hide and reorder sidebar pages",,active
+settings.plans.item.hosted,ui,SettingsPage,FeatureGuide,item_hosted,"A free hosted instance, ready to use",,active
+settings.plans.item.wizard,ui,SettingsPage,FeatureGuide,item_wizard,A guided switch of server,,active
+settings.plans.item.devices,ui,SettingsPage,FeatureGuide,item_devices,Merge duplicate device records,,active
+settings.plans.item.history,ui,SettingsPage,FeatureGuide,item_history,Bring your history along,,active
+settings.plans.item.updates,ui,SettingsPage,FeatureGuide,item_updates,"Update settings: how often, which track, from where",,active
+settings.plans.item.about,ui,SettingsPage,FeatureGuide,item_about,"About pages: this build, the pull requests, the roadmap",,active
+settings.plans.item.tools.note,ui,SettingsPage,FeatureGuide,note_tools,"Claude Code, Codex, Cursor, Gemini CLI, Copilot and more, read on your own machine.",,active
+settings.plans.item.pricing.note,ui,SettingsPage,FeatureGuide,note_pricing,Every request is priced by the model's published rates.,,active
+settings.plans.item.projects.note,ui,SettingsPage,FeatureGuide,note_projects,"Where the tokens went, by project, by session, by day and by hour.",,active
+settings.plans.item.limits.note,ui,SettingsPage,FeatureGuide,note_limits,"Live quotas and reset times for Claude, Codex, Cursor, Gemini and more.",,active
+settings.plans.item.desktop.note,ui,SettingsPage,FeatureGuide,note_desktop,"The desktop pet and the widget gallery, where the app has them.",,active
+settings.plans.item.offline.note,ui,SettingsPage,FeatureGuide,note_offline,No account and no network: the dashboard runs from the app itself.,,active
+settings.plans.item.account.note,ui,SettingsPage,FeatureGuide,note_account,One account pairs every device you sign in on.,,active
+settings.plans.item.sync.note,ui,SettingsPage,FeatureGuide,note_sync,"Only token counts, times, models and costs leave the machine — never the conversation.",,active
+settings.plans.item.web.note,ui,SettingsPage,FeatureGuide,note_web,Sign in from any browser and read what your devices uploaded.,,active
+settings.plans.item.switch.note,ui,SettingsPage,FeatureGuide,note_switch,"The official cloud or a server of your own, from a list. The original project has it too since v1.5.56.",,active
+settings.plans.item.test.note,ui,SettingsPage,FeatureGuide,note_test,The address is asked before anything is saved.,,active
+settings.plans.item.leaderboard.note,ui,SettingsPage,FeatureGuide,note_leaderboard,"Who used the most, on a board anyone with an account can join.",,active
+settings.plans.item.profile.note,ui,SettingsPage,FeatureGuide,note_profile,"A public page at /u/<id> for every reader who opts in, and a badge for a README.",,active
+settings.plans.item.share.note,ui,SettingsPage,FeatureGuide,note_share,"A card to post, and a link to the public page.",,active
+settings.plans.item.achievements.note,ui,SettingsPage,FeatureGuide,note_achievements,Sixteen badges in all. Four are worked out on the device and follow the account; twelve are worked out on the official cloud.,,active
+settings.plans.item.avatar.note,ui,SettingsPage,FeatureGuide,note_avatar,"A picture of your own, cropped square and kept with the account.",,active
+settings.plans.item.hosted.note,ui,SettingsPage,FeatureGuide,note_hosted,Run by this fork. Sign up and turn sync on — there is nothing to install on a server.,,active
+settings.plans.item.deploy.note,ui,SettingsPage,FeatureGuide,note_deploy,"Every function, a step-by-step guide, and a leaderboard and public pages of the instance's own.",,active
+settings.plans.item.wizard.note,ui,SettingsPage,FeatureGuide,note_wizard,"It says the switch signs you out, offers to open an account on the new server, and asks about signing in the moment the page is back.",,active
+settings.plans.item.devices.note,ui,SettingsPage,FeatureGuide,note_devices,"A renamed computer, or an imported history, counts once after a preview of the result.",,active
+settings.plans.item.history.note,ui,SettingsPage,FeatureGuide,note_history,"From the official cloud, or from a file the desktop app exported. Desktop app only.",,active
+settings.plans.item.updates.note,ui,SettingsPage,FeatureGuide,note_updates,"Turn checks off, set the interval, follow stable or pre-releases, and pull from GitHub or a mirror.",,active
+settings.plans.item.channel.note,ui,SettingsPage,FeatureGuide,note_channel,"This fork's, the original's, or a repository you name.",,active
+settings.plans.item.prices.note,ui,SettingsPage,FeatureGuide,note_prices,"Thousands of rates to look up, and rules for models the table does not know.",,active
+settings.plans.item.sidebar.note,ui,SettingsPage,FeatureGuide,note_sidebar,And three layouts to switch between at any time.,,active
+settings.plans.item.about.note,ui,SettingsPage,FeatureGuide,note_about,"What the fork changes, what it offered upstream and how that stands, and what comes next.",,active
+settings.plans.cell.leaderboard.community,ui,SettingsPage,FeatureGuide,cell_leaderboard_community,"Each instance its own, with a board per tool",,active
+settings.plans.cell.leaderboard.official,ui,SettingsPage,FeatureGuide,cell_leaderboard_official,The official board,,active
+settings.plans.cell.profile.community,ui,SettingsPage,FeatureGuide,cell_profile_community,"Pages yes, README badge not yet",,active
+settings.plans.cell.share.local,ui,SettingsPage,FeatureGuide,cell_share_local,Cards only,,active
+settings.plans.cell.achievements.local,ui,SettingsPage,FeatureGuide,cell_achievements_local,This device's own,,active
+settings.plans.cell.achievements.community,ui,SettingsPage,FeatureGuide,cell_achievements_community,Four follow the account,,active
+settings.plans.cell.achievements.official,ui,SettingsPage,FeatureGuide,cell_achievements_official,Worked out on the cloud,,active
+settings.plans.cell.deploy.official,ui,SettingsPage,FeatureGuide,cell_deploy_official,A technical preview,,active
+settings.plans.cell.hosted.community,ui,SettingsPage,FeatureGuide,cell_hosted_community,token.lcean.com,,active
 settings.about.view.pulls,ui,SettingsPage,PullRequestsPage,pulls,Pull requests,,active
 settings.about.view.roadmap,ui,SettingsPage,AboutSection,view_roadmap,Roadmap,,active
 settings.roadmap.next,ui,SettingsPage,RoadmapPage,next,Next version: {{version}},,active

@@ -11,6 +11,7 @@ const labels = {
   cloud: "Public Cloud plans",
   checkout: "Owned Cloud checkout",
   selfHost: "Self-host deployment guidance",
+  features: "What the community edition adds",
   dashboard: "Account dashboard",
   shell: "App shell",
 };
@@ -34,9 +35,9 @@ vi.mock("./hooks/use-app-updates.js", () => ({
 vi.mock("./components/updates/UpdatesDialog.jsx", () => ({ UpdatesDialog: () => null }));
 vi.mock("./hooks/use-cloud-usage-sync", () => ({ useCloudUsageSync: vi.fn() }));
 vi.mock("./hooks/use-device-badge-sync.js", () => ({ useDeviceBadgeSync: vi.fn() }));
-vi.mock("./lib/mock-mode", () => ({ isMockEnabled: () => false }));
 // The sign-in asked for after a server switch has its own tests.
 vi.mock("./components/InstanceSwitchSignIn.jsx", () => ({ InstanceSwitchSignIn: () => null }));
+vi.mock("./lib/mock-mode", () => ({ isMockEnabled: () => false }));
 vi.mock("./lib/dashboard-preload.js", () => ({
   getLeaderboardPreloadContextKey: () => "test",
   markDashboardMainContentVisible: vi.fn(),
@@ -64,6 +65,9 @@ vi.mock("./pages/CloudCheckoutPage.jsx", () => ({
 }));
 vi.mock("./pages/SelfHostPage.jsx", () => ({
   SelfHostPage: () => <h1>{labels.selfHost}</h1>,
+}));
+vi.mock("./pages/FeaturesPage.jsx", () => ({
+  FeaturesPage: () => <h1>{labels.features}</h1>,
 }));
 vi.mock("./pages/DashboardPage.jsx", () => ({
   DashboardPage: ({ cloudNotice }) => <section aria-label="Usage overview">{cloudNotice}<h1>{labels.dashboard}</h1></section>,
@@ -119,6 +123,7 @@ describe("Cloud public routing", () => {
     ["/cloud", labels.cloud],
     ["/billing/checkout?sku=cloud_usd_yearly", labels.checkout],
     ["/self-host", labels.selfHost],
+    ["/features", labels.features],
   ])(
     "keeps %s reachable for signed-out visitors on the public host",
     async (path, title) => {

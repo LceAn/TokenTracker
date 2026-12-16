@@ -1,7 +1,7 @@
 import { useCanvasControls } from "../ui/components/GlassControls.jsx";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { CloudElectricLogo } from "../components/cloud/CloudElectricLogo.jsx";
-import { ArrowRight, Check, ChevronDown, Cloud, Monitor, Server, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Cloud, Monitor, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BillingNotice,
@@ -22,6 +22,7 @@ import {
   formatCloudMoney,
 } from "../lib/cloud-billing";
 import { copy } from "../lib/copy";
+import { isOfficialInsforgeInstance } from "../lib/insforge-config";
 import { Button } from "../ui/components/Button.jsx";
 import { Card } from "../ui/components/Card.jsx";
 import { useLoginModal } from "../contexts/LoginModalContext.jsx";
@@ -328,6 +329,17 @@ export function CloudPlanView({ catalogState, accountState, initialSelection, se
             </details>)}
           </div>
         </section>
+        {/* What this fork adds is said on a page of its own; on the original
+            project's cloud there is nothing of this fork to point at. */}
+        {!isOfficialInsforgeInstance() ? (
+          <section className="mt-6 flex flex-col gap-4 rounded-xl border border-oai-gray-200 p-6 dark:border-oai-gray-800 sm:flex-row sm:items-center sm:justify-between md:p-7">
+            <div className="max-w-xl">
+              <h2 className="flex items-center gap-2 text-sm font-semibold"><Sparkles size={16} aria-hidden />{copy("cloud.features.title")}</h2>
+              <p className="mt-2 text-sm leading-6 text-oai-gray-500 dark:text-oai-gray-400">{copy("cloud.features.body")}</p>
+            </div>
+            <Button as={Link} to="/features" variant="secondary" className="shrink-0 self-start no-underline sm:self-auto">{copy("cloud.features.cta")}<ArrowRight size={16} className="ml-2" aria-hidden /></Button>
+          </section>
+        ) : null}
         <section className="mt-6 flex flex-col gap-4 rounded-xl border border-oai-gray-200 bg-oai-gray-50 p-6 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:flex-row sm:items-center sm:justify-between md:p-7">
           <div className="max-w-xl">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Server size={16} aria-hidden />{copy("cloud.self_host.title")}</h2>

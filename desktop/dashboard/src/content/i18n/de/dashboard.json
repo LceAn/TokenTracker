@@ -809,5 +809,8 @@
   "usage.analysis.tps": "{{value}} Tokens/s",
   "usage.analysis.empty": "Keine Nutzung für diese Auswahl.",
   "usage.analysis.speed_failed": "Zeitmessungen konnten nicht geladen werden.",
-  "usage.analysis.cost": "Geschätzte Kosten"
+  "usage.analysis.cost": "Geschätzte Kosten",
+  "cloud.features.title": "Was die Community-Edition hinzufügt",
+  "cloud.features.body": "Die Highlights, und was die Apps dieses Forks, seine kostenlose Instanz und die offizielle Cloud jeweils können, nebeneinander.",
+  "cloud.features.cta": "Ansehen, was dazukommt"
 }
