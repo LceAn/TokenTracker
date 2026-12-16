@@ -40,8 +40,12 @@ const HOSTED = {
 const SELF_HOSTED = "https://insforge.self.example.com";
 const ANON_KEY = `anon_${"a".repeat(40)}`;
 
+// The instance APIs made during the test at hand, so that the test's end can
+// tell whether a save went through (see afterEach).
+const instances = [];
+
 function makeInstance(overrides = {}) {
-  return {
+  const instance = {
     available: true,
     loading: false,
     config: {
@@ -60,6 +64,8 @@ function makeInstance(overrides = {}) {
     createAccount: vi.fn().mockResolvedValue({ verification: false }),
     ...overrides,
   };
+  instances.push(instance);
+  return instance;
 }
 
 const hostedConfig = {
@@ -115,6 +121,13 @@ async function savedAndReloaded() {
   await waitFor(() => expect(window.location.reload).toHaveBeenCalledTimes(1));
 }
 
+// Whether one of the test's saves went through, which is what reloads the
+// page. A save the local API refused does not.
+async function saved() {
+  const outcomes = await Promise.allSettled(instances.flatMap((instance) => instance.save.mock.results.map((result) => result.value)));
+  return outcomes.some((outcome) => outcome.status === "fulfilled");
+}
+
 const NOTICE_KEY = "tokentracker_instance_switch_v1";
 const notice = () => JSON.parse(window.sessionStorage.getItem(NOTICE_KEY));
 const HOSTED_LABEL = "settings.instance.option.hosted";
@@ -136,13 +149,21 @@ function NoticeHarness() {
 describe("InstancePicker", () => {
   beforeEach(() => {
     resetMock.mockReset();
+    instances.length = 0;
     vi.stubGlobal("location", { ...window.location, reload: vi.fn() });
     sessionStorage.clear();
     clearInstanceSwitch();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
+    // A save that went through reloads the page. A test that saved and ended
+    // before that has the reload waited for here: left running, it goes off in
+    // the next test and counts against that one — on a slow machine it went
+    // off in the one that asserts there is none.
+    if (await saved()) {
+      await waitFor(() => expect(window.location.reload).toHaveBeenCalled(), { timeout: 3000 });
+    }
     sessionStorage.clear();
     clearInstanceSwitch();
     vi.unstubAllGlobals();
@@ -353,6 +374,7 @@ describe("InstancePicker", () => {
 
     expect(instance.save).toHaveBeenCalledWith({ baseUrl: SELF_HOSTED, anonKey: ANON_KEY });
     expect(notice()).toBeNull();
+    await savedAndReloaded();
   });
 
   it("closes the form without saving when cancelled", async () => {
