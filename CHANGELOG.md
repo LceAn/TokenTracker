@@ -71,6 +71,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。
 - **排行榜**：重新部署函数会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`。回应改成上游 v1.5.56 的形状：榜单的回应多了一个 `tools` 清单（每个工具的人数和 Token），每个人的条目多了 `tool_tokens`（按工具的用量）；带上 `tools=1` 时条目才带 `tool_tokens`，不带 `agent` 时是总榜，带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数、不换网页，旧的网页照常显示它那一版按工具分列的榜。
 - **成就**：新成就「专情模型」（`model_devotion`）和另外三个一样，通过 `tokentracker-device-badges` 上报和读回。重新部署函数后它才跟着账号走；没重新部署的实例不认识它，会拒收带着它的整份报告，这时桌面程序只报另外三个，新成就在那一页只显示这台设备自己的。安装文件和数据库不用动。
+- **价格表**：重新部署函数还会换掉三个在实例上算账号金额的函数（`tokentracker-account-summary`、`tokentracker-account-daily`、`tokentracker-account-model-breakdown`），带上去这一版新增模型的价格。实例还没有换之前，账号口径（各台设备合计）的金额里这些模型按旧价格表算；本机口径的金额由桌面程序自己算，不受影响。
 - **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志、新成就、网页版上登录后读账号里的徽章，以及公开的「社区版多了什么」页面（`/features`）。先换函数还是先换网页都可以。
 
 ### 已知限制
@@ -146,6 +147,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The install SQL and the database do not change, so an installed instance does not have to run the installer again.
 - **Leaderboard.** Deploying the functions replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. Their answers take upstream v1.5.56's shape: the board's answer gains a `tools` list (each tool's users and tokens) and each entry gains `tool_tokens` (its usage by tool); an entry carries `tool_tokens` only with `tools=1`; without `agent` the board is the overall one, with `agent=<tool>` it is ranked by that tool's usage. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so an older page on the new functions shows its own column-for-each-tool board as before.
 - **Achievements.** The new achievement, `model_devotion`, is reported and read back through `tokentracker-device-badges` like the other three. It follows the account once the functions are deployed again; an instance not deployed again does not know it and refuses the whole report that carries it, whereupon the desktop app reports the other three alone, and on that instance the new one shows what this device computed by itself. The install SQL and the database need nothing.
+- **Prices.** Deploying the functions again also replaces the three that work out what an account's usage comes to on the instance (`tokentracker-account-summary`, `tokentracker-account-daily` and `tokentracker-account-model-breakdown`), which carry the prices of the models new in this version. Until an instance has them, the account-wide cost of these models is worked out with the old table; what one device's own usage comes to is worked out in the desktop app and does not change.
 - **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark, the new achievement, the web dashboard's reading the account's badges once signed in, and the public page for what the community edition adds (`/features`). The functions and the page can go in either order.
 
 ### Known limitations
