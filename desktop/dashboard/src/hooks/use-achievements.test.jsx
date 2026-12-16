@@ -127,6 +127,53 @@ describe("useAchievements", () => {
   });
 });
 
+describe("useAchievements, computing again", () => {
+  const EVENT = "tt.usageMoved";
+  const render = (props = {}) => renderHook((over) => useAchievements({ refreshOn: EVENT, ...over }), { initialProps: props });
+  const moved = () => act(async () => { window.dispatchEvent(new Event(EVENT)); });
+
+  it("computes again when the event comes, keeping what was computed on show; a result that is the same is the same array", async () => {
+    getLocalAchievements.mockResolvedValue({ achievements: OWN });
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(getLocalAchievements).toHaveBeenCalledTimes(1);
+    // Nothing of another event is taken for this one.
+    await act(async () => { window.dispatchEvent(new Event("tt.somethingElse")); });
+    expect(getLocalAchievements).toHaveBeenCalledTimes(1);
+    getLocalAchievements.mockResolvedValue({ achievements: OWN.map((entry) => ({ ...entry })) });
+    await moved();
+    await settle();
+    expect(getLocalAchievements).toHaveBeenCalledTimes(2);
+    // The same result, as a new array from the endpoint: what is on show is not replaced, so nothing downstream asks the account again.
+    expect(result.current.status).toBe("ready");
+    expect(result.current.achievements).toBe(OWN);
+    // A badge earned since: on show at once.
+    const grown = [badge("project_hopper", 2, 6, { bronze: "2026-11-01T10:00:00Z", silver: "2026-12-03T10:00:00Z" }), ...OWN.slice(1)];
+    getLocalAchievements.mockResolvedValue({ achievements: grown });
+    await moved();
+    await waitFor(() => expect(result.current.achievements).toBe(grown));
+    expect(getLocalAchievements).toHaveBeenCalledTimes(3);
+  });
+
+  it("a refresh that fails leaves what was computed last time on show", async () => {
+    getLocalAchievements.mockResolvedValue({ achievements: OWN });
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    getLocalAchievements.mockRejectedValue(new Error("local server down"));
+    await moved();
+    await settle();
+    expect(result.current.status).toBe("ready");
+    expect(result.current.achievements).toBe(OWN);
+  });
+
+  it("while disabled, as where no local server answers, asks nothing and says so", async () => {
+    const { result } = render({ enabled: false });
+    await settle();
+    expect(result.current).toEqual({ status: "disabled", achievements: [], error: null });
+    expect(getLocalAchievements).not.toHaveBeenCalled();
+  });
+});
+
 describe("useCloudSyncPreference", () => {
   it("reads the switch where the Settings page keeps it, off until it is turned on", async () => {
     prefs.getCloudSyncEnabled.mockReturnValue(false);
@@ -668,6 +715,78 @@ describe("useAccountDeviceBadges, signed in with cloud sync off", () => {
     // The badges are still the account's; the report is not sent again.
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(result.current).toMatchObject({ status: "account", scope: "account" });
+  });
+});
+
+describe("useAccountDeviceBadges when the device only reports, as the app does from the moment it is open", () => {
+  const render = (props = {}) => renderHook(
+    (over) => useAccountDeviceBadges({ getAccessToken, local: LOCAL, cloudSyncOn: true, onlyReport: true, ...over }),
+    { initialProps: { signedIn: true, userId: "user-1", ...props } },
+  );
+
+  it("reports the device's result once it has it, and reads nothing", async () => {
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN, achievements: REPORT });
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(lastReportedBadges("user-1")).toBe(JSON.stringify(REPORT));
+  });
+
+  it("sends nothing while the badges are as the account took them, opened as often as the app is", async () => {
+    rememberReported("user-1");
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result } = render();
+    await settle();
+    expect(result.current).toMatchObject({ status: "device", settled: true });
+    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(getAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("reports again once the device's badges changed", async () => {
+    rememberReported("user-1");
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const grown = [badge("project_hopper", 2, 6, { bronze: "2026-11-01T10:00:00Z", silver: "2026-12-03T10:00:00Z" }), ...OWN.slice(1)];
+    const { result } = render({ local: { status: "ready", achievements: grown, error: null } });
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(pushAccountDeviceBadges.mock.calls[0][0].achievements[0].tier).toBe(2);
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+  });
+
+  it("with the switch off, or signed out, asks nothing at all", async () => {
+    for (const over of [{ cloudSyncOn: false }, { signedIn: false, userId: null }]) {
+      const { result } = render(over);
+      await settle();
+      expect(result.current).toMatchObject({ status: "device", settled: true });
+    }
+    expect(getAccessToken).not.toHaveBeenCalled();
+    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+  });
+
+  it("on an instance built before the fourth badge, sends the three it knows and reads nothing", async () => {
+    pushAccountDeviceBadges.mockRejectedValueOnce(REFUSED);
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result } = render({ local: { status: "ready", achievements: FOUR, error: null } });
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    expect(pushAccountDeviceBadges.mock.calls.map((call) => call[0].achievements)).toEqual([FOUR_REPORT, REPORT]);
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(refusedBadges()).toEqual(["model_devotion"]);
+  });
+
+  it("when nothing answers, asks again as the page does, and remembers nothing until it is taken", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockRejectedValue(OFFLINE());
+    const { result } = render();
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(result.current).toMatchObject({ status: "unavailable", reason: "network" });
+    expect(lastReportedBadges("user-1")).toBeNull();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    saidNothing();
   });
 });
 

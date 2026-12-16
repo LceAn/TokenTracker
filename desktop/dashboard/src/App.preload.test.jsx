@@ -69,6 +69,7 @@ vi.mock("./contexts/InsforgeAuthContext.jsx", () => ({
 vi.mock("./hooks/use-cloud-usage-sync", () => ({
   useCloudUsageSync: vi.fn(),
 }));
+vi.mock("./hooks/use-device-badge-sync.js", () => ({ useDeviceBadgeSync: vi.fn() }));
 
 vi.mock("./lib/mock-mode", () => ({
   isMockEnabled: () => false,

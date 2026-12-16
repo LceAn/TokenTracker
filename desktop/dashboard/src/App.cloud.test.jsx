@@ -33,6 +33,7 @@ vi.mock("./hooks/use-app-updates.js", () => ({
 }));
 vi.mock("./components/updates/UpdatesDialog.jsx", () => ({ UpdatesDialog: () => null }));
 vi.mock("./hooks/use-cloud-usage-sync", () => ({ useCloudUsageSync: vi.fn() }));
+vi.mock("./hooks/use-device-badge-sync.js", () => ({ useDeviceBadgeSync: vi.fn() }));
 vi.mock("./lib/mock-mode", () => ({ isMockEnabled: () => false }));
 vi.mock("./lib/dashboard-preload.js", () => ({
   getLeaderboardPreloadContextKey: () => "test",

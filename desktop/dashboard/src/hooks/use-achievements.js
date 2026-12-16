@@ -18,8 +18,16 @@ import {
  * Local achievements (project_hopper / project_devotion / model_devotion /
  * night_owl) from the local CLI endpoint. Status machine, never throws — the
  * achievements page renders the locked catalog on error.
+ *
+ *   enabled     false: nothing is asked, and the status is "disabled" — as
+ *               where no local server answers, the deployed web dashboard
+ *   refreshOn   the name of a window event after which the device's badges are
+ *               computed again: usage moved, and a badge may have been earned
+ *               since. What was computed stays on show meanwhile. A result
+ *               that is the same is the same array, so nothing downstream asks
+ *               the account again for it.
  */
-export function useAchievements({ enabled = true } = {}) {
+export function useAchievements({ enabled = true, refreshOn = null } = {}) {
   const [state, setState] = useState({ status: "loading", achievements: [], error: null });
   const timeZone = useMemo(() => getBrowserTimeZone(), []);
 
@@ -29,27 +37,37 @@ export function useAchievements({ enabled = true } = {}) {
       return undefined;
     }
     let cancelled = false;
-    setState((prev) => ({ ...prev, status: "loading" }));
-    getLocalAchievements({ timeZone, tzOffsetMinutes: getBrowserTimeZoneOffsetMinutes() })
-      .then((data) => {
-        if (cancelled) return;
-        setState({
-          status: "ready",
-          achievements: Array.isArray(data?.achievements) ? data.achievements : [],
-          error: null,
+    const compute = (again) => {
+      if (!again) setState((prev) => ({ ...prev, status: "loading" }));
+      getLocalAchievements({ timeZone, tzOffsetMinutes: getBrowserTimeZoneOffsetMinutes() })
+        .then((data) => {
+          if (cancelled) return;
+          const achievements = Array.isArray(data?.achievements) ? data.achievements : [];
+          setState((prev) => (prev.status === "ready" && sameBadges(prev.achievements, achievements)
+            ? prev
+            : { status: "ready", achievements, error: null }));
+        })
+        .catch((error) => {
+          // A refresh that fails leaves what was computed last time on show.
+          if (cancelled || again) return;
+          setState({ status: "error", achievements: [], error });
         });
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setState({ status: "error", achievements: [], error });
-      });
+    };
+    compute(false);
+    const onRefresh = () => compute(true);
+    if (refreshOn) window.addEventListener(refreshOn, onRefresh);
     return () => {
       cancelled = true;
+      if (refreshOn) window.removeEventListener(refreshOn, onRefresh);
     };
-  }, [enabled, timeZone]);
+  }, [enabled, timeZone, refreshOn]);
 
   return state;
 }
+
+// Whether two results say the same: the badges, their tiers, metrics and hours.
+const sameBadges = (one, other) => one === other
+  || (Array.isArray(one) && Array.isArray(other) && one.length === other.length && JSON.stringify(one) === JSON.stringify(other));
 
 // The event the cloud sync switch sends when it is turned, here or in another
 // tab of the dashboard. It is the Settings page's switch, and its name mirrors
@@ -162,6 +180,12 @@ const NO_BADGES = [];
  *   reason      why the account could not be asked, while that stands — also
  *               while it is being asked again — and null otherwise
  *   retry       asks the account again
+ *
+ *   onlyReport  for a device that shares its badges without showing any, as
+ *               the app does from the moment it is open: with the switch off,
+ *               or with the badges as the account last took them, nothing is
+ *               asked at all; otherwise the report is sent and nothing is read
+ *               for its own sake
  */
 export function useAccountDeviceBadges({
   signedIn = false,
@@ -169,6 +193,7 @@ export function useAccountDeviceBadges({
   getAccessToken,
   local,
   cloudSyncOn = false,
+  onlyReport = false,
 } = {}) {
   const accountId = signedIn && userId ? userId : null;
   const localAchievements = local?.achievements;
@@ -187,8 +212,10 @@ export function useAccountDeviceBadges({
     // With no account there is nobody to ask; nor while the device is still
     // computing; nor when what it computed holds none of the badges. Where no
     // local server answered there is nothing computed, and the account is
-    // asked all the same.
-    if (!accountId || (!localReady && !localGone) || (localReady && report.length === 0)) {
+    // asked all the same. A device that only reports has nothing to do with
+    // the switch off, nor while the account holds its badges as it last took them.
+    if (!accountId || (!localReady && !localGone) || (localReady && report.length === 0)
+      || (onlyReport && (!cloudSyncOn || lastReportedBadges(accountId) === JSON.stringify(report)))) {
       setState({ status: "device", achievements: own, userId: accountId });
       return undefined;
     }
@@ -229,8 +256,8 @@ export function useAccountDeviceBadges({
         // Nothing is reported: the switch is off, or this is the web.
         data = await read();
       } else {
-        // Read the account when this device's badges are as it last reported them.
-        if (lastReportedBadges(accountId) === JSON.stringify(report)) data = await read();
+        // Read the account when this device's badges are as it last reported them — unless it only reports, and so was not started unless they are not.
+        if (!onlyReport && lastReportedBadges(accountId) === JSON.stringify(report)) data = await read();
         // Report only what the account has not.
         if (!data || !accountHasReport(report, data.achievements)) {
           try {

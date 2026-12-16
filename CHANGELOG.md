@@ -46,6 +46,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **成就跟着账号走，在网页版上也成立了**。开着「云同步」时本机算出的四枚徽章跟着账号走，这是 2.2.4 加的；但网页版（`token.lcean.com`，背后没有本机服务）被当成「这台设备没有结果」，从来不向账号去读，登录之后那一页仍是 0/15、全锁着，看上去就是没同步。现在网页版登录后也读账号里的徽章，和各台设备上显示的是同一份；网页版没有用量可报，只读不报。
 - **徽章同步不再悄悄失败**。原来只问一次：登录刚恢复、令牌还没拿到，断网，服务器出错，都直接退回「仅本机」，页面上一个字也没有。现在登录还没恢复时先等一等；没有应答或服务器出错时隔 1 秒、4 秒各再问一次，网络恢复后再问一次；实在取不到，成就页上方会说明是哪种原因（服务器没有应答 / 服务器出了错 / 登录已失效 / 这台服务器还不能保存账号的徽章 / 服务器没有收下这台设备的报告），旁边有「重试」。再问的时候成就墙不会先清空。
+- **不用打开「成就」页也会上报**。原来只有打开那一页的那一刻，这台设备才把本机算出的徽章报给账号；不开就永远不报，别的设备上也就看不到这台设备更好的结果。现在程序一开着就报一次（登录了、开着「云同步」时），之后每次用量同步到账号再报一次。徽章没变就不发，关着「云同步」或者没登录时什么都不发；发出去的仍然只是结果，不带用量。
 - 服务器拒收报告的原因分得更清：只有实例自己说「不认识这枚徽章」，才把新徽章从这一轮的上报里拿掉；报告因为别的原因被拒时，仍然读账号里已有的徽章来显示。
 - 法文界面少了一句「徽章跟着账号走」的说明（显示成了英文），补上了。
 
@@ -54,7 +55,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
 - **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
 - **Linux**：到发布页下载新的安装包。
-- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署。
+- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章的自动上报、同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署。
 
 ### 给自己部署实例的人
 
@@ -108,6 +109,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **Achievements follow the account on the web dashboard too.** That the four badges a device computes follow the account while cloud sync is on came in 2.2.4; but the web dashboard (token.lcean.com, with no local server behind it) was taken for "a device with nothing computed" and never asked the account, so signed in there the page still read 0/15, all locked — which looked like no sync at all. The web dashboard now reads the account's badges once signed in and shows the same ones the devices do; with no usage of its own to report, it only reads.
 - **The badge sync no longer fails in silence.** It used to ask once: a sign-in still being restored, no network, a server error — each fell straight back to "this device's own", without a word on the page. Now it waits for the sign-in's token at the first frames; asks again a second and four seconds on when nothing answers or the server erred, and once more when the network is back; and when the account truly cannot be asked, the achievements page says which it was (the server did not answer / answered with an error / the sign-in is no longer valid / this server does not keep badges for an account yet / it did not take this device's report), with "Try again" beside it. Asking again does not blank the wall first.
+- **The badges are reported without the achievements page being opened.** A device used to report the badges it computed only at the moment that page was opened; if it was never opened, nothing was ever reported, and the other devices never saw this one's better results. Now the app reports once from the moment it is open (signed in, with cloud sync on), and again after every upload of usage to the account. Unchanged badges are not sent; with cloud sync off or signed out nothing is sent at all; and what is sent is still the result alone, never the usage.
 - A refused report is told apart better: the new badge is left out of this run's reports only when the instance says itself that it does not know it; a report refused for another reason is followed by a read, so the account's badges are still shown.
 - The French interface was missing the sentence that the badges follow the account (it showed in English); it is there now.
 
@@ -116,7 +118,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
 - **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
 - **Linux**: download the new package from the release page.
-- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badge sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; and achievements following the account on the web dashboard waits for the web page to be deployed again.
+- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badges' being reported from the moment the app is open, the sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; and achievements following the account on the web dashboard waits for the web page to be deployed again.
 
 ### For those who run their own instance
 

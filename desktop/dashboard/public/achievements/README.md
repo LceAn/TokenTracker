@@ -44,7 +44,9 @@ on-device in real time.
 
 In this fork, signed in and with the cloud sync switch on, a device reports
 these results to its account, so the badges are the same on all of its
-devices. The result alone travels — the tier, the metric and the hour each
+devices. It reports from the moment the app is open and again after every
+upload of usage, whether or not the achievements page is opened; unchanged
+badges are not sent again. The result alone travels — the tier, the metric and the hour each
 tier was first reached — never the usage it was computed from, the project or
 the model behind a badge.
 
