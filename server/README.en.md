@@ -247,7 +247,7 @@ Three achievements — Project Hopper, Project Devotion and Night Owl — (with 
 
 - **What the installer adds.** Step 18, `18-self-host-device-badges`, creates the one table this needs, `tokentracker_user_device_badges`: a row per account and badge, holding the tier, the metric and the hour each tier was first reached. Nothing else — no project, no device, no usage — and a row only ever moves forward. No client role can reach the table directly.
 - **What answers the app.** The nineteenth function, `tokentracker-device-badges`, reads and merges for the signed-in user alone. A device reports only with the Cloud sync switch on (Settings → Cloud → Tools & sync), as with any usage metric; with it off, the device only reads. It reports from the moment the app is open and again after every upload of usage, whether or not the achievements page is opened; unchanged badges are not sent again. The web dashboard has no usage of its own to report and only reads once signed in, showing what the devices reported. Where the function is missing (404), the achievements page says that this server does not keep badges for an account yet, with a way to ask again.
-- **An instance that is already installed** takes the step by generating and running the install file again, as under "Upgrades" below, then deploying the functions and rebuilding the web dashboard. Until then, the instance answers 404 for the function and the dashboard keeps the three badges on each device alone, as before.
+- **An instance that is already installed** takes the step by generating and running the install file again, as under "Upgrades" below, then deploying the functions and rebuilding the web dashboard. Until then, the instance answers 404 for the function and the dashboard keeps the badges on each device alone, as before.
 
 ## Merging a device record that is registered twice
 
@@ -409,7 +409,7 @@ Bringing a history over from a file (from 2.2.4 on) does not touch the official 
 
 On 2026-12-13 a three-row file was brought over this road to this fork's hosted instance under the test account: the record was made, the same file a second time landed in that same record, and the usage read back had not grown. The window itself was gone through in an isolated browser, against a stand-in that answers as the instance and the local service do: a file from another machine, this machine's own file with only the missing days brought, nothing left to bring, this machine's history unreadable, and a damaged file, in English and Chinese; and once more from a hosted site's address, where no local service is asked.
 
-On a self-hosted instance, with the user signed in and the Cloud sync switch on, the desktop app's dashboard also reports its three device-computed badges to the instance through `tokentracker-device-badges`: the results alone (the tier, the metric and the hour each tier was reached), never the usage, a project or a device. With the switch off it only reads.
+On a self-hosted instance, with the user signed in and the Cloud sync switch on, the desktop app's dashboard also reports its four device-computed badges to the instance through `tokentracker-device-badges` (the fourth, Model Devotion, from 2.2.5 on; on an instance that has not taken the 2.2.5 function yet, the first three alone): the results alone (the tier, the metric and the hour each tier was reached), never the usage, a project or a device. With the switch off it only reads.
 
 ## Related documents
 
