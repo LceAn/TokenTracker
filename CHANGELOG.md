@@ -42,26 +42,33 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 「保存前测试连接」改由页面自己探测：向填的地址发一个请求，有回应就算连得上，没有回应只说连不上。原来是本机的服务替页面去探，能单独指出证书有问题；这一步本机服务不再参与，那个接口也去掉了（上游合并 #1084 之后的做法）。
 - Windows：在程序里用 GitHub、Google 这类账号登录时，浏览器回到程序的那一页不再过早关掉，登录能走完（上游 #1275）；同步时建锁文件的那一瞬间被别的程序占着（EPERM）会重试几次，不再直接失败（上游 #1272）。
 
+#### 修复
+
+- **成就跟着账号走，在网页版上也成立了**。开着「云同步」时本机算出的四枚徽章跟着账号走，这是 2.2.4 加的；但网页版（`token.lcean.com`，背后没有本机服务）被当成「这台设备没有结果」，从来不向账号去读，登录之后那一页仍是 0/15、全锁着，看上去就是没同步。现在网页版登录后也读账号里的徽章，和各台设备上显示的是同一份；网页版没有用量可报，只读不报。
+- **徽章同步不再悄悄失败**。原来只问一次：登录刚恢复、令牌还没拿到，断网，服务器出错，都直接退回「仅本机」，页面上一个字也没有。现在登录还没恢复时先等一等；没有应答或服务器出错时隔 1 秒、4 秒各再问一次，网络恢复后再问一次；实在取不到，成就页上方会说明是哪种原因（服务器没有应答 / 服务器出了错 / 登录已失效 / 这台服务器还不能保存账号的徽章 / 服务器没有收下这台设备的报告），旁边有「重试」。再问的时候成就墙不会先清空。
+- 服务器拒收报告的原因分得更清：只有实例自己说「不认识这枚徽章」，才把新徽章从这一轮的上报里拿掉；报告因为别的原因被拒时，仍然读账号里已有的徽章来显示。
+- 法文界面少了一句「徽章跟着账号走」的说明（显示成了英文），补上了。
+
 ### 升级
 
 - **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
 - **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
 - **Linux**：到发布页下载新的安装包。
-- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步。
+- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署。
 
 ### 给自己部署实例的人
 
 - 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。
 - **排行榜**：重新部署函数会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`。回应改成上游 v1.5.56 的形状：榜单的回应多了一个 `tools` 清单（每个工具的人数和 Token），每个人的条目多了 `tool_tokens`（按工具的用量）；带上 `tools=1` 时条目才带 `tool_tokens`，不带 `agent` 时是总榜，带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数、不换网页，旧的网页照常显示它那一版按工具分列的榜。
 - **成就**：新成就「专情模型」（`model_devotion`）和另外三个一样，通过 `tokentracker-device-badges` 上报和读回。重新部署函数后它才跟着账号走；没重新部署的实例不认识它，会拒收带着它的整份报告，这时桌面程序只报另外三个，新成就在那一页只显示这台设备自己的。安装文件和数据库不用动。
-- **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志和新成就。先换函数还是先换网页都可以。
+- **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志、新成就，以及网页版上登录后读账号里的徽章。先换函数还是先换网页都可以。
 
 ### 已知限制
 
 - 「每天只看某个时间段」的筛选没有了（见上面「改进」）。要的话可以再做回来，和上游的写法并存。
 - 原来写在配置文件 `scanRoots.codex` 里的其它 Codex 账号，不会自动出现在「本机额度账号」里，要在那一页添加一次。
 - 分享的「特刊」卡片没有了。
-- 本分支的在线版还没有重新部署。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后。
+- 本分支的在线版还没有重新部署。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后；网页版（`token.lcean.com`）上成就跟着账号走也要等网页重新部署，在那之前网页上登录后本机算的那几枚仍是锁着的。
 - 新成就「专情模型」还没有插画，用的是图标；阈值（10 万、100 万、1000 万、1 亿输出 Token）是估的，没有对着真实分布标过。
 - 液态玻璃控件、时间筛选、分析表、工具榜、本机额度账号、两张新海报和 Claude、Codex 配置目录分开读取，在这一版只经过自动测试和构建，没有在界面上逐个核对过。macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上运行过。
 - 上游的额度读数同步没有带到本分支的实例上：桌面程序会把各家额度窗口最近一次读数交给所连的实例，本分支的在线版和自部署实例都拒收，一份也不保存。隐私页里写了。
@@ -97,26 +104,33 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - "Test the connection" now probes from the page itself: one request to the address, and any answer counts as reachable; when nothing answers, it says only that. It used to be this device's server that asked for the page, and could point at a certificate; the server has no part in it now, and that endpoint is gone (as upstream made it when #1084 was merged).
 - Windows: signing in with a GitHub or Google account inside the app now finishes — the page the browser comes back to no longer closes too soon (upstream #1275); a lock file that is held by another program for an instant while it is made (EPERM) is retried a few times instead of failing at once (upstream #1272).
 
+#### Fixed
+
+- **Achievements follow the account on the web dashboard too.** That the four badges a device computes follow the account while cloud sync is on came in 2.2.4; but the web dashboard (token.lcean.com, with no local server behind it) was taken for "a device with nothing computed" and never asked the account, so signed in there the page still read 0/15, all locked — which looked like no sync at all. The web dashboard now reads the account's badges once signed in and shows the same ones the devices do; with no usage of its own to report, it only reads.
+- **The badge sync no longer fails in silence.** It used to ask once: a sign-in still being restored, no network, a server error — each fell straight back to "this device's own", without a word on the page. Now it waits for the sign-in's token at the first frames; asks again a second and four seconds on when nothing answers or the server erred, and once more when the network is back; and when the account truly cannot be asked, the achievements page says which it was (the server did not answer / answered with an error / the sign-in is no longer valid / this server does not keep badges for an account yet / it did not take this device's report), with "Try again" beside it. Asking again does not blank the wall first.
+- A refused report is told apart better: the new badge is left out of this run's reports only when the instance says itself that it does not know it; a report refused for another reason is followed by a read, so the account's badges are still shown.
+- The French interface was missing the sentence that the badges follow the account (it showed in English); it is there now.
+
 ### Upgrading
 
 - **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
 - **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
 - **Linux**: download the new package from the release page.
-- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account.
+- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badge sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; and achievements following the account on the web dashboard waits for the web page to be deployed again.
 
 ### For those who run their own instance
 
 - The install SQL and the database do not change, so an installed instance does not have to run the installer again.
 - **Leaderboard.** Deploying the functions replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. Their answers take upstream v1.5.56's shape: the board's answer gains a `tools` list (each tool's users and tokens) and each entry gains `tool_tokens` (its usage by tool); an entry carries `tool_tokens` only with `tools=1`; without `agent` the board is the overall one, with `agent=<tool>` it is ranked by that tool's usage. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so an older page on the new functions shows its own column-for-each-tool board as before.
 - **Achievements.** The new achievement, `model_devotion`, is reported and read back through `tokentracker-device-badges` like the other three. It follows the account once the functions are deployed again; an instance not deployed again does not know it and refuses the whole report that carries it, whereupon the desktop app reports the other three alone, and on that instance the new one shows what this device computed by itself. The install SQL and the database need nothing.
-- **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark and the new achievement. The functions and the page can go in either order.
+- **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark, the new achievement, and the web dashboard's reading the account's badges once signed in. The functions and the page can go in either order.
 
 ### Known limitations
 
 - The "only between these hours, every day" filter is gone (see under Improved). It can be made again, beside upstream's, if it is wanted.
 - The other Codex accounts listed in the config file's `scanRoots.codex` do not appear under "Accounts on this device" by themselves; add them there once.
 - The "Broadsheet" share card is gone.
-- This fork's hosted instance has not been deployed again. Tool rankings wait for it there, and so does Model Devotion's following the account.
+- This fork's hosted instance has not been deployed again. Tool rankings wait for it there, and so does Model Devotion's following the account; so does achievements following the account on the web dashboard (token.lcean.com) — until the web page is deployed again, the badges a device computes stay locked there, signed in or not.
 - The new achievement, Model Devotion, has no picture and shows an icon; its thresholds (100 thousand, 1 million, 10 million and 100 million output tokens) are an estimate and were not set against the real spread.
 - The Liquid Glass controls, the time filter, the Analysis table, tool rankings, accounts on this device, the two posters and the split of Claude and Codex profile folders have, in this version, only the automatic tests and the build behind them; nobody has gone through them one by one on screen. The macOS and Linux packages are built on GitHub's build machines and have not been run on a real Mac or Linux desktop.
 - Upstream's sync of quota readings is not on this fork's instances: the desktop app hands each provider's latest reading of its quota windows to the instance it is on, and this fork's hosted instance and a self-hosted one refuse it and keep none. The privacy page says so.

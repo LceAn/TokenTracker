@@ -47,3 +47,8 @@ these results to its account, so the badges are the same on all of its
 devices. The result alone travels — the tier, the metric and the hour each
 tier was first reached — never the usage it was computed from, the project or
 the model behind a badge.
+
+The deployed web dashboard has no local server and computes none of them; it
+only reads, and shows what the account's devices reported. Where nothing
+answers, the page says that the account's badges did not come through and
+why, with a way to ask again.

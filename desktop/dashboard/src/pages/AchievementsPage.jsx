@@ -131,6 +131,11 @@ export default function AchievementsPage() {
   // The wall waits for the account's badges too: shown the device's own three
   // first, it would recolor and reorder a moment later.
   const loading = local.status === "loading" || !cloud.settled || !account.settled;
+  // The account could not be asked, after asking again: said here, with the
+  // way to ask once more, instead of a wall that quietly shows this device's.
+  // Said still while it is being asked again.
+  const syncFailed = account.reason !== null;
+  const askingAgain = syncFailed && account.status === "syncing";
 
   // One merged wall — users think in badges, not in where a badge is
   // computed. Cloud and local records never share ids, so a flat concat is a
@@ -179,6 +184,28 @@ export default function AchievementsPage() {
               </div>
             )}
           </div>
+
+          {syncFailed && (
+            <div
+              data-badge-sync-note
+              className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10"
+            >
+              <p className="min-w-0 text-sm text-amber-800 dark:text-amber-200">
+                {copy("achievements.sync.unavailable", {
+                  reason: copy(`achievements.sync.reason.${account.reason}`),
+                })}
+              </p>
+              <button
+                type="button"
+                onClick={account.retry}
+                disabled={askingAgain}
+                aria-busy={askingAgain}
+                className="shrink-0 rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-800 transition-colors duration-200 hover:bg-amber-100 active:scale-[0.98] disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent dark:border-amber-500/40 dark:text-amber-200 dark:hover:bg-amber-500/10 dark:disabled:hover:bg-transparent"
+              >
+                {copy("achievements.sync.retry")}
+              </button>
+            </div>
+          )}
 
           {!cloud.signedIn && !loading && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-oai-gray-200 bg-oai-gray-50 px-4 py-3 dark:border-oai-gray-800 dark:bg-oai-gray-900/60">

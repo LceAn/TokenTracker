@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   DEVICE_BADGE_IDS,
   FIRST_INSTANCE_BADGE_IDS,
+  accountBadgeRecords,
   accountHasReport,
   deviceBadgeReport,
   forgetReportedBadges,
@@ -109,6 +110,34 @@ describe("a badge the instance was not built with", () => {
     expect(noteRefusedBadges(undefined)).toEqual([]);
     expect(noteRefusedBadges([])).toEqual([]);
     expect(refusedBadges()).toEqual([]);
+  });
+});
+
+describe("accountBadgeRecords", () => {
+  // The account's rows, as three devices' reports left them.
+  const held = [
+    { id: "night_owl", tier: 3, metric_value: 60, achieved: { ...noHours, bronze: "2026-01-05T03:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
+    { id: "token_titan", tier: 4, metric_value: 1, achieved: noHours, updated_at: "2026-12-01T00:00:00.000Z" },
+    { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T10:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
+  ];
+
+  it("is each of the account's rows as the wall shows it, where no device computed anything: the result alone, in the catalog's order", () => {
+    expect(accountBadgeRecords(held)).toEqual([
+      { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T10:00:00.000Z" } },
+      { id: "night_owl", tier: 3, metric_value: 60, achieved: { ...noHours, bronze: "2026-01-05T03:00:00.000Z" } },
+    ]);
+    // No ladder, no next rung, no hour of the account's own keeping.
+    const shown = JSON.stringify(accountBadgeRecords(held));
+    for (const notShown of ["threshold", "updated_at", "lower_is_better", "meta"]) expect(shown).not.toContain(notShown);
+  });
+
+  it("reads a row it cannot make sense of as no result, and a badge the account has no row for as nothing", () => {
+    expect(accountBadgeRecords(undefined)).toEqual([]);
+    expect(accountBadgeRecords([])).toEqual([]);
+    expect(accountBadgeRecords([null, "project_hopper", { id: "streak", tier: 2 }])).toEqual([]);
+    expect(accountBadgeRecords([
+      { id: "project_devotion", tier: "2", metric_value: "-5", achieved: null },
+    ])).toEqual([{ id: "project_devotion", tier: 2, metric_value: 0, achieved: noHours }]);
   });
 });
 

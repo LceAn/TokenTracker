@@ -1645,6 +1645,13 @@ nav.achievements,shared,*,Sidebar,nav_achievements,"Achievements",,active
 achievements.section.title,dashboard,*,AchievementsSection,section_title,"Achievements",,active
 achievements.page.title,dashboard,AchievementsPage,AchievementsPage,page_title,"Achievements",,active
 achievements.page.local_note,dashboard,AchievementsPage,AchievementsPage,local_note,The badges this device computes stay on this device.,,active
+achievements.sync.unavailable,dashboard,AchievementsPage,AchievementsPage,sync_unavailable,The badges kept for your account did not come through this time: {{reason}},,active
+achievements.sync.reason.network,dashboard,AchievementsPage,AchievementsPage,sync_reason_network,The server did not answer.,,active
+achievements.sync.reason.server,dashboard,AchievementsPage,AchievementsPage,sync_reason_server,The server answered with an error.,,active
+achievements.sync.reason.session,dashboard,AchievementsPage,AchievementsPage,sync_reason_session,The sign-in is no longer valid. Sign in again.,,active
+achievements.sync.reason.missing,dashboard,AchievementsPage,AchievementsPage,sync_reason_missing,This server does not keep badges for an account yet.,,active
+achievements.sync.reason.refused,dashboard,AchievementsPage,AchievementsPage,sync_reason_refused,The server did not take what this device reported.,,active
+achievements.sync.retry,dashboard,AchievementsPage,AchievementsPage,sync_retry,Try again,,active
 achievements.signin.prompt,dashboard,AchievementsPage,AchievementsPage,signin_prompt,"Sign in to earn cloud achievements and show them on the leaderboard.",,active
 achievements.mini.tooltip,dashboard,LeaderboardPage,BadgeMini,mini_tooltip,"{{name}} — {{tier}}",,active
 achievements.badge.aria,dashboard,*,AchievementsSection,badge_aria,"{{name}} — {{tier}}",,active

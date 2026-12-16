@@ -146,6 +146,22 @@ export function accountHasReport(report, rows) {
 }
 
 /**
+ * The account's rows as the wall shows them, where nothing was computed here
+ * to lay them over — the web dashboard, which has no local server. Each is
+ * the result alone: the tier, the metric and the hours. No ladder comes with
+ * a row, so there is no next rung to show and no bar under a badge still
+ * locked: its locked face is all.
+ */
+export function accountBadgeRecords(rows) {
+  const byId = rowsById(rows);
+  return DEVICE_BADGE_IDS.flatMap((id) => {
+    const row = byId.get(id);
+    if (!row) return NO_BADGES;
+    return [{ id, tier: tierOf(row.tier), metric_value: metricOf(row.metric_value), achieved: hoursOf(row.achieved) }];
+  });
+}
+
+/**
  * The device's badges with the account's answer laid over them. The tier, the
  * metric and the hours become the account's, which are the best its devices
  * reported, this one included. Everything else stays the device's own, because

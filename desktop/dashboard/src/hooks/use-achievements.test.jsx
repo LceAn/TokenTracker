@@ -2,7 +2,14 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAccountDeviceBadges, getLocalAchievements, pushAccountDeviceBadges } from "../lib/api";
 import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges, refusedBadges } from "../ui/achievements/device-badges";
-import { ACCOUNT_BADGES_WAIT_MS, useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "./use-achievements";
+import {
+  ACCOUNT_BADGES_RETRY_DELAYS_MS,
+  ACCOUNT_BADGES_WAIT_MS,
+  badgeSyncFailureReason,
+  useAccountDeviceBadges,
+  useAchievements,
+  useCloudSyncPreference,
+} from "./use-achievements";
 
 const prefs = vi.hoisted(() => ({ getCloudSyncEnabled: vi.fn(() => false) }));
 
@@ -40,21 +47,31 @@ const REPORT = [
 ];
 // The account's rows once another device's better results are in.
 const HELD = [
-  { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T10:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
+  { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T00:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
   { id: "project_devotion", tier: 2, metric_value: 9000, achieved: { ...noHours, bronze: "2026-03-01T00:00:00.000Z", silver: "2026-04-01T00:00:00.000Z" }, updated_at: "2026-12-01T00:00:00.000Z" },
   { id: "night_owl", tier: 0, metric_value: 3, achieved: noHours, updated_at: "2026-12-01T00:00:00.000Z" },
 ];
 // A token InsForge would take: three parts, the middle a JSON payload.
 const TOKEN = `${Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: "user-1", exp: 4102444800 })).toString("base64url")}.sig`;
 const MISSING = Object.assign(new Error("Request failed with HTTP 404"), { status: 404, reason: "Function not found or not active" });
-// What the device computes from 2.2.5 on, the fourth badge in its place; and
-// what an instance whose badges function was not deployed again answers a
-// report that carries it: it refuses the whole report.
-const FOUR = [...OWN.slice(0, 2), badge("model_devotion", 1, 150000, { bronze: "2026-11-20T10:00:00Z" }), ...OWN.slice(2)];
-const FOUR_REPORT = [...REPORT.slice(0, 2), { id: "model_devotion", tier: 1, metric_value: 150000, achieved: { ...noHours, bronze: "2026-11-20T10:00:00Z" } }, ...REPORT.slice(2)];
+const UNAUTHORIZED = Object.assign(new Error("Request failed with HTTP 401"), { status: 401, reason: "Unauthorized" });
 const REFUSED = Object.assign(new Error("Request failed with HTTP 400"), { status: 400 });
+// What fails in a way that passes: nothing answered; the server erred.
+const OFFLINE = () => new TypeError("Failed to fetch");
+const ERRED = () => Object.assign(new Error("Request failed with HTTP 500"), { status: 500, reason: "Failed to save achievements" });
+// What the deployed web dashboard gets from the local endpoint: there is no
+// local server behind it.
+const WEB = { status: "error", achievements: [], error: Object.assign(new Error("Local API is unavailable on this host"), { status: 404 }) };
+// What every answer of the hook carries besides.
+const ELSE = { reason: null, retry: expect.any(Function) };
+const UNAVAILABLE = (achievements, reason) => ({ status: "unavailable", scope: "local", achievements, settled: true, reason, retry: expect.any(Function) });
 const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 const LOCAL = { status: "ready", achievements: OWN, error: null };
+// Let fake time pass, and with it everything that was waiting on it.
+const pass = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const backOnline = () => act(async () => { window.dispatchEvent(new Event("online")); });
+const askAgain = (result) => act(async () => { result.current.retry(); });
+const tiers = (result) => result.current.achievements.map((entry) => [entry.id, entry.tier]);
 
 let getAccessToken;
 let quiet;
@@ -74,6 +91,22 @@ afterEach(() => {
 const saidNothing = () => {
   for (const spy of quiet) expect(spy).not.toHaveBeenCalled();
 };
+
+describe("badgeSyncFailureReason", () => {
+  it("names why an ask failed, from the status it failed with", () => {
+    expect(badgeSyncFailureReason(MISSING)).toBe("missing");
+    expect(badgeSyncFailureReason(UNAUTHORIZED)).toBe("session");
+    expect(badgeSyncFailureReason(Object.assign(new Error("forbidden"), { status: 403 }))).toBe("session");
+    expect(badgeSyncFailureReason(REFUSED)).toBe("refused");
+    for (const status of [408, 429, 500, 502, 503]) {
+      expect(badgeSyncFailureReason(Object.assign(new Error("later"), { status }))).toBe("server");
+    }
+    // Nothing answered, or nothing to go by.
+    expect(badgeSyncFailureReason(OFFLINE())).toBe("network");
+    expect(badgeSyncFailureReason(new Error("no status"))).toBe("network");
+    expect(badgeSyncFailureReason(null)).toBe("network");
+  });
+});
 
 describe("useAchievements", () => {
   it("hands back what the local endpoint computed", async () => {
@@ -124,14 +157,14 @@ describe("useAccountDeviceBadges with nobody to ask", () => {
     for (const cloudSyncOn of [false, true]) {
       const { result } = renderHook(() => useAccountDeviceBadges({ signedIn: false, userId: null, getAccessToken, local: LOCAL, cloudSyncOn }));
       await settle();
-      expect(result.current).toEqual({ status: "device", scope: "local", achievements: OWN, settled: true });
+      expect(result.current).toEqual({ status: "device", scope: "local", achievements: OWN, settled: true, ...ELSE });
     }
     expect(getAccessToken).not.toHaveBeenCalled();
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
   });
 
-  it("asks nothing while the device has no result, or could not compute one, as on the web dashboard", async () => {
+  it("asks nothing while the device is still computing, nor when what it computed holds none of the badges", async () => {
     for (const cloudSyncOn of [false, true]) {
       const { result, rerender } = renderHook(
         ({ local }) => useAccountDeviceBadges({ signedIn: true, userId: "user-1", getAccessToken, local, cloudSyncOn }),
@@ -139,10 +172,6 @@ describe("useAccountDeviceBadges with nobody to ask", () => {
       );
       await settle();
       expect(result.current).toMatchObject({ status: "device", scope: "local", settled: true });
-      // What the deployed web dashboard gets: there is no local server behind it.
-      rerender({ local: { status: "error", achievements: [], error: Object.assign(new Error("Local API is unavailable on this host"), { status: 404 }) } });
-      await settle();
-      expect(result.current).toMatchObject({ status: "device", scope: "local", achievements: [], settled: true });
       // An endpoint that answers with none of the four is nothing to ask about either.
       rerender({ local: { status: "ready", achievements: [badge("token_titan", 3, 500)], error: null } });
       await settle();
@@ -155,24 +184,109 @@ describe("useAccountDeviceBadges with nobody to ask", () => {
   });
 });
 
+describe("useAccountDeviceBadges on the web dashboard, which has no local server", () => {
+  const render = (props = {}) => renderHook(
+    (over) => useAccountDeviceBadges({ getAccessToken, local: WEB, ...over }),
+    { initialProps: { signedIn: true, userId: "user-1", cloudSyncOn: false, ...props } },
+  );
+
+  it("asks the account for its badges and shows them as its devices reported them, whatever the cloud sync switch is", async () => {
+    for (const cloudSyncOn of [false, true]) {
+      getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+      const { result, unmount } = render({ cloudSyncOn });
+      expect(result.current).toMatchObject({ status: "syncing", scope: "local", settled: false });
+      await waitFor(() => expect(result.current.status).toBe("account"));
+      // One read, with the caller's token. Nothing is reported from the web:
+      // there is nothing computed here, and the switch is a device's.
+      expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
+      expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
+      expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+      // What is shown is the result alone — the tier, the metric, the hours —
+      // under the account's label. No ladder comes with a row.
+      expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true, reason: null });
+      expect(result.current.achievements).toEqual([
+        { id: "project_hopper", tier: 1, metric_value: 4, achieved: { ...noHours, bronze: "2026-11-01T00:00:00.000Z" } },
+        { id: "project_devotion", tier: 2, metric_value: 9000, achieved: { ...noHours, bronze: "2026-03-01T00:00:00.000Z", silver: "2026-04-01T00:00:00.000Z" } },
+        { id: "night_owl", tier: 0, metric_value: 3, achieved: noHours },
+      ]);
+      expect(lastReportedBadges("user-1")).toBeNull();
+      expect(window.localStorage.length).toBe(0);
+      saidNothing();
+      unmount();
+      vi.clearAllMocks();
+    }
+  });
+
+  it("signed out there, asks nothing", async () => {
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result } = render({ signedIn: false, userId: null });
+    await settle();
+    expect(result.current).toEqual({ status: "device", scope: "local", achievements: [], settled: true, ...ELSE });
+    expect(getAccessToken).not.toHaveBeenCalled();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+  });
+
+  it("when no device has reported anything, the badges are the account's and there are none", async () => {
+    getAccountDeviceBadges.mockResolvedValue({ achievements: [] });
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    expect(result.current).toMatchObject({ scope: "account", achievements: [] });
+  });
+
+  it("becomes a device's badges, laid over the account's, once a local server answers", async () => {
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result, rerender } = render();
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    rerender({ signedIn: true, userId: "user-1", cloudSyncOn: false, local: LOCAL });
+    // This device's own result is shown at once, and the account's laid over it once read.
+    await waitFor(() => {
+      expect(result.current.status).toBe("account");
+      expect(result.current.achievements[1]?.next_threshold).toBe(1000);
+    });
+    // This device's ladder is back, read for the tier the account's row is at.
+    expect(result.current.achievements.map((entry) => [entry.id, entry.tier, entry.next_threshold]))
+      .toEqual([["project_hopper", 1, 100], ["project_devotion", 2, 1000], ["night_owl", 0, 10]]);
+  });
+
+  it("when the account cannot be reached, says so, and asks again when told to", async () => {
+    vi.useFakeTimers();
+    getAccountDeviceBadges.mockRejectedValue(OFFLINE());
+    const { result } = render();
+    await pass(ACCOUNT_BADGES_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0) + 1);
+    expect(result.current).toEqual(UNAVAILABLE([], "network"));
+    expect(getAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    // The page's way to ask once more. The wall keeps what it has while it waits.
+    let answer;
+    getAccountDeviceBadges.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await askAgain(result);
+    expect(result.current).toMatchObject({ status: "syncing", scope: "local", settled: true });
+    await act(async () => { answer({ achievements: HELD }); });
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(getAccountDeviceBadges).toHaveBeenCalledTimes(4);
+    expect(tiers(result)).toEqual([["project_hopper", 1], ["project_devotion", 2], ["night_owl", 0]]);
+    saidNothing();
+  });
+});
+
 describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
   const render = (props = {}) => renderHook(
     (over) => useAccountDeviceBadges({ getAccessToken, local: LOCAL, cloudSyncOn: true, ...over }),
     { initialProps: { signedIn: true, userId: "user-1", ...props } },
   );
+  const retriesDone = () => pass(ACCOUNT_BADGES_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0) + 1);
 
   it("reports the device's result, then shows the account's", async () => {
     pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
     const { result } = render();
     // Nothing of the account's is shown before it answered, and there is something to wait for.
-    expect(result.current).toEqual({ status: "syncing", scope: "local", achievements: OWN, settled: false });
+    expect(result.current).toEqual({ status: "syncing", scope: "local", achievements: OWN, settled: false, ...ELSE });
     await waitFor(() => expect(result.current.status).toBe("account"));
-    // What is sent is the result alone, with the caller's token.
+    // What was sent is the result alone, with the caller's token.
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(pushAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN, achievements: REPORT });
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
     // What is shown is the account's result, under the account's label.
-    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true, reason: null });
     expect(result.current.achievements.map((entry) => [entry.id, entry.tier, entry.metric_value, entry.next_threshold]))
       .toEqual([["project_hopper", 1, 4, 100], ["project_devotion", 2, 9000, 1000], ["night_owl", 0, 3, 10]]);
     // And the device remembers what the account took, in memory only.
@@ -189,7 +303,7 @@ describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
-    expect(result.current.achievements.map((entry) => [entry.id, entry.tier])).toEqual([["project_hopper", 1], ["project_devotion", 2], ["night_owl", 0]]);
+    expect(tiers(result)).toEqual([["project_hopper", 1], ["project_devotion", 2], ["night_owl", 0]]);
   });
 
   it("reports a badge earned while the app is open: what is remembered is the payload, not that one was sent", async () => {
@@ -217,42 +331,155 @@ describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
     expect(result.current.achievements.map((entry) => entry.id)).toEqual(["project_hopper", "project_devotion", "night_owl"]);
   });
 
-  it("falls back to the device's own badges without a word when the instance has no such function, and asks nothing more", async () => {
+  it("falls back to the device's own badges when the instance has no such function, says why, and asks nothing more", async () => {
     pushAccountDeviceBadges.mockRejectedValue(MISSING);
     const { result } = render();
     await waitFor(() => expect(result.current.status).toBe("unavailable"));
-    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: OWN, settled: true });
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "missing"));
     expect(lastReportedBadges("user-1")).toBeNull();
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
     saidNothing();
-    // And it does not keep asking: not on a timer, and not again until the page is opened again.
+    // And it does not keep asking: not on a timer, not when the network comes
+    // back — that is not what kept it — and not until the page is opened again.
     vi.useFakeTimers();
     await act(async () => { await vi.advanceTimersByTimeAsync(10 * 60 * 1000); });
+    await backOnline();
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
     expect(result.current.status).toBe("unavailable");
   });
 
-  it("falls back the same way when the request fails for any other reason", async () => {
-    pushAccountDeviceBadges.mockRejectedValue(new TypeError("Failed to fetch"));
-    const first = render();
-    await waitFor(() => expect(first.result.current.status).toBe("unavailable"));
-    expect(first.result.current.achievements).toBe(OWN);
-    // An answer that is not an answer is the same, and is not remembered.
-    pushAccountDeviceBadges.mockResolvedValue({ error: "Failed to save achievements" });
-    const second = render();
-    await waitFor(() => expect(second.result.current.status).toBe("unavailable"));
-    expect(second.result.current.achievements).toBe(OWN);
-    expect(second.result.current.scope).toBe("local");
-    expect(lastReportedBadges("user-1")).toBeNull();
-    // A read that fails is the same.
-    rememberReported("user-1");
-    getAccountDeviceBadges.mockRejectedValue(new Error("Failed to fetch"));
-    const third = render();
-    await waitFor(() => expect(third.result.current.status).toBe("unavailable"));
-    expect(third.result.current.achievements).toBe(OWN);
+  it("when nothing answers, asks again a second and four seconds on; then says so, and shows the device's own", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockRejectedValue(OFFLINE());
+    const { result } = render();
+    await pass(0);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(result.current).toMatchObject({ status: "syncing", scope: "local", settled: false });
+    expect(ACCOUNT_BADGES_RETRY_DELAYS_MS).toEqual([1000, 4000]);
+    await pass(999);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    await pass(1);
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    await pass(3999);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    await pass(1);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "network"));
+    expect(lastReportedBadges("user-1")).toBeNull();
     saidNothing();
+  });
+
+  it("asks once more when the network comes back", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockRejectedValue(OFFLINE());
+    const { result } = render();
+    await retriesDone();
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "network"));
+    // On show meanwhile: the device's own badges, and the wall does not blank for the asking.
+    let answer;
+    pushAccountDeviceBadges.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await backOnline();
+    expect(result.current).toMatchObject({ status: "syncing", scope: "local", settled: true });
+    expect(result.current.achievements).toBe(OWN);
+    await act(async () => { answer({ achievements: HELD }); });
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(4);
+    expect(result.current.achievements[1].tier).toBe(2);
+  });
+
+  it("when the server answers with an error, asks again the same way, and takes its answer when it gives one", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockRejectedValue(ERRED());
+    const { result } = render();
+    await pass(1000);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    await retriesDone();
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(lastReportedBadges("user-1")).toBe(JSON.stringify(REPORT));
+  });
+
+  it("when the server keeps answering with an error, ends on the device's own badges and says that the server erred", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockRejectedValue(ERRED());
+    const { result } = render();
+    await retriesDone();
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "server"));
+    // A busy server that says to come back later is the same.
+    pushAccountDeviceBadges.mockRejectedValue(Object.assign(new Error("Request failed with HTTP 429"), { status: 429 }));
+    const again = render();
+    await retriesDone();
+    expect(again.result.current).toEqual(UNAVAILABLE(OWN, "server"));
+  });
+
+  it("an answer that holds no badges is not an answer: it is asked again, and nothing is remembered", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockResolvedValue({ error: "Failed to save achievements" });
+    const { result } = render();
+    await retriesDone();
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "server"));
+    expect(lastReportedBadges("user-1")).toBeNull();
+    saidNothing();
+  });
+
+  it("when the sign-in is no longer accepted, says so at once and asks nothing more", async () => {
+    pushAccountDeviceBadges.mockRejectedValue(UNAUTHORIZED);
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("unavailable"));
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "session"));
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(lastReportedBadges("user-1")).toBeNull();
+  });
+
+  it("waits for the token of the first frames, while the sign-in is still being restored", async () => {
+    vi.useFakeTimers();
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    getAccessToken.mockResolvedValueOnce(null);
+    const { result } = render();
+    await pass(0);
+    // Nothing is sent without a token; the sign-in is asked again for one.
+    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+    await pass(ACCOUNT_BADGES_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0));
+    expect(result.current).toMatchObject({ status: "account", scope: "account" });
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN, achievements: REPORT });
+  });
+
+  it("asks nothing without a token it can send, and says that the sign-in is the reason", async () => {
+    vi.useFakeTimers();
+    getAccessToken.mockResolvedValue(null);
+    const { result } = render();
+    await retriesDone();
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "session"));
+    expect(getAccessToken.mock.calls.length).toBeGreaterThan(1);
+    // A token that is not shaped like one is not sent either.
+    getAccessToken.mockResolvedValue("opaque-token");
+    const again = render();
+    await settle();
+    expect(again.result.current).toEqual(UNAVAILABLE(OWN, "session"));
+    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(lastReportedBadges("user-1")).toBeNull();
+  });
+
+  it("asks again when told to, without blanking what is on show", async () => {
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    const { result } = render();
+    await waitFor(() => expect(result.current.status).toBe("account"));
+    // The badges are as they were reported: asking again is a read.
+    let answer;
+    getAccountDeviceBadges.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await askAgain(result);
+    expect(result.current).toMatchObject({ status: "syncing", scope: "local", settled: true });
+    expect(result.current.achievements[1].tier).toBe(2);
+    await act(async () => { answer({ achievements: HELD }); });
+    expect(result.current).toMatchObject({ status: "account", scope: "account", settled: true });
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
   });
 
   it("on an instance built before the fourth badge, sends the report again without it, and leaves it out from then on", async () => {
@@ -284,41 +511,32 @@ describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
     saidNothing();
   });
 
-  it("takes a refusal for that only when the report holds a badge the instance was not built with", async () => {
+  it("takes a refusal for that only when the report holds a badge the instance was not built with: the account's badges are read all the same", async () => {
     // The three an instance had from the start: a refusal is not about a
-    // fourth, and nothing is sent again.
+    // fourth, and nothing is sent again. What the account holds is still shown.
     pushAccountDeviceBadges.mockRejectedValue(REFUSED);
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
     const { result } = render();
-    await waitFor(() => expect(result.current.status).toBe("unavailable"));
+    await waitFor(() => expect(result.current.status).toBe("account"));
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
-    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: OWN, settled: true });
+    expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(tiers(result)).toEqual([["project_hopper", 1], ["project_devotion", 2], ["night_owl", 0]]);
     expect(refusedBadges()).toEqual([]);
+    // The account was not told this device's result: nothing is remembered as taken.
     expect(lastReportedBadges("user-1")).toBeNull();
-    saidNothing();
   });
 
-  it("shows the device's own badges when the instance refuses the rest as well", async () => {
+  it("shows the device's own badges and says the report was refused when the account cannot be read either", async () => {
     pushAccountDeviceBadges.mockRejectedValue(REFUSED);
+    getAccountDeviceBadges.mockRejectedValue(REFUSED);
     const { result } = render({ local: { status: "ready", achievements: FOUR, error: null } });
     await waitFor(() => expect(result.current.status).toBe("unavailable"));
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(2);
-    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: FOUR, settled: true });
+    expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
+    expect(result.current).toEqual(UNAVAILABLE(FOUR, "refused"));
+    expect(refusedBadges()).toEqual([]);
     expect(lastReportedBadges("user-1")).toBeNull();
     saidNothing();
-  });
-
-  it("asks nothing without a token it can send", async () => {
-    getAccessToken.mockResolvedValue(null);
-    const { result } = render();
-    await waitFor(() => expect(result.current.status).toBe("unavailable"));
-    expect(result.current.achievements).toBe(OWN);
-    // A token that is not shaped like one is not sent either.
-    getAccessToken.mockResolvedValue("opaque-token");
-    const again = render();
-    await waitFor(() => expect(again.result.current.status).toBe("unavailable"));
-    expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
-    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
-    expect(lastReportedBadges("user-1")).toBeNull();
   });
 
   it("stops showing the account's badges the moment the user is signed out", async () => {
@@ -328,7 +546,7 @@ describe("useAccountDeviceBadges, signed in with cloud sync on", () => {
     expect(result.current.achievements[1].tier).toBe(2);
     rerender({ signedIn: false, userId: null });
     await settle();
-    expect(result.current).toEqual({ status: "device", scope: "local", achievements: OWN, settled: true });
+    expect(result.current).toEqual({ status: "device", scope: "local", achievements: OWN, settled: true, ...ELSE });
     expect(result.current.achievements[1].tier).toBe(0);
   });
 
@@ -419,7 +637,7 @@ describe("useAccountDeviceBadges, signed in with cloud sync off", () => {
     getAccountDeviceBadges.mockRejectedValue(MISSING);
     const { result } = render();
     await waitFor(() => expect(result.current.status).toBe("unavailable"));
-    expect(result.current).toEqual({ status: "unavailable", scope: "local", achievements: OWN, settled: true });
+    expect(result.current).toEqual(UNAVAILABLE(OWN, "missing"));
     expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     saidNothing();
@@ -452,6 +670,12 @@ describe("useAccountDeviceBadges, signed in with cloud sync off", () => {
     expect(result.current).toMatchObject({ status: "account", scope: "account" });
   });
 });
+
+// What the device computes from 2.2.5 on, the fourth badge in its place; and
+// what an instance whose badges function was not deployed again answers a
+// report that carries it: it refuses the whole report.
+const FOUR = [...OWN.slice(0, 2), badge("model_devotion", 1, 150000, { bronze: "2026-11-20T10:00:00Z" }), ...OWN.slice(2)];
+const FOUR_REPORT = [...REPORT.slice(0, 2), { id: "model_devotion", tier: 1, metric_value: 150000, achieved: { ...noHours, bronze: "2026-11-20T10:00:00Z" } }, ...REPORT.slice(2)];
 
 // What the hook is told the device reported before: the payload as it was sent.
 function rememberReported(userId) {

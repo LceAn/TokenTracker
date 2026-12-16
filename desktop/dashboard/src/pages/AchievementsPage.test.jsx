@@ -1,13 +1,15 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAccountDeviceBadges, getLocalAchievements, getUserBadges, pushAccountDeviceBadges } from "../lib/api";
 import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges } from "../ui/achievements/device-badges.js";
+import { ACCOUNT_BADGES_RETRY_DELAYS_MS, ACCOUNT_BADGES_WAIT_MS } from "../hooks/use-achievements";
 import AchievementsPage, { cloudBadgesSettled, resolveCloudBadgeIdentity } from "./AchievementsPage.jsx";
 
-// The words the page shows. The registry has no text yet for the label the
-// account's badges carry; what matters here is which key is asked for.
+// The words the page shows. What matters here is which key is asked for, and
+// with what: a string that takes a parameter comes back as its key and the
+// parameter.
 const LABELS = vi.hoisted(() => ({
   "achievements.page.title": "Achievements",
   "achievements.page.local_note": "The badges this device computes stay on this device.",
@@ -23,6 +25,10 @@ const LABELS = vi.hoisted(() => ({
   "achievements.tier.gold": "Gold",
   "achievements.modal.locked": "Locked",
   "achievements.signin.prompt": "Sign in to earn cloud achievements and show them on the leaderboard.",
+  "achievements.sync.reason.missing": "This server does not keep badges for an account yet.",
+  "achievements.sync.reason.network": "The server did not answer.",
+  "achievements.sync.reason.session": "The sign-in is no longer valid. Sign in again.",
+  "achievements.sync.retry": "Try again",
 }));
 
 const auth = vi.hoisted(() => ({
@@ -101,6 +107,16 @@ const shown = (name, tier) => screen.findByRole("button", { name: `achievements.
 const markers = (container, label) => container.querySelectorAll(`span[aria-label="${label}"]`);
 const LOCAL_NOTE = "The badges this device computes stay on this device.";
 const ACCOUNT_LABEL = "Account-wide";
+// What the page says when the account could not be asked, and why.
+const note = (reason) => `achievements.sync.unavailable:${JSON.stringify({ reason: LABELS[`achievements.sync.reason.${reason}`] })}`;
+const tryAgain = () => screen.getByRole("button", { name: LABELS["achievements.sync.retry"] });
+// Under fake time nothing is waited for: what is on the page is asked of it.
+const atOnce = (name, tier) => screen.getByRole("button", { name: `achievements.badge.aria:${JSON.stringify({ name, tier })}` });
+// Let fake time pass, and with it everything that was waiting on it.
+const pass = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+// Longer than the page's wait and every retry together. On a page the first
+// ask goes out at the end of a pass, so a small pass comes before this one.
+const EVERY_ASK = ACCOUNT_BADGES_WAIT_MS + ACCOUNT_BADGES_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0) + 1000;
 const saidNothing = () => {
   for (const spy of quiet) expect(spy).not.toHaveBeenCalled();
 };
@@ -120,6 +136,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const spy of quiet) spy.mockRestore();
+  vi.useRealTimers();
 });
 
 describe("resolveCloudBadgeIdentity", () => {
@@ -215,22 +232,49 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(getAccountDeviceBadges).not.toHaveBeenCalled();
   });
 
-  it("on the web dashboard, which has no local server, is as it was and asks no account", async () => {
+  it("on the web dashboard, which has no local server, asks the account and shows the badges its devices reported, whatever the cloud sync switch is", async () => {
     for (const cloudSyncOn of [true, false]) {
       prefs.cloudSyncOn = cloudSyncOn;
       auth.user = { id: "user-1" };
       getLocalAchievements.mockRejectedValue(NO_LOCAL_SERVER);
       getUserBadges.mockResolvedValue({ badges: CLOUD, badges_include_unearned: true });
+      getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
       const { container, unmount } = renderPage();
-      await shown("Night Owl", "Locked");
+      // What the devices reported, at the tier the best of them reached — not a wall of locked faces.
+      await shown("Night Owl", "Gold");
+      await shown("Project Devotion", "Silver");
+      await shown("Project Hopper", "Bronze");
+      await shown("Model Devotion", "Locked");
       await shown("Token Titan", "Silver");
-      expect(markers(container, "Local")).toHaveLength(4);
-      expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
+      expect(screen.getAllByRole("button")).toHaveLength(16);
+      expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
+      expect(markers(container, "Local")).toHaveLength(0);
+      expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
+      expect(screen.queryByText(LOCAL_NOTE)).toBeNull();
+      expect(screen.getByText("4")).toBeInTheDocument();
+      // One read, with the caller's token. Nothing is reported from the web:
+      // there is nothing computed here, and the switch is a device's.
+      expect(getAccountDeviceBadges).toHaveBeenCalledTimes(1);
+      expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
       expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
-      expect(getAccountDeviceBadges).not.toHaveBeenCalled();
       expect(lastReportedBadges("user-1")).toBeNull();
+      expect(screen.queryByText(note("missing"))).toBeNull();
       unmount();
+      vi.clearAllMocks();
     }
+  });
+
+  it("on the web dashboard with no device having reported anything, the badges are the account's: the cloud's, and none besides", async () => {
+    auth.user = { id: "user-1" };
+    getLocalAchievements.mockRejectedValue(NO_LOCAL_SERVER);
+    getUserBadges.mockResolvedValue({ badges: CLOUD, badges_include_unearned: true });
+    getAccountDeviceBadges.mockResolvedValue({ achievements: [] });
+    const { container } = renderPage();
+    await screen.findByText(ACCOUNT_LABEL);
+    await shown("Night Owl", "Locked");
+    await shown("Token Titan", "Silver");
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
+    expect(screen.getByText("1")).toBeInTheDocument();
   });
 
   it("signed in with cloud sync on, reports the device's results, waits for the account, and shows its badges", async () => {
@@ -318,7 +362,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
   });
 
-  it("signed in on an instance without the function, shows the device's own badges, says nothing, and asks nothing more", async () => {
+  it("signed in on an instance without the function, shows the device's own badges and says why the account's are missing, with the way to ask again", async () => {
     for (const cloudSyncOn of [true, false]) {
       prefs.cloudSyncOn = cloudSyncOn;
       auth.user = { id: "user-1" };
@@ -330,34 +374,109 @@ describe("AchievementsPage and the badges a device computes", () => {
       await shown("Night Owl", "Locked");
       await shown("Project Devotion", "Locked");
       await shown("Model Devotion", "Locked");
-      // Exactly as signed out, but for the cloud's badges: the device's marker,
-      // its own note, its own count, and no word about what could not be done.
+      // The device's badges as signed out — its marker, its own note, its own
+      // count — and, above the wall, what became of the account's.
       expect(markers(container, "Local")).toHaveLength(4);
       expect(markers(container, ACCOUNT_LABEL)).toHaveLength(0);
       expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
       expect(screen.getByText("1")).toBeInTheDocument();
-      // One request found out that there is no such function; none followed it.
+      expect(screen.getByText(note("missing"))).toBeInTheDocument();
+      // One request found out that there is no such function; none followed it
+      // on its own.
       expect(getUserBadges).toHaveBeenCalledTimes(1);
       expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(cloudSyncOn ? 1 : 0);
       expect(getAccountDeviceBadges).toHaveBeenCalledTimes(cloudSyncOn ? 0 : 1);
       expect(lastReportedBadges("user-1")).toBeNull();
       saidNothing();
+      // Asked again from the page: once more, and the word stays.
+      await act(async () => { tryAgain().click(); });
+      await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+      expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(cloudSyncOn ? 2 : 0);
+      expect(getAccountDeviceBadges).toHaveBeenCalledTimes(cloudSyncOn ? 0 : 2);
+      expect(screen.getByText(note("missing"))).toBeInTheDocument();
       unmount();
       vi.clearAllMocks();
     }
   });
 
-  it("signed in when the account cannot be reached at all, is the same", async () => {
+  it("signed in when nothing answers, asks again a second and four seconds on; shows the device's own badges meanwhile, then says the account could not be reached, and asks once more when the network is back", async () => {
+    vi.useFakeTimers();
     auth.user = { id: "user-1" };
     getUserBadges.mockRejectedValue(new Error("Request failed with HTTP 500"));
+    // Two asks fail; the third is out and not answered yet.
+    let answer;
+    pushAccountDeviceBadges.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockReturnValue(new Promise((resolve, reject) => { answer = reject; }));
+    const { container } = renderPage();
+    // Nothing is shown for as long as the account may be waited for.
+    await pass(500);
+    expect(screen.queryByRole("button")).toBeNull();
+    // The wait is over, the account is still being asked: the device's own
+    // badges now, and no word yet.
+    await pass(EVERY_ASK);
+    await pass(0);
+    atOnce("Project Hopper", "Bronze");
+    atOnce("Night Owl", "Locked");
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    expect(screen.queryByText(note("network"))).toBeNull();
+    expect(markers(container, "Local")).toHaveLength(4);
+    expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    // The last ask failed too: the page says what became of it, and nothing else is asked.
+    await act(async () => { answer(new TypeError("Failed to fetch")); });
+    await pass(0);
+    expect(screen.getByText(note("network"))).toBeInTheDocument();
+    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    saidNothing();
+    // The network is back: asked once more, and the note and the wall stay while it waits.
+    let last;
+    pushAccountDeviceBadges.mockReturnValue(new Promise((resolve) => { last = resolve; }));
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    await pass(0);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(4);
+    expect(screen.getByText(note("network"))).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    // Answered: the account's badges, and no word left.
+    await act(async () => { last({ achievements: HELD }); });
+    await pass(0);
+    atOnce("Night Owl", "Gold");
+    expect(screen.queryByText(note("network"))).toBeNull();
+    expect(screen.queryByText(LOCAL_NOTE)).toBeNull();
+    expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
+    expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
+  });
+
+  it("signed in, the page's own button asks the account again", async () => {
+    auth.user = { id: "user-1" };
+    getUserBadges.mockResolvedValue({ badges: [], badges_include_unearned: true });
     pushAccountDeviceBadges.mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.useFakeTimers();
+    renderPage();
+    await pass(500);
+    await pass(EVERY_ASK);
+    await pass(0);
+    expect(screen.getByText(note("network"))).toBeInTheDocument();
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(3);
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    await act(async () => { tryAgain().click(); });
+    await pass(0);
+    expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(4);
+    expect(screen.queryByText(note("network"))).toBeNull();
+    expect(screen.queryByText(LOCAL_NOTE)).toBeNull();
+    expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
+  });
+
+  it("signed in when the sign-in is no longer accepted, says so at once, and asks nothing more", async () => {
+    auth.user = { id: "user-1" };
+    getUserBadges.mockResolvedValue({ badges: [], badges_include_unearned: true });
+    pushAccountDeviceBadges.mockRejectedValue(Object.assign(new Error("Request failed with HTTP 401"), { status: 401, reason: "Unauthorized" }));
     const { container } = renderPage();
     await shown("Project Hopper", "Bronze");
     await shown("Night Owl", "Locked");
-    expect(markers(container, "Local")).toHaveLength(4);
-    expect(screen.getByText(LOCAL_NOTE)).toBeInTheDocument();
+    expect(screen.getByText(note("session"))).toBeInTheDocument();
     expect(pushAccountDeviceBadges).toHaveBeenCalledTimes(1);
-    expect(getAccountDeviceBadges).not.toHaveBeenCalled();
+    expect(markers(container, "Local")).toHaveLength(4);
+    expect(lastReportedBadges("user-1")).toBeNull();
     saidNothing();
   });
 });
