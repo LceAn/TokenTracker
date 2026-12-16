@@ -104,6 +104,23 @@ export function UpdatesSettings() {
             />
           }
         />
+        {/* An app that relaunches after installing an update can bring the
+            dashboard to the front, so the sheet above is seen (upstream
+            v1.5.57); it does so only when asked. */}
+        {settings.openAfterUpdateSupported ? (
+          <SettingsRow
+            label={copy("settings.menubar.openAfterUpdate")}
+            hint={copy("settings.menubar.openAfterUpdateHint")}
+            control={
+              <ToggleSwitch
+                checked={Boolean(settings.openAfterUpdate)}
+                disabled={!preferences.enabled}
+                onChange={() => native.setSetting?.("openAfterUpdate", !settings.openAfterUpdate)}
+                ariaLabel={copy("settings.menubar.openAfterUpdate")}
+              />
+            }
+          />
+        ) : null}
         <SettingsRow
           label={copy("settings.update.auto.label")}
           hint={copy("settings.update.auto.hint")}

@@ -4,6 +4,7 @@ import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
+import { useOverviewPeriodPref } from "../../hooks/use-overview-period-pref.js";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useSectionView } from "../../hooks/use-section-view.js";
@@ -11,6 +12,7 @@ import { DE_LOCALE, EN_LOCALE, FR_LOCALE, JA_LOCALE, KO_LOCALE, SYSTEM_LOCALE, Z
 import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
 import { isNativeWindowsApp } from "../../lib/native-bridge.js";
+import { OVERVIEW_PERIODS } from "../../lib/overview-period-pref.js";
 import { Select } from "../../ui/components";
 import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
@@ -25,6 +27,13 @@ function buildThemeOptions() {
     { value: "dark", label: copy("settings.appearance.theme.dark"), Icon: Moon },
     { value: "system", label: copy("settings.appearance.theme.system"), Icon: Monitor },
   ];
+}
+
+function buildOverviewPeriodOptions() {
+  return OVERVIEW_PERIODS.map((period) => ({
+    value: period,
+    label: copy(`usage.period.${period}`),
+  }));
 }
 
 function buildLanguageOptions() {
@@ -143,6 +152,7 @@ export function AppearanceSection() {
     grouping: tokenGrouping,
     setGrouping: setTokenGrouping,
   } = useTokenFormat();
+  const { period: overviewPeriod, setOverviewPeriod } = useOverviewPeriodPref();
   const sidebar = useSidebarVisible();
   const { available: nativeAvailable, settings: nativeSettings, setSetting: setNativeSetting } = useNativeSettings();
   // The Windows app has neither effect, and a browser has no app to show them.
@@ -184,6 +194,19 @@ export function AppearanceSection() {
               }
             />
           )}
+          {/* The range the dashboard opens on (upstream v1.5.57). */}
+          <SettingsRow
+            label={copy("settings.appearance.overview_period.label")}
+            hint={copy("settings.appearance.overview_period.hint")}
+            control={
+              <SegmentedControl
+                ariaLabel={copy("settings.appearance.overview_period.label")}
+                options={buildOverviewPeriodOptions()}
+                value={overviewPeriod}
+                onChange={setOverviewPeriod}
+              />
+            }
+          />
           <SettingsRow
             label={copy("settings.appearance.language.label")}
             hint={copy("settings.appearance.language.hint")}

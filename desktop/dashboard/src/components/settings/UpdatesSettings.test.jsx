@@ -133,6 +133,28 @@ describe("UpdatesSettings in the app", () => {
     expect(screen.getByRole("button", { name: CHECK })).toBeEnabled();
   });
 
+  // The app brings the dashboard to the front after installing an update
+  // only when asked (upstream v1.5.57), and only an app that can says so.
+  it("offers opening the dashboard after an update where the app can, off until asked", async () => {
+    setNative({ ...FORK_SETTINGS, openAfterUpdateSupported: true, openAfterUpdate: false });
+    renderPage();
+
+    const openSwitch = screen.getByRole("switch", { name: "settings.menubar.openAfterUpdate" });
+    expect(openSwitch).toHaveAttribute("aria-checked", "false");
+
+    await act(async () => {
+      await userEvent.setup().click(openSwitch);
+    });
+
+    expect(state.native.setSetting).toHaveBeenCalledWith("openAfterUpdate", true);
+  });
+
+  it("says nothing of opening the dashboard after an update where the app cannot", () => {
+    renderPage();
+
+    expect(screen.queryByRole("switch", { name: "settings.menubar.openAfterUpdate" })).toBeNull();
+  });
+
   it("hands enabled, track, source and interval to the app as well", async () => {
     renderPage();
     const user = userEvent.setup();

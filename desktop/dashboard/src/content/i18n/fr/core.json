@@ -450,6 +450,8 @@
   "settings.appearance.theme.light": "Clair",
   "settings.appearance.theme.dark": "Sombre",
   "settings.appearance.theme.system": "Système",
+  "settings.appearance.overview_period.label": "Période à l'ouverture",
+  "settings.appearance.overview_period.hint": "Affichée à l'ouverture du tableau de bord. Jour, semaine et mois sont des périodes calendaires. Total couvre les 24 derniers mois.",
   "settings.account.displayName": "Nom affiché",
   "settings.account.edit": "Modifier",
   "settings.account.save": "Enregistrer",
@@ -1054,5 +1056,7 @@
   "limits.profiles.load_failed": "Impossible de charger les comptes de cet appareil.",
   "limits.profiles.remove_history": "Retirer ce profil et supprimer son historique de crédits local ?",
   "limits.profiles.remove": "Retirer ce profil ? La CLI restera connectée.",
-  "limits.profiles.tool": "Outil"
+  "limits.profiles.tool": "Outil",
+  "settings.menubar.openAfterUpdate": "Ouvrir le tableau de bord après une mise à jour",
+  "settings.menubar.openAfterUpdateHint": "Affiche automatiquement le tableau de bord après le redémarrage d'une mise à jour. Désactivé par défaut pour rester discret dans la barre d'état."
 }

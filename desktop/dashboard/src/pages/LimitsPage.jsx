@@ -376,6 +376,7 @@ export function LimitsPage() {
                 workbuddyAi={usageLimits?.workbuddyAi}
                 deepseek={usageLimits?.deepseek}
                 muse={usageLimits?.muse}
+                doubao={usageLimits?.doubao}
                 customCredits={usageLimits?.customCredits}
                 order={prefs.order}
                 visibility={prefs.visibility}

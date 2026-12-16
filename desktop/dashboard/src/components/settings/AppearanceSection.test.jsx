@@ -214,4 +214,23 @@ describe("AppearanceSection", () => {
     expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
     expect(languageSelect()).toBeInTheDocument();
   });
+
+  // The range the dashboard opens on (upstream v1.5.57): chosen here, kept
+  // where the dashboard reads it.
+  it("chooses the range the dashboard opens on, and keeps the choice", async () => {
+    window.localStorage.removeItem("tt.overviewPeriod");
+    mount();
+    const user = userEvent.setup();
+
+    expect(screen.getByRole("button", { name: "usage.period.month", pressed: true })).toBeInTheDocument();
+
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "usage.period.week" }));
+    });
+
+    expect(window.localStorage.getItem("tt.overviewPeriod")).toBe("week");
+    expect(screen.getByRole("button", { name: "usage.period.week", pressed: true })).toBeInTheDocument();
+    // The sidebar's page is away from it.
+    expect(sidebarSwitch()).toBeNull();
+  });
 });
