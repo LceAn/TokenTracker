@@ -10,7 +10,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
-## [2.2.5] — 2026-12-15 · 上游 v1.5.56
+## [2.2.5] — 2026-12-17 · 上游 v1.5.57
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.5
 
@@ -18,7 +18,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### 新增
 
-- **同步了上游 v1.5.46 到 v1.5.56**（2026-12-12 到 12-14 的 11 个版本）。下面几条是其中在这台程序里用得上的。只对官方云有意义的三样没有带过来：iPhone 上的账号、Apple 登录、按设备同步额度读数（本分支的实例不收，见下面「已知限制」）。
+- **设置里的「资料」改叫「账号」，「云服务」单独列在左侧**。登录的入口原来藏在一个叫「资料」的分区里，不好找；现在这一项就叫「账号」，没登录时卡片上直接是「登录」。「云服务」从它里面拿出来，成为左侧单独的一项，打开就是「服务器」那一页（下拉列表在这里），改服务器不用再往里翻；下面还有「账号与设备」「工具与同步」两页。「账号」下面剩「账号」「公开主页」两页。2.2.1–2.2.4 的旧地址会自动跳到新的位置，账单、兑换码这些地方指向设置的链接也跟着改了。
+- **换完服务器，直接问你要不要登录**。原来切换之后只是回到账号页，要自己再去找登录的地方；现在切换一完成、还没有登录的话，登录窗口直接弹出来，邮箱已经填好：在新服务器上刚建了账号的，窗口里说明验证邮件发到了哪里；没建的，说明这是哪台服务器。已经登录的不弹。
+- **侧边栏样式有三套**。「设置 → 外观 → 侧边栏」里随时切换、立刻生效：「社区版 V2」（默认，就是现在这个样子）、「社区版 V1」（2.2.2–2.2.4 的样子，有新版本时品牌下面是一块带版本号的标志）和「官方原版」（原作者的布局）。
+- **「功能对比」重写了，在线版多了一页「社区版多了什么」**。「关于 → 功能对比」原来只有一张三种用法逐项打勾的表，其中两行（切换服务器、测试连接）上游从 v1.5.56 起也有了，还标着「没有」。现在从上到下是：本分支的九个亮点（各注明从哪个版本起）；那张表，每一行用一句话说明这项是什么，标记会误导的格子里写明原因（比如社区云的排行榜一格写的是「每个实例自己的榜，还按工具分榜」）；最后是「怎么选」和各自的下一步。同一份内容也是在线版上的公开页面 `/features`（不用登录），介绍给别人时发这个链接就行；「云服务」页底部有入口，页面上的「复制这个页面的链接」一键复制。法文界面原来这一页整页是英文，现在是法文。
+- **同步了上游 v1.5.46 到 v1.5.57**（2026-12-12 到 12-15 的 12 个版本）。下面几条是其中在这台程序里用得上的。没有带过来的有四样：只对官方云有意义的三样——iPhone 上的账号、Apple 登录、按设备同步额度读数（本分支的实例不收，见下面「已知限制」）；还有上游 v1.5.57 的「更新内容」弹窗和内置在安装包里的 1.5.x 更新说明，本分支有自己的更新弹窗，「关于 → 更新」里也有各版本的说明，那个弹窗里「更新后打开仪表盘」的开关倒是带了过来（见下面）。
 - **用量可以按时刻筛选，多了一张「分析」表**（上游 #1073）。「用量」页选自定义日期范围时，可以再填开始时间和结束时间：按本机时区，每 30 分钟一段，不含结束时间，从某天几点几分到另一天几点分的用量都能单独看。数据明细里多了一个「分析」页，按工具、按模型列出请求数、Token、缓存命中率和估算速度（速度只用本机有计时的请求算），可以打开缓存命中率那一列，也能点「查看 CSV」把表复制出去。
 - **排行榜有了「工具榜」**。榜单上方列出这段时间用得最多的工具、各有多少人在用、用了多少 Token（先列前五名，点「全部」看完整的）；点一个工具，榜就按这个工具的用量给开发者排名，点「所有工具总计」回到总榜。表格的列默认跟着工具榜前十名，也可以在「列」里自选，自选的列切换周期时保留，拖动排序照旧。连着官方云时是官方云的工具榜；自部署实例要重新部署两个排行榜函数才有，没升级的实例上写着「当前服务器暂不支持工具分榜」，榜单的其余部分照常。
 - **额度页多了「本机额度账号」**（上游 #1163）。Codex、Qoder、Qoder CN 可以按目录各加一个账号（填那个账号自己的数据目录，就是环境变量 `CODEX_HOME`、`QODER_CONFIG_DIR`、`QODERCN_CONFIG_DIR` 指的那一种），给账号起名字，单独刷新一个，或者移除；Qoder 的积分下面有一小段最近几次读到的历史；TRAE CN 的积分也在这一页。
@@ -28,6 +32,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **读取上的新变化**：能读 Orca（Antigravity 的对话）、Gemini 的 JSONL 记录和 OpenCode 的多个数据目录；kiro-cli 装在 `~/.local/bin` 里时也找得到（从 Finder 或菜单栏启动的 macOS 程序原来找不到）；Cursor 的 Grok Bot 用量改从账单明细里读，个人和团队两边都有的只算一次，很大的导出也能读完；在配置文件里打开 `splitScanRoots`（默认关）后，Claude 和 Codex 的每个额外配置目录各算一个来源（名字是「工具@目录名」），不再并进同一个工具里（上游 #1137）；Codex 恢复过的会话在 UTC 以东的时区不再算错时间。
 - **价格表**：MiniMax-M4-Highspeed、GPT-6.3 Astra 和 Healthcare、GPT-6.1 Terra、GPT-6 Luna Healthcare、Antigravity 的几个变体，本地的算法和官方云的一致。
 - **其它**：环境变量 `TOKENTRACKER_LOCAL_HOSTS` 可以让本机的接口也接受指向别的域名（比如局域网里的电脑名）的请求；离线启动的程序联网后自己恢复登录（「正在重新连接…」）；Claude 的活动钩子在后台执行，不再拖住命令；macOS 的菜单栏可以只显示数字，电脑睡眠时暂停刷新，菜单栏的弹出窗口可以跨桌面空间显示。
+- **v1.5.57 带来的**：「设置 → 外观」多了一项「起始范围」，选面板打开时先显示哪一段时间的用量（上游 #1282）；macOS 菜单栏程序的面板在没保存过选择时默认按「账号级」显示，保存过的照旧（上游 #1288）；额度页多了豆包（Doubao）订阅的额度窗口——5 小时、7 天和当月计划三档，读的是豆包桌面版本机的登录会话（上游 #934）。豆包不提供任何 Token 记录，所以只读额度、不读用量，免费账号没有窗口就不显示。
+- **「更新后打开仪表盘」开关**（上游 #1089 的一部分）。装完更新后自动把面板带到最前面，默认关着；Windows 版在「设置 → 关于 → 更新」里。
 
 #### 改进
 
@@ -41,6 +47,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - Codex 换了账号之后，不再沿用上一个账号的额度和它存在磁盘上的缓存。
 - 「保存前测试连接」改由页面自己探测：向填的地址发一个请求，有回应就算连得上，没有回应只说连不上。原来是本机的服务替页面去探，能单独指出证书有问题；这一步本机服务不再参与，那个接口也去掉了（上游合并 #1084 之后的做法）。
 - Windows：在程序里用 GitHub、Google 这类账号登录时，浏览器回到程序的那一页不再过早关掉，登录能走完（上游 #1275）；同步时建锁文件的那一瞬间被别的程序占着（EPERM）会重试几次，不再直接失败（上游 #1272）。
+- **排行榜里点开一个人的资料窗口，模型明细挪到了最后**。原来模型列表夹在中间，用过几千个模型的人要翻很久才看得到活跃度和按服务商的分布。现在从上到下是：头部、四个数字、事实、成就、热力图、按服务商的分布、页脚，最后才是全部模型——先列前十个，点「显示全部 N 个模型」展开（展开后可以筛选）。
+- **深色模式下，液态玻璃的控件是同一种底色了**（上游 v1.5.57）。透明玻璃铺在平底上几乎成了黑色，和着色的控件对不上；现在下拉框、输入框、次要按钮和侧边栏的 Star 按钮用同一种着色底。
 
 #### 修复
 
@@ -55,14 +63,15 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**：和之前一样，开着「自动更新」时安装包在后台下好，点「重启以更新」完成更新。
 - **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
 - **Linux**：到发布页下载新的安装包。
-- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章的自动上报、同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署。
+- **设置的地址变了**：「账号」是 `/settings?section=account`（`view=profile` 是公开主页），「云服务」是 `/settings?section=cloud`（打开就是服务器；`view=account`、`view=tools` 是另外两页）。旧地址会自动跳过去，收藏夹和文档里的链接不用改。
+- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章的自动上报、同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署；公开的「社区版多了什么」页面（`/features`）和云服务页里去那里的入口，同样要等。
 
 ### 给自己部署实例的人
 
 - 安装文件和数据库都没有变化，已装的实例不用重新运行安装器。
 - **排行榜**：重新部署函数会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`。回应改成上游 v1.5.56 的形状：榜单的回应多了一个 `tools` 清单（每个工具的人数和 Token），每个人的条目多了 `tool_tokens`（按工具的用量）；带上 `tools=1` 时条目才带 `tool_tokens`，不带 `agent` 时是总榜，带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数、不换网页，旧的网页照常显示它那一版按工具分列的榜。
 - **成就**：新成就「专情模型」（`model_devotion`）和另外三个一样，通过 `tokentracker-device-badges` 上报和读回。重新部署函数后它才跟着账号走；没重新部署的实例不认识它，会拒收带着它的整份报告，这时桌面程序只报另外三个，新成就在那一页只显示这台设备自己的。安装文件和数据库不用动。
-- **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志、新成就，以及网页版上登录后读账号里的徽章。先换函数还是先换网页都可以。
+- **网页**：重新构建并部署，才有时间筛选、分析表、工具榜、本机额度账号、两张新海报、液态玻璃控件、更新标志、新成就，、网页版上登录后读账号里的徽章，以及公开的「社区版多了什么」页面（`/features`）。先换函数还是先换网页都可以。
 
 ### 已知限制
 
@@ -72,8 +81,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 本分支的在线版还没有重新部署。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后；网页版（`token.lcean.com`）上成就跟着账号走也要等网页重新部署，在那之前网页上登录后本机算的那几枚仍是锁着的。
 - 新成就「专情模型」还没有插画，用的是图标；阈值（10 万、100 万、1000 万、1 亿输出 Token）是估的，没有对着真实分布标过。
 - 液态玻璃控件、时间筛选、分析表、工具榜、本机额度账号、两张新海报和 Claude、Codex 配置目录分开读取，在这一版只经过自动测试和构建，没有在界面上逐个核对过。macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上运行过。
-- 上游的额度读数同步没有带到本分支的实例上：桌面程序会把各家额度窗口最近一次读数交给所连的实例，本分支的在线版和自部署实例都拒收，一份也不保存。隐私页里写了。
+- 上游的额度读数同步没有带到本分支的实例上：桌面程序会把各家额度窗口最近一次读数交给所连的实例，本分支的在线版和自部署实例都拒收，一份也不保存。v1.5.57 起这份读数里还会带上没用完的重置额度的数量和到期时间（只有数量和时间，没有额度的编号、发放时间和类型），照旧拒收。隐私页里写了。
 - 和之前一样：官方云上才算的十二枚成就，本分支的实例上没有。
+- 「功能对比」那张表是照着上游 v1.5.57 的源码读的（2026-12-16），只和这一版一样新：上游以后加了什么，这里不会自己更新。
+- 本分支的在线版上，公开的「社区版多了什么」页面（`/features`）要等网页按这一版重新部署才有；在那之前打开这个地址看到的是首页。
+- 这一版的界面改动——「账号」「云服务」两个分区、换完服务器弹出的登录窗口、三套侧边栏样式、资料窗口的新顺序、「功能对比」和 `/features` 页——是在构建好的网页上对着模拟的在线版核对过的（中文、英文和法文，深色和浅色，桌面宽度和手机宽度），没有在打包好的桌面程序里看过。资料窗口里的「显示全部 N 个模型」和筛选只有自动测试（核对时用的资料只有一个模型）。
 
 ---
 
@@ -81,7 +93,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Added
 
-- **Upstream v1.5.46 to v1.5.56 is synced** (the eleven versions of 2026-12-12 to 12-14). The entries below are what reaches this app. The three that concern the official cloud alone did not come over: the iPhone account, Apple sign-in and the per-device sync of quota readings (which this fork's instances refuse; see "Known limitations" below).
+- **The Profile section of Settings is named Account, and Cloud is a section of its own in the sidebar again.** The way in to signing in sat inside a section called Profile, where it was hard to find; the section is called Account now, and signed out its card is a Sign in button. Cloud is taken out of it and stands in the sidebar on its own: it opens on the Server page (the dropdown is there), so changing servers takes no digging, with Account & devices and Tools & sync under it. What is left under Account is two pages, Account and Public profile. The addresses of 2.2.1 to 2.2.4 redirect to the new places, and the links to Settings from billing and redeem codes follow.
+- **After a switch of server, the sign-in is asked for at once.** Switching used to end on the account page, leaving the way in to be looked for; now, the moment the switch is done and nobody is signed in, the sign-in window opens by itself with the email filled in: for an account the switch has just created, it says where the verification mail went; otherwise it says which server this is. Signed in already, nothing opens.
+- **Three sidebar layouts.** Under Settings → Appearance → Sidebar, switched at any time and at once: Community V2 (the default, the one there now), Community V1 (as in 2.2.2–2.2.4, with the versioned update mark under the brand) and Original (the original project's layout).
+- **The comparison page is written again, and the hosted instance has a public page for what the community edition adds.** About → Compare used to be one table of ticks for the three ways to run it, with two rows (switching servers, testing the connection) still marked "not available" for the official cloud although upstream has had them since v1.5.56. Now it reads top to bottom: this fork's nine highlights (each with the version it came in); the table, each row saying in one line what the capability is, and a cell that would mislead by its mark alone saying why (the community cloud's leaderboard, for one: "Each instance its own, with a board per tool"); and last which way is for whom, with the step to take. The same is a public page of the hosted instance, `/features` (no sign-in needed), to send people to instead of saying it all again; the Cloud page has a link to it, and "Copy the link to this page" on the page copies the address. The French interface had this whole page in English; it is French now.
+- **Upstream v1.5.46 to v1.5.57 is synced** (the twelve versions of 2026-12-12 to 12-15). The entries below are what reaches this app. Four things did not come over: the three that concern the official cloud alone — the iPhone account, Apple sign-in and the per-device sync of quota readings (which this fork's instances refuse; see "Known limitations" below) — and upstream v1.5.57's What's New dialog with the 1.5.x release notes built into the package: this fork has its own updates dialog and the notes of every version under About → Updates, while the "Open dashboard after updates" switch from that dialog did come over (see below).
 - **Usage can be filtered by time of day, and there is an Analysis table** (upstream #1073). With a custom date range on the Usage page, a start time and an end time can be given too: in this device's time zone, in 30-minute steps, the end time not included, so the usage from one day at a given time to another day at a given time can be read on its own. The data details gain an Analysis tab that lists, by tool and by model, the requests, the tokens, the cache hit rate and an estimated speed (from this device's timed requests alone); the cache hit rate column can be switched on, and "View CSV" copies the table out.
 - **The leaderboard has tool rankings.** Above the board stand the tools used most in the period, with how many people used each and how many tokens (the first five, and all of them under "All"); click a tool and the board ranks developers by their usage of it, and "All tools" comes back to the overall board. The table's columns follow the top ten tools by default, or can be chosen under "Columns", and a choice of one's own is kept when the period changes; dragging is as before. On the official cloud it is the official cloud's; on a self-hosted instance it takes the two leaderboard functions deployed again, and an instance not upgraded says "Tool rankings are unavailable on this server." with the rest of the board as it was.
 - **The Limits page has "Accounts on this device"** (upstream #1163). A Codex, Qoder or Qoder CN account can be added by its directory (the account's own data folder, the kind the environment variables `CODEX_HOME`, `QODER_CONFIG_DIR` and `QODERCN_CONFIG_DIR` name), given a name, refreshed on its own or removed; under Qoder's credits is a short history of the last few readings; TRAE CN's credits are on this page too.
@@ -91,6 +107,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **New in what is read**: Orca (Antigravity's conversations), Gemini's JSONL records and OpenCode's several data folders; a kiro-cli in `~/.local/bin` is found too (a macOS app started from the Finder or the menu bar used to miss it); Cursor's Grok Bot usage is read from the billing items, an event in both the personal and the team feed is counted once, and very large exports are read to the end; with `splitScanRoots` on in the config file (off by default), each extra Claude or Codex profile folder is filed as a source of its own, "<tool>@<folder>", instead of being added into the same tool (upstream #1137); a session Codex resumed is no longer timed wrong east of UTC.
 - **Prices**: MiniMax-M4-Highspeed, GPT-6.3 Astra and Healthcare, GPT-6.1 Terra, GPT-6 Luna Healthcare and several Antigravity variants, the same on this device as on the official cloud.
 - **Also**: the environment variable `TOKENTRACKER_LOCAL_HOSTS` lets this device's API take requests addressed to other host names too (a computer's name on the local network, say); an app started offline recovers its sign-in by itself once it is online ("Reconnecting…"); Claude's activity hooks run in the background and no longer hold up a command; on macOS the menu bar can show numbers only, refresh pauses while the computer sleeps, and the menu bar's popover can show across desktop spaces.
+- **What v1.5.57 brings**: Settings → Appearance has "Opening range", the range of usage the dashboard shows when it opens (upstream #1282); the Mac menu bar app's dashboard opens Account-wide when no choice was saved, and keeps a saved This device (upstream #1288); the Limits page has the credit windows of a Doubao subscription — 5 hours, 7 days and the plan month — read from the Doubao desktop app's session on this machine (upstream #934). Doubao keeps no token accounting anywhere, so this reads limits and no usage, and a free account with no windows shows none.
+- **An "Open dashboard after updates" switch** (part of upstream #1089). Brings the dashboard to the front once an update is installed; off by default, and on Windows under Settings → About → Updates.
 
 #### Improved
 
@@ -104,6 +122,8 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - After a switch of Codex account, the previous account's limits and what it kept on disk are not used again.
 - "Test the connection" now probes from the page itself: one request to the address, and any answer counts as reachable; when nothing answers, it says only that. It used to be this device's server that asked for the page, and could point at a certificate; the server has no part in it now, and that endpoint is gone (as upstream made it when #1084 was merged).
 - Windows: signing in with a GitHub or Google account inside the app now finishes — the page the browser comes back to no longer closes too soon (upstream #1275); a lock file that is held by another program for an instant while it is made (EPERM) is retried a few times instead of failing at once (upstream #1272).
+- **In the profile a click on the board opens, the list of every model has moved to the end.** It used to sit in the middle, so someone with thousands of models had to scroll a long way to reach activity and the split by provider. Now it reads: the header, the four numbers, the facts, the achievements, the heatmap, the split by provider, the footer, and last all the models — the first ten, with "Show all N models" to expand them (and a filter once expanded).
+- **In dark mode, the Liquid Glass controls share one tinted surface** (upstream v1.5.57). Clear glass over flat panels read as near-black and did not match the tinted controls; selects, text fields, secondary buttons and the sidebar's Star button now use one tinted surface.
 
 #### Fixed
 
@@ -118,14 +138,15 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Windows**: as before, with automatic updates on the package downloads in the background and installs on Restart to update.
 - **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
 - **Linux**: download the new package from the release page.
-- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badges' being reported from the moment the app is open, the sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; and achievements following the account on the web dashboard waits for the web page to be deployed again.
+- **The addresses of Settings changed**: Account is `/settings?section=account` (`view=profile` is the public profile page) and Cloud is `/settings?section=cloud` (it opens on Server; `view=account` and `view=tools` are the other two pages). Old addresses redirect, so bookmarks and documents need no change.
+- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badges' being reported from the moment the app is open, the sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; achievements following the account on the web dashboard waits for the web page to be deployed again, and so does the public page for what the community edition adds, `/features`, with the Cloud page's link to it.
 
 ### For those who run their own instance
 
 - The install SQL and the database do not change, so an installed instance does not have to run the installer again.
 - **Leaderboard.** Deploying the functions replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. Their answers take upstream v1.5.56's shape: the board's answer gains a `tools` list (each tool's users and tokens) and each entry gains `tool_tokens` (its usage by tool); an entry carries `tool_tokens` only with `tools=1`; without `agent` the board is the overall one, with `agent=<tool>` it is ranked by that tool's usage. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so an older page on the new functions shows its own column-for-each-tool board as before.
 - **Achievements.** The new achievement, `model_devotion`, is reported and read back through `tokentracker-device-badges` like the other three. It follows the account once the functions are deployed again; an instance not deployed again does not know it and refuses the whole report that carries it, whereupon the desktop app reports the other three alone, and on that instance the new one shows what this device computed by itself. The install SQL and the database need nothing.
-- **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark, the new achievement, and the web dashboard's reading the account's badges once signed in. The functions and the page can go in either order.
+- **Web page.** Rebuild and deploy it for the time filter, the Analysis table, tool rankings, accounts on this device, the two posters, the Liquid Glass controls, the update mark, the new achievement, the web dashboard's reading the account's badges once signed in, and the public page for what the community edition adds (`/features`). The functions and the page can go in either order.
 
 ### Known limitations
 
@@ -135,8 +156,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - This fork's hosted instance has not been deployed again. Tool rankings wait for it there, and so does Model Devotion's following the account; so does achievements following the account on the web dashboard (token.lcean.com) — until the web page is deployed again, the badges a device computes stay locked there, signed in or not.
 - The new achievement, Model Devotion, has no picture and shows an icon; its thresholds (100 thousand, 1 million, 10 million and 100 million output tokens) are an estimate and were not set against the real spread.
 - The Liquid Glass controls, the time filter, the Analysis table, tool rankings, accounts on this device, the two posters and the split of Claude and Codex profile folders have, in this version, only the automatic tests and the build behind them; nobody has gone through them one by one on screen. The macOS and Linux packages are built on GitHub's build machines and have not been run on a real Mac or Linux desktop.
-- Upstream's sync of quota readings is not on this fork's instances: the desktop app hands each provider's latest reading of its quota windows to the instance it is on, and this fork's hosted instance and a self-hosted one refuse it and keep none. The privacy page says so.
+- Upstream's sync of quota readings is not on this fork's instances: the desktop app hands each provider's latest reading of its quota windows to the instance it is on, and this fork's hosted instance and a self-hosted one refuse it and keep none. From v1.5.57 on that reading also carries the count and the expiry times of unused reset credits (a count and times, never a credit's ID, grant time or type), which is refused the same way. The privacy page says so.
 - As before: the twelve achievements computed on the official cloud alone are not on this fork's instances.
+- The comparison table was read against the original project's v1.5.57 (2026-12-16) and is only as new as that: whatever upstream adds later does not update it by itself.
+- On this fork's hosted instance the public page for what the community edition adds (`/features`) is there only once the web page is deployed again on this version; until then that address shows the home page.
+- This version's interface changes — the Account and Cloud sections, the sign-in window after a switch, the three sidebar layouts, the profile's new order, the comparison page and `/features` — were gone through on the built web page against a simulated instance (Chinese, English and French; dark and light; desktop and phone width), not in the packaged desktop apps. "Show all N models" and the filter in the profile have the automatic tests alone (the profile used for the check had one model).
 
 ## [2.2.4] — 2026-12-14 · 上游 v1.5.44
 
