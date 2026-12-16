@@ -82,7 +82,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 20 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last four are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; and `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes").
+The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 21 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last five are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); and `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice").
 
 Check the installation ledger, which should have 20 rows:
 

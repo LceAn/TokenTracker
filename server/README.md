@@ -82,7 +82,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 20 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后四步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）和 `18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）。
+文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 21 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后五步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）和 `19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）。
 
 确认一下安装记录，应该有 20 行：
 
