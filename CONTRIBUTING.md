@@ -185,6 +185,8 @@ curl -sS -X POST \
 
 `run_tests` 让两个平台的测试和构建一起跑；`only` 可以只重打一个平台（`macos` 或 `linux`），检查失败重跑时用得上，省得把成功的那一边再跑一遍。`only` 填 `tests` 时只跑两个平台的测试，什么都不构建；这时可以再给 `ref`（分支或提交），测试检出它而不是标签，`tag` 仍填 `desktop/FORK_VERSION` 在那里写的版本号。发布前想在两个平台上试一个修复，就这样跑。
 
+GitHub 的 arm64 macOS 机器很紧张：排队约 15 分钟还没分到机器的任务会被平台直接取消，说明栏写的是 `The job was not acquired by Runner of type hosted even after multiple attempts`。这种取消不是构建出错，把同一个平台重跑一次就行。一直排不到时，把 `macos_runner` 填成 `macos-26-intel` 再触发（配 `only` 为 `macos`，只重打这一个平台）：Intel 的机器是同一个 macOS 26、同一个 Xcode 26，通用安装包的构建和检查都一样，上游自己的 `release-dmg.yml` 给的也是这两个选项。流程的定义取自 `main`（触发时 `ref` 指的地方），构建的源码取自标签，所以这个选项要在 `main` 上才有。2026-12-17 发布 v2.2.5 时，arm64 的构建任务连续六次在排队 15 分钟后被取消，换成 Intel 的机器后排到就构建成功了。
+
 流程只产出构建产物，不发布：在 Actions 页面该次运行的 Artifacts 里，`fork-v<版本号>-macos` 和 `fork-v<版本号>-linux`，保留 14 天。两个测试任务不阻塞构建，要单独看结论。每个构建任务自己会解包核对版本、签名和内容，并从打好的包里启动内置服务；下载之后再用 `BUILD-INFO.txt` 里的摘要核对文件，然后上传到同一个 Release，按文件名排序重写 `SHA256SUMS`，更新发布说明的下载表，最后从公开地址下载回来核对一遍。
 
 测试任务里的各项检查各自独立运行，一项失败不会跳过后面的。包平时挂在草稿 Release 上；如果 Release 因为构建被 GitHub 暂停而先发了、之后才补包，用 `fork-attach-release-packages.yml` 并把 `published` 打开，它会把包加到已经公开的那个 Release 上。
@@ -375,6 +377,8 @@ curl -sS -X POST \
 ```
 
 `run_tests` runs the test suites on both platforms alongside the builds. `only` rebuilds a single platform (`macos` or `linux`), which is what a re-run after a failed check wants, so the side that succeeded is not built again. With `only` set to `tests` nothing is built and only the test suites run; `ref` then names a branch or commit for them to check out instead of the tag, while `tag` stays the version that `desktop/FORK_VERSION` names there. That is how a fix is tried on both platforms before it has a tag.
+
+GitHub's arm64 macOS machines are scarce: a job that gets no machine in about a quarter of an hour is cancelled by the platform, with the annotation `The job was not acquired by Runner of type hosted even after multiple attempts`. That is no fault of the build — run the same platform again. When it keeps happening, set `macos_runner` to `macos-26-intel` and trigger once more (with `only` set to `macos`, to rebuild that platform alone): the Intel machine is the same macOS 26 with the same Xcode 26, builds and checks the universal package the same way, and upstream's own `release-dmg.yml` offers the same two choices. The workflow's definition is read from `main` (wherever the trigger's `ref` points) and the source from the tag, so the input has to be on `main`. On 2026-12-17, releasing v2.2.5, the arm64 build job was cancelled that way six times in a row; on the Intel machine it got a runner at once and built.
 
 The workflow only produces build artifacts; it does not publish. They are under Artifacts on the run's Actions page, as `fork-v<version>-macos` and `fork-v<version>-linux`, kept for 14 days. The two test jobs never block a build, so read their conclusions separately. Each build job unpacks what it made to check the version, the signature and the contents, and starts the bundled server from the finished package. After downloading, check the files against the digests in `BUILD-INFO.txt`, upload them to the same Release, rewrite `SHA256SUMS` in sorted order, update the download table in the release notes, and finally download everything back from the public URLs to compare.
 
