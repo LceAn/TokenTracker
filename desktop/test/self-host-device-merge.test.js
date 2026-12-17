@@ -209,10 +209,13 @@ test("the step is appended, an instance that had the eighteen gains it, and neit
   const db=await platform();
   try {
     const all=manifest.steps();
-    assert.equal(all.at(-1).id,"19-self-host-device-merge");
+    // The step comes where it was appended, after the eighteen before it;
+    // what was appended after it is not this test's.
+    const merge=all.findIndex(step=>step.id==="19-self-host-device-merge");
+    assert.equal(all[merge-1].id,"18-self-host-device-badges");
     await db.exec(`CREATE TABLE public.tokentracker_self_host_installations(
       step text PRIMARY KEY,checksum text NOT NULL,installed_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
-    for(const step of all.slice(0,-1)) {
+    for(const step of all.slice(0,merge)) {
       await db.exec(step.sql);
       await db.query("INSERT INTO tokentracker_self_host_installations(step,checksum) VALUES($1,$2)",
         [step.id,createHash("sha256").update(step.sql).digest("hex")]);

@@ -295,3 +295,108 @@ export function shownOf(user: BoardUser | undefined): { display_name: string; av
     is_anonymous,
   };
 }
+
+// ── The achievements the server works out ───────────────────────────────────
+
+// The twelve badges the official cloud computes are computed on the instance
+// too (step 20): by the database, over the usage the board ranks, with
+// upstream's thresholds and its rules — a tier only moves up, a badge once
+// earned stays earned. There is no job to keep them current: the database
+// works them out when asked, and only if the usage changed since the last
+// time or the last time is older than this, so that they are current by the
+// next ask without being computed for every ask.
+export const BADGE_MAX_AGE_SECONDS = 600;
+
+// One of a user's badges on a board entry: which, and at what tier.
+export interface BoardBadge { id: string; tier: number }
+
+// What a board entry shows of a user's achievements: the best three, and how
+// many are earned in all.
+export interface BoardBadges { badges: BoardBadge[]; badge_count: number }
+
+// A badge as the database keeps it, for the user it is about: the value it
+// was earned by, the thresholds, and when each tier was first reached.
+export interface BadgeRow {
+  id: string;
+  tier: number;
+  metric_value: number | string;
+  thresholds: (number | string)[];
+  lower_is_better: boolean;
+  next_threshold: number | string | null;
+  achieved: Record<string, string | null>;
+  serials: Record<string, number | string | null>;
+  meta: Record<string, unknown>;
+  updated_at: string;
+}
+
+/**
+ * Makes sure the badges are current: asks the database to work them out,
+ * which it does only when it has reason to (see BADGE_MAX_AGE_SECONDS). While
+ * another ask is having them computed it returns at once.
+ *
+ * Returns false when the ask was not answered — an instance that has not run
+ * step 20 among them, where there is no such function. The callers go on to
+ * read what is kept, which is nothing there: a board shows no badges rather
+ * than failing.
+ */
+export async function refreshBadges(client: BoardClient): Promise<boolean> {
+  const { error } = await client.database.rpc("self_host_badges_refresh", { p_max_age_s: BADGE_MAX_AGE_SECONDS });
+  return !error;
+}
+
+const none = (): BoardBadges => ({ badges: [], badge_count: 0 });
+
+/**
+ * The achievements of the given users as a board entry shows them: the best
+ * three by tier, then the catalog's order, and how many are earned in all. A
+ * user with none earned, or not among the users asked for, is not in the map.
+ * An answer that cannot be read is no answer: an empty map, never a throw.
+ */
+export async function boardBadges(client: BoardClient, userIds: string[]): Promise<Map<string, BoardBadges>> {
+  const badges = new Map<string, BoardBadges>();
+  const ids = [...new Set(userIds.filter(Boolean))];
+  if (!ids.length) return badges;
+  let data: unknown; let error: unknown; let failed = false;
+  try {
+    ({ data, error } = await client.database.rpc("user_badges_compact", { p_user_ids: ids }));
+  } catch { failed = true; }
+  if (failed || error || !data || typeof data !== "object" || Array.isArray(data)) return badges;
+  for (const [userId, entry] of Object.entries(data as Record<string, { badges?: BoardBadge[]; badge_count?: number } | null>)) {
+    badges.set(userId, { badges: Array.isArray(entry?.badges) ? entry.badges : [], badge_count: number(entry?.badge_count) });
+  }
+  return badges;
+}
+
+/** A user's achievements as a board entry shows them: none until one is earned. */
+export function badgesOf(badges: Map<string, BoardBadges>, userId: string): BoardBadges {
+  return badges.get(userId) ?? none();
+}
+
+/**
+ * A user's badges in full, as the profile page and their own badge view read
+ * them: every badge with the ones not earned yet when the user asks for their
+ * own (`includeUnearned`), else the earned ones alone. An answer that cannot
+ * be read is no answer: an empty list, never a throw.
+ */
+export async function userBadges(client: BoardClient, userId: string, includeUnearned: boolean): Promise<BadgeRow[]> {
+  let data: unknown; let error: unknown; let failed = false;
+  try {
+    ({ data, error } = await client.database.rpc("user_badges_full", { p_user_id: userId, p_include_unearned: includeUnearned }));
+  } catch { failed = true; }
+  return failed || error || !Array.isArray(data) ? [] : (data as BadgeRow[]);
+}
+
+/**
+ * Makes sure the badges are current and returns what the board shows of the
+ * given users' achievements. Nothing here throws: the database may be short
+ * of the step that computes them or unreachable for a moment, and a board
+ * is shown without badges all the same.
+ */
+export async function currentBoardBadges(client: BoardClient, userIds: string[]): Promise<Map<string, BoardBadges>> {
+  try {
+    await refreshBadges(client);
+    return await boardBadges(client, userIds);
+  } catch {
+    return new Map();
+  }
+}

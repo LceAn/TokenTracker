@@ -14,11 +14,15 @@
  * user's own choice: a user that turned it off is in neither, and their page
  * opens for them alone.
  *
- * Achievements, Pro marks and likes are the official cloud's. A profile here
- * has its numbers, its days and its models, and nothing to click on besides.
+ * Achievements are the official cloud's twelve, worked out by the instance
+ * from the usage it holds (step 20): a profile shows the ones its user has
+ * earned, and the user's own view of it shows the rest as progress. They are
+ * read as a courtesy — a page that cannot get them is still a page. Pro marks
+ * and likes are the official cloud's. A profile here has its numbers, its
+ * days, its models and its badges, and nothing to click on besides.
  */
-import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, shownOf } from "self-host-leaderboard-shared";
-import type { RankedUser } from "self-host-leaderboard-shared";
+import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, refreshBadges, shownOf, userBadges } from "self-host-leaderboard-shared";
+import type { BadgeRow, RankedUser } from "self-host-leaderboard-shared";
 
 export default async function (req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
@@ -37,11 +41,15 @@ export default async function (req: Request): Promise<Response> {
   const isSelf = Boolean(callerUserId && callerUserId === userId);
   const client = getClient();
 
-  // The dashboard asks a user's own profile for their achievements. There are
-  // none here, and the page says so with an empty list rather than an error.
+  // The dashboard asks a user's own profile for their achievements: every
+  // badge, with the ones not earned yet as progress, for their own user alone.
+  // They are made current first. An instance that cannot answer shows none,
+  // as an instance without the step that computes them always did, rather
+  // than a page that fails.
   if (url.searchParams.get("view") === "badges") {
     if (!isSelf) return json({ error: "Forbidden" }, 403);
-    return json({ badges: [], badges_include_unearned: true });
+    try { await refreshBadges(client); } catch { /* read what is kept */ }
+    return json({ badges: await userBadges(client, userId, true), badges_include_unearned: true });
   }
 
   // Who may see the page follows from who is on the board. A user that turned
@@ -189,6 +197,15 @@ export default async function (req: Request): Promise<Response> {
 
   const shown = shownOf(about);
 
+  // The user's achievements, as the list reads them: made current, then read
+  // for this user alone — every badge for the user themselves, the earned
+  // ones for anybody else.
+  let badges: BadgeRow[] = [];
+  try {
+    await refreshBadges(client);
+    badges = await userBadges(client, userId, isSelf);
+  } catch { /* a profile is shown without them */ }
+
   return json({
     user: {
       user_id: userId,
@@ -226,7 +243,7 @@ export default async function (req: Request): Promise<Response> {
     by_provider: byProvider,
     heatmap,
     daily_trend: dailyTrend,
-    badges: [],
-    badges_include_unearned: false,
+    badges,
+    badges_include_unearned: isSelf,
   });
 }

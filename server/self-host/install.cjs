@@ -41,7 +41,8 @@ function buildSql({transactional=true}={}) {
     FOREACH v_name IN ARRAY ARRAY['tokentracker_devices','tokentracker_device_codes','tokentracker_device_tokens',
       'tokentracker_hourly','tokentracker_device_machine','tokentracker_account_session_states','tokentracker_cloud_machines',
       'tokentracker_official_account_links','tokentracker_user_settings','tokentracker_public_views','tokentracker_user_profiles',
-      'tokentracker_user_device_badges','tokentracker_device_merges'] LOOP
+      'tokentracker_user_device_badges','tokentracker_device_merges',
+      'tokentracker_badge_catalog','tokentracker_user_badges','tokentracker_badge_state'] LOOP
       IF to_regclass('public.'||v_name) IS NULL THEN RAISE EXCEPTION 'Installed table is missing: %',v_name; END IF;
     END LOOP;
     FOREACH v_name IN ARRAY ARRAY['cloud_membership(uuid,text)','cloud_account_access(uuid,text,text)',
@@ -53,7 +54,9 @@ function buildSql({transactional=true}={}) {
       'tokentracker_official_link_attempt(uuid)','self_host_leaderboard_rows(timestamptz,timestamptz)',
       'self_host_leaderboard_users(uuid[])','tokentracker_device_badges_merge(uuid,jsonb)',
       'tokentracker_merge_unreported_tokens(jsonb,bigint,bigint,bigint,bigint,bigint)',
-      'cloud_merge_device_usage(uuid,text,uuid,uuid,boolean)'] LOOP
+      'cloud_merge_device_usage(uuid,text,uuid,uuid,boolean)',
+      'self_host_usage_deduped(timestamptz,timestamptz)','self_host_badges_refresh(integer)',
+      'user_badges_assign_serials()','user_badges_compact(uuid[])','user_badges_full(uuid,boolean)'] LOOP
       IF to_regprocedure('public.'||v_name) IS NULL THEN RAISE EXCEPTION 'Installed function is missing: %',v_name; END IF;
       IF has_function_privilege('anon','public.'||v_name,'EXECUTE') OR
         has_function_privilege('authenticated','public.'||v_name,'EXECUTE') THEN

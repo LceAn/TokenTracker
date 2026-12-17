@@ -30,9 +30,9 @@
 // history import, no update interval, track or source, no sidebar management,
 // no pages under About for the pull requests it was offered or for a roadmap,
 // and no way to bring an official account's history to another server. The
-// hosted instance serves the leaderboard, public profile pages and the
-// visibility toggle; README SVG badges and the twelve cloud-computed badges
-// remain official-cloud only.
+// hosted instance serves the leaderboard, the public profile pages and the
+// visibility toggle, and from 2.2.6 the twelve badges a server works out; the
+// README SVG badge remains official-cloud only.
 
 export const PLAN_COLUMNS = [
   { id: "local", label: "settings.plans.column.local", hint: "settings.plans.column.localHint" },
@@ -88,9 +88,9 @@ export const PLAN_GROUPS = [
         local: "settings.plans.cell.share.local",
       }),
       // Four badges are worked out on the device itself and follow the account
-      // (2.2.1, and the fourth in 2.2.5); the other twelve are worked out on
-      // the official cloud.
-      row("achievements", { local: "partial", community: "partial", official: "yes" }, {
+      // (2.2.1, and the fourth in 2.2.5); from 2.2.6 the other twelve are
+      // worked out by the instance too, from the usage it holds.
+      row("achievements", { local: "partial", community: "yes", official: "yes" }, {
         local: "settings.plans.cell.achievements.local",
         community: "settings.plans.cell.achievements.community",
         official: "settings.plans.cell.achievements.official",

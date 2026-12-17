@@ -1594,7 +1594,7 @@ features.highlight.hosted.body,ui,FeaturesPage,FeatureGuide,hl_hosted_body,"toke
 features.highlight.own.title,ui,FeaturesPage,FeatureGuide,hl_own_title,"Your own server, from an empty machine",,active
 features.highlight.own.body,ui,FeaturesPage,FeatureGuide,hl_own_body,"A package with every function and a guide that starts from nothing and has been walked through from zero. The instance gets accounts, sync, a leaderboard and public pages of its own.",,active
 features.highlight.badges.title,ui,FeaturesPage,FeatureGuide,hl_badges_title,Badges that follow the account,,active
-features.highlight.badges.body,ui,FeaturesPage,FeatureGuide,hl_badges_body,"Four badges are worked out on the device and follow the account: every device signed in with it shows the best result among them. Only the results are uploaded, never the usage behind them.",,active
+features.highlight.badges.body,ui,FeaturesPage,FeatureGuide,hl_badges_body,"Four badges are worked out on the device and follow the account: every device signed in with it shows the best result among them, and only the results are uploaded, never the usage behind them. The other twelve are worked out on the server from the usage already on it — by the official cloud there, and from 2.2.6 by this fork's instances themselves.",,active
 features.highlight.history.title,ui,FeaturesPage,FeatureGuide,hl_history_title,Bring your history along,,active
 features.highlight.history.body,ui,FeaturesPage,FeatureGuide,hl_history_body,"What the official cloud keeps for your devices, or a file the desktop app exported, can be imported into another server — so you do not start from zero when you move.",,active
 features.highlight.merge.title,ui,FeaturesPage,FeatureGuide,hl_merge_title,"One computer, one record",,active
@@ -2650,7 +2650,7 @@ settings.plans.item.test.note,ui,SettingsPage,FeatureGuide,note_test,The address
 settings.plans.item.leaderboard.note,ui,SettingsPage,FeatureGuide,note_leaderboard,"Who used the most, on a board anyone with an account can join.",,active
 settings.plans.item.profile.note,ui,SettingsPage,FeatureGuide,note_profile,"A public page at /u/<id> for every reader who opts in, and a badge for a README.",,active
 settings.plans.item.share.note,ui,SettingsPage,FeatureGuide,note_share,"A card to post, and a link to the public page.",,active
-settings.plans.item.achievements.note,ui,SettingsPage,FeatureGuide,note_achievements,Sixteen badges in all. Four are worked out on the device and follow the account; twelve are worked out on the official cloud.,,active
+settings.plans.item.achievements.note,ui,SettingsPage,FeatureGuide,note_achievements,Sixteen badges in all. Four are worked out on the device and follow the account; twelve are worked out on the server — the official cloud's by the official cloud, and a private instance's by the instance itself from 2.2.6.,,active
 settings.plans.item.avatar.note,ui,SettingsPage,FeatureGuide,note_avatar,"A picture of your own, cropped square and kept with the account.",,active
 settings.plans.item.hosted.note,ui,SettingsPage,FeatureGuide,note_hosted,Run by this fork. Sign up and turn sync on — there is nothing to install on a server.,,active
 settings.plans.item.deploy.note,ui,SettingsPage,FeatureGuide,note_deploy,"Every function, a step-by-step guide, and a leaderboard and public pages of the instance's own.",,active
@@ -2667,7 +2667,7 @@ settings.plans.cell.leaderboard.official,ui,SettingsPage,FeatureGuide,cell_leade
 settings.plans.cell.profile.community,ui,SettingsPage,FeatureGuide,cell_profile_community,"Pages yes, README badge not yet",,active
 settings.plans.cell.share.local,ui,SettingsPage,FeatureGuide,cell_share_local,Cards only,,active
 settings.plans.cell.achievements.local,ui,SettingsPage,FeatureGuide,cell_achievements_local,This device's own,,active
-settings.plans.cell.achievements.community,ui,SettingsPage,FeatureGuide,cell_achievements_community,Four follow the account,,active
+settings.plans.cell.achievements.community,ui,SettingsPage,FeatureGuide,cell_achievements_community,All sixteen from 2.2.6,,active
 settings.plans.cell.achievements.official,ui,SettingsPage,FeatureGuide,cell_achievements_official,Worked out on the cloud,,active
 settings.plans.cell.deploy.official,ui,SettingsPage,FeatureGuide,cell_deploy_official,A technical preview,,active
 settings.plans.cell.hosted.community,ui,SettingsPage,FeatureGuide,cell_hosted_community,token.lcean.com,,active

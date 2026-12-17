@@ -107,8 +107,11 @@ test("the board ranks an instance's users by their tokens, and has the public on
   assert.deepEqual(top.by_source,{codex:300});
   assert.deepEqual(second.by_source,{claude:200});
   assert.deepEqual(result.data.sources,[{source:"codex",total_tokens:300},{source:"claude",total_tokens:200}]);
+  // An entry's badges are the instance's own. With this much usage the only one
+  // earned is the place on the board — first of four, a diamond by the official
+  // thresholds, which were made for a board of many more.
   assert.deepEqual([top.avatar_url,top.github_url,top.is_anonymous,top.is_public,top.is_me,top.badges,top.badge_count,top.pro_active],
-    [null,null,false,true,false,[],0,false]);
+    [null,null,false,true,false,[{id:"podium",tier:4}],1,false]);
   assert.deepEqual([top.period,top.from_day,top.to_day],["week",day(-2),day(0)]);
   assert.deepEqual([result.data.total_entries,result.data.total_pages,result.data.me,result.data.from,result.data.to,result.data.generated_at],
     [2,1,null,day(-2),day(0),today.toISOString()]);
@@ -279,7 +282,15 @@ test("a profile page shows a user's place and numbers as the board has them, and
   assert.deepEqual(result.data.by_provider.map(provider=>[provider.source,provider.total_tokens,provider.percent]),[["codex",300,300/420],["claude",120,120/420]]);
   assert.deepEqual(result.data.daily_trend.map(day=>day.total_tokens),[300,120,0,0,0,0,0]);
   assert.equal(result.data.heatmap.length,365);
-  assert.deepEqual([result.data.badges,result.data.badges_include_unearned],[[],false]);
+  // A profile shows the badges its user has earned and no other; their own view
+  // of it has the rest too, as progress.
+  assert.equal(result.data.badges_include_unearned,false);
+  const own=await page(owner,"tz=UTC",owner);
+  assert.equal(own.response.status,200,own.data.error);
+  assert.equal(own.data.badges_include_unearned,true);
+  assert.ok(own.data.badges.length>result.data.badges.length);
+  assert.ok(result.data.badges.length>0);
+  assert.deepEqual(result.data.badges,own.data.badges.filter(badge=>badge.tier>=1));
   // Over everything: the totals are the board's and say so, and the days are the last year's.
   const total=await page(owner,"period=total&tz=UTC");
   assert.deepEqual([total.data.totals.source,total.data.totals.total_tokens,total.data.totals.active_days,total.data.period.from,total.data.period.to,
@@ -305,7 +316,7 @@ test("a profile page opens for whoever is on the board and for nobody else, and 
   assert.equal((await page(randomUUID())).response.status,404);
   assert.equal((await page("")).response.status,400);
   assert.equal((await get(PAGE)).response.status,400);
-  // The dashboard asks a user's own page for their achievements. Nobody else may ask, and there are none.
+  // The dashboard asks a user's own page for their achievements. Nobody else may ask, and an account with no usage has none to show.
   const badges=await page(idle,"view=badges",idle);
   assert.deepEqual([badges.response.status,badges.data],[200,{badges:[],badges_include_unearned:true}]);
   assert.equal((await page(idle,"view=badges",stranger)).response.status,403);

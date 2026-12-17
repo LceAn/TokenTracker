@@ -157,12 +157,13 @@ describe("FeatureGuide", () => {
     expect(within(cells[0]).getByText("settings.plans.cell.share.local")).toBeInTheDocument();
   });
 
-  it("gives the badges partly where only the ones a device works out itself are there", () => {
+  it("gives the badges in both clouds, and only the ones a device works out itself to the apps on their own", () => {
     renderGuide();
     const cells = cellsOf("achievements");
     // Four of the sixteen badges are worked out on the device and follow the
-    // account; the other twelve are worked out on the official cloud.
-    expect(cells.map(markOf)).toEqual(["settings.plans.value.partial", "settings.plans.value.partial", "settings.plans.value.yes"]);
+    // account; from 2.2.6 the other twelve are worked out by this fork's
+    // instances too, as the official cloud works its own out.
+    expect(cells.map(markOf)).toEqual(["settings.plans.value.partial", "settings.plans.value.yes", "settings.plans.value.yes"]);
     expect(within(cells[0]).getByText("settings.plans.cell.achievements.local")).toBeInTheDocument();
     expect(within(cells[1]).getByText("settings.plans.cell.achievements.community")).toBeInTheDocument();
     expect(within(cells[2]).getByText("settings.plans.cell.achievements.official")).toBeInTheDocument();

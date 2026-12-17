@@ -118,7 +118,49 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // brought over from another server, or a machine that signed in twice.
     // Appended like the four before it.
     {id:"19-self-host-device-merge",sql:readOwn("device-merge.sql")},
+    // The twelve achievements the official cloud works out, worked out by the
+    // instance from the usage it holds. Appended like the five before it. Its
+    // SQL is put together from upstream's file and the bundle's own, not read.
+    {id:"20-self-host-usage-badges",sql:usageBadgesSql()},
   ];
 }
+// The twelve achievements the official cloud works out. Upstream defines and
+// evaluates them in one file, scripts/ops/user-badges.sql; their storage, their
+// arithmetic and their reads are taken from it as they are, each between two
+// lines of it that stand out, so that nothing here is a second copy to drift
+// from it. usage-badges.sql says where each part goes and holds the three
+// pieces that are the bundle's own. A line that moved, or is no longer there
+// once, is to be looked at: the build stops and says so.
+const usageBadgesSource="scripts/ops/user-badges.sql";
+function usageBadgesSql(source, own) {
+  source??=read(usageBadgesSource);
+  const at=(pattern,what)=>{
+    const found=[...source.matchAll(new RegExp(pattern.source,"gm"))];
+    if(found.length!==1)throw Error(`Badge source changed: ${what} is ${found.length?"there "+found.length+" times":"not there"}; review it`);
+    return found[0].index;
+  };
+  const marks=[
+    [/^CREATE TABLE IF NOT EXISTS public\.tokentracker_badge_catalog \(/m,"the catalog table"],
+    [/^-- ── 3\. Refresh/m,"the heading of the refresh"],
+    [/^  -- Active day := any tokens that UTC day\./m,"the days of usage"],
+    [/^  -- Current rank from the newest total-period snapshot window/m,"the rank read from a snapshot"],
+    [/^  facts AS \(/m,"the facts"],
+    [/^  GET DIAGNOSTICS v_upserted = ROW_COUNT;/m,"the count of what was written"],
+    [/^CREATE OR REPLACE FUNCTION public\.user_badges_compact\(p_user_ids uuid\[\]\)/m,"the reads"],
+    [/^-- ── 5\. Schedule/m,"the heading of the schedule"],
+  ].map(([pattern,what])=>at(pattern,what));
+  if(marks.some((mark,index)=>index>0&&mark<=marks[index-1]))throw Error("Badge source changed: its parts are not in the order the bundle takes them; review it");
+  const parts={
+    storage:source.slice(marks[0],marks[1]),
+    days:source.slice(marks[2],marks[3]),
+    facts:source.slice(marks[4],marks[5]),
+    reads:source.slice(marks[6],marks[7]),
+  };
+  const template=own??readOwn("usage-badges.sql");
+  const placed=[...template.matchAll(/\{\{(storage|days|facts|reads)\}\}/g)].map(match=>match[1]);
+  if(placed.length!==4||Object.keys(parts).some(part=>placed.filter(name=>name===part).length!==1))
+    throw Error("usage-badges.sql does not name each part of the badge source exactly once");
+  return template.replace(/[ \t]*\{\{(storage|days|facts|reads)\}\}\n?/g,(whole,name)=>parts[name].replace(/\s+$/,"")+"\n\n");
+}
 module.exports={root,read,functionSql,privateFunctions,publicFunctions,leaderboardFunctions,
-  leaderboardHelpersSource,leaderboardHandlersStart,steps};
+  leaderboardHelpersSource,leaderboardHandlersStart,steps,usageBadgesSource,usageBadgesSql};

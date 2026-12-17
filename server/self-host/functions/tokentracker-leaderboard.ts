@@ -19,6 +19,13 @@
  * token with an opaque 500 before a function runs, and a board must open for
  * everybody.
  *
+ * The achievements an entry shows are the official cloud's twelve, worked out
+ * by the instance from the usage it holds (step 20): the list makes sure they
+ * are current, then asks for the best three of each user on the page and of
+ * the signed-in user's. They are read as a courtesy — a list that cannot get
+ * them is still a list, without badges. A Pro mark is the official cloud's
+ * alone, and is not shown.
+ *
  * A dashboard since upstream v1.5.56 asks for more than the list (report-public.ts):
  *   tools=1        each entry's tokens by tool (`tool_tokens`), and every tool
  *                  on the board (`tools`: its tokens and how many used it)
@@ -33,8 +40,8 @@
  * answer for the dashboards released before, which ask for neither of the two.
  */
 import {
-  BOARD_PERIODS, TOOL_COLUMNS, TOOL_NAME_PATTERN, boardPeriod, boardSources, boardTools, boardWindow,
-  rankedBoard, shownOf, toolTokens, toolTokensOf,
+  BOARD_PERIODS, TOOL_COLUMNS, TOOL_NAME_PATTERN, badgesOf, boardPeriod, boardSources, boardTools, boardWindow,
+  currentBoardBadges, rankedBoard, shownOf, toolTokens, toolTokensOf,
 } from "self-host-leaderboard-shared";
 import type { BoardUser, BoardWindow, RankedUser } from "self-host-leaderboard-shared";
 
@@ -106,10 +113,6 @@ export default async function (req: Request): Promise<Response> {
       generated_at: now.toISOString(),
     };
   };
-  // Achievements and Pro marks are the official cloud's; neither is shown here.
-  const shown = (user: RankedUser, rank: number) =>
-    ({ ...entryOf(user, rank), badges: [], badge_count: 0, pro_active: false });
-
   // One tool's board: the users on the board who used it, the one with more first.
   const board = agent === null ? ranked : ranked
     .filter((user) => toolTokens(user, agent) > 0)
@@ -127,6 +130,13 @@ export default async function (req: Request): Promise<Response> {
   // from the page asked for.
   const mine = requestedUserId ? board.find((user) => user.user_id === requestedUserId) ?? null : null;
 
+  // Each one's achievements, for the page asked for and for the signed-in
+  // user's row; nobody else's are read. A Pro mark is the official cloud's
+  // alone, and is not shown.
+  const badges = await currentBoardBadges(client, [...page, ...(mine ? [mine] : [])].map((user) => user.user_id));
+  const shown = (user: RankedUser, rank: number) =>
+    ({ ...entryOf(user, rank), ...badgesOf(badges, user.user_id), pro_active: false });
+
   /** One user's entry, in the form the ask was made in. */
   const entryOfAsk = (user: RankedUser): Record<string, unknown> => {
     const rank = placeOf(user);
@@ -137,7 +147,7 @@ export default async function (req: Request): Promise<Response> {
       const { display_name, avatar_url, is_anonymous } = shownOf(known?.get(user.user_id));
       return {
         rank, user_id: user.user_id, is_public: true, display_name, avatar_url, is_anonymous,
-        total_tokens: tokens, estimated_cost_usd: null, badges: [], badge_count: 0, pro_active: false,
+        total_tokens: tokens, estimated_cost_usd: null, ...badgesOf(badges, user.user_id), pro_active: false,
       };
     }
     // In full: the tool's tokens are the entry's, and all the user's tokens follow.
