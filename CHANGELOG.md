@@ -19,7 +19,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 升级
 
-- **本分支的在线版**：数据库、两个排行榜函数和网页都要按这一版更新，三样做完十二枚成就才会出现。更新之前，排行榜、公开主页和成就页和 2.2.5 一样，这一块锁着，其余照常。
+- **本分支的在线版**：2026-12-18 已经更新完——数据库补上了第 20 步，两个排行榜函数和网页换成了这一版的，十二枚成就现在就在上面（它的版本号仍是 2.2.5，因为 2.2.6 还没有发布）。桌面程序里的变化要等 2.2.6 发布。
 
 ### 给自己部署实例的人
 
@@ -28,6 +28,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **没有定时任务。** 徽章在有人打开排行榜、公开主页或成就页时计算：用量和上次计算时不一样才算，没变化的话十分钟算一次。新同步的用量下一次打开就体现在徽章里；作废一台设备、下榜这类不改动用量表的变化，最多十分钟后跟上。
 - **先后**：先执行安装文件，再部署函数，最后重新构建网页。函数先于安装步骤部署上去也不会报错，只是显示没有徽章。
 - **数字和榜单一致**。「Token 巨擘」的数值就是这个人在「全部时间」榜上的用量，两边数的是同一批行；「领奖台」取他此时在总榜上的名次，最好的一次一直保留。阈值是官方云的，照几百人的榜标的：实例里人少时人人都在前一百名以内（至少铜），前三名是钻石；「势头」要有一周用到一千万 Token，「尝鲜先锋」要一个模型有五个以上的账号用过，小实例上这两枚多半一直锁着。
+
+### 已知限制
+
+- 十二枚成就的界面是在线版上核对的：榜单每一行的徽章、公开主页里的「成就」和「社区版多了什么」页面的新文字，用未登录的浏览器看过；账号自己的徽章视图（带没获得的那些）只用接口核对过，没有在浏览器里登录看成就页，也没有在打包好的桌面程序里看过。
 
 ---
 
@@ -40,7 +44,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### Upgrading
 
-- **This fork's hosted instance**: its database, its two leaderboard functions and its web page all move to this version, and the twelve achievements appear once all three have. Until then the leaderboard, the profile pages and the achievements page are as in 2.2.5, that part locked, with everything else as usual.
+- **This fork's hosted instance**: it was brought up to date on 2026-12-18 — step 20 added to its database, the two leaderboard functions and the web page replaced — and the twelve achievements are on it now (its version number is still 2.2.5, as 2.2.6 is not released). What changes inside the desktop app waits for 2.2.6.
 
 ### For those who run their own instance
 
@@ -49,6 +53,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **There is no scheduled job.** The badges are worked out when somebody opens the board, a profile page or the achievements page: only if the usage differs from what it was the last time, or once in ten minutes when it does not. Usage newly synced shows in the badges by the next opening; a change that touches no usage row — a device retired, a user leaving the board — catches up within ten minutes.
 - **Order**: run the install file first, then deploy the functions, then rebuild the web page. Functions deployed ahead of the step do not fail; they show no badges.
 - **The numbers are the board's.** Token Titan's value is what the same user's row holds on the "All time" board, both counted from the same rows; Podium takes the place the user has on that board at the time, and the best place is kept for good. The thresholds are the official cloud's, set for a board of hundreds: on an instance of few users everybody is within the first hundred (bronze at least) and the first three hold diamonds; Momentum takes a week of ten million tokens and Trendsetter a model five accounts have used, so on a small instance those two mostly stay locked.
+
+### Known limitations
+
+- The twelve achievements' interface was checked on the hosted instance: the badges on each row of the board, the Achievements part of a profile page and the new words of the page for what the community edition adds, in a browser that is not signed in; an account's own badge view (with the ones not earned) was checked through the API alone, the achievements page was not looked at signed in in a browser, and none of it in the packaged desktop apps.
 
 ## [2.2.5] — 2026-12-17 · 上游 v1.5.57
 
