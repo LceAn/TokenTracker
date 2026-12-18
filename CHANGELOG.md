@@ -16,6 +16,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **按上传用量算出的十二枚成就，自部署实例和本分支的在线版也自己算了**。「Token 巨擘」「高光之日」「妙笔生花」「马拉松」「连胜火焰」「周末战士」「势头」「模型通」「尝鲜先锋」「多面手」「领奖台」「老兵」这十二枚原来只有官方云计算，连着别的实例时成就页上这一块一直是锁着的。现在实例用自己保存的用量来算：规则、阈值和官方云的是同一份（安装文件是从上游那一个文件里取的），只升不降，按 UTC 的天算。排行榜的每一行带着这个人最好的三枚和已获得的总数；公开主页显示已获得的成就；自己的成就页能看到每一枚的进度，和官方云上一样。
 - **「功能对比」里「成就」那一行，社区版从「一半」改成「有」**。在线版的「社区版多了什么」页面和「关于 → 功能对比」的说明跟着改了：十六枚徽章在本分支的实例上都有，其中十二枚从 2.2.6 起。
+- **同步了上游 v1.5.57 到 v1.5.59**。会话页先显示上次读到的内容，再只刷新变了的部分；新增 FreePi CLI 的用量和费用追踪，支持的工具到了 49 个。另有上游的三个修复：DeepSeek Harness 里没有内容大小信息的大会话现在能在 128 MiB 限制内解码；Codex 配置里多行 notify 数组中的注释不再干扰扫描；依赖升级。上游让面板里的 GitHub 星标按钮能直接给仓库加星、加过之后只显示星数——本分支的两个星标按钮照旧指向本分支的仓库，点一下打开仓库页面，星数照旧显示。上游的「更新内容」弹窗和内置的 1.5.x 说明仍然没有带进来，本分支有自己的。
 
 ### 升级
 
@@ -27,6 +28,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **部署函数**会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，函数的数目不变，还是 20 个。榜单的每一行带着 `badges`（最好的三枚）和 `badge_count`；公开主页带着已获得的 `badges`，只有本人看的时候带上没获得的；自己的徽章视图（`view=badges`）带着全部十二枚和各自的进度。
 - **没有定时任务。** 徽章在有人打开排行榜、公开主页或成就页时计算：用量和上次计算时不一样才算，没变化的话十分钟算一次。新同步的用量下一次打开就体现在徽章里；作废一台设备、下榜这类不改动用量表的变化，最多十分钟后跟上。
 - **先后**：先执行安装文件，再部署函数，最后重新构建网页。函数先于安装步骤部署上去也不会报错，只是显示没有徽章。
+- **部署函数会换掉带用量汇总的几个函数**（`tokentracker-account-summary`、`tokentracker-account-daily`、`tokentracker-account-model-breakdown`、`tokentracker-leaderboard-profile`）：随上游 v1.5.59，FreePi 的推理 Token 不再重复计费，和 Cline、OmO、Muse 一样。函数的数目不变。
 - **数字和榜单一致**。「Token 巨擘」的数值就是这个人在「全部时间」榜上的用量，两边数的是同一批行；「领奖台」取他此时在总榜上的名次，最好的一次一直保留。阈值是官方云的，照几百人的榜标的：实例里人少时人人都在前一百名以内（至少铜），前三名是钻石；「势头」要有一周用到一千万 Token，「尝鲜先锋」要一个模型有五个以上的账号用过，小实例上这两枚多半一直锁着。
 
 ### 已知限制
@@ -41,6 +43,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **The twelve achievements worked out from uploaded usage are worked out by self-hosted instances and by this fork's hosted instance too.** Token Titan, Big Day, Wordsmith, Marathoner, On Fire, Weekend Warrior, Momentum, Model Polyglot, Trendsetter, Multitool, Podium and Veteran existed only on the official cloud, so on any other instance that part of the achievements page stayed locked. An instance works them out from the usage it holds now: by the official cloud's own rules and thresholds (the install file takes them from upstream's one file), a tier only moving up, in UTC days. Each row of the leaderboard carries a user's best three and how many they have earned; a profile page shows the ones earned; the owner's achievements page shows the progress of every one, as on the official cloud.
 - **In the comparison the Achievements row reads "yes" for the community edition instead of "partly".** The hosted instance's page for what the community edition adds and the notes under About → Compare say so too: all sixteen badges are on this fork's instances, twelve of them from 2.2.6.
+- **Upstream v1.5.57 to v1.5.59 is merged.** The Sessions page shows what it read last time first and refreshes only what changed; FreePi CLI sessions are tracked for usage and cost, bringing the supported tools to 49. Three fixes come too: large DeepSeek Harness sessions whose frames carry no content size decode within the 128 MiB cap; comments inside a multi-line Codex notify array no longer break the scan; dependencies are bumped. Upstream's GitHub star button in the dashboard can star the repository directly and shows the count alone once starred — this fork's two star buttons still lead to this fork's repository, opening its page on a click, with the count shown as before. Upstream's post-update What's New modal and its bundled 1.5.x notes are still not taken: this fork has its own.
 
 ### Upgrading
 
@@ -52,6 +55,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **Deploying the functions** replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`; the number of functions does not change, and stays 20. Each entry of the board carries `badges` (the best three) and `badge_count`; a profile page carries the `badges` earned, and the ones not earned only when the owner asks; the owner's badge view (`view=badges`) carries all twelve with the progress of each.
 - **There is no scheduled job.** The badges are worked out when somebody opens the board, a profile page or the achievements page: only if the usage differs from what it was the last time, or once in ten minutes when it does not. Usage newly synced shows in the badges by the next opening; a change that touches no usage row — a device retired, a user leaving the board — catches up within ten minutes.
 - **Order**: run the install file first, then deploy the functions, then rebuild the web page. Functions deployed ahead of the step do not fail; they show no badges.
+- **Deploying the functions replaces the ones that sum up usage** (`tokentracker-account-summary`, `tokentracker-account-daily`, `tokentracker-account-model-breakdown`, `tokentracker-leaderboard-profile`): with upstream v1.5.59, FreePi's reasoning tokens are not charged twice, as with Cline, OmO and Muse. The number of functions does not change.
 - **The numbers are the board's.** Token Titan's value is what the same user's row holds on the "All time" board, both counted from the same rows; Podium takes the place the user has on that board at the time, and the best place is kept for good. The thresholds are the official cloud's, set for a board of hundreds: on an instance of few users everybody is within the first hundred (bronze at least) and the first three hold diamonds; Momentum takes a week of ten million tokens and Trendsetter a model five accounts have used, so on a small instance those two mostly stay locked.
 
 ### Known limitations

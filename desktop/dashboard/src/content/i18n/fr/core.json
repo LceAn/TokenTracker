@@ -1139,7 +1139,7 @@
   "features.shareCopied": "Copié",
   "settings.plans.title": "Comparez les trois façons de l'utiliser",
   "settings.plans.intro": "Un seul programme, trois façons de l'utiliser. Les applications locales sont gratuites et sans compte. Le cloud communautaire — l'instance hébergée de ce fork, ou la vôtre — est gratuit aussi. Le cloud officiel est tenu par l'auteur d'origine et peut être payant.",
-  "settings.plans.footnote": "Les plans et prix du cloud officiel sont fixés par l'auteur d'origine, non par ce fork. Ce tableau est livré dans l'application et n'est jamais plus récent que la version : il a été relu contre la v1.5.57 du projet d'origine le 2026-12-16.",
+  "settings.plans.footnote": "Les plans et prix du cloud officiel sont fixés par l'auteur d'origine, non par ce fork. Ce tableau est livré dans l'application et n'est jamais plus récent que la version : il a été relu contre la v1.5.59 du projet d'origine le 2026-12-18.",
   "settings.plans.subtitle": "Les applications locales, ce cloud communautaire et le cloud du projet d'origine, côte à côte.",
   "settings.plans.capability": "Capacité",
   "settings.plans.value.yes": "Inclus",

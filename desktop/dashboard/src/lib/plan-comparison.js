@@ -22,7 +22,10 @@
 // footnote names the version of the original project it was read against
 // instead of leaving that unsaid.
 //
-// Read against the original project's v1.5.57 (2026-12-16): its apps have the
+// Read against the original project's v1.5.59 (2026-12-18; v1.5.58 and
+// v1.5.59 brought a star button that stars from the dashboard, a Sessions
+// page served from its cache and FreePi, none of which moves a row): its
+// apps have the
 // server picker and the connection test since v1.5.56, so those two are no
 // longer this fork's alone; its self-host scripts say "technical preview" and
 // do not yet walk an empty machine to a working instance, which is a part;

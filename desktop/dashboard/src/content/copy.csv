@@ -2598,7 +2598,7 @@ settings.plans.title,ui,SettingsPage,FeatureGuide,title,Compare the three ways t
 settings.plans.subtitle,ui,SettingsPage,FeatureGuide,subtitle,"Local apps, this community cloud, and the original project's cloud, side by side.",,active
 settings.plans.capability,ui,SettingsPage,FeatureGuide,capability,Capability,,active
 settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"One program, three ways to run it. The local apps are free and need no account. The community cloud — this fork's hosted instance, or one you run yourself — is free too. The official cloud is run by the original author and may charge.",,active
-settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"The official cloud's plans and prices are set by the original project, not by this fork. This table ships inside the app and is only ever as new as the build: it was read against the original project's v1.5.57 on 2026-12-16.",,active
+settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"The official cloud's plans and prices are set by the original project, not by this fork. This table ships inside the app and is only ever as new as the build: it was read against the original project's v1.5.59 on 2026-12-18.",,active
 settings.plans.value.yes,ui,SettingsPage,FeatureGuide,yes,Included,,active
 settings.plans.value.partial,ui,SettingsPage,FeatureGuide,partial,Partly,,active
 settings.plans.value.no,ui,SettingsPage,FeatureGuide,no,Not available,,active

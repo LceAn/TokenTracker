@@ -12,11 +12,16 @@
 
 ### 下一个版本：2.2.6
 
-2.2.5 之后的版本：把前面留到后面的两处补上——用 GitHub、Google、微软账号登录，以及原来只在官方云上有的十二枚成就（后一处已经在代码里）——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.5 之后的版本：把前面留到后面的两处补上——用 GitHub、Google、微软账号登录，以及原来只在官方云上有的十二枚成就（后一处已经在代码里）——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。2026-12-18 又记进来一批：网页版的对比页、主题接口和全界面的玻璃、首页的日期范围、限额页的布局、成就的深化。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
 | 另外十二枚成就搬到本分支的后端 | 自部署实例和本分支的在线版自己算「Token 巨擘」到「老兵」这 12 枚徽章：排行榜的每一行带着这个人最好的三枚和总数，公开主页显示已获得的，自己的成就页能看到每一枚的进度。规则和阈值跟官方云是同一份；自部署实例要重新执行一次安装文件 | 中 | 已完成，等发布 | [部署指南](server/README.md) |
+| 网页版的功能对比页 | 「社区版多了什么」做成一个给访客看的网页：自己的页头和页脚、首屏、三种用法各一张卡片；对比表可以只看三边不一样的、可以搜索，手机上第一列不动 | 中 | 进行中 | 在线版的 `/features` 页面 |
+| 主题接口和全界面的液态玻璃 | 一份主题就是一份 JSON（配色，玻璃的强度、透明度和模糊，圆角和密度）。设置里多一页「主题」：几个内置主题，强调色和三个滑块自己调，能导入、导出；卡片、侧栏、弹窗也用上玻璃，窗口的透明度跟着调。网站上有一个主题页，别人做的主题复制过来就能用 | 大 | 进行中 | — |
+| 首页的日期范围 | 「总计」是从第一条记录起的全部数据，不再是最多 24 个月；多一个「年」（最近 12 个月）；「自定义」里有今天、最近 7 天、本月、今年这些快捷项；跨度大时按周、按月看 | 中 | 进行中 | — |
+| 限额页的布局 | 没连接的服务商默认不显示（设置里有开关，默认开）；可以换成网格、紧凑，或按紧急程度排；页面上直接拖动排序；卡片重新画过 | 中 | 进行中 | — |
+| 成就更有用 | 拿到或升级徽章时有提示；成就页和首页写着离下一枚还差多少；可以选一枚当称号、挑几枚放在主页最上面（要给实例加第 21 步）；能生成成就墙的图片；达到指定徽章解锁对应主题 | 大 | 进行中 | [部署指南](server/README.md) |
 | 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
@@ -57,11 +62,16 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Next version: 2.2.6
 
-The version after 2.2.5: the two pieces left for later — signing in with a GitHub, Google or Microsoft account, and the twelve achievements that existed only on the official cloud (the second of them already in the code) — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.5: the two pieces left for later — signing in with a GitHub, Google or Microsoft account, and the twelve achievements that existed only on the official cloud (the second of them already in the code) — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships. A batch was added on 2026-12-18: the comparison page designed for the web, the theme interface with glass over the whole interface, the Dashboard's date ranges, the Limits page's layout, and achievements that do more.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
 | The other twelve achievements, brought to this fork's backend | A self-hosted instance and this fork's hosted instance work out the twelve badges from Token Titan to Veteran themselves: each row of the leaderboard carries a user's best three and how many they have, a profile page shows the ones earned, and the owner's own achievements page shows the progress of every one. The rules and the thresholds are the official cloud's own; a self-hosted instance runs the install file once more | M | Done, waiting for release | [Deployment guide](server/README.en.md) |
+| The comparison page designed for the web | "What the community edition adds" becomes a page for visitors: its own header and footer, a hero, a card for each way to run it; the comparison table can show only what differs, can be searched, and keeps its first column still on a phone | M | In progress | the hosted instance's `/features` page |
+| A theme interface, and liquid glass over the whole interface | A theme is one piece of JSON (the colours; the strength, transparency and blur of the glass; radius and density). Settings gains a Theme page: a few built-in themes, an accent colour and three sliders of your own, import and export; cards, the sidebar and dialogs take the glass too, and the window's transparency follows. The website has a themes page, and a theme someone else made is copied over to use | L | In progress | — |
+| The Dashboard's date ranges | "Total" is everything since the first record, not the last 24 months at most; there is a "Year" (the last 12 months); "Custom" offers Today, Last 7 days, This month, This year and more; long spans are shown by week and by month | M | In progress | — |
+| The Limits page's layout | Providers that are not connected are hidden by default (a switch under Settings, on by default); the list can be a grid, compact, or ordered by what runs out first; rows are dragged into order on the page; the cards are drawn again | M | In progress | — |
+| Achievements that do more | A notice when a badge is earned or moves up a tier; the achievements page and the Dashboard say how far the next one is; one badge can be worn as a title and a few picked for the top of the profile page (step 21 for an instance); an image of the wall can be made; a badge unlocks the theme that goes with it | L | In progress | [Deployment guide](server/README.en.md) |
 | A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |

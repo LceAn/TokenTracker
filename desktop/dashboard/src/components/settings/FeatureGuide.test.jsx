@@ -73,7 +73,7 @@ describe("the comparison data", () => {
     expect(new Set(cells).size).toBe(cells.length);
   });
 
-  // Read against the original project's v1.5.57: these are no longer only here.
+  // Read against the original project's v1.5.59: these are no longer only here.
   it.each(["switch", "test"])("has %s in all three, as the original project has had it since v1.5.56", (itemId) => {
     expect(item(itemId).values).toEqual({ local: "yes", community: "yes", official: "yes" });
   });

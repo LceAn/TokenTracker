@@ -1227,7 +1227,7 @@
   "settings.plans.subtitle": "本地程序、社区云、官方云各自有什么。",
   "settings.plans.capability": "能力",
   "settings.plans.intro": "同一个程序，三种用法。本地程序免费、不用账号；社区云（本分支的在线版，或者你自己部署的实例）同样免费；官方云由原作者运营，可能收费。",
-  "settings.plans.footnote": "官方云的套餐和价格由原作者决定，不由本分支决定。这张表随程序内置，只和这一版一样新：2026-12-16 对照原作者的 v1.5.57 核对过。",
+  "settings.plans.footnote": "官方云的套餐和价格由原作者决定，不由本分支决定。这张表随程序内置，只和这一版一样新：2026-12-18 对照原作者的 v1.5.59 核对过。",
   "settings.plans.value.yes": "有",
   "settings.plans.value.partial": "部分",
   "settings.plans.value.no": "没有",

@@ -957,7 +957,7 @@
   "settings.plans.subtitle": "Lokale Apps, diese Community-Cloud und die Cloud des Originalprojekts, nebeneinander.",
   "settings.plans.capability": "Funktionalität",
   "settings.plans.intro": "Ein Programm, drei Arten, es zu betreiben. Die lokalen Apps sind kostenlos und brauchen kein Konto. Die Community-Cloud — die gehostete Instanz dieses Forks oder eine eigene — ist ebenfalls kostenlos. Die offizielle Cloud betreibt der ursprüngliche Autor, sie kann kostenpflichtig sein.",
-  "settings.plans.footnote": "Die Pläne und Preise der offiziellen Cloud setzt der ursprüngliche Autor, nicht dieser Fork. Diese Tabelle wird mit der App ausgeliefert und ist nur so aktuell wie der Build: am 2026-12-16 gegen v1.5.57 des Originalprojekts gelesen.",
+  "settings.plans.footnote": "Die Pläne und Preise der offiziellen Cloud setzt der ursprüngliche Autor, nicht dieser Fork. Diese Tabelle wird mit der App ausgeliefert und ist nur so aktuell wie der Build: am 2026-12-18 gegen v1.5.59 des Originalprojekts gelesen.",
   "settings.plans.value.yes": "Enthalten",
   "settings.plans.value.partial": "Teilweise",
   "settings.plans.value.no": "Nicht verfügbar",

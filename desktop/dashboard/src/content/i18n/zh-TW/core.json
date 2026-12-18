@@ -1168,7 +1168,7 @@
   "settings.plans.subtitle": "本機程式、社群雲、官方雲各自有什麼。",
   "settings.plans.capability": "能力",
   "settings.plans.intro": "同一個程式，三種用法。本機程式免費、不用帳號；社群雲（本分支的線上版，或者你自己部署的實例）同樣免費；官方雲由原作者營運，可能收費。",
-  "settings.plans.footnote": "官方雲的方案和價格由原作者決定，不由本分支決定。這張表隨程式內建，只和這一版一樣新：2026-12-16 對照原作者的 v1.5.57 核對過。",
+  "settings.plans.footnote": "官方雲的方案和價格由原作者決定，不由本分支決定。這張表隨程式內建，只和這一版一樣新：2026-12-18 對照原作者的 v1.5.59 核對過。",
   "settings.plans.value.yes": "有",
   "settings.plans.value.partial": "部分",
   "settings.plans.value.no": "沒有",
