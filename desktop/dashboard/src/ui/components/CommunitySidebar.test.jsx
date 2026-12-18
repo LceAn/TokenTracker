@@ -34,6 +34,7 @@ const LABELS = {
   "nav.brand.edition": "Community edition",
   "nav.brand.title": "The community edition of Token Tracker",
   "shared.github.star": "Star",
+  "shared.github.star_aria": "Star on GitHub",
   "shared.app_name": "Token Tracker",
 };
 

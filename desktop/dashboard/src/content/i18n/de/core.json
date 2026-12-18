@@ -1219,5 +1219,8 @@
   "limits.profiles.remove": "Dieses Profil entfernen? Die CLI bleibt angemeldet.",
   "limits.profiles.tool": "Werkzeug",
   "settings.menubar.openAfterUpdate": "Dashboard nach Updates automatisch öffnen",
-  "settings.menubar.openAfterUpdateHint": "Öffnet das Dashboard nach einem Neustart infolge eines Updates automatisch. Standardmäßig aus, damit der Neustart im Tray bleibt."
+  "settings.menubar.openAfterUpdateHint": "Öffnet das Dashboard nach einem Neustart infolge eines Updates automatisch. Standardmäßig aus, damit der Neustart im Tray bleibt.",
+  "shared.github.stars_count": "GitHub-Sterne",
+  "shared.github.star_aria": "Auf GitHub mit Stern markieren",
+  "shared.github.open_github": "GitHub öffnen"
 }

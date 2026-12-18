@@ -2,7 +2,7 @@
 
 This site is the community edition of Token Tracker, the community-maintained
 fork of the original project. Token Tracker is a free, open-source, local-first
-AI coding usage and cost tracker for 48 tools. Its desktop experience includes a
+AI coding usage and cost tracker for 49 tools. Its desktop experience includes a
 pixel pet powered by real token activity, four desktop widgets, and
 achievements. The same data powers a cross-platform CLI, a native macOS menu bar
 app, a native Windows system tray app, and this dashboard. It records token
@@ -32,7 +32,7 @@ at https://github.com/xiufengsun/TokenTracker.
   include this fork's changes.
 - The cloud can be self-hosted; see the server guide in the repository.
 
-## Supported AI coding tools (48)
+## Supported AI coding tools (49)
 - Claude Code
 - Codex CLI
 - AStudio
@@ -49,10 +49,12 @@ at https://github.com/xiufengsun/TokenTracker.
 - Kimi Code
 - CodeBuddy
 - WorkBuddy
+- WorkBuddy AI
 - Grok Build
 - oh-my-pi
 - OmO
 - pi
+- free-pi
 - Dots
 - Prime Agent
 - Craft Agents

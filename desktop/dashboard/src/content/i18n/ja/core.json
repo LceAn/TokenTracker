@@ -1221,5 +1221,8 @@
   "limits.profiles.remove": "このプロファイルを削除しますか？CLI はログインしたままです。",
   "limits.profiles.tool": "ツール",
   "settings.menubar.openAfterUpdate": "更新後にダッシュボードを自動で開く",
-  "settings.menubar.openAfterUpdateHint": "更新のインストール後に再起動した際、ダッシュボードを前面に表示します。既定ではオフでトレイに留まります。"
+  "settings.menubar.openAfterUpdateHint": "更新のインストール後に再起動した際、ダッシュボードを前面に表示します。既定ではオフでトレイに留まります。",
+  "shared.github.stars_count": "GitHub スター",
+  "shared.github.star_aria": "GitHub でスターを付ける",
+  "shared.github.open_github": "GitHub を開く"
 }

@@ -192,6 +192,7 @@
   "limits.provider.copilot": "GitHub Copilot",
   "provider.display.omp": "oh-my-pi",
   "provider.display.pi": "Pi",
+  "provider.display.free_pi": "free-pi",
   "provider.display.omo": "OmO",
   "provider.display.minimax_code": "MiniMax Code",
   "provider.display.command_code": "Command Code",
@@ -1175,5 +1176,8 @@
   "settings.plans.item.achievements": "Succès et badges",
   "settings.plans.item.avatar": "Photo de profil personnalisée",
   "settings.plans.item.prices": "Prix des modèles : un tableau de référence, et les vôtres",
-  "settings.plans.item.sidebar": "Afficher, masquer et réordonner les pages de la barre latérale"
+  "settings.plans.item.sidebar": "Afficher, masquer et réordonner les pages de la barre latérale",
+  "shared.github.stars_count": "Étoiles GitHub",
+  "shared.github.star_aria": "Étoiler sur GitHub",
+  "shared.github.open_github": "Ouvrir GitHub"
 }

@@ -1221,5 +1221,8 @@
   "limits.profiles.remove": "이 프로필을 삭제할까요? CLI 로그인은 유지됩니다.",
   "limits.profiles.tool": "도구",
   "settings.menubar.openAfterUpdate": "업데이트 후 대시보드 자동 열기",
-  "settings.menubar.openAfterUpdateHint": "업데이트를 설치하고 재시작할 때 대시보드 창을 자동으로 엽니다. 기본값은 꺼짐이며 트레이에서 조용히 실행됩니다."
+  "settings.menubar.openAfterUpdateHint": "업데이트를 설치하고 재시작할 때 대시보드 창을 자동으로 엽니다. 기본값은 꺼짐이며 트레이에서 조용히 실행됩니다.",
+  "shared.github.stars_count": "GitHub 스타",
+  "shared.github.star_aria": "GitHub에서 스타 추가",
+  "shared.github.open_github": "GitHub 열기"
 }
