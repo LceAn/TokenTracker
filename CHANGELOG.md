@@ -10,6 +10,46 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- **按上传用量算出的十二枚成就，自部署实例和本分支的在线版也自己算了**。「Token 巨擘」「高光之日」「妙笔生花」「马拉松」「连胜火焰」「周末战士」「势头」「模型通」「尝鲜先锋」「多面手」「领奖台」「老兵」这十二枚原来只有官方云计算，连着别的实例时成就页上这一块一直是锁着的。现在实例用自己保存的用量来算：规则、阈值和官方云的是同一份（安装文件是从上游那一个文件里取的），只升不降，按 UTC 的天算。排行榜的每一行带着这个人最好的三枚和已获得的总数；公开主页显示已获得的成就；自己的成就页能看到每一枚的进度，和官方云上一样。
+- **「功能对比」里「成就」那一行，社区版从「一半」改成「有」**。在线版的「社区版多了什么」页面和「关于 → 功能对比」的说明跟着改了：十六枚徽章在本分支的实例上都有，其中十二枚从 2.2.6 起。
+
+### 升级
+
+- **本分支的在线版**：数据库、两个排行榜函数和网页都要按这一版更新，三样做完十二枚成就才会出现。更新之前，排行榜、公开主页和成就页和 2.2.5 一样，这一块锁着，其余照常。
+
+### 给自己部署实例的人
+
+- **安装文件多出第 20 步 `20-self-host-usage-badges`**：十二枚成就所用的表（阈值目录、每个账号每个徽章一行的表、记着上次计算时间和当时用量的一行）和函数。已装的实例重新生成并执行一次安装文件就能补上，做法见部署指南的「日常维护 → 升级」；这一步会按实例已有的用量先算一遍。
+- **部署函数**会换掉 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，函数的数目不变，还是 20 个。榜单的每一行带着 `badges`（最好的三枚）和 `badge_count`；公开主页带着已获得的 `badges`，只有本人看的时候带上没获得的；自己的徽章视图（`view=badges`）带着全部十二枚和各自的进度。
+- **没有定时任务。** 徽章在有人打开排行榜、公开主页或成就页时计算：用量和上次计算时不一样才算，没变化的话十分钟算一次。新同步的用量下一次打开就体现在徽章里；作废一台设备、下榜这类不改动用量表的变化，最多十分钟后跟上。
+- **先后**：先执行安装文件，再部署函数，最后重新构建网页。函数先于安装步骤部署上去也不会报错，只是显示没有徽章。
+- **数字和榜单一致**。「Token 巨擘」的数值就是这个人在「全部时间」榜上的用量，两边数的是同一批行；「领奖台」取他此时在总榜上的名次，最好的一次一直保留。阈值是官方云的，照几百人的榜标的：实例里人少时人人都在前一百名以内（至少铜），前三名是钻石；「势头」要有一周用到一千万 Token，「尝鲜先锋」要一个模型有五个以上的账号用过，小实例上这两枚多半一直锁着。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- **The twelve achievements worked out from uploaded usage are worked out by self-hosted instances and by this fork's hosted instance too.** Token Titan, Big Day, Wordsmith, Marathoner, On Fire, Weekend Warrior, Momentum, Model Polyglot, Trendsetter, Multitool, Podium and Veteran existed only on the official cloud, so on any other instance that part of the achievements page stayed locked. An instance works them out from the usage it holds now: by the official cloud's own rules and thresholds (the install file takes them from upstream's one file), a tier only moving up, in UTC days. Each row of the leaderboard carries a user's best three and how many they have earned; a profile page shows the ones earned; the owner's achievements page shows the progress of every one, as on the official cloud.
+- **In the comparison the Achievements row reads "yes" for the community edition instead of "partly".** The hosted instance's page for what the community edition adds and the notes under About → Compare say so too: all sixteen badges are on this fork's instances, twelve of them from 2.2.6.
+
+### Upgrading
+
+- **This fork's hosted instance**: its database, its two leaderboard functions and its web page all move to this version, and the twelve achievements appear once all three have. Until then the leaderboard, the profile pages and the achievements page are as in 2.2.5, that part locked, with everything else as usual.
+
+### For those who run their own instance
+
+- **The install file gains step 20, `20-self-host-usage-badges`**: the tables the twelve achievements need (the catalog of thresholds, a table with a row per account and badge, and one row that keeps when they were last worked out and what the usage was then) and their functions. An installed instance gains it by generating and running the install file once more, as under "Maintenance → Upgrading" in the deployment guide; the step works the badges out once over the usage the instance already holds.
+- **Deploying the functions** replaces `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`; the number of functions does not change, and stays 20. Each entry of the board carries `badges` (the best three) and `badge_count`; a profile page carries the `badges` earned, and the ones not earned only when the owner asks; the owner's badge view (`view=badges`) carries all twelve with the progress of each.
+- **There is no scheduled job.** The badges are worked out when somebody opens the board, a profile page or the achievements page: only if the usage differs from what it was the last time, or once in ten minutes when it does not. Usage newly synced shows in the badges by the next opening; a change that touches no usage row — a device retired, a user leaving the board — catches up within ten minutes.
+- **Order**: run the install file first, then deploy the functions, then rebuild the web page. Functions deployed ahead of the step do not fail; they show no badges.
+- **The numbers are the board's.** Token Titan's value is what the same user's row holds on the "All time" board, both counted from the same rows; Podium takes the place the user has on that board at the time, and the best place is kept for good. The thresholds are the official cloud's, set for a board of hundreds: on an instance of few users everybody is within the first hundred (bronze at least) and the first three hold diamonds; Momentum takes a week of ten million tokens and Trendsetter a model five accounts have used, so on a small instance those two mostly stay locked.
+
 ## [2.2.5] — 2026-12-17 · 上游 v1.5.57
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.5
@@ -64,7 +104,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **macOS**：2.2.1 起可以在应用内更新；2.2.0 及更早的版本自带的检查更新连的还是上游，需要到发布页手动下载一次安装包。
 - **Linux**：到发布页下载新的安装包。
 - **设置的地址变了**：「账号」是 `/settings?section=account`（`view=profile` 是公开主页），「云服务」是 `/settings?section=cloud`（打开就是服务器；`view=account`、`view=tools` 是另外两页）。旧地址会自动跳过去，收藏夹和文档里的链接不用改。
-- **本分支的在线版**：网页和实例上的函数（两个排行榜函数、收徽章的那个）都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章的自动上报、同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署；公开的「社区版多了什么」页面（`/features`）和云服务页里去那里的入口，同样要等。
+- **本分支的在线版**（2026-12-18 更新：已经按这一版重新部署，这一条里说要等的几样现在都在）：网页和实例上的函数（两个排行榜函数、收徽章的那个）在发布时都还没有按这一版重新部署。桌面程序里的变化（时间筛选、分析表、本机额度账号、新海报、更新标志、新成就、徽章的自动上报、同步的重试和提示）不依赖服务器，更新程序就有；排行榜的「工具榜」要等在线版重新部署之后才出现，现在那里写着「当前服务器暂不支持工具分榜」；「专情模型」在重新部署之前只显示这台设备自己算的，不跟别的设备同步；网页版上成就跟着账号走，也要等网页重新部署；公开的「社区版多了什么」页面（`/features`）和云服务页里去那里的入口，同样要等。
 
 ### 给自己部署实例的人
 
@@ -79,13 +119,13 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 「每天只看某个时间段」的筛选没有了（见上面「改进」）。要的话可以再做回来，和上游的写法并存。
 - 原来写在配置文件 `scanRoots.codex` 里的其它 Codex 账号，不会自动出现在「本机额度账号」里，要在那一页添加一次。
 - 分享的「特刊」卡片没有了。
-- 本分支的在线版还没有重新部署。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后；网页版（`token.lcean.com`）上成就跟着账号走也要等网页重新部署，在那之前网页上登录后本机算的那几枚仍是锁着的。
+- 本分支的在线版在发布时还没有重新部署（2026-12-18 已经部署，这一条已不成立）。工具榜和「专情模型」的跨设备同步在那里要等重新部署之后；网页版（`token.lcean.com`）上成就跟着账号走也要等网页重新部署，在那之前网页上登录后本机算的那几枚仍是锁着的。
 - 新成就「专情模型」还没有插画，用的是图标；阈值（10 万、100 万、1000 万、1 亿输出 Token）是估的，没有对着真实分布标过。
 - 液态玻璃控件、时间筛选、分析表、工具榜、本机额度账号、两张新海报和 Claude、Codex 配置目录分开读取，在这一版只经过自动测试和构建，没有在界面上逐个核对过。macOS 和 Linux 的包由 GitHub 的构建机器构建，没有在真实的 Mac 或 Linux 桌面上运行过。
 - 上游的额度读数同步没有带到本分支的实例上：桌面程序会把各家额度窗口最近一次读数交给所连的实例，本分支的在线版和自部署实例都拒收，一份也不保存。v1.5.57 起这份读数里还会带上没用完的重置额度的数量和到期时间（只有数量和时间，没有额度的编号、发放时间和类型），照旧拒收。隐私页里写了。
-- 和之前一样：官方云上才算的十二枚成就，本分支的实例上没有。
+- 和之前一样：官方云上才算的十二枚成就，本分支的实例上在这一版还没有（2.2.6 起有，见上面「未发布」）。
 - 「功能对比」那张表是照着上游 v1.5.57 的源码读的（2026-12-16），只和这一版一样新：上游以后加了什么，这里不会自己更新。
-- 本分支的在线版上，公开的「社区版多了什么」页面（`/features`）要等网页按这一版重新部署才有；在那之前打开这个地址看到的是首页。
+- 本分支的在线版上，公开的「社区版多了什么」页面（`/features`）在发布时要等网页按这一版重新部署才有（2026-12-18 已经部署）；在那之前打开这个地址看到的是首页。
 - 这一版的界面改动——「账号」「云服务」两个分区、换完服务器弹出的登录窗口、三套侧边栏样式、资料窗口的新顺序、「功能对比」和 `/features` 页——是在构建好的网页上对着模拟的在线版核对过的（中文、英文和法文，深色和浅色，桌面宽度和手机宽度），没有在打包好的桌面程序里看过。资料窗口里的「显示全部 N 个模型」和筛选只有自动测试（核对时用的资料只有一个模型）。
 
 ---
@@ -140,7 +180,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **macOS**: from 2.2.1 on the app updates in the app; the 2.2.0 and earlier apps still follow upstream with their own check, so download the package from the release page once by hand.
 - **Linux**: download the new package from the release page.
 - **The addresses of Settings changed**: Account is `/settings?section=account` (`view=profile` is the public profile page) and Cloud is `/settings?section=cloud` (it opens on Server; `view=account` and `view=tools` are the other two pages). Old addresses redirect, so bookmarks and documents need no change.
-- **This fork's hosted instance**: neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) have been deployed again on this version. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badges' being reported from the moment the app is open, the sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; achievements following the account on the web dashboard waits for the web page to be deployed again, and so does the public page for what the community edition adds, `/features`, with the Cloud page's link to it.
+- **This fork's hosted instance** (updated 2026-12-18: it has been deployed again on this version, and everything this entry said to wait for is there now): neither its web page nor its functions (the two leaderboard ones and the one that takes a device's badges) had been deployed again on this version at release. What changed inside the desktop app (the time filter, the Analysis table, accounts on this device, the two posters, the update mark, the new achievement, the badges' being reported from the moment the app is open, the sync's retries and its word when it fails) needs no server and is there once the app is updated; the leaderboard's tool rankings appear on it only once it is deployed again, and until then it says "Tool rankings are unavailable on this server."; until then too, Model Devotion shows what this device computed by itself and does not follow the account; achievements following the account on the web dashboard waits for the web page to be deployed again, and so does the public page for what the community edition adds, `/features`, with the Cloud page's link to it.
 
 ### For those who run their own instance
 
@@ -155,13 +195,13 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The "only between these hours, every day" filter is gone (see under Improved). It can be made again, beside upstream's, if it is wanted.
 - The other Codex accounts listed in the config file's `scanRoots.codex` do not appear under "Accounts on this device" by themselves; add them there once.
 - The "Broadsheet" share card is gone.
-- This fork's hosted instance has not been deployed again. Tool rankings wait for it there, and so does Model Devotion's following the account; so does achievements following the account on the web dashboard (token.lcean.com) — until the web page is deployed again, the badges a device computes stay locked there, signed in or not.
+- This fork's hosted instance had not been deployed again at release (it was on 2026-12-18, and this entry no longer holds). Tool rankings waited for it there, and so did Model Devotion's following the account; so did achievements following the account on the web dashboard (token.lcean.com) — until the web page was deployed again, the badges a device computes stayed locked there, signed in or not.
 - The new achievement, Model Devotion, has no picture and shows an icon; its thresholds (100 thousand, 1 million, 10 million and 100 million output tokens) are an estimate and were not set against the real spread.
 - The Liquid Glass controls, the time filter, the Analysis table, tool rankings, accounts on this device, the two posters and the split of Claude and Codex profile folders have, in this version, only the automatic tests and the build behind them; nobody has gone through them one by one on screen. The macOS and Linux packages are built on GitHub's build machines and have not been run on a real Mac or Linux desktop.
 - Upstream's sync of quota readings is not on this fork's instances: the desktop app hands each provider's latest reading of its quota windows to the instance it is on, and this fork's hosted instance and a self-hosted one refuse it and keep none. From v1.5.57 on that reading also carries the count and the expiry times of unused reset credits (a count and times, never a credit's ID, grant time or type), which is refused the same way. The privacy page says so.
-- As before: the twelve achievements computed on the official cloud alone are not on this fork's instances.
+- As before: the twelve achievements computed on the official cloud alone are not on this fork's instances in this version (from 2.2.6 they are; see Unreleased above).
 - The comparison table was read against the original project's v1.5.57 (2026-12-16) and is only as new as that: whatever upstream adds later does not update it by itself.
-- On this fork's hosted instance the public page for what the community edition adds (`/features`) is there only once the web page is deployed again on this version; until then that address shows the home page.
+- On this fork's hosted instance the public page for what the community edition adds (`/features`) was there at release only once the web page was deployed again on this version (it was, on 2026-12-18); until then that address showed the home page.
 - This version's interface changes — the Account and Cloud sections, the sign-in window after a switch, the three sidebar layouts, the profile's new order, the comparison page and `/features` — were gone through on the built web page against a simulated instance (Chinese, English and French; dark and light; desktop and phone width), not in the packaged desktop apps. "Show all N models" and the filter in the profile have the automatic tests alone (the profile used for the check had one model).
 
 ## [2.2.4] — 2026-12-14 · 上游 v1.5.44

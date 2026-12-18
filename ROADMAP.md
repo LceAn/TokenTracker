@@ -12,10 +12,11 @@
 
 ### 下一个版本：2.2.6
 
-2.2.5 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.5 之后的版本：把前面留到后面的两处补上——用 GitHub、Google、微软账号登录，以及原来只在官方云上有的十二枚成就（后一处已经在代码里）——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
+| 另外十二枚成就搬到本分支的后端 | 自部署实例和本分支的在线版自己算「Token 巨擘」到「老兵」这 12 枚徽章：排行榜的每一行带着这个人最好的三枚和总数，公开主页显示已获得的，自己的成就页能看到每一枚的进度。规则和阈值跟官方云是同一份；自部署实例要重新执行一次安装文件 | 中 | 已完成，等发布 | [部署指南](server/README.md) |
 | 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
@@ -36,7 +37,6 @@
 
 - 每天固定时间段的用量筛选：2.2.1 起有、2.2.5 随上游的做法换掉的那一种（现在只有「从某天几点几分到另一天几点几分」）。要的话和上游的写法并存着做回来。
 - Linux 版检查更新。macOS 版从 2.2.1 起连的是本分支的发布，Linux 版还不检查。
-- 另外十二枚成就搬到本分支的后端。它们由服务端按排行榜数据算出来，现在只在官方云上有；要先在数据库上演练一遍，再升级在线版。
 - 社区实例目录：把不同人运营的实例列出来，在设置里直接选（上游 #1119 的第 2 点）。
 
 ### 怎么参与
@@ -57,10 +57,11 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Next version: 2.2.6
 
-The version after 2.2.5: the piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.5: the two pieces left for later — signing in with a GitHub, Google or Microsoft account, and the twelve achievements that existed only on the official cloud (the second of them already in the code) — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
+| The other twelve achievements, brought to this fork's backend | A self-hosted instance and this fork's hosted instance work out the twelve badges from Token Titan to Veteran themselves: each row of the leaderboard carries a user's best three and how many they have, a profile page shows the ones earned, and the owner's own achievements page shows the progress of every one. The rules and the thresholds are the official cloud's own; a self-hosted instance runs the install file once more | M | Done, waiting for release | [Deployment guide](server/README.en.md) |
 | A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
@@ -81,7 +82,6 @@ The version after 2.2.5: the piece left for later — signing in with a GitHub, 
 
 - Usage filtered to the same hours every day: the kind there was from 2.2.1 on, which 2.2.5 gave up for upstream's way (there is only "from that day at that time to that day at that time" now). If it is wanted, it can be made again beside upstream's.
 - Update checks on Linux. From 2.2.1 on the macOS app follows this fork's releases; the Linux app still does not check.
-- The other twelve achievements, brought to this fork's backend. They are worked out server-side from leaderboard data and today exist only on the official cloud; it takes a rehearsal on the database first, then the hosted instance upgrade.
 - A community instance registry: instances run by different people, listed and pickable in Settings (point 2 of upstream #1119).
 
 ### How to take part
