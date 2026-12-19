@@ -2793,8 +2793,68 @@ limits.customCredits.reference,ui,*,CustomCredits,reference,Dashed line: current
 limits.customCredits.partialDay,ui,*,CustomCredits,partialDay,{{amount}} credits · some models unpriced,,active
 limits.customCredits.positive,ui,*,CustomCredits,positive,Enter at least one credit limit. Each limit must be greater than zero.,,active
 settings.about.view.updates,ui,SettingsPage,AboutSection,view_updates,Updates,,active
+settings.appearance.view.palette,ui,SettingsPage,AppearanceSection,view_palette,"Theme",,active
+settings.theme.built_in,ui,SettingsPage,ThemePalette,built_in,"Choose a theme",,active
+settings.theme.default_hint,ui,SettingsPage,ThemePalette,default_hint,"The page wears its default look. Pick a theme and the whole interface follows.",,active
+settings.theme.wearing,ui,SettingsPage,ThemePalette,wearing,"Wearing “{{name}}”.",,active
+settings.theme.default_name,ui,SettingsPage,ThemePalette,default_name,"Default (forest green)",,active
+settings.theme.name.sea-salt,ui,SettingsPage,ThemePalette,name_sea_salt,"Sea Salt",,active
+settings.theme.name.amber,ui,SettingsPage,ThemePalette,name_amber,"Amber",,active
+settings.theme.name.violet,ui,SettingsPage,ThemePalette,name_violet,"Violet",,active
+settings.theme.name.sakura,ui,SettingsPage,ThemePalette,name_sakura,"Sakura",,active
+settings.theme.name.graphite,ui,SettingsPage,ThemePalette,name_graphite,"Graphite (high contrast)",,active
+settings.theme.by,ui,SettingsPage,ThemePalette,by,"By {{name}}",,active
+settings.theme.custom_title,ui,SettingsPage,ThemePalette,custom_title,"Make your own",,active
+settings.theme.custom_hint,ui,SettingsPage,ThemePalette,custom_hint,"Changes apply at once. When it is right, export it to keep or to share.",,active
+settings.theme.accent,ui,SettingsPage,ThemePalette,accent,"Accent colour",,active
+settings.theme.accent_hint,ui,SettingsPage,ThemePalette,accent_hint,"Buttons, links and highlights take it.",,active
+settings.theme.accent_pick,ui,SettingsPage,ThemePalette,accent_pick,"Choose any colour",,active
+settings.theme.tone,ui,SettingsPage,ThemePalette,tone,"Tint of the greys",,active
+settings.theme.tone_hint,ui,SettingsPage,ThemePalette,tone_hint,"The page, the cards and the lines are greys; this says which way they lean.",,active
+settings.theme.tone.gray,ui,SettingsPage,ThemePalette,tone_gray,"Pure grey",,active
+settings.theme.tone.warm,ui,SettingsPage,ThemePalette,tone_warm,"Warm",,active
+settings.theme.tone.cool,ui,SettingsPage,ThemePalette,tone_cool,"Cool",,active
+settings.theme.tone.accent,ui,SettingsPage,ThemePalette,tone_accent,"Like the accent",,active
+settings.theme.custom_name,ui,SettingsPage,ThemePalette,custom_name,"My colours",,active
+settings.theme.io_title,ui,SettingsPage,ThemePalette,io_title,"Import and export",,active
+settings.theme.export,ui,SettingsPage,ThemePalette,export,"Export the theme in use",,active
+settings.theme.export_hint,ui,SettingsPage,ThemePalette,export_hint,"One piece of JSON in the tt-theme/v1 format. Someone else pastes it or opens the file to wear it.",,active
+settings.theme.export_none,ui,SettingsPage,ThemePalette,export_none,"The default look is not a theme file. Pick one or make your own first.",,active
+settings.theme.export_file,ui,SettingsPage,ThemePalette,export_file,"Download the file",,active
+settings.theme.export_copy,ui,SettingsPage,ThemePalette,export_copy,"Copy the code",,active
+settings.theme.import,ui,SettingsPage,ThemePalette,import,"Import a theme",,active
+settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,"A tt-theme/v1 JSON file, or code pasted in. One that is not right is refused with the reason, and nothing changes.",,active
+settings.theme.import_file,ui,SettingsPage,ThemePalette,import_file,"Choose a file",,active
+settings.theme.import_paste,ui,SettingsPage,ThemePalette,import_paste,"Paste code",,active
+settings.theme.paste_hint,ui,SettingsPage,ThemeImportDialog,paste_hint,"Paste a theme’s JSON here.",,active
+settings.theme.paste_area,ui,SettingsPage,ThemeImportDialog,paste_area,"Theme code",,active
+settings.theme.import_apply,ui,SettingsPage,ThemeImportDialog,import_apply,"Import",,active
+settings.theme.import_problem,ui,SettingsPage,ThemeImportDialog,import_problem,"This theme cannot be used:",,active
+settings.theme.problem.schema,ui,SettingsPage,ThemeImportDialog,problem_schema,"“schema” is not “tt-theme/v1”.",,active
+settings.theme.problem.whole,ui,SettingsPage,ThemeImportDialog,problem_whole,"This is not a theme: it is not a JSON object.",,active
+settings.theme.problem.section,ui,SettingsPage,ThemeImportDialog,problem_section,"“{{path}}” is not a block of settings.",,active
+settings.theme.problem.id,ui,SettingsPage,ThemeImportDialog,problem_id,"“id” may only hold small letters, digits and hyphens.",,active
+settings.theme.problem.name,ui,SettingsPage,ThemeImportDialog,problem_name,"“name” is missing, or longer than 40 characters.",,active
+settings.theme.problem.text,ui,SettingsPage,ThemeImportDialog,problem_text,"“author” is longer than 60 characters.",,active
+settings.theme.problem.version,ui,SettingsPage,ThemeImportDialog,problem_version,"“version” is to be a whole number of 1 or more.",,active
+settings.theme.problem.missing,ui,SettingsPage,ThemeImportDialog,problem_missing,"“{{path}}” is missing.",,active
+settings.theme.problem.color,ui,SettingsPage,ThemeImportDialog,problem_color,"“{{path}}” is not a colour; write it as #0a0a0a.",,active
+settings.theme.problem.contrast,ui,SettingsPage,ThemeImportDialog,problem_contrast,"“{{path}}” is too close to the colour of the words in that mode; they could not be read.",,active
+settings.theme.problem.boolean,ui,SettingsPage,ThemeImportDialog,problem_boolean,"“{{path}}” is to be true or false.",,active
+settings.theme.problem.number,ui,SettingsPage,ThemeImportDialog,problem_number,"“{{path}}” is to be a number.",,active
+settings.theme.problem.range,ui,SettingsPage,ThemeImportDialog,problem_range,"“{{path}}” is outside the range it may be in.",,active
+settings.theme.problem.choice,ui,SettingsPage,ThemeImportDialog,problem_choice,"“{{path}}” is not one of the values it may take.",,active
+settings.theme.problem.image,ui,SettingsPage,ThemeImportDialog,problem_image,"“backdrop.image” is to be an https address or a data:image picture.",,active
+settings.theme.problem.unlock,ui,SettingsPage,ThemeImportDialog,problem_unlock,"“unlock” is not written as it should be.",,active
+settings.theme.imported,ui,SettingsPage,ThemePalette,imported,"Now wearing “{{name}}”.",,active
+settings.theme.reset,ui,SettingsPage,ThemePalette,reset,"Back to the default",,active
+settings.theme.reset_hint,ui,SettingsPage,ThemePalette,reset_hint,"Take the theme off; the page is forest green again.",,active
+settings.theme.copied,ui,SettingsPage,ThemePalette,copied,"Copied",,active
+settings.theme.copy_failed,ui,SettingsPage,ThemePalette,copy_failed,"Could not copy",,active
+settings.theme.close,ui,SettingsPage,ThemeImportDialog,close,"Close",,active
+settings.theme.cancel,ui,SettingsPage,ThemeImportDialog,cancel,"Cancel",,active
 settings.appearance.view.label,ui,SettingsPage,AppearanceSection,view_label,Appearance pages,,active
-settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,Theme & format,,active
+settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,"Display & format",,active
 settings.appearance.view.sidebar,ui,SettingsPage,AppearanceSection,view_sidebar,Sidebar,,active
 settings.appearance.view.alerts,ui,SettingsPage,AppearanceSection,view_alerts,Alerts & effects,,active
 settings.limits.view.label,ui,SettingsPage,LimitsSection,view_label,Usage & Limits pages,,active

@@ -1,0 +1,11 @@
+{
+  "schema": "tt-theme/v1",
+  "id": "sea-salt",
+  "name": "Sea Salt",
+  "author": "Token Tracker community edition",
+  "version": 1,
+  "colors": {
+    "light": { "accent": "#0284c7", "bg": "#f8fafc", "surface": "#ffffff", "text": "#0f172a", "muted": "#64748b", "border": "#e2e8f0" },
+    "dark": { "accent": "#38bdf8", "bg": "#0b1120", "surface": "#141d30", "text": "#e2e8f0", "muted": "#8fa3bd", "border": "#26354b" }
+  }
+}

@@ -1,4 +1,15 @@
 /** @type {import("tailwindcss-classic").Config} */
+
+// This fork: a colour that follows a theme (tt-theme/v1) reads a variable the
+// page sets when one is chosen. The three numbers after the comma are what the
+// colour is without a theme — the ones the interface was drawn with — so
+// nothing changes until a theme is picked.
+const themed = (name, hex) => `rgb(var(--tt-rgb-${name}, ${triplet(hex)}) / <alpha-value>)`;
+const triplet = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
+const scale = (name, steps) => Object.fromEntries(
+  Object.entries(steps).map(([step, hex]) => [step, themed(`${name}-${step}`, hex)]),
+);
+
 module.exports = {
   darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
@@ -123,9 +134,9 @@ module.exports = {
       },
       colors: {
         oai: {
-          black: "#0a0a0a",
-          white: "#fafafa",
-          gray: {
+          black: themed("oai-black", "#0a0a0a"),
+          white: themed("oai-white", "#fafafa"),
+          gray: scale("oai-gray", {
             50: "#fafafa",
             100: "#f5f5f5",
             200: "#e5e5e5",
@@ -137,30 +148,33 @@ module.exports = {
             800: "#262626",
             900: "#171717",
             950: "#0a0a0a",
-          },
+          }),
           // Brand Color - Muted Forest Green (适合白色背景)
           brand: {
-            DEFAULT: "#059669",
-            dark: "#047857",
-            light: "#10b981",
-            50: "#ecfdf5",
-            100: "#d1fae5",
-            200: "#a7f3d0",
-            300: "#6ee7b7",
-            400: "#34d399",
-            500: "#10b981",
-            600: "#059669",
-            700: "#047857",
-            800: "#065f46",
-            900: "#064e3b",
-            950: "#022c22",
+            DEFAULT: themed("oai-brand-600", "#059669"),
+            dark: themed("oai-brand-700", "#047857"),
+            light: themed("oai-brand-500", "#10b981"),
+            ...scale("oai-brand", {
+              50: "#ecfdf5",
+              100: "#d1fae5",
+              200: "#a7f3d0",
+              300: "#6ee7b7",
+              400: "#34d399",
+              500: "#10b981",
+              600: "#059669",
+              700: "#047857",
+              800: "#065f46",
+              900: "#064e3b",
+              950: "#022c22",
+            }),
           },
-          // Supporting accent - Emerald (30%)
+          // Supporting accent - Emerald (30%). This fork: it is the brand
+          // scale under its own name, so it follows the theme with it.
           forest: {
-            DEFAULT: "#10b981",
-            dark: "#059669",
-            light: "#34d399",
-            50: "#ecfdf5",
+            DEFAULT: themed("oai-brand-500", "#10b981"),
+            dark: themed("oai-brand-600", "#059669"),
+            light: themed("oai-brand-400", "#34d399"),
+            50: themed("oai-brand-50", "#ecfdf5"),
           },
           // Secondary accents (10%)
           amber: {
@@ -173,15 +187,19 @@ module.exports = {
           success: "#10b981",
           warning: "#f59e0b",
           error: "#ef4444",
-          info: "#059669",
-          // Legacy blue - mapped to brand green for consistency
+          info: themed("oai-brand-600", "#059669"),
+          // Legacy blue - mapped to brand green for consistency; with the brand
+          // scale it follows a theme too (this fork).
           blue: {
-            DEFAULT: "#059669",
-            dark: "#047857",
-            light: "#10b981",
-            50: "#ecfdf5",
+            DEFAULT: themed("oai-brand-600", "#059669"),
+            dark: themed("oai-brand-700", "#047857"),
+            light: themed("oai-brand-500", "#10b981"),
+            50: themed("oai-brand-50", "#ecfdf5"),
           },
         },
+        // Plain white is the surface of a theme in light; in dark a theme
+        // leaves it white, for words on a coloured button.
+        white: themed("white", "#ffffff"),
       },
       animation: {
         "fade-in": "fadeIn 0.5s ease-out",

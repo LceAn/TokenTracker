@@ -1,0 +1,25 @@
+{
+  "schema": "tt-theme/v1",
+  "id": "graphite",
+  "name": "Graphite",
+  "author": "Token Tracker community edition",
+  "version": 1,
+  "colors": {
+    "light": {
+      "accent": "#1d4ed8",
+      "bg": "#ffffff",
+      "surface": "#ffffff",
+      "text": "#000000",
+      "muted": "#374151",
+      "border": "#9ca3af"
+    },
+    "dark": {
+      "accent": "#3b82f6",
+      "bg": "#000000",
+      "surface": "#0f0f10",
+      "text": "#ffffff",
+      "muted": "#d1d5db",
+      "border": "#6b7280"
+    }
+  }
+}

@@ -19,6 +19,8 @@ import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Cont
 import { SectionTabs } from "./SectionTabs.jsx";
 import { SidebarNavManager } from "./SidebarNavManager.jsx";
 import { SidebarLayoutRow } from "./SidebarLayoutRow.jsx";
+// This fork: the Theme page.
+import { ThemePalette } from "./ThemePalette.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -126,14 +128,17 @@ function CurrencyHint({ currency, rate, rateSource, rateFetchedAt }) {
   );
 }
 
-// Appearance has a page for how the app looks and reads, one for the sidebar,
-// and — only in an app that has the limit-reset effects, which the Windows app
-// does not — one for those.
+// Appearance has a page for the theme it wears (this fork: the colours, as a
+// tt-theme/v1 theme), one for how the app looks and reads, one for the
+// sidebar, and — only in an app that has the limit-reset effects, which the
+// Windows app does not — one for those.
+const PALETTE_VIEW = "palette";
 const THEME_VIEW = "theme";
 const SIDEBAR_VIEW = "sidebar";
 const ALERTS_VIEW = "alerts";
-const VIEWS = [THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
+const VIEWS = [PALETTE_VIEW, THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
 const VIEW_OPTIONS = [
+  { id: PALETTE_VIEW, label: "settings.appearance.view.palette" },
   { id: THEME_VIEW, label: "settings.appearance.view.theme" },
   { id: SIDEBAR_VIEW, label: "settings.appearance.view.sidebar" },
   { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
@@ -171,6 +176,7 @@ export function AppearanceSection() {
         value={view}
         onChange={selectView}
       />
+      {view === PALETTE_VIEW && <ThemePalette />}
       {view === THEME_VIEW && (
         <SectionCard title={copy("settings.appearance.view.theme")}>
           <SettingsRow

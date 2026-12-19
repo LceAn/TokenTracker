@@ -4,26 +4,31 @@ html[data-appearance="glass"] {
   --tt-control-edge: rgb(15 23 42 / 0.1);
   --tt-control-track: rgb(0 0 0 / 0.05);
   --tt-control-focus: var(--brand-700);
+  --tt-control-tint: #ffffff;
+  --tt-control-tint-hover: #f4f4f5;
 }
 
 html[data-appearance="glass"].dark {
   --tt-control-edge: rgb(255 255 255 / 0.13);
   --tt-control-track: rgb(255 255 255 / 0.08);
   --tt-control-focus: var(--brand-400);
+  --tt-control-tint: #404040;
+  --tt-control-tint-hover: #4a4a4a;
 }
 
 /* Unified tinted surface for neutral glass controls over flat panels —
    matches GLASS_GROUP_TINT, GlassTabs highlight, and NavigationPill in both
    themes. Keep declarations un-important so GLASS_CSS's `[data-glass-ready]`
-   transparent override still exposes the WebGL canvas once painted. */
+   transparent override still exposes the WebGL canvas once painted.
+   This fork: the tint itself is the variable above, so a theme sets it. */
 html[data-appearance="glass"] .tt-glass-surface {
-  background-color: #ffffff;
+  background-color: var(--tt-control-tint);
   border-color: transparent;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px rgb(15 23 42 / 0.08);
 }
 
 html[data-appearance="glass"].dark .tt-glass-surface {
-  background-color: #404040;
+  background-color: var(--tt-control-tint);
   border-color: transparent;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
@@ -457,7 +462,7 @@ html[data-appearance="glass"] .tt-period-actions > [role="toolbar"] { flex-shrin
    into the top edge. Same neutral tint as GLASS_GROUP_TINT / .tt-glass-surface,
    drawn in CSS so the silhouette stays a plain capsule. */
 html[data-appearance="glass"] .tt-filled-secondary {
-  background-color: #ffffff;
+  background-color: var(--tt-control-tint);
   border-color: transparent;
   color: var(--oai-black, #0a0a0a);
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px rgb(15 23 42 / 0.08);
@@ -466,11 +471,11 @@ html[data-appearance="glass"] .tt-filled-secondary {
 html[data-appearance="glass"] .tt-filled-secondary:hover {
   border-color: transparent;
   color: var(--oai-black, #0a0a0a);
-  background-color: #f4f4f5;
+  background-color: var(--tt-control-tint-hover);
 }
 
 html[data-appearance="glass"].dark .tt-filled-secondary {
-  background-color: #404040;
+  background-color: var(--tt-control-tint);
   border-color: transparent;
   color: #ffffff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.12);
@@ -479,7 +484,7 @@ html[data-appearance="glass"].dark .tt-filled-secondary {
 html[data-appearance="glass"].dark .tt-filled-secondary:hover {
   border-color: transparent;
   color: #ffffff;
-  background-color: #4a4a4a;
+  background-color: var(--tt-control-tint-hover);
 }
 
 

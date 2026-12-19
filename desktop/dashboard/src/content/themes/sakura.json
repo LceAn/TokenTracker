@@ -1,0 +1,11 @@
+{
+  "schema": "tt-theme/v1",
+  "id": "sakura",
+  "name": "Sakura",
+  "author": "Token Tracker community edition",
+  "version": 1,
+  "colors": {
+    "light": { "accent": "#db2777", "bg": "#fff8fa", "surface": "#ffffff", "text": "#2c1a23", "muted": "#8c6876", "border": "#f4dfe7" },
+    "dark": { "accent": "#f9a8d4", "bg": "#180f15", "surface": "#261a21", "text": "#fdf0f5", "muted": "#b796a5", "border": "#3e2c36" }
+  }
+}

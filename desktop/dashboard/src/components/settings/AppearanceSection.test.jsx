@@ -56,6 +56,10 @@ vi.mock("../../hooks/useTokenFormat.js", () => ({
 vi.mock("./SidebarNavManager.jsx", () => ({
   SidebarNavManager: () => <div data-testid="sidebar-nav-manager" />,
 }));
+// This fork: the Theme page has its own tests too; here it is a mark on the page.
+vi.mock("./ThemePalette.jsx", () => ({
+  ThemePalette: () => <div data-testid="theme-palette" />,
+}));
 
 // The address Appearance was opened at, shown so a test can read what a click wrote.
 function Address() {
@@ -89,10 +93,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("AppearanceSection", () => {
-  it("opens on the theme page, with how the app looks and reads", () => {
+  // This fork: the first page is the Theme one.
+  it("opens on the Theme page", () => {
     mount();
 
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.palette" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("theme-palette")).toBeInTheDocument();
+    expect(languageSelect()).toBeNull();
+    expect(screen.getByTestId("address")).toHaveTextContent("/settings");
+  });
+
+  it("keeps how the app looks and reads on the page after it", () => {
+    mount("/settings?view=theme");
+
     expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByTestId("theme-palette")).toBeNull();
     expect(languageSelect()).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "settings.appearance.theme.system", pressed: true })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "settings.appearance.theme.light", pressed: false })).toBeInTheDocument();
@@ -102,14 +117,14 @@ describe("AppearanceSection", () => {
 
   it("lists the pages this build has: no effects page in a browser or in the Windows app", () => {
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
 
     cleanup();
     native.available = true;
     native.windows = true;
     native.settings = { platform: "windows", toastOnReset: true, confettiOnReset: false };
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
   });
 
   it("lists the effects page in a desktop app that has them", () => {
@@ -119,6 +134,7 @@ describe("AppearanceSection", () => {
     mount();
 
     expect(pageNames()).toEqual([
+      "settings.appearance.view.palette",
       "settings.appearance.view.theme",
       "settings.appearance.view.sidebar",
       "settings.appearance.view.alerts",
@@ -160,13 +176,15 @@ describe("AppearanceSection", () => {
     });
     expect(sidebar.setVisible).toHaveBeenCalledWith(true);
 
+    // Back to the first page, which is the Theme one and is left out of the address.
     await act(async () => {
-      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.theme" }));
+      await user.click(pages().getByRole("tab", { name: "settings.appearance.view.palette" }));
     });
 
     expect(sidebarSwitch()).toBeNull();
     expect(screen.queryByTestId("sidebar-nav-manager")).toBeNull();
-    expect(languageSelect()).toBeInTheDocument();
+    expect(languageSelect()).toBeNull();
+    expect(screen.getByTestId("theme-palette")).toBeInTheDocument();
     expect(screen.getByTestId("address")).toHaveTextContent("/settings");
   });
 
@@ -202,7 +220,7 @@ describe("AppearanceSection", () => {
     expect(native.setSetting).toHaveBeenCalledWith("confettiOnReset", false);
   });
 
-  it("reads the effects page as the theme page where the app has no such effects", () => {
+  it("reads the effects page as the first page where the app has no such effects", () => {
     native.available = true;
     native.windows = true;
     native.settings = { platform: "windows" };
@@ -211,15 +229,15 @@ describe("AppearanceSection", () => {
 
     expect(screen.queryByRole("tab", { name: "settings.appearance.view.alerts" })).toBeNull();
     expect(screen.queryByRole("switch", { name: "settings.menubar.toastOnReset" })).toBeNull();
-    expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
-    expect(languageSelect()).toBeInTheDocument();
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.palette" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("theme-palette")).toBeInTheDocument();
   });
 
   // The range the dashboard opens on (upstream v1.5.57): chosen here, kept
   // where the dashboard reads it.
   it("chooses the range the dashboard opens on, and keeps the choice", async () => {
     window.localStorage.removeItem("tt.overviewPeriod");
-    mount();
+    mount("/settings?view=theme");
     const user = userEvent.setup();
 
     expect(screen.getByRole("button", { name: "usage.period.month", pressed: true })).toBeInTheDocument();

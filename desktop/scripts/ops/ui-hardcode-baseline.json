@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-16T18:19:03.948Z",
+  "generatedAt": "2026-12-19T09:49:08.238Z",
   "root": "dashboard/src",
   "rules": {
     "colors": "hex/rgb(a) literals",
     "rawText": "JSX text nodes containing letters or digits"
   },
   "totals": {
-    "colors": 398,
+    "colors": 499,
     "rawText": 185
   },
   "files": {
@@ -148,6 +148,21 @@
     },
     "dashboard/src/lib/bot-appearance.js": {
       "colors": 2,
+      "rawText": 0,
+      "rawTextTokens": []
+    },
+    "dashboard/src/lib/theme/color.test.ts": {
+      "colors": 21,
+      "rawText": 0,
+      "rawTextTokens": []
+    },
+    "dashboard/src/lib/theme/schema.test.ts": {
+      "colors": 5,
+      "rawText": 0,
+      "rawTextTokens": []
+    },
+    "dashboard/src/lib/theme/tokens.test.ts": {
+      "colors": 75,
       "rawText": 0,
       "rawTextTokens": []
     },

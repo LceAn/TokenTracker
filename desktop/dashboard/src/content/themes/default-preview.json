@@ -1,0 +1,5 @@
+{
+  "white": "#ffffff",
+  "light": { "accent": "#059669", "bg": "#fafafa", "surface": "#ffffff", "text": "#0a0a0a", "muted": "#737373" },
+  "dark": { "accent": "#10b981", "bg": "#0a0a0a", "surface": "#171717", "text": "#fafafa", "muted": "#a3a3a3" }
+}

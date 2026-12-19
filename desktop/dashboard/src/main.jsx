@@ -5,6 +5,8 @@ import { InsforgeAuthProvider } from "./contexts/InsforgeAuthContext.jsx";
 import { AccountViewProvider } from "./contexts/AccountViewContext.jsx";
 import { LocaleProvider } from "./ui/foundation/LocaleProvider.jsx";
 import { AppearanceProvider } from "./ui/foundation/AppearanceProvider.jsx";
+// This fork: the theme the page wears (tt-theme/v1).
+import { ThemeSchemaProvider } from "./ui/foundation/ThemeSchemaProvider.jsx";
 import { CurrencyProvider } from "./ui/foundation/CurrencyProvider.jsx";
 import { TokenFormatProvider } from "./ui/foundation/TokenFormatProvider.jsx";
 import App from "./App.jsx";
@@ -39,19 +41,21 @@ const router = createBrowserRouter([
 loadCopyLocale(getCopyLocale()).then(() => {
   createRoot(document.getElementById("root")).render(
     <React.StrictMode>
-      <LocaleProvider>
-        <TokenFormatProvider>
-          <CurrencyProvider>
-            <InsforgeAuthProvider>
-              <AccountViewProvider>
-                <AppearanceProvider>
-                  <RouterProvider router={router} />
-                </AppearanceProvider>
-              </AccountViewProvider>
-            </InsforgeAuthProvider>
-          </CurrencyProvider>
-        </TokenFormatProvider>
-      </LocaleProvider>
+      <ThemeSchemaProvider>
+        <LocaleProvider>
+          <TokenFormatProvider>
+            <CurrencyProvider>
+              <InsforgeAuthProvider>
+                <AccountViewProvider>
+                  <AppearanceProvider>
+                    <RouterProvider router={router} />
+                  </AppearanceProvider>
+                </AccountViewProvider>
+              </InsforgeAuthProvider>
+            </CurrencyProvider>
+          </TokenFormatProvider>
+        </LocaleProvider>
+      </ThemeSchemaProvider>
     </React.StrictMode>,
   );
 });

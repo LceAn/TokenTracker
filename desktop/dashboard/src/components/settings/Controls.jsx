@@ -2,11 +2,16 @@ import React from "react";
 import { cn } from "../../lib/cn";
 import { Card } from "../../ui/components";
 import { useGlass } from "../../ui/foundation/AppearanceProvider.jsx";
+// This fork: the theme the page wears.
+import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { ControlledChoice, useCanvasControls, useChoiceFocus } from "../../ui/components/GlassControls.jsx";
 
 export function ToggleSwitch({ checked, onChange, disabled, ariaLabel, ariaDescribedBy, id }) {
   const controls = useCanvasControls();
   const focusRef = useChoiceFocus();
+  // This fork: a theme's accent is the colour the glass switch turns when on;
+  // with no theme the kit's own colour stays.
+  const accent = useThemeSchema()?.accent || undefined;
   if (controls && !id && !ariaDescribedBy && ariaLabel) {
     return (
       <ControlledChoice
@@ -18,6 +23,7 @@ export function ToggleSwitch({ checked, onChange, disabled, ariaLabel, ariaDescr
         checked={checked}
         onChange={() => onChange()}
         disabled={disabled}
+        color={accent}
       />
     );
   }

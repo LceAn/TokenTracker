@@ -1,0 +1,11 @@
+{
+  "schema": "tt-theme/v1",
+  "id": "violet",
+  "name": "Violet",
+  "author": "Token Tracker community edition",
+  "version": 1,
+  "colors": {
+    "light": { "accent": "#7c3aed", "bg": "#faf9fe", "surface": "#ffffff", "text": "#201c31", "muted": "#6f6b85", "border": "#e7e3f2" },
+    "dark": { "accent": "#a78bfa", "bg": "#110d1e", "surface": "#1b162b", "text": "#eeebf8", "muted": "#9d98b6", "border": "#302a45" }
+  }
+}
