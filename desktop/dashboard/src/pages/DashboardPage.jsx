@@ -108,6 +108,8 @@ const LEFT_CARD_ORDER_DEFAULTS = [
   "trendMonitor",
   "qualityPerDollar",
   "sessionInsights",
+  // This fork: the badge nearest its next tier, as a card; dragged where it suits.
+  "nextGoal",
 ];
 const RIGHT_CARD_ORDER_DEFAULTS = ["usageOverview", "dataDetails"];
 

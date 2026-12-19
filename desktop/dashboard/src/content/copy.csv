@@ -836,7 +836,7 @@ settings.menubar.iconStyle.none,ui,WidgetsPage,MenuBarDisplayCard,mb_icon_style_
 settings.menubar.toastOnReset,ui,SettingsPage,SettingsPage,mb_reset_toast,"Toast on limits reset",,active
 settings.menubar.toastOnResetHint,ui,SettingsPage,SettingsPage,mb_reset_toast_hint,"Show a brief message when a usage limit resets.",,active
 settings.menubar.confettiOnReset,ui,SettingsPage,SettingsPage,mb_confetti,"Confetti on limits reset",,active
-settings.menubar.confettiOnResetHint,ui,SettingsPage,SettingsPage,mb_confetti_hint,"Set off a fireworks celebration when a usage limit resets after you were near it.",,active
+settings.menubar.confettiOnResetHint,ui,SettingsPage,SettingsPage,mb_confetti_hint,"Set off a celebration when a usage limit resets after you were near it, and when a badge is earned.",,active
 settings.menubar.appearance,ui,SettingsPage,MenuBarSection,mb_appearance,"Menu bar display & icon",,active
 settings.menubar.appearanceHint,ui,SettingsPage,MenuBarSection,mb_appearance_hint,"Stats, metric slots, and the animated icon live on the Menu Bar & Widgets page.",,active
 settings.menubar.appearanceLink,ui,SettingsPage,MenuBarSection,mb_appearance_link,"Open",,active
@@ -1799,6 +1799,22 @@ achievements.scope.local,dashboard,*,AchievementsSection,scope_local,"Local",,ac
 achievements.scope.account,dashboard,*,AchievementsSection,scope_account,The badges this device computes follow your account while cloud sync is on: every device signed in to it shows the best any of them has done.,,active
 achievements.page.suggest,dashboard,AchievementsPage,AchievementsPage,suggest,"Have an idea for a new badge?",,active
 achievements.page.suggest_link,dashboard,AchievementsPage,AchievementsPage,suggest_link,"Suggest it on GitHub",,active
+achievements.goal.title,dashboard,AchievementsPage,BadgeGoal,title,"Next goal",,active
+achievements.goal.remaining,dashboard,AchievementsPage,BadgeGoal,remaining,"{{amount}} to go",,active
+achievements.goal.done,dashboard,AchievementsPage,BadgeGoal,done,"Every badge is at its top tier.",,active
+achievements.goal.count,dashboard,AchievementsPage,BadgeGoal,count,"{{earned}} of {{total}} earned",,active
+achievements.unit.tokens,dashboard,AchievementsPage,BadgeGoal,tokens,"tokens",,active
+achievements.unit.days,dashboard,AchievementsPage,BadgeGoal,days,"days",,active
+achievements.unit.models,dashboard,AchievementsPage,BadgeGoal,models,"models",,active
+achievements.unit.newModels,dashboard,AchievementsPage,BadgeGoal,newModels,"new models",,active
+achievements.unit.tools,dashboard,AchievementsPage,BadgeGoal,tools,"tools",,active
+achievements.unit.places,dashboard,AchievementsPage,BadgeGoal,places,"places",,active
+achievements.unit.projects,dashboard,AchievementsPage,BadgeGoal,projects,"projects",,active
+achievements.unit.hours,dashboard,AchievementsPage,BadgeGoal,hours,"hours",,active
+achievements.notice.earned,dashboard,AchievementsPage,badge-notices,earned,"Achievement earned: {{badge}} · {{tier}}",,active
+achievements.notice.up,dashboard,AchievementsPage,badge-notices,up,"{{badge}} moved up to {{tier}}",,active
+achievements.notice.more,dashboard,AchievementsPage,badge-notices,more,"{{first}}, and {{count}} more earned",,active
+achievements.notice.view,dashboard,AchievementsPage,badge-notices,view,"See them",,active
 sessions.card.title,dashboard,DashboardPage,SessionInsightsCard,title,"Session efficiency",,active
 sessions.card.subtitle,dashboard,DashboardPage,SessionInsightsCard,subtitle,"Comparable edit-turn signals across Claude and Codex",,active
 sessions.card.loading,dashboard,DashboardPage,SessionInsightsCard,loading,"Analyzing local session metadata…",,active

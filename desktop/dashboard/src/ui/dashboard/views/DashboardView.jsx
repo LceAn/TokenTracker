@@ -22,6 +22,7 @@ import { SortableCard } from "../components/SortableCard.jsx";
 import { FadeIn } from "../../foundation/FadeIn.jsx";
 import { QualityPerDollarCard } from "../components/QualityPerDollarCard.jsx";
 import { SessionInsightsCard } from "../components/SessionInsightsCard.jsx";
+import { NextGoalCard } from "../components/NextGoalCard.jsx";
 import { LoginCard } from "../../../components/LoginCard.jsx";
 import { DashboardSkeleton } from "../../../components/DashboardSkeleton.jsx";
 import { cn } from "../../../lib/cn";
@@ -228,6 +229,8 @@ export function DashboardView(props) {
     trendMonitor: !screenshotMode,
     qualityPerDollar: !screenshotMode,
     sessionInsights: isLocalMode && !screenshotMode,
+    // This fork: the badge nearest its next tier. It comes when it has something to say.
+    nextGoal: !screenshotMode,
   };
   const visibleLeftOrder = (leftCardOrder || []).filter(
     (id) => leftVisible[id],
@@ -307,6 +310,9 @@ export function DashboardView(props) {
       }
       case "sessionInsights": {
         return <SessionInsightsCard from={usageFrom} to={usageTo} />;
+      }
+      case "nextGoal": {
+        return <NextGoalCard />;
       }
       default: {
         return null;

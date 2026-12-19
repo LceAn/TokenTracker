@@ -56,3 +56,15 @@ it("keeps an async data card mounted while empty so its loaded result can appear
   expect(loadingCard.mounts).toBe(1);
   expect(loadingCard.unmounts).toBe(0);
 });
+
+// This fork: the card for the badge nearest its next tier.
+vi.mock("../components/NextGoalCard.jsx", () => ({ NextGoalCard: () => <section data-testid="next-goal" /> }));
+it("puts this fork's next-goal card where the order has it, and leaves it out of a picture", () => {
+  const view = render(<DashboardView copy={copy} isLocalMode leftCardOrder={["nextGoal", "statsPanel"]} rightCardOrder={["usageOverview"]} />);
+  expect(screen.getAllByTestId(/^(next-goal|stats)$/).map((node) => node.dataset.testid)).toEqual(["next-goal", "stats"]);
+  expect(screen.getAllByRole("button", { name: copy("dashboard.overview.layout.drag_handle") })).toHaveLength(3);
+  view.unmount();
+  render(<DashboardView copy={copy} isLocalMode screenshotMode leftCardOrder={["statsPanel", "nextGoal"]} rightCardOrder={["usageOverview"]} />);
+  expect(screen.getByTestId("stats")).toBeInTheDocument();
+  expect(screen.queryByTestId("next-goal")).toBeNull();
+});

@@ -1,90 +1,23 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "../hooks/use-achievements.js";
-import { getUserBadges } from "../lib/api";
+import { useBadgeNotices } from "../hooks/use-badge-notices.js";
+import { cloudBadgesSettled, resolveCloudBadgeIdentity, useCloudBadges } from "../hooks/use-cloud-badges.js";
 import { copy } from "../lib/copy";
 import { ISSUES_URL } from "../lib/config";
 import { isMockEnabled } from "../lib/mock-data";
 import { AchievementsSection } from "../ui/achievements/AchievementsSection.jsx";
 import { BADGE_CATALOG } from "../ui/achievements/badge-catalog.js";
+import { GoalReached, GoalRow } from "../ui/achievements/BadgeGoal.jsx";
+import { everyBadgeAtTop, nextGoal } from "../ui/achievements/badge-goal.js";
 
 // Lazy: 3D coin + dialog ship only when a badge is clicked.
 const BadgeDetailModal = React.lazy(() => import("../ui/achievements/BadgeDetailModal.jsx"));
 
-export function resolveCloudBadgeIdentity({ authLoading, authEnabled, authUserId, mockEnabled }) {
-  if (mockEnabled) {
-    return { authLoading: false, signedIn: true, userId: "mock-user" };
-  }
-  const signedIn = Boolean(authEnabled && authUserId);
-  return {
-    authLoading: Boolean(authLoading),
-    signedIn,
-    userId: signedIn ? authUserId : null,
-  };
-}
-
-/** Cloud badges for the signed-in user via their own profile payload. */
-function useOwnCloudBadges() {
-  const auth = useInsforgeAuth();
-  const [state, setState] = useState({ status: "loading", achievements: [], userId: null });
-  const mockEnabled = isMockEnabled();
-  const { authLoading, signedIn, userId } = resolveCloudBadgeIdentity({
-    authLoading: auth?.loading,
-    authEnabled: auth?.enabled,
-    authUserId: auth?.user?.id,
-    mockEnabled,
-  });
-
-  useEffect(() => {
-    if (authLoading) {
-      setState({ status: "loading", achievements: [], userId: null });
-      return undefined;
-    }
-    if (!signedIn) {
-      setState({ status: "signed-out", achievements: [], userId: null });
-      return undefined;
-    }
-    let cancelled = false;
-    // Auth can hydrate after the local endpoint has already resolved. Reset
-    // synchronously for this user and keep the merged wall behind its skeleton
-    // until the cloud request settles, otherwise the three local badges flash
-    // first and the whole wall recolors/reorders a moment later.
-    setState({ status: "loading", achievements: [], userId });
-    (async () => {
-      try {
-        const accessToken = mockEnabled ? null : await auth.getAccessToken?.();
-        const data = await getUserBadges({
-          accessToken,
-          userId,
-        });
-        if (cancelled) return;
-        setState({
-          status: "ready",
-          achievements: Array.isArray(data?.badges) ? data.badges : [],
-          userId,
-        });
-      } catch {
-        if (!cancelled) setState({ status: "error", achievements: [], userId });
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [authLoading, mockEnabled, signedIn, userId]);
-
-  return {
-    ...state,
-    signedIn,
-    settled: cloudBadgesSettled({ authLoading, signedIn, userId, state }),
-  };
-}
-
-export function cloudBadgesSettled({ authLoading, signedIn, userId, state }) {
-  if (authLoading) return false;
-  if (!signedIn) return state.status === "signed-out";
-  return state.userId === userId && (state.status === "ready" || state.status === "error");
-}
+// This fork: the cloud badges and the identity they are asked for live in a
+// hook of their own now, which the Dashboard's card for the next goal shares.
+export { cloudBadgesSettled, resolveCloudBadgeIdentity };
 
 function GridSkeleton() {
   // Mirrors AchievementsSection's wide layout 1:1 so content pops in with
@@ -108,7 +41,7 @@ function GridSkeleton() {
 export default function AchievementsPage() {
   const auth = useInsforgeAuth();
   const local = useAchievements();
-  const cloud = useOwnCloudBadges();
+  const cloud = useCloudBadges();
   const mockEnabled = isMockEnabled();
   const { signedIn, userId } = resolveCloudBadgeIdentity({
     authLoading: auth?.loading,
@@ -149,6 +82,21 @@ export default function AchievementsPage() {
     [merged],
   );
   const total = BADGE_CATALOG.length;
+  // This fork: the badge nearest its next tier, said over the wall; and a
+  // notice for what is new in either list since it was last looked at.
+  const goal = useMemo(() => nextGoal(merged), [merged]);
+  const atTop = useMemo(() => everyBadgeAtTop(merged), [merged]);
+  const look = !mockEnabled;
+  useBadgeNotices(cloud.achievements, {
+    key: cloud.userId ? `account:${cloud.userId}` : null,
+    ready: cloud.status === "ready",
+    enabled: look,
+  });
+  useBadgeNotices(account.achievements, {
+    key: "device",
+    ready: account.settled && (account.status === "account" || account.status === "device"),
+    enabled: look,
+  });
 
   return (
     <div className="flex flex-1 flex-col font-oai text-oai-black antialiased dark:text-oai-white">
@@ -218,6 +166,26 @@ export default function AchievementsPage() {
               >
                 {copy("achievements.signin.action")}
               </Link>
+            </div>
+          )}
+
+          {!loading && (goal || atTop) && (
+            <div
+              data-next-goal
+              className="mb-6 rounded-xl border border-oai-gray-200 bg-oai-gray-50 px-4 py-3 dark:border-oai-gray-800 dark:bg-oai-gray-900/60"
+            >
+              <div className="text-xs font-medium text-oai-gray-500 dark:text-oai-gray-400">
+                {copy("achievements.goal.title")}
+              </div>
+              {goal ? (
+                <div className="mt-2 flex max-w-md items-center gap-3">
+                  <GoalRow goal={goal} />
+                </div>
+              ) : (
+                <div className="mt-2">
+                  <GoalReached />
+                </div>
+              )}
             </div>
           )}
 

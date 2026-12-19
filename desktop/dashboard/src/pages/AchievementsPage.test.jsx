@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAccountDeviceBadges, getLocalAchievements, getUserBadges, pushAccountDeviceBadges } from "../lib/api";
 import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges } from "../ui/achievements/device-badges.js";
+import { SEEN_KEY } from "../ui/achievements/badge-notices.js";
 import { ACCOUNT_BADGES_RETRY_DELAYS_MS, ACCOUNT_BADGES_WAIT_MS } from "../hooks/use-achievements";
 import AchievementsPage, { cloudBadgesSettled, resolveCloudBadgeIdentity } from "./AchievementsPage.jsx";
 
@@ -120,6 +121,9 @@ const EVERY_ASK = ACCOUNT_BADGES_WAIT_MS + ACCOUNT_BADGES_RETRY_DELAYS_MS.reduce
 const saidNothing = () => {
   for (const spy of quiet) expect(spy).not.toHaveBeenCalled();
 };
+// This fork: the page keeps one record in this browser — which tiers of which
+// badges were seen, for the notice when one is earned — and nothing else.
+const keptBesides = () => Object.keys(window.localStorage).filter((key) => key !== SEEN_KEY);
 
 let quiet;
 beforeEach(() => {
@@ -304,7 +308,9 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(screen.queryByText(LOCAL_NOTE)).toBeNull();
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(lastReportedBadges("user-1")).toBe(JSON.stringify(REPORT));
-    expect(window.localStorage.length).toBe(0);
+    expect(keptBesides()).toEqual([]);
+    // What is kept names the tiers seen, and nothing of the usage.
+    expect(Object.keys(JSON.parse(window.localStorage.getItem(SEEN_KEY))).sort()).toEqual(["account:user-1", "device"]);
 
     // The cloud's badges are as the cloud sent them, untouched by any of it.
     expect(getUserBadges).toHaveBeenCalledWith({ accessToken: TOKEN, userId: "user-1" });
@@ -340,7 +346,7 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(getAccountDeviceBadges).toHaveBeenCalledWith({ accessToken: TOKEN });
     expect(pushAccountDeviceBadges).not.toHaveBeenCalled();
     expect(lastReportedBadges("user-1")).toBeNull();
-    expect(window.localStorage.length).toBe(0);
+    expect(keptBesides()).toEqual([]);
     expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
     expect(markers(container, "Local")).toHaveLength(0);
     expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
@@ -478,5 +484,35 @@ describe("AchievementsPage and the badges a device computes", () => {
     expect(markers(container, "Local")).toHaveLength(4);
     expect(lastReportedBadges("user-1")).toBeNull();
     saidNothing();
+  });
+});
+
+// This fork: the badge nearest its next tier, said over the wall.
+describe("the next goal (this fork)", () => {
+  it("is the badge with the most of the way to its next tier behind it, with how much is left", async () => {
+    auth.user = { id: "user-1" };
+    getUserBadges.mockResolvedValue({ badges: CLOUD });
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    renderPage();
+    await shown("Token Titan", "Silver");
+    const goal = document.querySelector("[data-next-goal]");
+    expect(goal).not.toBeNull();
+    expect(goal.textContent).toContain("achievements.goal.title");
+    expect(goal.textContent).toContain("Token Titan");
+    expect(goal.textContent).toContain("Gold");
+    expect(goal.textContent).toContain('achievements.goal.remaining:{"amount":"50 achievements.unit.tokens"}');
+    expect(screen.queryByText("achievements.goal.done")).toBeNull();
+  });
+
+  it("is not spoken of where nothing can be measured yet", async () => {
+    getLocalAchievements.mockResolvedValue({
+      generated_at: "2026-12-01T00:00:00Z",
+      achievements: OWN.map((badge) => ({ ...badge, tier: 0, metric_value: 0 })),
+    });
+    getUserBadges.mockResolvedValue({ badges: [] });
+    renderPage();
+    await shown("Project Hopper", "Locked");
+    expect(document.querySelector("[data-next-goal]")).toBeNull();
   });
 });

@@ -16,6 +16,7 @@ import { isMockEnabled } from "./lib/mock-mode";
 import { isScreenshotModeEnabled } from "./lib/screenshot-mode";
 import { useCloudUsageSync } from "./hooks/use-cloud-usage-sync";
 import { useDeviceBadgeSync } from "./hooks/use-device-badge-sync.js";
+import { useNavigationRequests } from "./hooks/use-navigation-requests.js";
 import { CloudContextualPrompt } from "./components/cloud/CloudContextualPrompt.jsx";
 import { clearCloudPromptIntent } from "./lib/cloud-prompt-policy.js";
 import { AppLayout } from "./ui/components/Sidebar.jsx";
@@ -151,6 +152,9 @@ export default function App() {
   // The badges this device computes reach the account from the moment the app
   // is open, whether or not the achievements page is ever shown.
   useDeviceBadgeSync();
+  // This fork: what stands outside the page's tree — the notice of a badge
+  // earned — asks here for the way to a page.
+  useNavigationRequests();
   const lastPromptOwnerRef = useRef(null);
   useEffect(() => {
     const owner = insforge.enabled && insforge.signedIn ? insforge.user?.id : null;

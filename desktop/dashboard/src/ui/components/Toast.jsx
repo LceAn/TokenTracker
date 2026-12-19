@@ -32,6 +32,9 @@ function ToastList() {
   const { toasts } = Toast.useToastManager();
   return toasts.map((toast) => {
     const onUndo = toast.data?.onUndo;
+    // This fork: a toast may carry an action of its own, as the notice of a
+    // badge earned does, with the way to the achievements page in it.
+    const action = onUndo ? { label: copy("shared.action.undo"), run: onUndo } : toast.data?.action;
     return (
       <Toast.Root
         key={toast.id}
@@ -44,16 +47,16 @@ function ToastList() {
         )}
       >
         <Toast.Title className="min-w-0 flex-1 text-sm font-medium text-oai-black dark:text-white" />
-        {onUndo ? (
+        {action ? (
           <Control
             type="button"
             onClick={() => {
-              onUndo();
+              action.run();
               toastManager.close(toast.id);
             }}
             className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-oai-gray-600 transition-colors hover:bg-oai-gray-100 hover:text-oai-black focus:outline-none focus:ring-2 focus:ring-oai-gray-400/30 dark:text-oai-gray-300 dark:hover:bg-oai-gray-800 dark:hover:text-white"
           >
-            {copy("shared.action.undo")}
+            {action.label}
           </Control>
         ) : null}
         <Toast.Close
