@@ -1,0 +1,29 @@
+/* This fork: the Limits page's board. One to three columns by the room there
+   is; one column when that is chosen. The colors and the rest are Tailwind
+   classes on the cards. */
+.tt-limits-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+}
+
+.tt-limits-grid[data-layout="list"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* In one column the bars would run the whole width; half is enough to read. */
+.tt-limits-grid[data-layout="list"] .tt-limit-card__windows {
+  max-width: 40rem;
+}
+
+/* Compact: less room around the same bars, and the line of exact reset times
+   under them left out — the countdown at the end of each bar still says when
+   it resets. That line is the last block inside the windows. */
+.tt-limits-grid[data-density="compact"] .tt-limit-card__windows > div > div:last-child {
+  display: none;
+}
+
+.tt-limits-grid[data-density="compact"] .tt-limit-card__windows {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}

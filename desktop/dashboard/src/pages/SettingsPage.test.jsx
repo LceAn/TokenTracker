@@ -382,6 +382,8 @@ describe("SettingsPage category navigation", () => {
     expect(displayCard.dataset.sectionCardTitle).toBe("Display");
     expect(within(displayCard).getByTestId("limits-mode")).toBeInTheDocument();
     expect(within(displayCard).getByRole("switch", { name: "settings.limits.showSubscriptions" })).toBeInTheDocument();
+    // This fork: the Limits page leaves out the providers that are not connected.
+    expect(within(displayCard).getByRole("switch", { name: "limits.settings.hideUnconnected" })).toBeInTheDocument();
     expect(within(panel).queryByTestId("limits-content")).toBeNull();
     expect(within(panel).queryByTestId("custom-credit")).toBeNull();
     expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits");

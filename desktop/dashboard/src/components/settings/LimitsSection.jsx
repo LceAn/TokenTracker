@@ -4,6 +4,8 @@ import { Settings } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { isLocalDashboardHost } from "../../lib/host-mode";
 import { LIMIT_DISPLAY_MODES, useLimitsDisplayPrefs } from "../../hooks/use-limits-display-prefs.js";
+// This fork: the Limits page's own layout, kept apart from the preferences above.
+import { useLimitsLayoutPrefs } from "../../hooks/use-limits-layout-prefs.js";
 import { useSectionView } from "../../hooks/use-section-view.js";
 import { Button } from "../../ui/components/Button.jsx";
 import { LimitsSettingsPanel } from "../LimitsSettingsPanel.jsx";
@@ -45,6 +47,7 @@ function LimitsDisplayModeControl({ prefs }) {
  */
 export function LimitsSection({ active = true }) {
   const limitsPrefs = useLimitsDisplayPrefs();
+  const layoutPrefs = useLimitsLayoutPrefs();
   const navigate = useNavigate();
   const views = useMemo(
     () => (isLocalDashboardHost() ? VIEWS : VIEWS.filter((view) => view !== CUSTOM_VIEW)),
@@ -87,6 +90,17 @@ export function LimitsSection({ active = true }) {
                   ariaLabel={copy("settings.limits.showSubscriptions")}
                 />
               </div>
+            }
+          />
+          <SettingsRow
+            label={copy("limits.settings.hideUnconnected")}
+            hint={copy("limits.settings.hideUnconnectedHint")}
+            control={
+              <ToggleSwitch
+                checked={layoutPrefs.hideUnconnected}
+                onChange={() => layoutPrefs.setHideUnconnected(!layoutPrefs.hideUnconnected)}
+                ariaLabel={copy("limits.settings.hideUnconnected")}
+              />
             }
           />
         </SectionCard>

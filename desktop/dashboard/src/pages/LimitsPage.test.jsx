@@ -28,9 +28,12 @@ vi.mock("../lib/subscription-manager-api", () => ({
   createSubscription: createSubscriptionMock,
 }));
 
-vi.mock("../ui/dashboard/components/UsageLimitsPanel.jsx", () => ({
-  UsageLimitsPanel: ({ kimi, codex, subscriptions, displayMode }) => (
-    <div data-testid="limits-panel" data-display-mode={displayMode ?? "absent"}>
+// This fork: the page draws the board of connected providers where the panel's
+// column used to be. It takes the same rows the panel took, and the reason when
+// nothing could be read.
+vi.mock("../components/limits/LimitsBoard.jsx", () => ({
+  LimitsBoard: ({ kimi, codex, subscriptions, displayMode, loadError }) => (
+    <div data-testid="limits-panel" data-display-mode={displayMode ?? "absent"} data-load-error={loadError ?? ""}>
       {kimi?.configured ? "Kimi connected" : "Kimi missing"}
       {codex?.configured ? " Codex connected" : ""}
       {subscriptions?.map((subscription) => subscription.service).join(",")}
@@ -395,8 +398,29 @@ describe("LimitsPage", () => {
       expect(screen.getByText("Couldn't refresh limits.")).toBeInTheDocument();
     });
     expect(screen.getByText("Request failed with HTTP 500")).toBeInTheDocument();
-    // The failed refresh must not wipe the rows already on screen.
+    // The failed refresh must not wipe the rows already on screen, and with
+    // rows on screen the reason stays a line above them.
     expect(screen.getByTestId("limits-panel")).toHaveTextContent("Kimi connected");
+    expect(screen.getByTestId("limits-panel")).toHaveAttribute("data-load-error", "");
+  });
+
+  it("hands the board the reason when nothing could be read, so it does not say no provider is connected", () => {
+    useUsageLimitsMock.mockImplementation(() => ({
+      data: null,
+      error: "Local auth request failed with HTTP 401",
+      isLoading: false,
+      refresh: refreshLimitsMock,
+    }));
+
+    render(
+      <MemoryRouter>
+        <LimitsPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("limits-panel")).toHaveAttribute("data-load-error", "Local auth request failed with HTTP 401");
+    // Said once, by the board.
+    expect(screen.queryByText("Local auth request failed with HTTP 401")).not.toBeInTheDocument();
   });
 
   it("ignores repeated clicks while a manual refresh is in flight", async () => {

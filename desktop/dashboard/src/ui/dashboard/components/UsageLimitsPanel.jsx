@@ -1116,8 +1116,13 @@ function renderUnlinkedProvider(id, statusNodes, expanded, onToggle, subscriptio
   );
 }
 
-/** Render a single provider group across unlinked, error, reauth, stale, and healthy quota states. */
-function renderProviderGroup(id, data, mode, expanded, onToggle, subscription = null, now = Date.now(), onKeySaved = null) {
+/**
+ * Render a single provider group across unlinked, error, reauth, stale, and healthy quota states.
+ *
+ * This fork exports it so the Limits page's board can show the same group, with
+ * every hint and key field, in a dialog of its own; the panel itself is as it was.
+ */
+export function renderProviderGroup(id, data, mode, expanded, onToggle, subscription = null, now = Date.now(), onKeySaved = null) {
   if (!PROVIDER_LIMIT_SPECS[id]) return null;
   const connectionActions = id === "cursor"
     ? <CursorConnectionControl connected={data?.connection_source === "browser"} onSaved={onKeySaved} />

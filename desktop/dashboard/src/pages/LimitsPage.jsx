@@ -8,7 +8,8 @@ import { useUsageLimits } from "../hooks/use-usage-limits";
 import { hiddenProviderIds, useLimitsDisplayPrefs } from "../hooks/use-limits-display-prefs.js";
 import { copy, getCopyLocale } from "../lib/copy";
 import { LimitsPageSkeleton } from "../components/LimitsPageSkeleton.jsx";
-import { UsageLimitsPanel } from "../ui/dashboard/components/UsageLimitsPanel.jsx";
+// This fork: the board of connected providers in place of the panel's column.
+import { LimitsBoard } from "../components/limits/LimitsBoard.jsx";
 import { SubscriptionSettingsCard } from "../ui/dashboard/components/SubscriptionSettingsCard.jsx";
 import { LocalLimitProfiles } from "../components/LocalLimitProfiles.jsx";
 import { LocalOnlyNotice } from "../components/LocalOnlyNotice.jsx";
@@ -344,7 +345,9 @@ export function LimitsPage() {
             <LimitsPageSkeleton />
           ) : (
             <>
-              {error ? (
+              {/* This fork: when nothing was read the board says so itself,
+                  with the reason and a way to ask again. */}
+              {error && usageLimits ? (
                 <p className="mb-4 text-sm text-red-500 dark:text-red-400">
                   {error}
                 </p>
@@ -354,7 +357,7 @@ export function LimitsPage() {
                   {copy("subscriptions.load_error")}
                 </p>
               ) : null}
-              <UsageLimitsPanel
+              <LimitsBoard
                 claude={usageLimits?.claude}
                 codex={usageLimits?.codex}
                 cursor={usageLimits?.cursor}
@@ -383,6 +386,9 @@ export function LimitsPage() {
                 displayMode={prefs.displayMode}
                 subscriptions={subscriptions}
                 showSubscriptions={prefs.showSubscriptions !== false}
+                onMove={prefs.moveToward}
+                loadError={usageLimits ? null : error}
+                onRetry={() => void handleManualRefresh()}
                 onProviderKeySaved={() => {
                   // A freshly saved key must be used immediately; the hook's
                   // forced refresh replaces the cached "not connected" row.

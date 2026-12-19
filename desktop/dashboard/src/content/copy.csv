@@ -392,6 +392,37 @@ limits.settings.toggle_visible,ui,LimitsPage,LimitsSettingsPanel,toggle_visible,
 limits.settings.display_mode_label,ui,LimitsPage,LimitsSettingsPanel,display_mode_label,"Usage Display",,active
 limits.settings.display_mode_used,ui,LimitsPage,LimitsSettingsPanel,display_mode_used,"Used",,active
 limits.settings.display_mode_remaining,ui,LimitsPage,LimitsSettingsPanel,display_mode_remaining,"Remaining",,active
+limits.board.layout,ui,LimitsPage,LimitsBoard,layout,"Layout and order",,active
+limits.board.layout_field,ui,LimitsPage,LimitsBoard,layout_field,"Arrangement",,active
+limits.board.layout.grid,ui,LimitsPage,LimitsBoard,grid,"Grid",,active
+limits.board.layout.list,ui,LimitsPage,LimitsBoard,list,"One column",,active
+limits.board.density,ui,LimitsPage,LimitsBoard,density,"Density",,active
+limits.board.density.standard,ui,LimitsPage,LimitsBoard,standard,"Standard",,active
+limits.board.density.compact,ui,LimitsPage,LimitsBoard,compact,"Compact",,active
+limits.board.sort,ui,LimitsPage,LimitsBoard,sort,"Order",,active
+limits.board.sort.order,ui,LimitsPage,LimitsBoard,order,"My order",,active
+limits.board.sort.urgent,ui,LimitsPage,LimitsBoard,urgent,"Most used first",,active
+limits.board.sort.name,ui,LimitsPage,LimitsBoard,name,"Name",,active
+limits.board.arrange,ui,LimitsPage,LimitsBoard,arrange,"Arrange",,active
+limits.board.arrange_done,ui,LimitsPage,LimitsBoard,arrange_done,"Done",,active
+limits.board.arrange_hint,ui,LimitsPage,LimitsBoard,arrange_hint,"Drag the cards into the order you want. It is the one called My order.",,active
+limits.board.drag_handle,ui,LimitsPage,LimitCard,drag_handle,"Drag to move {{name}}",,active
+limits.board.details,ui,LimitsPage,LimitCard,details,"Details",,active
+limits.board.how_to_connect,ui,LimitsPage,LimitCard,how_to_connect,"How to connect",,active
+limits.board.connected_count,ui,LimitsPage,LimitsBoard,connected_count,"{{count}} connected",,active
+limits.board.show_unconnected,ui,LimitsPage,LimitsBoard,show_unconnected,"Show {{count}} not connected",,active
+limits.board.hide_unconnected,ui,LimitsPage,LimitsBoard,hide_unconnected,"Hide the ones not connected",,active
+limits.board.not_connected_body,ui,LimitsPage,LimitCard,not_connected_body,"Its limits show up here once it is connected.",,active
+limits.board.empty_title,ui,LimitsPage,LimitsBoard,empty_title,"No provider is connected yet",,active
+limits.board.empty_body,ui,LimitsPage,LimitsBoard,empty_body,"Connect one and its limits show up here.",,active
+limits.board.failed_title,ui,LimitsPage,LimitsBoard,failed_title,"The limits could not be read",,active
+limits.board.retry,ui,LimitsPage,LimitsBoard,retry,"Try again",,active
+limits.board.status.error,ui,LimitsPage,LimitCard,error,"Couldn't read",,active
+limits.board.status.live,ui,LimitsPage,LimitCard,live,"Up to date",,active
+limits.board.close,ui,LimitsPage,LimitsBoard,close,"Close",,active
+limits.board.dialog_description,ui,LimitsPage,LimitsBoard,dialog_description,"Everything this page keeps about one provider: its limits, how to connect it, and the key if it needs one.",,active
+limits.settings.hideUnconnected,ui,LimitsPage,LimitsSection,hideUnconnected,"Hide providers that are not connected",,active
+limits.settings.hideUnconnectedHint,ui,LimitsPage,LimitsSection,hideUnconnectedHint,"They stay under Providers and come back to the Limits page as soon as one is connected.",,active
 limits.page.openSettings,ui,LimitsPage,LimitsPage,open_settings,"Display settings",,active
 leaderboard.community.tokens_label,ui,LeaderboardPage,LeaderboardPage,community_tokens_label,"Tokens tracked by the community",,active
 leaderboard.community.devs,ui,LeaderboardPage,LeaderboardPage,community_devs,"{{count}} users syncing",,active
