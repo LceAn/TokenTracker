@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import {
   ArrowRight,
   BadgeCheck,
   Check,
   CircleDashed,
   CloudDownload,
-  Copy,
   ExternalLink,
   Globe,
   LayoutGrid,
@@ -18,9 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { copy } from "../../lib/copy";
-import { siteUrl } from "../../lib/config";
 import { FEATURES_URL, FORK_SITE_URL, LATEST_RELEASE_URL } from "../../lib/release-repo";
-import { safeWriteClipboard } from "../../lib/safe-browser";
 import { CHOICES, HIGHLIGHTS, PLAN_COLUMNS, PLAN_GROUPS, PLAN_VALUES } from "../../lib/plan-comparison";
 import { Button } from "../../ui/components/Button.jsx";
 import { SectionCard } from "./Controls.jsx";
@@ -46,7 +43,7 @@ const NOTE = "text-[11px] leading-4 text-oai-gray-500 dark:text-oai-gray-400";
 const CARD = "rounded-lg border border-oai-gray-200 p-4 dark:border-oai-gray-800";
 const TITLE = "text-sm font-semibold text-oai-gray-800 dark:text-oai-gray-200";
 
-const MARK = {
+export const MARK = {
   yes: { Icon: Check, label: "settings.plans.value.yes", className: "text-emerald-600 dark:text-emerald-400" },
   partial: { Icon: CircleDashed, label: "settings.plans.value.partial", className: "text-sky-600 dark:text-sky-400" },
   no: { Icon: Minus, label: "settings.plans.value.no", className: "text-oai-gray-300 dark:text-oai-gray-600" },
@@ -64,7 +61,7 @@ const HIGHLIGHT_ICONS = {
   layout: LayoutGrid,
 };
 
-function Mark({ value }) {
+export function PlanMark({ value }) {
   const mark = MARK[value] || MARK.no;
   return (
     <span className="inline-flex items-center justify-center" title={copy(mark.label)}>
@@ -87,7 +84,7 @@ function PlanHeader({ column, first }) {
   );
 }
 
-function Highlights() {
+export function Highlights() {
   return (
     <section aria-labelledby="tt-feature-highlights">
       <h2 id="tt-feature-highlights" className={TITLE}>{copy("features.highlights")}</h2>
@@ -152,7 +149,7 @@ function ComparisonTable() {
                   {PLAN_COLUMNS.map((column) => (
                     <td key={column.id} className={`${CELL} min-w-[7rem]`}>
                       <div className="flex flex-col items-center gap-1">
-                        <Mark value={item.values[column.id]} />
+                        <PlanMark value={item.values[column.id]} />
                         {item.cells[column.id] ? <span className={NOTE}>{copy(item.cells[column.id])}</span> : null}
                       </div>
                     </td>
@@ -199,7 +196,7 @@ function ChoiceAction({ action, publicPage }) {
   );
 }
 
-function Choices({ publicPage }) {
+export function Choices({ publicPage }) {
   return (
     <section aria-labelledby="tt-feature-choices">
       <h2 id="tt-feature-choices" className={TITLE}>{copy("features.choose.title")}</h2>
@@ -220,34 +217,6 @@ function Choices({ publicPage }) {
   );
 }
 
-// Copies the address of the public page. Where the clipboard is refused the
-// address is laid out to be copied by hand, rather than nothing happening.
-function SharePage({ url }) {
-  const [state, setState] = useState("idle");
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const share = async () => {
-    clearTimeout(timer.current);
-    if (!(await safeWriteClipboard(url))) {
-      setState("shown");
-      return;
-    }
-    setState("copied");
-    timer.current = setTimeout(() => setState("idle"), 2000);
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button variant="ghost" size="sm" onClick={share}>
-        <Copy size={14} aria-hidden />
-        <span className="ml-2" aria-live="polite">
-          {state === "copied" ? copy("features.shareCopied") : copy("features.share")}
-        </span>
-      </Button>
-      {state === "shown" ? <code className="text-xs text-oai-gray-500 dark:text-oai-gray-400">{url}</code> : null}
-    </div>
-  );
-}
-
 export function FeatureGuide({ publicPage = false }) {
   return (
     <div className="space-y-6">
@@ -263,8 +232,12 @@ export function FeatureGuide({ publicPage = false }) {
         <p className="min-w-[16rem] flex-1 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
           {copy("settings.plans.footnote")}
         </p>
-        {/* The page of the site in hand; from the app, the fork's own. */}
-        <SharePage url={publicPage ? siteUrl("/features") : FEATURES_URL} />
+        {/* This fork: a link to the page on the web, where it can be sent on from;
+            the desktop hosts hand a new window to the system browser. */}
+        <Button as="a" href={FEATURES_URL} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm" className="no-underline">
+          <ExternalLink size={14} aria-hidden />
+          <span className="ml-2">{copy("features.web.view")}</span>
+        </Button>
       </div>
     </div>
   );

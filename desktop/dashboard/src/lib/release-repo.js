@@ -18,3 +18,11 @@ export const UPSTREAM_REPO_URL = "https://github.com/xiufengsun/TokenTracker";
 // cloud, or on an instance of their own, is sent to the fork's page for this.
 export const FORK_SITE_URL = "https://token.lcean.com";
 export const FEATURES_URL = `${FORK_SITE_URL}/features`;
+export const THEMES_URL = `${FORK_SITE_URL}/themes`;
+
+// The project's own notes, as the public pages' footers link them.
+export const CHANGELOG_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
+export const ROADMAP_URL = `${REPO_URL}/blob/main/ROADMAP.md`;
+
+// The original project's own site: where the third way of running it, its cloud, is had.
+export const OFFICIAL_SITE_URL = "https://www.tokentracker.cc";

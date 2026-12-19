@@ -2854,6 +2854,51 @@ settings.theme.copy_failed,ui,SettingsPage,ThemePalette,copy_failed,"Could not c
 settings.theme.close,ui,SettingsPage,ThemeImportDialog,close,"Close",,active
 settings.theme.cancel,ui,SettingsPage,ThemeImportDialog,cancel,"Cancel",,active
 settings.theme.look_title,ui,SettingsPage,ThemePalette,look_title,"Glass and corners",,active
+public.nav.label,ui,FeaturesPage,PublicPageShell,label,"Site",,active
+public.nav.leaderboard,ui,FeaturesPage,PublicPageShell,leaderboard,"Leaderboard",,active
+public.nav.features,ui,FeaturesPage,PublicPageShell,features,"Compare",,active
+public.nav.themes,ui,FeaturesPage,PublicPageShell,themes,"Themes",,active
+public.nav.selfhost,ui,FeaturesPage,PublicPageShell,selfhost,"Self-host",,active
+public.nav.download,ui,FeaturesPage,PublicPageShell,download,"Download",,active
+public.nav.login,ui,FeaturesPage,PublicPageShell,login,"Sign in",,active
+public.footer.label,ui,FeaturesPage,PublicPageShell,label,"About the project",,active
+public.footer.made,ui,FeaturesPage,PublicPageShell,made,"The community edition of Token Tracker: free, open source, under the MIT licence. It runs on your machine first; an account is optional.",,active
+public.footer.notes,ui,FeaturesPage,PublicPageShell,notes,"Changelog",,active
+public.footer.roadmap,ui,FeaturesPage,PublicPageShell,roadmap,"Roadmap",,active
+public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Source on GitHub",,active
+public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"A fork of Token Tracker, by its original author xiufengsun",,active
+features.web.badge,ui,FeaturesPage,Hero,badge,"Community edition",,active
+features.web.title,ui,FeaturesPage,Hero,title,"What the community edition adds",,active
+features.web.lead,ui,FeaturesPage,Hero,lead,"The same local-first dashboard for AI coding usage — Claude Code, Codex, Cursor and more — with a hosted leaderboard you can run yourself, devices merged into one account, and themes and glass over the whole interface.",,active
+features.web.cta.download,ui,FeaturesPage,Hero,download,"Download the app",,active
+features.web.cta.hosted,ui,FeaturesPage,Hero,hosted,"Open the hosted edition",,active
+features.web.cta.self,ui,FeaturesPage,Hero,self,"Self-hosting guide",,active
+features.web.cta.official,ui,FeaturesPage,EditionCards,official,"The original project’s cloud",,active
+features.web.ways,ui,FeaturesPage,EditionCards,ways,"Three ways to run it",,active
+features.web.waysHint,ui,FeaturesPage,EditionCards,waysHint,"The same dashboard — without an account, on this fork’s hosted instance, or on the original project’s cloud.",,active
+features.web.price.local,ui,FeaturesPage,EditionCards,local,"Free, no account",,active
+features.web.price.hosted,ui,FeaturesPage,EditionCards,hosted,"Free, with an account",,active
+features.web.price.official,ui,FeaturesPage,EditionCards,official,"Free or paid, as the original project sets it",,active
+features.web.for.local,ui,FeaturesPage,EditionCards,local,"For one computer, with nothing leaving it.",,active
+features.web.for.hosted,ui,FeaturesPage,EditionCards,hosted,"For the leaderboard and sync between devices, without running a server yourself.",,active
+features.web.for.official,ui,FeaturesPage,EditionCards,official,"For the original project’s own cloud.",,active
+features.web.filter.label,ui,FeaturesPage,CompareTable,label,"Show",,active
+features.web.filter.all,ui,FeaturesPage,CompareTable,all,"All",,active
+features.web.filter.differ,ui,FeaturesPage,CompareTable,differ,"What differs",,active
+features.web.filter.fork,ui,FeaturesPage,CompareTable,fork,"Community only",,active
+features.web.search,ui,FeaturesPage,CompareTable,search,"Search the table",,active
+features.web.searchNone,ui,FeaturesPage,CompareTable,searchNone,"No row of the table says that.",,active
+features.web.oneColumn,ui,FeaturesPage,CompareTable,oneColumn,"Showing one column at a time. Pick another above.",,active
+features.web.view,ui,SettingsPage,FeatureGuide,view,"See it on the web",,active
+themes.title,ui,ThemesPage,ThemesPage,title,"Themes",,active
+themes.lead,ui,ThemesPage,ThemesPage,lead,"A theme is one piece of JSON: the colours of the interface, its glass and its corners. Copy a theme’s code and paste it under Settings → Appearance → Theme, and the whole interface follows.",,active
+themes.defaultHint,ui,ThemesPage,ThemesPage,defaultHint,"The look the app starts with. Nothing to paste.",,active
+themes.copy,ui,ThemesPage,ThemesPage,copy,"Copy theme code",,active
+themes.copied,ui,ThemesPage,ThemesPage,copied,"Theme code copied. Paste it under Settings → Appearance → Theme.",,active
+themes.how.title,ui,ThemesPage,ThemesPage,title,"How a theme is made",,active
+themes.how.body,ui,ThemesPage,ThemesPage,body,"A theme is a JSON file. Its schema is tt-theme/v1; it has an id (lower-case letters, digits and dashes), a name, an author and a version. colors names six colours for light and six for dark, each as hex: accent, bg, surface, text, muted and border. glass is optional — controls and surfaces as switches, transparency 0–0.9, blur 0–40 px, saturation 0.5–2, refraction, rim and light 0–2, dispersion 0–0.5 — and so are shape (radius, 0–2) and backdrop (kind: none, aurora or image; an image as an https address or a data URL under 2 MB). A field left out takes its default. The words must stand out from their background: text too close in colour to bg or surface is refused on import.",,active
+themes.how.start,ui,ThemesPage,ThemesPage,start,"The quickest way is to start from one on this page: copy its code and change the colours. A theme whose words are hard to read on their background is refused when it is pasted, with the reason.",,active
+themes.share,ui,ThemesPage,ThemesPage,share,"Share a theme you made",,active
 settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,"Transparency, blur and liquid strength come with a theme. Change them here — under the default look or a theme — and they are written into the theme when it is given out.",,active
 settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
 settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active

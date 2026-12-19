@@ -1,0 +1,43 @@
+name: Share a theme
+description: Offer a theme you made for the dashboard, to be listed on the themes page
+title: "Theme: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A theme is one piece of JSON in the `tt-theme/v1` format — the colours of
+        the interface for light and dark, its glass and its corners. The format is described on
+        the themes page: https://token.lcean.com/themes
+  - type: input
+    id: name
+    attributes:
+      label: The theme's name
+      description: As it should appear on the themes page.
+      placeholder: Sea Salt
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Who made it
+      description: A name or a handle, to go with the theme. Leave it empty to stay unnamed.
+      placeholder: Your name
+    validations:
+      required: false
+  - type: textarea
+    id: code
+    attributes:
+      label: The theme's code
+      description: >-
+        Export it from the app — Settings → Appearance → Theme → "Copy code" — and paste it
+        here in full. A theme whose words are hard to read on their background cannot be taken in.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: A picture of the interface wearing it (optional)
+      description: Light or dark; drag the image into the box.
+    validations:
+      required: false

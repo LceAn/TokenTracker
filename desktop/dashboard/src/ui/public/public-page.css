@@ -1,0 +1,13 @@
+/* This fork: the header of a public page of the site (/features, /themes).
+   Over the page only where it has one row: a wrapped header would cover the
+   top of the page for good on a phone. Outside any layer, so it is read over
+   the utilities. */
+.tt-public-header {
+  position: static;
+}
+@media (min-width: 64rem) {
+  .tt-public-header {
+    position: sticky;
+    top: 0;
+  }
+}

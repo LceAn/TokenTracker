@@ -1,23 +1,13 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FeatureGuide } from "./FeatureGuide.jsx";
 import { CHOICES, HIGHLIGHTS, PLAN_COLUMNS, PLAN_GROUPS, PLAN_VALUES } from "../../lib/plan-comparison";
-import { LATEST_RELEASE_URL } from "../../lib/release-repo";
+import { FEATURES_URL, LATEST_RELEASE_URL } from "../../lib/release-repo";
 
-const clipboard = vi.hoisted(() => ({ allowed: true, written: [] }));
 vi.mock("../../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
-}));
-vi.mock("../../lib/config", () => ({
-  siteUrl: (path) => `https://instance.example${path}`,
-}));
-vi.mock("../../lib/safe-browser", () => ({
-  safeWriteClipboard: async (text) => {
-    clipboard.written.push(text);
-    return clipboard.allowed;
-  },
 }));
 
 // The guide has no data fetching of its own: what it shows comes from
@@ -44,11 +34,6 @@ function cellsOf(itemId) {
 }
 
 const markOf = (cell) => within(cell).getByText(/^settings\.plans\.value\./).textContent;
-
-beforeEach(() => {
-  clipboard.written.length = 0;
-  clipboard.allowed = true;
-});
 
 describe("the comparison data", () => {
   it("gives every capability a mark from the legend in every column", () => {
@@ -239,29 +224,22 @@ describe("FeatureGuide, the page's other parts", () => {
     expect(within(section).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["https://token.lcean.com", "/self-host"]);
   });
 
-  it("copies the public page's address, from the app the fork's own", async () => {
+  // This fork: the page's address is no longer copied from the app; the page is
+  // where it is sent on from, so the app links to it, in a new window that the
+  // desktop hosts hand to the system browser.
+  it("links to the page on the web, and offers nothing to copy", () => {
     renderGuide();
-    fireEvent.click(screen.getByRole("button", { name: "features.share" }));
-    await waitFor(() => expect(screen.getByText("features.shareCopied")).toBeInTheDocument());
-    expect(clipboard.written).toEqual(["https://token.lcean.com/features"]);
+    expect(screen.queryByRole("button", { name: "features.share" })).toBeNull();
+    const link = screen.getByRole("link", { name: "features.web.view" });
+    expect(link.getAttribute("href")).toBe(FEATURES_URL);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("copies the address of the site it is on when it is that site's page", async () => {
+  // An instance of the reader's own has a page of its own; the guide sends
+  // them to the fork's all the same, so the words are the ones kept up.
+  it("links to the fork's own page when it is that site's page", () => {
     renderGuide(true);
-    fireEvent.click(screen.getByRole("button", { name: "features.share" }));
-    await waitFor(() => expect(screen.getByText("features.shareCopied")).toBeInTheDocument());
-    expect(clipboard.written).toEqual(["https://instance.example/features"]);
-  });
-
-  it("lays the address out to copy by hand where the clipboard is refused", async () => {
-    clipboard.allowed = false;
-    try {
-      renderGuide(true);
-      fireEvent.click(screen.getByRole("button", { name: "features.share" }));
-      await waitFor(() => expect(screen.getByText("https://instance.example/features")).toBeInTheDocument());
-      expect(screen.queryByText("features.shareCopied")).toBeNull();
-    } finally {
-      clipboard.allowed = true;
-    }
+    expect(screen.getByRole("link", { name: "features.web.view" }).getAttribute("href")).toBe(FEATURES_URL);
   });
 });

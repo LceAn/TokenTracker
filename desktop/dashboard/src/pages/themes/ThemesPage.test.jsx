@@ -1,0 +1,111 @@
+import React from "react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ThemesPage } from "./ThemesPage.jsx";
+import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
+import { parseTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
+import { ISSUES_URL } from "../../lib/release-repo";
+import { ThemeSchemaProvider } from "../../ui/foundation/ThemeSchemaProvider.jsx";
+
+// This fork: the site's themes page (/themes). The tests hold what it offers —
+// the default look and every theme that comes with the app, each with its code
+// to copy and paste under Settings — and where it sends someone who has made
+// one of their own.
+vi.mock("../../lib/copy", () => ({ copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key) }));
+vi.mock("../../lib/config", () => ({ siteUrl: (path) => `https://instance.example${path}` }));
+
+const showToastMock = vi.hoisted(() => vi.fn());
+vi.mock("../../ui/components/Toast.jsx", () => ({ showToast: showToastMock }));
+
+const clipboard = vi.hoisted(() => ({ allowed: true, written: [] }));
+vi.mock("../../lib/safe-browser", () => ({
+  safeWriteClipboard: async (text) => {
+    clipboard.written.push(text);
+    return clipboard.allowed;
+  },
+}));
+
+const DEFAULT_NAME = "settings.theme.default_name";
+
+function mount() {
+  return render(
+    <MemoryRouter>
+      <ThemeSchemaProvider>
+        <ThemesPage />
+      </ThemeSchemaProvider>
+    </MemoryRouter>,
+  );
+}
+
+const cardOf = (theme) => document.getElementById(theme.id);
+const copyButton = (theme) => within(cardOf(theme)).getByRole("button", { name: "themes.copy" });
+const worn = (index) => parseTheme(BUILT_IN_THEMES[index]).theme;
+
+beforeEach(() => {
+  window.localStorage.clear();
+  showToastMock.mockReset();
+  clipboard.written.length = 0;
+  clipboard.allowed = true;
+});
+
+describe("ThemesPage (this fork)", () => {
+  it("offers the default look and every theme that comes with the app, each under its own name", () => {
+    mount();
+    expect(screen.getByRole("heading", { level: 1, name: "themes.title" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: DEFAULT_NAME })).toBeInTheDocument();
+    for (const source of BUILT_IN_THEMES) {
+      const theme = parseTheme(source).theme;
+      expect(cardOf(theme)).not.toBeNull();
+      expect(within(cardOf(theme)).getByRole("heading", { level: 3, name: `settings.theme.name.${source.id}` })).toBeInTheDocument();
+    }
+    // Only a theme has code to carry away: the default look is what the page wears with no theme.
+    const defaultCard = screen.getByRole("heading", { level: 3, name: DEFAULT_NAME }).closest("article");
+    expect(within(defaultCard).queryByRole("button")).toBeNull();
+    for (const source of BUILT_IN_THEMES) {
+      expect(copyButton(parseTheme(source).theme)).toBeInTheDocument();
+    }
+  });
+
+  it("copies a theme's code whole, and says so", async () => {
+    mount();
+    const theme = worn(0);
+    fireEvent.click(copyButton(theme));
+    await waitFor(() => expect(showToastMock).toHaveBeenCalledWith(expect.objectContaining({ title: "themes.copied" })));
+    expect(clipboard.written).toEqual([serializeTheme(theme)]);
+    const back = parseThemeText(clipboard.written[0]).theme;
+    expect(back.id).toBe(theme.id);
+    expect(back.colors).toEqual(theme.colors);
+    expect(back.glass).toEqual(theme.glass);
+    // Nothing is laid out to copy by hand where the clipboard took it.
+    expect(cardOf(theme).querySelector("pre")).toBeNull();
+  });
+
+  it("lays a theme's code out to copy by hand where the clipboard is refused", async () => {
+    clipboard.allowed = false;
+    mount();
+    const theme = worn(1);
+    fireEvent.click(copyButton(theme));
+    const laid = await within(cardOf(theme)).findByText(/"schema"/);
+    expect(parseThemeText(laid.textContent).theme.id).toBe(theme.id);
+    expect(showToastMock).not.toHaveBeenCalled();
+  });
+
+  it("says how a theme is made, and where one can be offered", () => {
+    mount();
+    const how = screen.getByRole("region", { name: "themes.how.title" });
+    expect(within(how).getByText("themes.how.body")).toBeInTheDocument();
+    expect(within(how).getByText("themes.how.start")).toBeInTheDocument();
+    const offer = within(how).getByRole("link", { name: "themes.share" });
+    expect(offer.getAttribute("href")).toBe(`${ISSUES_URL}/new/choose`);
+    expect(offer.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("is the themes place of the site's header, and shares its own address", async () => {
+    mount();
+    const nav = screen.getByRole("navigation", { name: "public.nav.label" });
+    expect(within(nav).getByRole("link", { name: "public.nav.themes" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "features.share" }));
+    await waitFor(() => expect(clipboard.written).toEqual(["https://instance.example/themes"]));
+  });
+});

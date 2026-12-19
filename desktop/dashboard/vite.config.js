@@ -403,6 +403,122 @@ const ROUTE_SEO_PAGES = [
       </p>
     </main>`,
   },
+  // This fork: the page of what the community edition adds, and the site's
+  // themes page. Authored against the original site's origin like the rest,
+  // and rewritten to the instance's own at build (see closeBundle).
+  {
+    file: "features.html",
+    url: "https://www.tokentracker.cc/features",
+    title: "Token Tracker community edition: what it adds, and how the three ways to run it compare",
+    description:
+      "What the community edition of Token Tracker adds — a hosted leaderboard you can run yourself, devices merged into one account, themes and liquid glass — compared row by row with the desktop apps on their own and with the original project's cloud.",
+    jsonld: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.tokentracker.cc/#organization",
+          name: "Token Tracker",
+          url: "https://www.tokentracker.cc/",
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://www.tokentracker.cc/features#webpage",
+          url: "https://www.tokentracker.cc/features",
+          name: "Token Tracker community edition: what it adds, and how the three ways to run it compare",
+          isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
+          description:
+            "What the community edition of Token Tracker adds, compared row by row with the desktop apps on their own and with the original project's cloud.",
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.tokentracker.cc/" },
+            { "@type": "ListItem", position: 2, name: "Community edition", item: "https://www.tokentracker.cc/features" },
+          ],
+        },
+      ],
+    },
+    seed: `<main class="aeo-seed-content" aria-label="Token Tracker community edition: what it adds">
+      <h1>Token Tracker community edition: what it adds</h1>
+      <p>
+        The community edition is a fork of Token Tracker, the local-first dashboard for AI coding usage —
+        Claude Code, Codex, Cursor and more. It keeps everything the desktop apps do and adds a hosted
+        instance you can run yourself, devices merged into one account, a history brought over from
+        another server, themes and liquid glass over the whole interface, and more.
+      </p>
+      <h2>Three ways to run it</h2>
+      <ul>
+        <li>The desktop apps on their own: free, no account, nothing leaves the computer.</li>
+        <li>The community edition's hosted instance, or one you run yourself: the leaderboard, sync between devices and a public profile page.</li>
+        <li>The original project's cloud: free or paid, by the original author.</li>
+      </ul>
+      <h2>The comparison, row by row</h2>
+      <p>
+        One row per capability and one column per way of running it: a check, a half mark or a dash.
+        The table can show only the rows where the three differ, or only what the community edition has.
+      </p>
+      <h2>社区版多了什么</h2>
+      <p>
+        Token Tracker 社区版是原项目的分支：本地优先的 AI 编程用量面板，支持 Claude Code、Codex、Cursor 等。
+        在桌面程序的基础上，多了可以自己搭建的在线版和排行榜、多设备合并到同一个账号、从别的服务器搬来历史数据、
+        整个界面的主题和液态玻璃。这一页把三种用法逐项对比：桌面程序单独用、社区版在线版（或自部署）、原项目的云。
+      </p>
+    </main>`,
+  },
+  {
+    file: "themes.html",
+    url: "https://www.tokentracker.cc/themes",
+    title: "Themes for Token Tracker — copy a theme's code and paste it in Settings",
+    description:
+      "Themes for the community edition of Token Tracker: each is one piece of JSON holding the colours, the glass and the corners of the interface. Copy a theme's code here and paste it under Settings, Appearance, Theme.",
+    jsonld: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.tokentracker.cc/#organization",
+          name: "Token Tracker",
+          url: "https://www.tokentracker.cc/",
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://www.tokentracker.cc/themes#webpage",
+          url: "https://www.tokentracker.cc/themes",
+          name: "Themes for Token Tracker",
+          isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
+          description:
+            "Themes for the community edition of Token Tracker: one piece of JSON each, holding the colours, the glass and the corners of the interface.",
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.tokentracker.cc/" },
+            { "@type": "ListItem", position: 2, name: "Themes", item: "https://www.tokentracker.cc/themes" },
+          ],
+        },
+      ],
+    },
+    seed: `<main class="aeo-seed-content" aria-label="Themes for Token Tracker">
+      <h1>Themes for Token Tracker</h1>
+      <p>
+        A theme is one piece of JSON in the tt-theme/v1 format: the colours of the interface for light and dark,
+        how much glass it wears, and how round its corners are. Copy a theme's code on this page and paste it
+        under Settings, Appearance, Theme, and the whole interface follows.
+      </p>
+      <h2>How a theme is made</h2>
+      <p>
+        Name an id, a name, an author and a version; then colors, with light and dark each naming six colours
+        (accent, bg, surface, text, muted, border) as hex; glass, shape and backdrop, each optional and taking
+        its default when left out. The words must stand out from their background, or the theme is refused on import.
+      </p>
+      <h2>Token Tracker 主题</h2>
+      <p>
+        一个主题就是一份 tt-theme/v1 格式的 JSON：浅色和深色各六个颜色、玻璃的强度和透明度、圆角。
+        在这一页复制主题的代码，到「设置 → 外观 → 主题」里粘贴，整个界面跟着换。
+      </p>
+    </main>`,
+  },
 ];
 
 // Static files that Vite copies verbatim cannot take part in

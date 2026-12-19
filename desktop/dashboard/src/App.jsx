@@ -122,6 +122,10 @@ const SelfHostPage = lazy(() =>
 const FeaturesPage = lazy(() =>
   import("./pages/FeaturesPage.jsx").then((m) => ({ default: m.FeaturesPage })),
 );
+// This fork: the site's themes page.
+const ThemesPage = lazy(() =>
+  import("./pages/themes/ThemesPage.jsx").then((m) => ({ default: m.ThemesPage })),
+);
 const SkillsPage = lazy(() =>
   import("./pages/SkillsPage.jsx").then((m) => ({ default: m.SkillsPage })),
 );
@@ -278,6 +282,8 @@ export default function App() {
   const isCheckoutPath = normalizedPath === "/billing/checkout";
   const isSelfHostPath = normalizedPath === "/self-host";
   const isFeaturesPath = normalizedPath === "/features";
+  // This fork: the site's themes page, public as /features is.
+  const isThemesPath = normalizedPath === "/themes";
   const isSkillsPath = normalizedPath === "/skills";
   const isSessionsPath = normalizedPath === "/sessions";
   const isWidgetsPath = normalizedPath === "/widgets";
@@ -285,7 +291,7 @@ export default function App() {
   const isIpCheckPath = normalizedPath === "/ip-check";
   const isServiceStatusPath = normalizedPath === "/service-status";
   const isAchievementsPath = normalizedPath === "/achievements";
-  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
+  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath || isThemesPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
   if (profileUserId) {
@@ -304,6 +310,8 @@ export default function App() {
     PageComponent = SelfHostPage;
   } else if (isFeaturesPath) {
     PageComponent = FeaturesPage;
+  } else if (isThemesPath) {
+    PageComponent = ThemesPage;
   } else if (isSkillsPath) {
     PageComponent = SkillsPage;
   } else if (isSessionsPath) {
@@ -320,9 +328,11 @@ export default function App() {
     PageComponent = AchievementsPage;
   }
 
+  // This fork: /features and /themes are pages of the site, with a header and
+  // a footer of their own; they are not given the app's sidebar.
   const showSidebar =
     !publicMode &&
-    (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath) &&
+    (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath) &&
     (normalizedPath === "/dashboard" ||
       normalizedPath === "/" ||
       isLeaderboardPath ||
@@ -331,7 +341,6 @@ export default function App() {
       isCloudPath ||
       isCheckoutPath ||
       isSelfHostPath ||
-      isFeaturesPath ||
       isSkillsPath ||
       isSessionsPath ||
       isWidgetsPath ||
@@ -359,6 +368,7 @@ export default function App() {
     !isCheckoutPath &&
     !isSelfHostPath &&
     !isFeaturesPath &&
+    !isThemesPath &&
     !profileUserId &&
     normalizedPath !== "/login" &&
     normalizedPath !== "/reset-password" &&

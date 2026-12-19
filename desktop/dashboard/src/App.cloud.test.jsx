@@ -12,6 +12,7 @@ const labels = {
   checkout: "Owned Cloud checkout",
   selfHost: "Self-host deployment guidance",
   features: "What the community edition adds",
+  themes: "Themes for Token Tracker",
   dashboard: "Account dashboard",
   shell: "App shell",
 };
@@ -69,6 +70,9 @@ vi.mock("./pages/SelfHostPage.jsx", () => ({
 vi.mock("./pages/FeaturesPage.jsx", () => ({
   FeaturesPage: () => <h1>{labels.features}</h1>,
 }));
+vi.mock("./pages/themes/ThemesPage.jsx", () => ({
+  ThemesPage: () => <h1>{labels.themes}</h1>,
+}));
 vi.mock("./pages/DashboardPage.jsx", () => ({
   DashboardPage: ({ cloudNotice }) => <section aria-label="Usage overview">{cloudNotice}<h1>{labels.dashboard}</h1></section>,
 }));
@@ -119,14 +123,18 @@ describe("Cloud public routing", () => {
     render(<MemoryRouter initialEntries={["/dashboard?insforge_code=fixture-only-code&state=private-state&from=2026-10-01"]}><App /></MemoryRouter>);
     expect(await screen.findByRole("heading", { name: "/login?next=%2Fdashboard%3Ffrom%3D2026-10-01" })).toBeInTheDocument();
   });
+  // This fork: /features and /themes are pages of the site rather than of the
+  // app. Signed-out visitors reach them like the rest, and get no sidebar: a
+  // visitor sent for one page is not being given the app.
   it.each([
-    ["/cloud", labels.cloud],
-    ["/billing/checkout?sku=cloud_usd_yearly", labels.checkout],
-    ["/self-host", labels.selfHost],
-    ["/features", labels.features],
+    ["/cloud", labels.cloud, true],
+    ["/billing/checkout?sku=cloud_usd_yearly", labels.checkout, true],
+    ["/self-host", labels.selfHost, true],
+    ["/features", labels.features, false],
+    ["/themes", labels.themes, false],
   ])(
     "keeps %s reachable for signed-out visitors on the public host",
-    async (path, title) => {
+    async (path, title, inApp) => {
       render(
         <MemoryRouter initialEntries={[path]}>
           <App />
@@ -135,7 +143,11 @@ describe("Cloud public routing", () => {
       expect(
         await screen.findByRole("heading", { name: title }),
       ).toBeInTheDocument();
-      expect(screen.getByLabelText(labels.shell)).toBeInTheDocument();
+      if (inApp) {
+        expect(screen.getByLabelText(labels.shell)).toBeInTheDocument();
+      } else {
+        expect(screen.queryByLabelText(labels.shell)).toBeNull();
+      }
     },
   );
   it.each(["/", "/dashboard"])("restores purchase intent after auth returns to %s", async (callbackPath) => {

@@ -22,6 +22,8 @@
     { "src": "^/leaderboard/?$", "dest": "/leaderboard.html", "caseSensitive": true },
     { "src": "^/u/[A-Za-z0-9_-]+/?$", "dest": "/profile.html", "caseSensitive": true },
     { "src": "^/share/(.*)$", "dest": "/share.html", "caseSensitive": true },
+    { "src": "^/features/?$", "dest": "/features.html", "caseSensitive": true },
+    { "src": "^/themes/?$", "dest": "/themes.html", "caseSensitive": true },
     {
       "src": "^/((?!assets/|brand-logos/|clawd/|pets/|achievements/.|api/|functions/|.*\\.).*)$",
       "dest": "/index.html",

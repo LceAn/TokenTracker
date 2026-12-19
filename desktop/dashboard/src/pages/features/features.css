@@ -1,0 +1,171 @@
+/* This fork: the web page of what the community edition adds (/features).
+   What the utilities do not: the head of the comparison table stays over the
+   page on a wide screen, the table's first column stays put while the rest
+   scrolls sideways on a phone, and the picture of a window in the hero.
+   Outside any layer, so it is read over the utilities. */
+
+/* ---- The comparison table ---- */
+/* On a phone the table scrolls sideways inside its own box, and the column of
+   names stays put. On a wide screen it has no box of its own, so that its head
+   can stay over the page as the page scrolls. */
+.tt-compare th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: rgb(var(--tt-rgb-white, 255 255 255));
+  box-shadow: inset -1px 0 0 rgb(var(--tt-rgb-oai-gray-100, 245 245 245));
+}
+html.dark .tt-compare th[scope="row"] {
+  background: rgb(var(--tt-rgb-oai-gray-900, 23 23 23));
+  box-shadow: inset -1px 0 0 rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+}
+@media (min-width: 64rem) {
+  .tt-compare thead th {
+    position: sticky;
+    top: 4rem;
+    z-index: 3;
+    background: rgb(var(--tt-rgb-white, 255 255 255));
+    box-shadow: inset 0 -1px 0 rgb(var(--tt-rgb-oai-gray-200, 229 229 229));
+  }
+  html.dark .tt-compare thead th {
+    background: rgb(var(--tt-rgb-oai-gray-900, 23 23 23));
+    box-shadow: inset 0 -1px 0 rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+  }
+  .tt-compare thead th:first-child {
+    z-index: 5;
+  }
+  .tt-compare thead th[data-column="community"] {
+    background:
+      linear-gradient(rgb(var(--tt-rgb-oai-brand-50, 236 253 245) / 0.65), rgb(var(--tt-rgb-oai-brand-50, 236 253 245) / 0.65)),
+      linear-gradient(rgb(var(--tt-rgb-white, 255 255 255)), rgb(var(--tt-rgb-white, 255 255 255)));
+  }
+  html.dark .tt-compare thead th[data-column="community"] {
+    background:
+      linear-gradient(rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.1), rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.1)),
+      linear-gradient(rgb(var(--tt-rgb-oai-gray-900, 23 23 23)), rgb(var(--tt-rgb-oai-gray-900, 23 23 23)));
+  }
+}
+/* The column of the community edition, a shade of the accent. */
+.tt-compare [data-column="community"] {
+  background-color: rgb(var(--tt-rgb-oai-brand-50, 236 253 245) / 0.65);
+}
+html.dark .tt-compare [data-column="community"] {
+  background-color: rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.1);
+}
+/* A row lights up under the pointer. */
+.tt-compare tbody tr:hover > * {
+  background-color: rgb(var(--tt-rgb-oai-gray-100, 245 245 245) / 0.8);
+}
+html.dark .tt-compare tbody tr:hover > * {
+  background-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.5);
+}
+
+/* ---- The picture of a window in the hero ---- */
+/* The dashboard as a visitor meets it: a sheet of glass over an aurora in the
+   theme's colours, with the sidebar's items and three tiles drawn as shapes. */
+.tt-mock {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229));
+  background:
+    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.55), transparent 75%),
+    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.4), transparent 75%),
+    rgb(var(--tt-rgb-oai-gray-100, 245 245 245));
+  padding: 0.75rem;
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.35);
+}
+html.dark .tt-mock {
+  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+  background:
+    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-400, 52 211 153) / 0.4), transparent 75%),
+    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.45), transparent 75%),
+    rgb(var(--tt-rgb-oai-gray-950, 10 10 10));
+}
+.tt-mock-window {
+  display: flex;
+  gap: 0.5rem;
+  height: 17rem;
+}
+.tt-mock-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 5.5rem;
+  padding: 0.8rem 0.6rem;
+  border-radius: 0.9rem;
+  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html.dark .tt-mock-side {
+  background: rgb(var(--tt-rgb-oai-gray-950, 10 10 10) / 0.35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.tt-mock-sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.7);
+  background: rgb(var(--tt-rgb-oai-white, 250 250 250) / 0.65);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+html.dark .tt-mock-sheet {
+  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.8);
+  background: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / 0.65);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.tt-mock-tile {
+  flex: 1;
+  border-radius: 0.6rem;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.8);
+  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.7);
+}
+html.dark .tt-mock-tile {
+  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+  background: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.4);
+}
+.tt-mock-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  height: 4.5rem;
+}
+.tt-mock-chart {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.8);
+  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.7);
+}
+html.dark .tt-mock-chart {
+  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+  background: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.4);
+}
+.tt-mock-chart > span {
+  flex: 1;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.75);
+}
+.tt-mock-chart > span:nth-child(3n) {
+  background: rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.8);
+}
+.tt-mock-chart > span:nth-child(1) { height: 35%; }
+.tt-mock-chart > span:nth-child(2) { height: 62%; }
+.tt-mock-chart > span:nth-child(3) { height: 48%; }
+.tt-mock-chart > span:nth-child(4) { height: 80%; }
+.tt-mock-chart > span:nth-child(5) { height: 55%; }
+.tt-mock-chart > span:nth-child(6) { height: 92%; }
+.tt-mock-chart > span:nth-child(7) { height: 70%; }
+.tt-mock-chart > span:nth-child(8) { height: 40%; }
+.tt-mock-chart > span:nth-child(9) { height: 58%; }
+.tt-mock-chart > span:nth-child(10) { height: 30%; }
+.tt-mock-chart > span:nth-child(11) { height: 66%; }
+.tt-mock-chart > span:nth-child(12) { height: 44%; }
