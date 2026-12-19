@@ -224,6 +224,12 @@ struct NativeQAProfile: Codable {
                 let number = value.doubleValue
                 return number.isFinite && number > 0 && number <= 10000
             }
+            // This fork: the transparency of the look the dashboard wears, 0…0.9.
+            if key == "glassTransparency" {
+                guard let value = message["value"] as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID() else { return false }
+                let number = value.doubleValue
+                return number.isFinite && number >= 0 && number <= 0.9
+            }
             guard ["locale", "currency", "currencySymbol", "tokenUnitSystem"].contains(key),
                   let value = message["value"] as? String else { return false }
             return !value.isEmpty && value.count <= 20

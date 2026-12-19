@@ -20,6 +20,8 @@ import "@fontsource/geist-mono/700.css";
 import "@fontsource/geist-mono/900.css";
 import "./styles.css";
 import "./glass-controls.css";
+// This fork: glass over the rest of the interface, and the backdrop it shows.
+import "./ui/foundation/surface-glass.css";
 
 initSentry();
 initAnalytics();

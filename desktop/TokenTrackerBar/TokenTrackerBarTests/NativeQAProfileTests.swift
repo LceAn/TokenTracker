@@ -192,6 +192,12 @@ final class NativeQAProfileTests: XCTestCase {
             XCTAssertFalse(profile.permitsNativeMessage(["type": "setSetting", "key": "exchangeRate", "value": "1"]))
             XCTAssertTrue(profile.permitsNativeMessage(["type": "setChromeAppearance", "theme": "light", "isDark": NSNumber(value: false)]))
             XCTAssertFalse(profile.permitsNativeMessage(["type": "setChromeAppearance", "theme": "light", "isDark": NSNumber(value: 1.0)]))
+            // This fork: the look's transparency, a number in its range and nothing else.
+            XCTAssertTrue(profile.permitsNativeMessage(["type": "setSetting", "key": "glassTransparency", "value": NSNumber(value: 0.6)]))
+            XCTAssertTrue(profile.permitsNativeMessage(["type": "setSetting", "key": "glassTransparency", "value": NSNumber(value: 0)]))
+            XCTAssertFalse(profile.permitsNativeMessage(["type": "setSetting", "key": "glassTransparency", "value": NSNumber(value: true)]))
+            XCTAssertFalse(profile.permitsNativeMessage(["type": "setSetting", "key": "glassTransparency", "value": NSNumber(value: 0.91)]))
+            XCTAssertFalse(profile.permitsNativeMessage(["type": "setSetting", "key": "glassTransparency", "value": "0.6"]))
         }
     }
 

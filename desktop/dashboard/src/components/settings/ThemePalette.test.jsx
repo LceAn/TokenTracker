@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copy } from "../../lib/copy";
 import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
 import { parseThemeText, serializeTheme } from "../../lib/theme/schema";
+import { LOOK_STORAGE_KEY } from "../../lib/theme/look";
 import { ACCENT_PRESETS, toneOf } from "../../lib/theme/tokens";
 import { THEME_STORAGE_KEY, ThemeSchemaProvider } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { ThemePalette } from "./ThemePalette.jsx";
@@ -148,7 +149,7 @@ describe("ThemePalette (this fork)", () => {
     const file = new File(["held"], "graphite.json", { type: "application/json" });
     file.text = async () => JSON.stringify(builtIn("graphite"));
     await act(async () => {
-      fireEvent.change(document.querySelector('input[type="file"]'), { target: { files: [file] } });
+      fireEvent.change(document.querySelector('input[accept="application/json,.json"]'), { target: { files: [file] } });
     });
 
     expect(worn().id).toBe("graphite");
@@ -181,5 +182,112 @@ describe("ThemePalette (this fork)", () => {
     await user.click(screen.getByRole("button", { name: copy("settings.theme.reset") }));
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(card(copy("settings.theme.default_name"))).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("the glass and the corners on the Theme page (this fork)", () => {
+  const kept = () => JSON.parse(window.localStorage.getItem(LOOK_STORAGE_KEY) || "null");
+  const slider = (name) => screen.getByRole("slider", { name });
+  const move = (name, value) => fireEvent.change(slider(name), { target: { value } });
+
+  it("turns the glass of the cards off, and the root of the page says so", async () => {
+    mount();
+    const user = userEvent.setup();
+    expect(document.documentElement.dataset.ttSurfaces).toBe("on");
+
+    await user.click(screen.getByRole("switch", { name: copy("settings.theme.look.surfaces") }));
+
+    expect(document.documentElement.dataset.ttSurfaces).toBe("off");
+    expect(kept().glass.surfaces).toBe(false);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it("moves the transparency from its slider, and the page wears the new value at once", () => {
+    mount();
+
+    expect(slider(copy("settings.theme.look.transparency"))).toHaveValue("35");
+    move(copy("settings.theme.look.transparency"), "70");
+
+    expect(document.getElementById("tt-look").textContent).toContain("  --tt-glass-alpha: 0.7;");
+    expect(kept().glass.transparency).toBe(0.7);
+  });
+
+  it("moves the liquid strength from its slider, the bend, the rim light and the colour split together", () => {
+    mount();
+
+    move(copy("settings.theme.look.liquid"), "150");
+
+    expect(kept().glass.refraction).toBe(1.5);
+    expect(kept().glass.rim).toBe(1.5);
+    expect(kept().glass.light).toBe(1.5);
+    expect(kept().glass.dispersion).toBe(0.18);
+  });
+
+  it("chooses an aurora for the backdrop, and it is drawn behind the page", async () => {
+    mount();
+    const user = userEvent.setup();
+    expect(document.querySelector("[data-tt-aurora]")).toBeNull();
+
+    await user.click(card(copy("settings.theme.look.backdrop_aurora")));
+
+    expect(document.documentElement.dataset.ttBackdrop).toBe("aurora");
+    expect(document.querySelector("[data-tt-aurora]")).not.toBeNull();
+    // No picture is asked for until the backdrop is one.
+    expect(screen.queryByRole("button", { name: copy("settings.theme.look.backdrop_pick") })).toBeNull();
+  });
+
+  it("brings a picture in for the backdrop, refuses what is not one, and lets the picture go", async () => {
+    mount();
+    const user = userEvent.setup();
+    await user.click(card(copy("settings.theme.look.backdrop_image")));
+    const pick = () => document.querySelector('input[accept^="image/"]');
+
+    const file = new File(["held"], "wall.png", { type: "image/png" });
+    fireEvent.change(pick(), { target: { files: [file] } });
+    // The picture is read before it is kept.
+    await waitFor(() => expect(kept()?.backdrop.image || "").toMatch(/^data:image\/png;base64,/));
+    expect(kept().backdrop.kind).toBe("image");
+    expect(document.querySelector("[data-tt-backdrop-image] img")).not.toBeNull();
+    expect(screen.getByRole("button", { name: copy("settings.theme.look.backdrop_clear") })).toBeTruthy();
+
+    const notAPicture = new File(["held"], "notes.txt", { type: "text/plain" });
+    fireEvent.change(pick(), { target: { files: [notAPicture] } });
+    await waitFor(() => expect(showToastMock).toHaveBeenCalledWith(expect.objectContaining({ title: copy("settings.theme.look.backdrop_bad_image") })));
+    expect(kept().backdrop.image).toMatch(/^data:image\/png;base64,/);
+
+    await user.click(screen.getByRole("button", { name: copy("settings.theme.look.backdrop_clear") }));
+    expect(kept().backdrop.image).toBe("");
+    expect(screen.getByRole("button", { name: copy("settings.theme.look.backdrop_pick") })).toBeTruthy();
+  });
+
+  it("gives a theme out with the glass it is worn with, its colours as the theme's own", async () => {
+    mount();
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await user.click(card(copy("settings.theme.name.sakura")));
+    move(copy("settings.theme.look.blur"), "30");
+
+    await user.click(card(copy("settings.theme.export_copy")));
+
+    const given = JSON.parse(writeText.mock.calls[0][0]);
+    expect(given.glass.blur).toBe(30);
+    expect(given.colors).toEqual(builtIn("sakura").colors);
+  });
+
+  it("takes the glass of a theme chosen anew, and keeps it when a theme of one's own changes its accent", async () => {
+    mount();
+    const user = userEvent.setup();
+    await user.click(card(violet));
+    move(copy("settings.theme.look.transparency"), "70");
+
+    await user.click(card(ember));
+    expect(worn().id).toBe("my-accent");
+    expect(worn().colors.light.accent).toBe(ember);
+    expect(kept().glass.transparency).toBe(0.7);
+
+    await user.click(card(copy("settings.theme.name.graphite")));
+    expect(worn().id).toBe("graphite");
+    expect(kept()).toBeNull();
   });
 });

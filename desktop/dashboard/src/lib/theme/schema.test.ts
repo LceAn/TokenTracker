@@ -108,7 +108,9 @@ describe("theme format: what is refused, and why", () => {
     expect(of({ glass: { blur: "lots" } })).toEqual([{ path: "glass.blur", reason: "number" }]);
     expect(of({ glass: { controls: "yes" } })).toEqual([{ path: "glass.controls", reason: "boolean" }]);
     expect(of({ shape: { radius: 3 } })).toEqual([{ path: "shape.radius", reason: "range" }]);
-    expect(of({ shape: { density: "big" } })).toEqual([{ path: "shape.density", reason: "choice" }]);
+    expect(of({ shape: { radius: "round" } })).toEqual([{ path: "shape.radius", reason: "number" }]);
+    // A field the format no longer names is left alone, so a theme written with it still loads.
+    expect(of({ shape: { radius: 1, density: "compact" } })).toEqual([]);
     expect(of({ backdrop: { kind: "video" } })).toEqual([{ path: "backdrop.kind", reason: "choice" }]);
     expect(of({ backdrop: { kind: "image", image: "javascript:alert(1)" } })).toEqual([{ path: "backdrop.image", reason: "image" }]);
     expect(of({ backdrop: { kind: "image", image: "https://example.com/a.jpg" } })).toEqual([]);

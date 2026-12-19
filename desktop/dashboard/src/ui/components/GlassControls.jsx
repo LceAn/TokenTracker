@@ -1,13 +1,26 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useGlass } from "../foundation/AppearanceProvider.jsx";
 import { useGlassRenderer } from "../foundation/glass-health.js";
 import { cn } from "../../lib/cn";
 import { copy } from "../../lib/copy";
+// This fork: the look the page wears.
+import { useThemeSchema } from "../foundation/ThemeSchemaProvider.jsx";
+import { opticsOf } from "../../lib/theme/look";
+
+// This fork: what the look says of the liquid — the bend at the rim, the rim
+// light, the light and the colour split — which the kit reads on every frame
+// it draws. Nothing while the look is the default one, so the kit keeps its
+// own there. One object for one look, so the kit is not poked without a change.
+function useGlassOptics() {
+  const look = useThemeSchema()?.look;
+  return useMemo(() => (look ? opticsOf(look) : undefined), [look]);
+}
 
 // GlassLayer is the kit's public primitive for a custom host. Keep the real
 // element, its handlers and its ref (including Base UI render props) intact.
 export function Control({ as: Host = "button", material, onIntent = false, tile = false, children, ...props }) {
   const kit = useGlass();
+  const optics = useGlassOptics();
   // Only allocate a lens for a repeated list action when it has focus or hover.
   const [engaged, setEngaged] = useState(false);
   const active = kit && (!onIntent || engaged);
@@ -28,7 +41,7 @@ export function Control({ as: Host = "button", material, onIntent = false, tile 
         ? cn(props.className, "tt-glass-control rounded-full", neutral && "tt-glass-surface")
         : props.className}
     >
-      {active ? <kit.GlassLayer material={resolvedMaterial} swell={!tile} pull={!tile} /> : null}
+      {active ? <kit.GlassLayer material={resolvedMaterial} swell={!tile} pull={!tile} optics={optics} /> : null}
       {children}
     </Host>
   );
@@ -148,6 +161,7 @@ export function GlassActions({ label, actions, size = "sm", children }) {
 // and its text on each frame of a route change.
 function NavigationPill({ kit, value }) {
   const pill = useRef(null);
+  const optics = useGlassOptics();
   useLayoutEffect(() => {
     const el = pill.current;
     const list = el.parentElement;
@@ -177,7 +191,7 @@ function NavigationPill({ kit, value }) {
   }, [value]);
   return (
     <span ref={pill} aria-hidden="true" className="tt-navigation-pill bg-white dark:bg-neutral-700" data-glass-host="">
-      <kit.GlassLayer material="tinted" swell={false} />
+      <kit.GlassLayer material="tinted" swell={false} optics={optics} />
     </span>
   );
 }

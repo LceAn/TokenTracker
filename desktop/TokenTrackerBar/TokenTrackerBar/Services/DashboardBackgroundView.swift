@@ -53,15 +53,51 @@ enum DashboardBackgroundView {
 }
 
 private final class DashboardGlassLegibilityView: NSView {
+    // This fork: the transparency of the look the dashboard wears (0…0.9), as
+    // the page hands it over the bridge; 0.35 until it does. At 0.35 the tint
+    // is what it was before there were themes.
+    private static let transparencyKey = "glassTransparency"
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(storedTransparencyMayHaveChanged(_:)),
+            name: UserDefaults.didChangeNotification,
+            object: nil
+        )
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    private var transparency: CGFloat {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: Self.transparencyKey) != nil else { return 0.35 }
+        return CGFloat(min(max(defaults.double(forKey: Self.transparencyKey), 0), 0.9))
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let alpha: CGFloat = isDark ? 0.68 : 0.74
-        NSColor.windowBackgroundColor.withAlphaComponent(alpha).setFill()
+        // Clearer as the transparency rises: 0.68 in dark and 0.74 in light at 0.35.
+        let alpha: CGFloat = isDark
+            ? 1 - transparency * (0.32 / 0.35)
+            : 1 - transparency * (0.26 / 0.35)
+        NSColor.windowBackgroundColor.withAlphaComponent(min(max(alpha, 0.2), 1)).setFill()
         dirtyRect.fill()
     }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    @objc private func storedTransparencyMayHaveChanged(_ notification: Notification) {
         needsDisplay = true
     }
 }

@@ -5,12 +5,19 @@
 // reads, on the first render, so the page never shows one look and then
 // another. Without a theme nothing is written and the interface is what its
 // style sheets say.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+//
+// The look — the glass, the corners and the backdrop — is worn with a theme,
+// and can be changed under the default look too, so what was changed is kept
+// in a key of its own and written into a second style element.
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { isNativeEmbed, setNativeSetting } from "../../lib/native-bridge";
 import { isTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
+import { LOOK_STORAGE_KEY, lookCss, lookOf, mergeLook, parseLookValue, wornTheme } from "../../lib/theme/look";
 import { themeCss } from "../../lib/theme/tokens";
 
 export const THEME_STORAGE_KEY = "tokentracker-theme-schema.v1";
 const THEME_STYLE_ID = "tt-theme";
+const LOOK_STYLE_ID = "tt-look";
 
 const ThemeContext = createContext(null);
 
@@ -34,19 +41,56 @@ function storeTheme(theme) {
   }
 }
 
+/** What was changed of the look, or null while it is the theme's own. */
+function readKeptLook() {
+  try {
+    const text = window.localStorage.getItem(LOOK_STORAGE_KEY);
+    // What is kept and cannot be read is dropped: a look half read is worse than the theme's own.
+    return text ? parseLookValue(JSON.parse(text)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeLook(look) {
+  try {
+    if (look) window.localStorage.setItem(LOOK_STORAGE_KEY, JSON.stringify(look));
+    else window.localStorage.removeItem(LOOK_STORAGE_KEY);
+  } catch {
+    // The current window wears the look all the same.
+  }
+}
+
 function readDark() {
   return typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 }
 
-/** What the page wears now. `theme` is null for the default look. */
+/** What the page wears now. `theme` is null for the default look; `look` is what is worn with it. */
 export function useThemeSchema() {
   return useContext(ThemeContext);
 }
 
+// Behind the page, for the glass to show: an aurora drawn in the theme's own
+// colours, or a picture the theme carries.
+function Backdrop({ kind, image }) {
+  if (kind === "aurora") return <div data-tt-aurora aria-hidden="true" />;
+  if (kind === "image" && image) {
+    return (
+      <div data-tt-backdrop-image aria-hidden="true">
+        <img src={image} alt="" draggable={false} />
+      </div>
+    );
+  }
+  return null;
+}
+
 export function ThemeSchemaProvider({ children }) {
   const [theme, setThemeState] = useState(readTheme);
+  const [keptLook, setKeptLook] = useState(readKeptLook);
   const [dark, setDark] = useState(readDark);
   const css = useMemo(() => (theme ? themeCss(theme) : ""), [theme]);
+  const look = useMemo(() => keptLook ?? lookOf(theme), [keptLook, theme]);
+  const lookStyle = useMemo(() => lookCss(look), [look]);
 
   // The dark half of a theme is read by the root's own class, the one the
   // appearance sets; it is watched rather than passed down, so the provider
@@ -64,26 +108,56 @@ export function ThemeSchemaProvider({ children }) {
     else delete document.documentElement.dataset.theme;
   }, [theme]);
 
+  // The root says what is worn, for the style sheets that draw the glass and
+  // the backdrop; before the first paint, so the page never shows one and then the other.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.ttSurfaces = look.glass.surfaces ? "on" : "off";
+    return () => { delete root.dataset.ttSurfaces; };
+  }, [look.glass.surfaces]);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.ttBackdrop = look.backdrop.kind;
+    return () => { delete root.dataset.ttBackdrop; };
+  }, [look.backdrop.kind]);
+
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+      if (event.key !== THEME_STORAGE_KEY && event.key !== LOOK_STORAGE_KEY && event.key !== null) return;
       setThemeState(readTheme());
+      setKeptLook(readKeptLook());
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   // A theme is checked again on its way in, wherever it comes from.
-  const setTheme = useCallback((next) => {
+  const setTheme = useCallback((next, { keepLook = false } = {}) => {
     if (!isTheme(next)) return false;
     setThemeState(next);
     storeTheme(next);
+    // A theme brings its own look; what was changed on the one before goes with
+    // that one — unless the look is being kept, as when only the colours change.
+    if (!keepLook) {
+      setKeptLook(null);
+      storeLook(null);
+    }
     return true;
   }, []);
+
+  /** Some of the look changed, under the theme worn or under the default look. */
+  const setLook = useCallback((patch) => {
+    const next = mergeLook(look, patch);
+    setKeptLook(next);
+    storeLook(next);
+  }, [look]);
 
   const resetTheme = useCallback(() => {
     setThemeState(null);
     storeTheme(null);
+    setKeptLook(null);
+    storeLook(null);
   }, []);
 
   /** Text that should hold a theme — a paste, a file. It is applied only when it does. */
@@ -93,18 +167,29 @@ export function ThemeSchemaProvider({ children }) {
     return { theme: null, problems };
   }, [setTheme]);
 
+  // The macOS window's own tint follows the transparency of the glass. (The
+  // Windows host reads the look's variables instead, from the page.)
+  const transparency = look.glass.transparency;
+  useEffect(() => {
+    if (isNativeEmbed()) setNativeSetting("glassTransparency", transparency);
+  }, [transparency]);
+
   const mode = dark ? "dark" : "light";
   // The accent of the mode in use, as the theme writes it; null by default.
   const accent = theme ? theme.colors[mode].accent : null;
+  // A theme as it is worn, with the look: what is given out.
+  const worn = useMemo(() => (theme ? wornTheme(theme, look) : null), [look, theme]);
   const value = useMemo(
-    () => ({ theme, mode, accent, setTheme, resetTheme, applyThemeText }),
-    [accent, mode, theme, setTheme, resetTheme, applyThemeText],
+    () => ({ theme, mode, accent, look, worn, setTheme, setLook, resetTheme, applyThemeText }),
+    [accent, applyThemeText, look, mode, resetTheme, setLook, setTheme, theme, worn],
   );
 
   return (
     <ThemeContext.Provider value={value}>
+      <Backdrop kind={look.backdrop.kind} image={look.backdrop.image} />
       {children}
       {css ? <style id={THEME_STYLE_ID} data-tt-theme={theme ? theme.id : undefined}>{css}</style> : null}
+      <style id={LOOK_STYLE_ID}>{lookStyle}</style>
     </ThemeContext.Provider>
   );
 }

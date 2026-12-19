@@ -282,7 +282,7 @@ export function themeFromAccent({ accent, accentDark = "", tone = "gray", id = "
       dark: { accent: darkAccent, bg: grey(0.155, 0.55), surface: grey(0.215, 0.6), text: grey(0.965, 0.25), muted: grey(0.71, 0.7), border: grey(0.31, 0.6) },
     },
     glass: { controls: true, surfaces: true, transparency: 0.35, blur: 18, saturation: 1.3, refraction: 1, rim: 1, dispersion: 0.12, light: 1 },
-    shape: { radius: 1, density: "comfortable" },
+    shape: { radius: 1 },
     backdrop: { kind: "none", image: "" },
     unlock: null,
   };

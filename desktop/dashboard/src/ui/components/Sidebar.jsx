@@ -771,6 +771,8 @@ export function AppLayout({ children }) {
 
   return (
     <div
+      // This fork: the shell, for the style sheet that draws glass and a backdrop behind it.
+      data-tt-shell=""
       className={cn(
         "fixed inset-0 flex flex-col text-oai-black dark:text-oai-white font-sans overflow-hidden",
         isNativeWindowsApp() && "tt-native-glass-shell",
@@ -804,6 +806,8 @@ export function AppLayout({ children }) {
           )}
         >
           <div
+            // This fork: the page's own sheet, tinted like glass when a look has it.
+            data-tt-surface="page"
             className={cn(
               "flex-1 min-h-0 flex flex-col bg-oai-white dark:bg-oai-gray-900 border border-oai-gray-200 dark:border-oai-gray-800 overflow-hidden",
               nativeEmbed ? "tt-native-main-card" : "rounded-2xl",

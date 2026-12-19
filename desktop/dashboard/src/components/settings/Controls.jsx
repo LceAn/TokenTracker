@@ -141,3 +141,28 @@ export function SegmentedControl({ options, value, onChange, disabled = false, a
     </div>
   );
 }
+
+/**
+ * A slider for one value between two others — this fork, for the glass of the
+ * Theme page. A plain range input, drawn by surface-glass.css in the theme's
+ * colour; `text` says what it is set to, beside it.
+ */
+export function Slider({ label, value, min, max, step = 1, text, onChange }) {
+  const along = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  return (
+    <span className="inline-flex items-center gap-3">
+      <input
+        type="range"
+        className="tt-range w-40 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        style={{ "--tt-fill": `${along * 100}%` }}
+      />
+      <span className="w-11 text-right text-xs tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{text}</span>
+    </span>
+  );
+}

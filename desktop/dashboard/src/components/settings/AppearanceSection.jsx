@@ -14,7 +14,6 @@ import { copy } from "../../lib/copy";
 import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { OVERVIEW_PERIODS } from "../../lib/overview-period-pref.js";
 import { Select } from "../../ui/components";
-import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
 import { SectionTabs } from "./SectionTabs.jsx";
 import { SidebarNavManager } from "./SidebarNavManager.jsx";
@@ -145,7 +144,6 @@ const VIEW_OPTIONS = [
 ];
 
 export function AppearanceSection() {
-  const controls = useAppearance();
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useLocale();
   const { currency, rate, rateSource, rateFetchedAt, setCurrency } = useCurrency();
@@ -184,22 +182,8 @@ export function AppearanceSection() {
             hint={copy("settings.appearance.theme.hint")}
             control={<SegmentedControl ariaLabel={copy("settings.appearance.theme.label")} options={buildThemeOptions()} value={theme} onChange={setTheme} />}
           />
-          {/* Liquid Glass controls, where the browser can draw them (upstream
-              v1.5.56); off, the classic controls are used and less GPU with
-              them. */}
-          {controls && (
-            <SettingsRow
-              label={copy("settings.appearance.glass.label")}
-              hint={copy("settings.appearance.glass.hint")}
-              control={
-                <ToggleSwitch
-                  checked={controls.appearance === "glass"}
-                  onChange={() => controls.setAppearance(controls.appearance === "glass" ? "classic" : "glass")}
-                  ariaLabel={copy("settings.appearance.glass.label")}
-                />
-              }
-            />
-          )}
+          {/* The liquid glass controls' switch (upstream v1.5.56) is on the
+              Theme page now (this fork), with the rest of the glass. */}
           {/* The range the dashboard opens on (upstream v1.5.57). */}
           <SettingsRow
             label={copy("settings.appearance.overview_period.label")}

@@ -232,11 +232,15 @@ module.exports = {
         "oai-md": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
         "oai-lg": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
+      // This fork: each corner is what it was, times the radius of the theme
+      // worn (1 by default), so nothing changes until a theme says otherwise.
       borderRadius: {
-        sm: "4px",
-        md: "8px",
-        lg: "12px",
-        xl: "16px",
+        sm: "calc(var(--tt-radius, 1) * 4px)",
+        md: "calc(var(--tt-radius, 1) * 8px)",
+        lg: "calc(var(--tt-radius, 1) * 12px)",
+        xl: "calc(var(--tt-radius, 1) * 16px)",
+        "2xl": "calc(var(--tt-radius, 1) * 1rem)",
+        "3xl": "calc(var(--tt-radius, 1) * 1.5rem)",
       },
       spacing: {
         0: "0",

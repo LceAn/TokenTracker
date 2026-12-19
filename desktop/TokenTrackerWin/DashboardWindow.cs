@@ -838,19 +838,23 @@ internal sealed class DashboardWindow : Window
               z-index:0!important;
               pointer-events:none!important;
               border-radius:10px!important;
-              /* Older Windows keeps one CSS fallback when DWM cannot supply acrylic. */
-              backdrop-filter:blur(28px) saturate(135%)!important;
-              -webkit-backdrop-filter:blur(28px) saturate(135%)!important;
+              /* Older Windows keeps one CSS fallback when DWM cannot supply acrylic.
+                 This fork: the frost and the tint below follow the look the page wears.
+                 The page writes these four variables on its root (dashboard/src/lib/
+                 theme/look.ts); what stands after each var() is what they were before
+                 there were themes, so an older page changes nothing. */
+              backdrop-filter:blur(var(--tt-window-blur,28px)) saturate(var(--tt-window-sat,135%))!important;
+              -webkit-backdrop-filter:blur(var(--tt-window-blur,28px)) saturate(var(--tt-window-sat,135%))!important;
             }
             html.native-windows-app.dark body.tt-native-glass-shell::before{
               background:
                 linear-gradient(180deg,rgba(255,255,255,.04),transparent 24%),
-                rgba(16,16,16,.72)!important;
+                rgba(16,16,16,var(--tt-window-tint-dark,.72))!important;
             }
             html.native-windows-app:not(.dark) body.tt-native-glass-shell::before{
               background:
                 linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.22) 24%),
-                rgba(236,236,238,.55)!important;
+                rgba(236,236,238,var(--tt-window-tint-light,.55))!important;
             }
             /* Keep a top gap above the main card so the top glass strip + the left
                sidebar glass merge into one continuous L-shaped frosted frame, with the

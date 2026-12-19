@@ -470,6 +470,14 @@ final class NativeBridge {
             if let appearance = value as? String, ["classic", "glass"].contains(appearance) {
                 UserDefaults.standard.set(appearance, forKey: "appearance")
             }
+        case "glassTransparency":
+            // This fork: how much of the desktop the dashboard window lets through,
+            // the transparency of the look the page wears (0…0.9). The window's
+            // legibility tint reads it when it draws (DashboardBackgroundView).
+            if let number = value as? NSNumber, number.doubleValue.isFinite {
+                let transparency = min(max(number.doubleValue, 0), 0.9)
+                UserDefaults.standard.set(transparency, forKey: "glassTransparency")
+            }
         case "locale":
             LocalizationObserver.shared.storePreference(value)
             NotificationCenter.default.post(name: .nativeSettingsChanged, object: nil)

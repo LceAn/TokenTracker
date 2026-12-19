@@ -2853,6 +2853,28 @@ settings.theme.copied,ui,SettingsPage,ThemePalette,copied,"Copied",,active
 settings.theme.copy_failed,ui,SettingsPage,ThemePalette,copy_failed,"Could not copy",,active
 settings.theme.close,ui,SettingsPage,ThemeImportDialog,close,"Close",,active
 settings.theme.cancel,ui,SettingsPage,ThemeImportDialog,cancel,"Cancel",,active
+settings.theme.look_title,ui,SettingsPage,ThemePalette,look_title,"Glass and corners",,active
+settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,"Transparency, blur and liquid strength come with a theme. Change them here — under the default look or a theme — and they are written into the theme when it is given out.",,active
+settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
+settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active
+settings.theme.look.transparency,ui,SettingsPage,ThemePalette,look_transparency,"Transparency",,active
+settings.theme.look.transparency_hint,ui,SettingsPage,ThemePalette,look_transparency_hint,"How much of what is behind the interface the glass lets through.",,active
+settings.theme.look.blur,ui,SettingsPage,ThemePalette,look_blur,"Blur",,active
+settings.theme.look.blur_hint,ui,SettingsPage,ThemePalette,look_blur_hint,"How much dialogs and a backdrop picture are softened.",,active
+settings.theme.look.px,ui,SettingsPage,ThemePalette,look_px,"{{n}} px",,active
+settings.theme.look.liquid,ui,SettingsPage,ThemePalette,look_liquid,"Liquid strength",,active
+settings.theme.look.liquid_hint,ui,SettingsPage,ThemePalette,look_liquid_hint,"How far the edges of buttons and tabs bend the light: refraction, rim light and colour split.",,active
+settings.theme.look.backdrop,ui,SettingsPage,ThemePalette,look_backdrop,"Backdrop",,active
+settings.theme.look.backdrop_hint,ui,SettingsPage,ThemePalette,look_backdrop_hint,"Glass needs something behind it: an aurora drawn in the theme's colours, or a picture of your own.",,active
+settings.theme.look.backdrop_none,ui,SettingsPage,ThemePalette,look_backdrop_none,"None",,active
+settings.theme.look.backdrop_aurora,ui,SettingsPage,ThemePalette,look_backdrop_aurora,"Aurora",,active
+settings.theme.look.backdrop_image,ui,SettingsPage,ThemePalette,look_backdrop_image,"Picture",,active
+settings.theme.look.backdrop_pick,ui,SettingsPage,ThemePalette,look_backdrop_pick,"Choose a picture",,active
+settings.theme.look.backdrop_change,ui,SettingsPage,ThemePalette,look_backdrop_change,"Choose another",,active
+settings.theme.look.backdrop_clear,ui,SettingsPage,ThemePalette,look_backdrop_clear,"Remove the picture",,active
+settings.theme.look.backdrop_bad_image,ui,SettingsPage,ThemePalette,look_backdrop_bad_image,"That picture cannot be used: choose a PNG, JPEG, GIF, WebP or AVIF under 1.5 MB.",,active
+settings.theme.look.radius,ui,SettingsPage,ThemePalette,look_radius,"Corners",,active
+settings.theme.look.radius_hint,ui,SettingsPage,ThemePalette,look_radius_hint,"How round the corners of the interface are.",,active
 settings.appearance.view.label,ui,SettingsPage,AppearanceSection,view_label,Appearance pages,,active
 settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,"Display & format",,active
 settings.appearance.view.sidebar,ui,SettingsPage,AppearanceSection,view_sidebar,Sidebar,,active

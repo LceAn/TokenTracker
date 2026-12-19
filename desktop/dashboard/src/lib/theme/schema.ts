@@ -25,9 +25,12 @@ export type ThemeGlass = {
   light: number;
 };
 
-export type ThemeShape = { radius: number; density: "comfortable" | "compact" };
+export type ThemeShape = { radius: number };
 export type ThemeBackdrop = { kind: "none" | "aurora" | "image"; image: string };
 export type ThemeUnlock = { badge: string; tier: number };
+
+/** What a theme says besides its colours: the glass, the corners and what shows through. */
+export type ThemeLook = { glass: ThemeGlass; shape: ThemeShape; backdrop: ThemeBackdrop };
 
 export type Theme = {
   schema: typeof THEME_SCHEMA;
@@ -60,7 +63,7 @@ export const DEFAULT_GLASS: ThemeGlass = Object.freeze({
   light: 1,
 });
 
-export const DEFAULT_SHAPE: ThemeShape = Object.freeze({ radius: 1, density: "comfortable" });
+export const DEFAULT_SHAPE: ThemeShape = Object.freeze({ radius: 1 });
 export const DEFAULT_BACKDROP: ThemeBackdrop = Object.freeze({ kind: "none", image: "" });
 
 // Below this the words on a background cannot be made out; a theme is refused.
@@ -71,7 +74,7 @@ const BADGE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const MAX_NAME = 40;
 const MAX_AUTHOR = 60;
 // An image a theme carries within itself is kept in the browser's own storage.
-const MAX_IMAGE = 2_000_000;
+export const MAX_IMAGE = 2_000_000;
 const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i;
 const IMAGE_HTTPS_URL = /^https:\/\/[^\s"'<>]{8,2048}$/i;
 
@@ -157,7 +160,6 @@ const checkGlass = checkSection(DEFAULT_GLASS, {
 
 const checkShape = checkSection(DEFAULT_SHAPE, {
   radius: checkNumber([0, 2]),
-  density: checkChoice(["comfortable", "compact"] as const),
 });
 
 const checkImage: Checker = (path, value, problems) => {
@@ -288,6 +290,26 @@ export function parseTheme(value: unknown): { theme: Theme | null; problems: The
     unlock: isRecord(value.unlock) ? pick(value.unlock, { badge: "", tier: 0 } as ThemeUnlock) : null,
   };
   return { theme, problems };
+}
+
+/**
+ * The three sections that are not colours, on their own: what the page keeps
+ * of the look last worn or changed while no theme is. Each is checked as in a
+ * theme; what comes back has every field. Null for anything that does not
+ * stand, so the page keeps the defaults rather than half a look.
+ */
+export function parseLook(value: unknown): ThemeLook | null {
+  if (!isRecord(value)) return null;
+  const problems: ThemeProblem[] = [];
+  checkGlass("glass", value.glass, problems);
+  checkShape("shape", value.shape, problems);
+  checkBackdrop("backdrop", value.backdrop, problems);
+  if (problems.length > 0) return null;
+  return {
+    glass: pick(value.glass, DEFAULT_GLASS),
+    shape: pick(value.shape, DEFAULT_SHAPE),
+    backdrop: pick(value.backdrop, DEFAULT_BACKDROP),
+  };
 }
 
 /** A theme as a file: every field written out, so what is exported can be read by anything that knows the format. */

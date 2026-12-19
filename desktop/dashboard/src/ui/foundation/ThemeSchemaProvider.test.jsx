@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
+import { LOOK_STORAGE_KEY } from "../../lib/theme/look";
 import { parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { ThemeSchemaProvider, THEME_STORAGE_KEY, useThemeSchema } from "./ThemeSchemaProvider.jsx";
 
@@ -17,14 +18,19 @@ const wornAs = (theme, mode) => `${theme.id}:${mode}:${theme.colors[mode].accent
 const applied = { last: undefined };
 
 function Probe() {
-  const { theme, mode, accent, setTheme, resetTheme, applyThemeText } = useThemeSchema();
+  const { theme, mode, accent, look, worn, setTheme, setLook, resetTheme, applyThemeText } = useThemeSchema();
   return (
     <div>
       <output data-testid="probe">{theme ? `${theme.id}:${mode}:${accent}` : "none"}</output>
+      <output data-testid="look-probe">{`${look.glass.surfaces}:${look.glass.transparency}:${look.backdrop.kind}`}</output>
+      <output data-testid="worn-probe">{worn ? `${worn.id}:${worn.glass.transparency}` : "none"}</output>
       <button type="button" onClick={() => setTheme(seaSalt())}>{"wear"}</button>
       <button type="button" onClick={() => setTheme({ id: "not-a-theme" })}>{"wear-wrong"}</button>
       <button type="button" onClick={() => resetTheme()}>{"take-off"}</button>
       <button type="button" onClick={() => { applied.last = applyThemeText("{ not json"); }}>{"apply-wrong"}</button>
+      <button type="button" onClick={() => setLook({ glass: { transparency: 0.6 } })}>{"more-clear"}</button>
+      <button type="button" onClick={() => setLook({ backdrop: { kind: "aurora" } })}>{"aurora"}</button>
+      <button type="button" onClick={() => setTheme(seaSalt(), { keepLook: true })}>{"keep-look"}</button>
     </div>
   );
 }
@@ -33,8 +39,13 @@ function mount() {
   return render(<ThemeSchemaProvider><Probe /></ThemeSchemaProvider>);
 }
 const probe = () => screen.getByTestId("probe").textContent;
+const lookProbe = () => screen.getByTestId("look-probe").textContent;
+const wornProbe = () => screen.getByTestId("worn-probe").textContent;
 const style = () => document.getElementById("tt-theme");
+const lookStyle = () => document.getElementById("tt-look");
 const stored = () => window.localStorage.getItem(THEME_STORAGE_KEY);
+const keptLook = () => window.localStorage.getItem(LOOK_STORAGE_KEY);
+const root = () => document.documentElement;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -44,6 +55,8 @@ afterEach(() => {
   window.localStorage.clear();
   document.documentElement.classList.remove("dark");
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.ttSurfaces;
+  delete document.documentElement.dataset.ttBackdrop;
 });
 
 describe("ThemeSchemaProvider (this fork)", () => {
@@ -154,5 +167,115 @@ describe("ThemeSchemaProvider (this fork)", () => {
     expect(probe()).toBe("none");
     // A later version may know it.
     expect(stored()).toBe('{"schema":"tt-theme/v9","id":"later"}');
+  });
+});
+
+describe("the look the page wears with a theme, or with the default (this fork)", () => {
+  it("is the default look without a theme, said on the root and written as variables", () => {
+    mount();
+
+    expect(lookProbe()).toBe("true:0.35:none");
+    expect(root().dataset.ttSurfaces).toBe("on");
+    expect(root().dataset.ttBackdrop).toBe("none");
+    expect(lookStyle().textContent).toContain("  --tt-glass-alpha: 0.35;\n");
+    expect(lookStyle().textContent).toContain("  --radius-xl: calc(16px * var(--tt-radius));\n");
+    expect(document.querySelector("[data-tt-aurora]")).toBeNull();
+    expect(keptLook()).toBeNull();
+  });
+
+  it("changes under the default look, is kept, and stays when the page comes back", () => {
+    const view = mount();
+
+    act(() => screen.getByText("more-clear").click());
+
+    expect(lookProbe()).toBe("true:0.6:none");
+    expect(lookStyle().textContent).toContain("  --tt-glass-alpha: 0.6;\n");
+    expect(JSON.parse(keptLook()).glass.transparency).toBe(0.6);
+    expect(stored()).toBeNull();
+
+    view.unmount();
+    mount();
+
+    expect(lookProbe()).toBe("true:0.6:none");
+  });
+
+  it("finds the look that was kept when it comes back", () => {
+    window.localStorage.setItem(LOOK_STORAGE_KEY, JSON.stringify({ glass: { transparency: 0.2 }, backdrop: { kind: "aurora" } }));
+
+    mount();
+
+    expect(lookProbe()).toBe("true:0.2:aurora");
+    expect(root().dataset.ttBackdrop).toBe("aurora");
+    expect(document.querySelector("[data-tt-aurora]")).not.toBeNull();
+  });
+
+  it("drops a look that was kept and cannot be read, for the default one", () => {
+    window.localStorage.setItem(LOOK_STORAGE_KEY, JSON.stringify({ glass: { blur: "lots" } }));
+
+    mount();
+
+    expect(lookProbe()).toBe("true:0.35:none");
+  });
+
+  it("takes the look a theme brings, and what was changed before goes with the look before", () => {
+    mount();
+    act(() => screen.getByText("more-clear").click());
+    expect(lookProbe()).toBe("true:0.6:none");
+
+    act(() => screen.getByText("wear").click());
+
+    expect(lookProbe()).toBe("true:0.35:none");
+    expect(keptLook()).toBeNull();
+    expect(wornProbe()).toBe(`${seaSalt().id}:0.35`);
+  });
+
+  it("keeps the look when a theme is worn with it asked to", () => {
+    mount();
+    act(() => screen.getByText("wear").click());
+    act(() => screen.getByText("more-clear").click());
+
+    act(() => screen.getByText("keep-look").click());
+
+    expect(probe()).toBe(wornAs(seaSalt(), "light"));
+    expect(lookProbe()).toBe("true:0.6:none");
+  });
+
+  it("gives the worn theme out with the look it is worn with", () => {
+    mount();
+    act(() => screen.getByText("wear").click());
+    act(() => screen.getByText("more-clear").click());
+
+    expect(wornProbe()).toBe(`${seaSalt().id}:0.6`);
+    expect(JSON.parse(keptLook()).glass.transparency).toBe(0.6);
+  });
+
+  it("wears an aurora when the look says so, and takes it off with everything else", () => {
+    mount();
+
+    act(() => screen.getByText("aurora").click());
+    expect(root().dataset.ttBackdrop).toBe("aurora");
+    expect(document.querySelector("[data-tt-aurora]")).not.toBeNull();
+
+    act(() => screen.getByText("take-off").click());
+    expect(root().dataset.ttBackdrop).toBe("none");
+    expect(document.querySelector("[data-tt-aurora]")).toBeNull();
+    expect(keptLook()).toBeNull();
+  });
+
+  it("follows the look another window changes", () => {
+    mount();
+    const next = JSON.stringify({ glass: { transparency: 0.6 } });
+
+    window.localStorage.setItem(LOOK_STORAGE_KEY, next);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: LOOK_STORAGE_KEY, newValue: next }));
+    });
+    expect(lookProbe()).toBe("true:0.6:none");
+
+    window.localStorage.removeItem(LOOK_STORAGE_KEY);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: LOOK_STORAGE_KEY, newValue: null }));
+    });
+    expect(lookProbe()).toBe("true:0.35:none");
   });
 });

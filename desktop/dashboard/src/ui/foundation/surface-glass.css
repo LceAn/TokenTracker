@@ -1,0 +1,209 @@
+/* This fork: glass over the whole interface. The liquid glass kit draws the
+   controls; this draws the rest — the sheet the pages are written on, the
+   cards on it, and what floats over it — and the backdrop the glass shows.
+   What is worn comes from the look (lib/theme/look.ts): the root carries
+   data-tt-surfaces="on" and data-tt-backdrop, and the variables below are
+   written by ThemeSchemaProvider, each with what it wears by default.
+
+   Every rule here is outside a layer, so it is read over the style sheet's
+   own utilities without !important. */
+
+/* ---- Range inputs: the sliders of the Theme page ---- */
+.tt-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.tt-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--tt-rgb-oai-brand-600, 5 150 105)) var(--tt-fill, 0%),
+    rgb(var(--tt-rgb-oai-gray-200, 229 229 229)) var(--tt-fill, 0%)
+  );
+}
+html.dark .tt-range::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    rgb(var(--tt-rgb-oai-brand-600, 5 150 105)) var(--tt-fill, 0%),
+    rgb(var(--tt-rgb-oai-gray-800, 38 38 38)) var(--tt-fill, 0%)
+  );
+}
+.tt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: rgb(var(--tt-rgb-white, 255 255 255));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+html.dark .tt-range::-webkit-slider-thumb {
+  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250));
+}
+.tt-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(var(--tt-rgb-oai-gray-200, 229 229 229));
+}
+html.dark .tt-range::-moz-range-track {
+  background: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
+}
+.tt-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(var(--tt-rgb-oai-brand-600, 5 150 105));
+}
+.tt-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(var(--tt-rgb-white, 255 255 255));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+/* ---- Surfaces ---- */
+/* How much of each shows what is behind it: the sheet most, a card on it a
+   little, what floats over the page in between. All from the look's transparency. */
+
+/* The sheet the pages are written on: the main card. It is tinted only. The
+   window behind it is already soft — the desktop through the app's own
+   material, or the backdrop below — and a frost of its own would take every
+   fixed-positioned thing inside it for its own. */
+html[data-tt-surfaces="on"] [data-tt-surface="page"] {
+  background-color: rgb(var(--tt-rgb-oai-white, 250 250 250) / calc(1 - var(--tt-glass-alpha, 0.35)));
+}
+html[data-tt-surfaces="on"].dark [data-tt-surface="page"] {
+  background-color: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / calc(1 - var(--tt-glass-alpha, 0.35)));
+}
+
+/* A card on the sheet: white in light and the surface in dark, as the
+   interface writes one. (Settings' sections, the dashboard's cards, dialogs'
+   own panels.) The classes are matched rather than each file being marked, so
+   a card upstream adds later wears the glass too. A light edge is drawn as a
+   line of background just under the top border, starting inside the corners;
+   the card's own shadow, if it has one, stays. */
+html[data-tt-surfaces="on"] [data-tt-shell] :is(.bg-white, .bg-oai-white, .bg-oai-gray-50).dark\:bg-oai-gray-900:not([data-tt-surface]) {
+  background-color: rgb(var(--tt-rgb-white, 255 255 255) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.5));
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55) 16px, rgb(255 255 255 / 0.55) calc(100% - 16px), transparent);
+  background-size: 100% 1px;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+}
+html[data-tt-surfaces="on"].dark [data-tt-shell] :is(.bg-white, .bg-oai-white, .bg-oai-gray-50).dark\:bg-oai-gray-900:not([data-tt-surface]) {
+  background-color: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.5));
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05) 16px, rgb(255 255 255 / 0.05) calc(100% - 16px), transparent);
+}
+
+/* What floats over the page and was drawn outside the app's root — dialogs,
+   popovers, toasts, in their portals. These frost what is under them. */
+html[data-tt-surfaces="on"] :is(.bg-white, .bg-oai-white, .bg-oai-gray-50).dark\:bg-oai-gray-900:not(#root *),
+html[data-tt-surfaces="on"] :is(.bg-white, .bg-oai-white).dark\:bg-oai-gray-950:not(#root *),
+html[data-tt-surfaces="on"] [data-tt-surface="float"] {
+  background-color: rgb(var(--tt-rgb-white, 255 255 255) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.7));
+  background-image: none;
+  -webkit-backdrop-filter: blur(var(--tt-glass-blur, 18px)) saturate(var(--tt-glass-sat, 1.3));
+  backdrop-filter: blur(var(--tt-glass-blur, 18px)) saturate(var(--tt-glass-sat, 1.3));
+}
+html[data-tt-surfaces="on"].dark :is(.bg-white, .bg-oai-white, .bg-oai-gray-50).dark\:bg-oai-gray-900:not(#root *),
+html[data-tt-surfaces="on"].dark [data-tt-surface="float"] {
+  background-color: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.7));
+  background-image: none;
+}
+html[data-tt-surfaces="on"].dark :is(.bg-white, .bg-oai-white).dark\:bg-oai-gray-950:not(#root *) {
+  background-color: rgb(var(--tt-rgb-oai-gray-950, 10 10 10) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.7));
+  background-image: none;
+}
+
+/* ---- Backdrop ---- */
+/* Glass shows what is behind it. In the desktop apps that is the desktop;
+   on the web and on Linux, where the window is opaque, the look can put an
+   aurora drawn in the theme's own colours, or a picture, behind the sheet.
+   The shell is made transparent so the layer under it shows. */
+html[data-tt-backdrop="aurora"] [data-tt-shell],
+html[data-tt-backdrop="image"] [data-tt-shell] {
+  background-color: transparent;
+}
+
+[data-tt-aurora],
+[data-tt-backdrop-image] {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Two sheets of light in the theme's colours, four broad blooms over the whole
+   window, drifting slowly against each other; still where the system asks for
+   less motion. They have to be strong: the page's own sheet is tinted over
+   most of the window, and it is through that tint that they show. */
+[data-tt-aurora]::before,
+[data-tt-aurora]::after {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  will-change: transform;
+}
+[data-tt-aurora]::before {
+  background:
+    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.55), transparent 75%),
+    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.4), transparent 75%);
+  animation: tt-aurora-a 46s ease-in-out infinite alternate;
+}
+[data-tt-aurora]::after {
+  background:
+    radial-gradient(65% 60% at 72% 28%, rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.35), transparent 75%),
+    radial-gradient(55% 65% at 28% 74%, rgb(var(--tt-rgb-oai-brand-200, 167 243 208) / 0.45), transparent 75%);
+  animation: tt-aurora-b 64s ease-in-out infinite alternate;
+}
+/* On a dark page the blooms are the lighter steps of the theme: a dark colour
+   on a dark page is nothing to see through glass. */
+html.dark [data-tt-aurora]::before {
+  background:
+    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-400, 52 211 153) / 0.4), transparent 75%),
+    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.45), transparent 75%);
+}
+html.dark [data-tt-aurora]::after {
+  background:
+    radial-gradient(65% 60% at 72% 28%, rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.42), transparent 75%),
+    radial-gradient(55% 65% at 28% 74%, rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.3), transparent 75%);
+}
+@keyframes tt-aurora-a {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.12); }
+}
+@keyframes tt-aurora-b {
+  from { transform: translate3d(3%, 2%, 0) scale(1.1); }
+  to { transform: translate3d(-4%, -3%, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tt-aurora]::before,
+  [data-tt-aurora]::after {
+    animation: none;
+  }
+}
+
+/* A picture the theme carries, cover to cover and softened by the look's
+   blur: glass over a sharp picture is hard to read. It is drawn a little
+   larger than the window so the blur has no visible edge. */
+[data-tt-backdrop-image] {
+  background: rgb(var(--tt-rgb-page, 250 250 250));
+}
+html.dark [data-tt-backdrop-image] {
+  background: rgb(var(--tt-rgb-page, 10 10 10));
+}
+[data-tt-backdrop-image] > img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(calc(var(--tt-glass-blur, 18px) * 0.6)) saturate(var(--tt-glass-sat, 1.3));
+}
