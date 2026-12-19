@@ -753,8 +753,71 @@ describe("UsageOverview", () => {
       />,
     );
 
-    expect(screen.getByText("Aug 31 — Sep 6")).toBeTruthy();
+    // The year is said only when the range is not in the current one.
+    expect(screen.getByText(/^Aug 31(?:, 2026)? — Sep 6(?:, 2026)?$/)).toBeTruthy();
     expect(screen.getByText(copy("usage.overview.week_cross_month_hint"))).toBeTruthy();
+  });
+
+  it("says both years of a range that crosses one (this fork: Total used to read as a single year)", () => {
+    render(
+      <UsageOverview
+        period="total"
+        periods={[]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="1970-01-01"
+        to="2026-12-19"
+        rangeExtras={{
+          activePeriod: "total",
+          label: "Since March 2024 · all of it",
+          hint: "The cloud only has data from Dec 19, 2024 on.",
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Since March 2024 · all of it")).toBeTruthy();
+    expect(screen.getByText("The cloud only has data from Dec 19, 2024 on.")).toBeTruthy();
+  });
+
+  it("names the Year tab's range as the last twelve months (this fork)", () => {
+    render(
+      <UsageOverview
+        period="custom"
+        periods={["day", "week", "month", "year", "total", "custom"]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="2025-12-01"
+        to="2026-12-19"
+        rangeExtras={{ activePeriod: "year", todayKey: "2026-12-19" }}
+      />,
+    );
+
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(copy("usage.period.year"));
+    expect(
+      screen.getByText(copy("usage.range.year_window", { range: "Dec 1, 2025 — Dec 19, 2026" })),
+    ).toBeTruthy();
+  });
+
+  it("names a custom range after the quick pick it is the same as (this fork)", () => {
+    render(
+      <UsageOverview
+        period="custom"
+        periods={["day", "week", "month", "year", "total", "custom"]}
+        summaryLabel="Total"
+        summaryValue="123"
+        fleetData={[]}
+        from="2026-11-20"
+        to="2026-12-19"
+        customFrom="2026-11-20"
+        customTo="2026-12-19"
+        rangeExtras={{ activePeriod: "custom", presetId: "last30", todayKey: "2026-12-19" }}
+      />,
+    );
+
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(copy("usage.range.preset.last30"));
+    expect(screen.getByText(/^Nov 20(?:, 2026)? — Dec 19(?:, 2026)?$/)).toBeTruthy();
   });
 
   it("reveals the Standard/Fast/Ultrafast speed-tier split under an expanded Codex model row", async () => {

@@ -28,24 +28,24 @@ describe("overview opening period", () => {
     }
 
     expect(readOverviewPeriod()).toBe(DEFAULT_OVERVIEW_PERIOD);
-    for (const invalid of [null, undefined, "", "custom", "year", 123, {}, [], true]) {
+    for (const invalid of [null, undefined, "", "custom", "quarter", 123, {}, [], true]) {
       expect(isOverviewPeriod(invalid)).toBe(false);
       expect(normalizeOverviewPeriod(invalid)).toBe("month");
     }
   });
 
-  it("persists all four valid periods and dispatches a same-window change event", () => {
+  it("persists all five valid periods and dispatches a same-window change event", () => {
     const events = [];
     const listener = (event) => events.push(event.detail);
     window.addEventListener(OVERVIEW_PERIOD_CHANGED_EVENT, listener);
 
     try {
-      for (const period of ["day", "week", "month", "total"]) {
+      for (const period of ["day", "week", "month", "year", "total"]) {
         expect(persistOverviewPeriod(period)).toBe(period);
         expect(window.localStorage.getItem(OVERVIEW_PERIOD_STORAGE_KEY)).toBe(period);
         expect(readOverviewPeriod()).toBe(period);
       }
-      expect(events).toEqual(["day", "week", "month", "total"]);
+      expect(events).toEqual(["day", "week", "month", "year", "total"]);
     } finally {
       window.removeEventListener(OVERVIEW_PERIOD_CHANGED_EVENT, listener);
     }
@@ -57,7 +57,7 @@ describe("overview opening period", () => {
     window.addEventListener(OVERVIEW_PERIOD_CHANGED_EVENT, listener);
 
     try {
-      for (const invalid of ["custom", "year", "", null, undefined, 42]) {
+      for (const invalid of ["custom", "quarter", "", null, undefined, 42]) {
         expect(persistOverviewPeriod(invalid)).toBe("week");
       }
       expect(window.localStorage.getItem(OVERVIEW_PERIOD_STORAGE_KEY)).toBe("week");
@@ -172,6 +172,16 @@ describe("overview opening period", () => {
     expect(
       resolveDashboardOpeningPeriods({
         trendReturn: { period: "year", from: null, to: null },
+      }),
+    ).toEqual({
+      openingPeriod: "week",
+      selectedPeriod: "year",
+      prevPeriod: "year",
+    });
+
+    expect(
+      resolveDashboardOpeningPeriods({
+        trendReturn: { period: "quarter", from: null, to: null },
       }),
     ).toEqual({
       openingPeriod: "week",

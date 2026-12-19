@@ -1,7 +1,8 @@
 export const OVERVIEW_PERIOD_STORAGE_KEY = "tt.overviewPeriod";
 export const OVERVIEW_PERIOD_CHANGED_EVENT = "tt:overview-period-changed";
 export const DEFAULT_OVERVIEW_PERIOD = "month";
-export const OVERVIEW_PERIODS = Object.freeze(["day", "week", "month", "total"]);
+// This fork: "year" (the last twelve months) sits between month and total.
+export const OVERVIEW_PERIODS = Object.freeze(["day", "week", "month", "year", "total"]);
 
 export function isOverviewPeriod(value) {
   return OVERVIEW_PERIODS.includes(value);

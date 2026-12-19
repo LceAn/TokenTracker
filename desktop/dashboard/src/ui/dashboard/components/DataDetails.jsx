@@ -117,6 +117,9 @@ export function DataDetails({
   renderDetailCell,
   DETAILS_PAGED_PERIODS,
   period,
+  // This fork: "weekly" or "monthly" when the range is long enough for the
+  // list to follow the chart instead of showing the last thirty days.
+  rangeGrain = null,
   detailsPageCount,
   detailsPage,
   setDetailsPage,
@@ -124,6 +127,10 @@ export function DataDetails({
   const [activeTab, setActiveTab] = useState("daily");
   const [detailEntry, setDetailEntry] = useState(null);
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
+  // This fork: a list that follows a long range is named after what it lists.
+  const listTitle = rangeGrain === "weekly" ? copy("details.tab.weekly")
+    : rangeGrain === "monthly" ? copy("details.tab.monthly")
+    : copy("dashboard.daily.title");
 
   return (
     <Card>
@@ -141,7 +148,7 @@ export function DataDetails({
                 : "text-oai-gray-500 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/50"
             }`}
           >
-            {copy("dashboard.daily.title")}
+            {listTitle}
           </Tab>
           <Tab
             role="tab"
@@ -223,9 +230,28 @@ export function DataDetails({
       )}
 
       {/* Daily Tab */}
-      {activeTab === "daily" && (
+      {activeTab === "daily" && (() => {
+        // This fork: a long range is listed by the week or the month it is
+        // drawn in, newest first and a page at a time; anything shorter keeps
+        // the last thirty days, one row a day.
+        const byRange = Boolean(rangeGrain);
+        const rows = byRange ? pagedDetails : dailyBreakdownRows;
+        const columns = byRange
+          ? detailsColumns.map((column, index) => (index === 0
+              ? {
+                  ...column,
+                  label: copy(rangeGrain === "weekly" ? "details.column.week" : "details.column.month"),
+                }
+              : column))
+          : dailyBreakdownColumns;
+        const dateKey = byRange ? detailsDateKey : dailyBreakdownDateKey;
+        const renderDate = byRange ? renderDetailDate : (renderDailyBreakdownDate || renderDetailDate);
+        const columnAriaSort = byRange ? ariaSortFor : dailyBreakdownAriaSortFor;
+        const columnSortIcon = byRange ? sortIconFor : dailyBreakdownSortIconFor;
+        const paged = byRange && DETAILS_PAGED_PERIODS.has(period);
+        return (
         <div>
-          {dailyBreakdownRows?.length === 0 ? (
+          {rows?.length === 0 ? (
             <div className="oai-text-body-sm text-oai-gray-500 dark:text-oai-gray-300 mb-4">
               {dailyEmptyPrefix}
               <code className="mx-1 rounded border border-oai-gray-300 dark:border-oai-gray-700 oai-bg-elevated px-1.5 py-0.5 font-mono oai-text-caption">
@@ -238,10 +264,10 @@ export function DataDetails({
             <table className="w-full border-collapse">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-oai-gray-200 dark:border-oai-gray-700">
-                  {dailyBreakdownColumns.map((column) => (
+                  {columns.map((column) => (
                     <th
                       key={column.key}
-                      aria-sort={dailyBreakdownAriaSortFor?.(column.key) || "none"}
+                      aria-sort={columnAriaSort?.(column.key) || "none"}
                       className="text-left p-0 bg-white dark:bg-oai-gray-900"
                     >
                       <button
@@ -252,7 +278,7 @@ export function DataDetails({
                         <span className="inline-flex items-center gap-1">
                           <span>{column.label}</span>
                           <span className="text-oai-gray-400 dark:text-oai-gray-400">
-                            {dailyBreakdownSortIconFor?.(column.key) || ""}
+                            {columnSortIcon?.(column.key) || ""}
                           </span>
                         </span>
                       </button>
@@ -261,17 +287,17 @@ export function DataDetails({
                 </tr>
               </thead>
               <tbody>
-                {dailyBreakdownRows.map((row) => (
+                {rows.map((row) => (
                   <tr
                     key={String(
-                      row?.[dailyBreakdownDateKey] || row?.day || row?.hour || row?.month || "",
+                      row?.[dateKey] || row?.day || row?.hour || row?.month || "",
                     )}
                     className={`border-b border-oai-gray-100 dark:border-oai-gray-800 last:border-b-0 hover:bg-oai-gray-50/50 dark:hover:bg-oai-gray-800/50 transition-colors ${
                       row.missing ? "text-oai-gray-400 dark:text-oai-gray-400" : row.future ? "text-oai-gray-300 dark:text-oai-gray-600" : "text-oai-black dark:text-oai-white"
                     }`}
                   >
                     <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-500 dark:text-oai-gray-300 whitespace-nowrap">
-                      {renderDailyBreakdownDate ? renderDailyBreakdownDate(row) : renderDetailDate(row)}
+                      {renderDate(row)}
                     </td>
                     <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm font-medium text-oai-black dark:text-oai-white tabular-nums">
                       {renderDetailCell(row, "total_tokens")}
@@ -298,8 +324,8 @@ export function DataDetails({
           </div>
           )}
 
-          {/* Pagination - 使用 design system typography，Daily Breakdown 不需要分页 */}
-          {activeTab !== "daily" && DETAILS_PAGED_PERIODS.has(period) && detailsPageCount > 1 ? (
+          {/* Pagination — only the list that follows a long range has pages. */}
+          {paged && detailsPageCount > 1 ? (
             <div className="mt-3 flex items-center justify-between oai-text-caption">
               <Control
                 type="button"
@@ -323,7 +349,8 @@ export function DataDetails({
             </div>
           ) : null}
         </div>
-      )}
+        );
+      })()}
     </Card>
   );
 }

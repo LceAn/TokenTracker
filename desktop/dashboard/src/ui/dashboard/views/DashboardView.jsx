@@ -152,6 +152,11 @@ export function DashboardView(props) {
     onCustomRangeApply,
     customRangeOpen,
     onCustomRangeOpenChange,
+    // This fork: the tab strip's extras, the grain a long range is drawn in,
+    // and the grain the details list follows (null: the last thirty days).
+    rangeExtras = null,
+    trendGrain = null,
+    detailsTableGrain = null,
     summaryLabel,
     summaryValue,
     summaryFullValue,
@@ -282,6 +287,7 @@ export function DashboardView(props) {
               from={trendFromForDisplay}
               to={trendToForDisplay}
               period={period}
+              grain={trendGrain}
               timeZoneLabel={trendTimeZoneLabel}
               showTimeZoneLabel={false}
               zoomConfig={trendZoomConfig}
@@ -341,6 +347,7 @@ export function DashboardView(props) {
               onCustomRangeApply={onCustomRangeApply}
               customRangeOpen={customRangeOpen}
               onCustomRangeOpenChange={onCustomRangeOpenChange}
+              rangeExtras={rangeExtras}
               from={usageFrom}
               to={usageTo}
               deviceOptions={deviceOptions}
@@ -385,6 +392,7 @@ export function DashboardView(props) {
               renderDetailCell={renderDetailCell}
               DETAILS_PAGED_PERIODS={DETAILS_PAGED_PERIODS}
               period={period}
+              rangeGrain={detailsTableGrain}
               detailsPageCount={detailsPageCount}
               detailsPage={detailsPage}
               setDetailsPage={setDetailsPage}

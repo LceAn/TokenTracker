@@ -31,7 +31,9 @@ import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { copy, getCopyLocale } from "../../../lib/copy";
 import { CURRENCY_USD, getCurrencySymbol } from "../../../lib/currency";
 import { formatProviderDisplayName } from "../../../lib/provider-display";
-import { DateRangePopover, formatDateShort, getDateFnsLocale } from "./DateRangePopover.jsx";
+import { formatDateShort, getDateFnsLocale } from "./DateRangePopover.jsx";
+import { RangePickerPopover } from "./RangePickerPopover.jsx";
+import { formatRangeDates } from "./range-label";
 import { ProviderIcon } from "./ProviderIcon.jsx";
 import { formatUsdCurrency } from "../../../lib/format";
 import {
@@ -164,6 +166,7 @@ const PERIOD_COPY_KEYS = {
   day: "usage.period.day",
   week: "usage.period.week",
   month: "usage.period.month",
+  year: "usage.period.year",
   total: "usage.period.total",
   custom: "usage.period.custom",
 };
@@ -264,8 +267,14 @@ export function UsageOverview({
   onProfileChange,
   accountView = false,
   accountScopeSwitchable = false,
+  // This fork: what the page knows about the range that the period alone
+  // does not say — which tab is on (the Year tab reads as a custom range to
+  // the data), the label under the total for Total and Year, the quick pick a
+  // custom range is the same as, and today's date for the picks.
+  rangeExtras = null,
 }) {
   const tabs = normalizePeriods(periods);
+  const activePeriod = rangeExtras?.activePeriod || period;
   const dateLocale = getDateFnsLocale(getCopyLocale());
   const summaryCounterValue = parseAnimatedCounterValue(String(summaryValue ?? ""));
   // Weeks run Monday–Sunday, so a week selected near a month boundary can
@@ -278,11 +287,17 @@ export function UsageOverview({
     typeof from === "string" &&
     typeof to === "string" &&
     from.slice(0, 7) !== to.slice(0, 7);
+  // This fork: a range across two years says both years, and one in another
+  // year says that year, so "Jan 1 — Dec 19" never stands for twenty-four
+  // months (which is what Total used to open on).
   const periodRangeLabel = period === "custom" && allowTimes && customTimes && from && to
     ? `${formatDateShort(from, dateLocale)} ${customTimes.start} – ${from === to ? "" : formatDateShort(to, dateLocale) + " "}${customTimes.end}`
     : period !== "day" && from && to
-      ? `${formatDateShort(from, dateLocale)} — ${formatDateShort(to, dateLocale)}`
+      ? formatRangeDates(from, to, dateLocale)
       : null;
+  const rangeLabel = activePeriod === "year" && from && to
+    ? copy("usage.range.year_window", { range: periodRangeLabel })
+    : rangeExtras?.label || periodRangeLabel;
   // The digit-by-digit Counter renders at a fixed 72px and would clip on
   // phones. Below sm we drop it and render the plain value, which scales
   // with the responsive font class below. 639px == one below Tailwind's
@@ -316,7 +331,7 @@ export function UsageOverview({
       el.scrollIntoView({ block: "nearest", inline: "center" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [period]);
+  }, [activePeriod]);
   // Nothing is expanded by default; every card toggles open/closed.
   const [expandedProvider, setExpandedProvider] = useState(null);
   const { resolvedTheme } = useTheme();
@@ -418,9 +433,9 @@ export function UsageOverview({
         {/* Header: Period Tabs + Refresh. Tabs are a single horizontal-scroll
             strip (never wrap into stacked rows); actions stay pinned right. */}
         <div className="tt-period-row flex items-center gap-2 mb-6">
-          <TabList scrollable value={period} ref={tablistRef} role="tablist" aria-label={copy("usage.overview.tablist_aria")} onKeyDown={handleTablistKeyDown} className="tt-period-tabs flex flex-1 min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <TabList scrollable value={activePeriod} ref={tablistRef} role="tablist" aria-label={copy("usage.overview.tablist_aria")} onKeyDown={handleTablistKeyDown} className="tt-period-tabs flex flex-1 min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((p) => {
-              const isActive = period === p.key;
+              const isActive = activePeriod === p.key;
               const tabClass = `shrink-0 whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
                 isActive
                   ? "text-oai-black dark:text-oai-white bg-oai-gray-100 dark:bg-oai-gray-800"
@@ -428,7 +443,13 @@ export function UsageOverview({
               }`;
 
               if (p.key === "custom") {
-                const customLabel = isActive && customFrom && customTo ? periodRangeLabel || p.label : p.label;
+                // This fork: a range that is one of the quick picks is named
+                // after it ("Last 30 days") rather than by its two dates.
+                const presetLabel = isActive && rangeExtras?.presetId
+                  ? copy(`usage.range.preset.${rangeExtras.presetId}`)
+                  : null;
+                const customLabel = presetLabel
+                  || (isActive && customFrom && customTo ? periodRangeLabel || p.label : p.label);
 
                 return (
                   <Popover.Root
@@ -457,12 +478,15 @@ export function UsageOverview({
                     <Popover.Portal>
                       <Popover.Positioner sideOffset={8} side="bottom" align="start" className="!z-[9999]">
                         <Popover.Popup className="bg-white dark:bg-oai-gray-900 border border-oai-gray-200 dark:border-oai-gray-700 rounded-xl shadow-lg">
-                          <DateRangePopover
+                          <RangePickerPopover
                             from={customFrom}
                             to={customTo}
                             allowTimes={allowTimes}
                             times={customTimes}
                             numberOfMonths={isCompactSummary ? 1 : 2}
+                            todayKey={rangeExtras?.todayKey}
+                            activePreset={rangeExtras?.presetId}
+                            onPresetPick={rangeExtras?.onPresetPick}
                             onApply={onCustomRangeApply}
                             onCancel={() => onCustomRangeOpenChange?.(false)}
                           />
@@ -603,9 +627,12 @@ export function UsageOverview({
               )}
             </div>
           )}
-          {periodRangeLabel ? (
+          {rangeLabel ? (
             <div className="mt-3 flex flex-col items-center gap-1 text-[11px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
-              <span className="tabular-nums">{periodRangeLabel}</span>
+              <span className="tabular-nums">{rangeLabel}</span>
+              {rangeExtras?.hint ? (
+                <span data-testid="usage-range-hint">{rangeExtras.hint}</span>
+              ) : null}
               {showCrossMonthHint ? (
                 <span>{copy("usage.overview.week_cross_month_hint")}</span>
               ) : null}

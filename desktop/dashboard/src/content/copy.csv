@@ -286,6 +286,10 @@ daily.sort.conversations.label,dashboard,DashboardPage,DailyTable,sort_label,"Co
 daily.sort.conversations.title,dashboard,DashboardPage,DailyTable,sort_title,"Sort by Conversations",,active
 details.pagination.prev,dashboard,DashboardPage,DailyTable,pagination_prev,"Prev",,active
 details.pagination.next,dashboard,DashboardPage,DailyTable,pagination_next,"Next",,active
+details.column.week,ui,DashboardPage,DataDetails,column_week,"Week",,active
+details.column.month,ui,DashboardPage,DataDetails,column_month,"Month",,active
+details.tab.weekly,ui,DashboardPage,DataDetails,tab,"Weekly Breakdown",,active
+details.tab.monthly,ui,DashboardPage,DataDetails,tab,"Monthly Breakdown",,active
 leaderboard.profile.nav.back,dashboard,LeaderboardProfilePage,Header,nav_back,"Leaderboard",,active
 leaderboard.profile.nav.download,dashboard,LeaderboardProfilePage,Header,nav_download,"Download",Shown only to browser visitors without the app,active
 leaderboard.profile.hero.rank_label,dashboard,LeaderboardProfilePage,Hero,rank_label,"Rank",,active
@@ -713,7 +717,7 @@ settings.appearance.theme.light,ui,SettingsPage,SettingsPage,theme_light,"Light"
 settings.appearance.theme.dark,ui,SettingsPage,SettingsPage,theme_dark,"Dark",,active
 settings.appearance.theme.system,ui,SettingsPage,SettingsPage,theme_system,"System",,active
 settings.appearance.overview_period.label,ui,SettingsPage,AppearanceSection,overview_period_label,"Opening range",,active
-settings.appearance.overview_period.hint,ui,SettingsPage,AppearanceSection,overview_period_hint,"Shown when the dashboard opens. Day, week, and month are calendar ranges. Total is the last 24 months.",,active
+settings.appearance.overview_period.hint,ui,SettingsPage,AppearanceSection,overview_period_hint,"Shown when the dashboard opens. Day, week, and month are calendar ranges. Year is the last twelve months. Total is all of it.",,active
 settings.appearance.currency.label,ui,SettingsPage,SettingsPage,currency_label,"Currency",,active
 settings.appearance.currency.hint,ui,SettingsPage,SettingsPage,currency_hint,"Select the display currency for usage costs.",,active
 settings.appearance.token_format.label,ui,SettingsPage,SettingsPage,token_format_label,"Token numbers",,active
@@ -903,6 +907,25 @@ share.card.annual.top_model,share,DashboardPage,AnnualReportCard,top_model,"Top 
 usage.period.day,ui,DashboardPage,UsageOverview,period_day,"Day",,active
 usage.period.week,ui,DashboardPage,UsageOverview,period_week,"Week",,active
 usage.period.month,ui,DashboardPage,UsageOverview,period_month,"Month",,active
+usage.period.year,ui,DashboardPage,UsageOverview,period_year,"Year",,active
+usage.range.year_window,ui,DashboardPage,UsageOverview,year_window,"Last 12 months · {{range}}",,active
+usage.range.total_all,ui,DashboardPage,DashboardPage,total_all,"Since {{since}} · all of it",,active
+usage.range.total_cloud,ui,DashboardPage,DashboardPage,total_cloud,"Since {{since}} · what the cloud keeps",,active
+usage.range.total_cloud_hint,ui,DashboardPage,UsageOverview,total_cloud_hint,"The cloud only has data from {{date}} on.",,active
+usage.range.total_all_empty,ui,DashboardPage,DashboardPage,total_all_empty,"All usage",,active
+usage.range.presets,ui,DashboardPage,RangePickerPopover,presets_aria,"Quick picks",,active
+usage.range.preset.today,ui,DashboardPage,RangePresets,preset_today,"Today",,active
+usage.range.preset.yesterday,ui,DashboardPage,RangePresets,preset_yesterday,"Yesterday",,active
+usage.range.preset.last7,ui,DashboardPage,RangePresets,preset_last7,"Last 7 days",,active
+usage.range.preset.last14,ui,DashboardPage,RangePresets,preset_last14,"Last 14 days",,active
+usage.range.preset.last30,ui,DashboardPage,RangePresets,preset_last30,"Last 30 days",,active
+usage.range.preset.last90,ui,DashboardPage,RangePresets,preset_last90,"Last 90 days",,active
+usage.range.preset.thisMonth,ui,DashboardPage,RangePresets,preset_thisMonth,"This month",,active
+usage.range.preset.lastMonth,ui,DashboardPage,RangePresets,preset_lastMonth,"Last month",,active
+usage.range.preset.thisYear,ui,DashboardPage,RangePresets,preset_thisYear,"This year",,active
+usage.range.preset.lastYear,ui,DashboardPage,RangePresets,preset_lastYear,"Last year",,active
+usage.range.preset.last12Months,ui,DashboardPage,RangePresets,preset_last12Months,"Last 12 months",,active
+usage.range.preset.all,ui,DashboardPage,RangePresets,preset_all,"All time",,active
 usage.period.total,ui,DashboardPage,UsageOverview,period_total,"Total",,active
 usage.period.custom,ui,DashboardPage,UsageOverview,period_custom,"Custom",,active
 usage.overview.tablist_aria,ui,DashboardPage,UsageOverview,tablist_aria,"Time period",,active

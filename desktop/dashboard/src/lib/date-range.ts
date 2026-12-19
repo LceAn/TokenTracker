@@ -6,6 +6,13 @@ type DateRangeOptions = {
   now?: Date;
 };
 
+// This fork: "total" asks for everything. The earliest date a source can
+// carry stands for "no start", as it already does for the leaderboard's total
+// window, because the request has to be the same on the local API (which
+// matches every day against it) and on a cloud function (which requires a
+// from).
+export const ALL_TIME_START = "1970-01-01";
+
 export function formatDateUTC(d: Date) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
     .toISOString()
@@ -80,10 +87,17 @@ export function getRangeForPeriod(
     return { from: formatDateUTC(fromDate), to: formatDateUTC(toDate) };
   }
 
-  // "total": last 24 months (local month window).
-  if (period === "total") {
-    const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 23, 1));
+  // This fork: "year" is the last twelve months, from the first day of the
+  // month eleven back to today.
+  if (period === "year") {
+    const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 1));
     return { from: formatDateUTC(start), to };
+  }
+
+  // This fork: "total" is everything, not the last 24 months. The page
+  // starts the chart at the first month that has usage.
+  if (period === "total") {
+    return { from: ALL_TIME_START, to };
   }
 
   // Default to week (safe fallback)

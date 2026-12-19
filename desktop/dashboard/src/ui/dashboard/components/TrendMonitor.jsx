@@ -448,6 +448,10 @@ export function TrendMonitor({
   from,
   to,
   period,
+  // This fork: the grain the Dashboard worked out from the span of the range
+  // (weeks or months merged from daily rows), where that is not what
+  // `period` alone says.
+  grain = null,
   timeZoneLabel,
   showTimeZoneLabel = true,
   className = "",
@@ -483,20 +487,22 @@ export function TrendMonitor({
   // rawValues: real observations (incl. 0) pass through; missing/future are null.
   // seriesValues: zero-padded view used for y-axis scaling so gaps don't skew the max.
   // interpolatedValues: per-index predicted height for missing/future gaps.
+  // A month of usage can tower over the others without being an outlier, so
+  // only the finer grains are clipped.
+  const granularity = grain || granularityFromPeriod(period);
   const { rawValues, seriesValues, scale, interpolatedValues } = React.useMemo(() => {
     const raw = series.map(readRowValue);
     const padded = raw.map((v) => (v == null ? 0 : v));
     return {
       rawValues: raw,
       seriesValues: padded,
-      scale: getTrendMonitorScale(padded, { clipOutliers: period !== "total" }),
+      scale: getTrendMonitorScale(padded, { clipOutliers: granularity !== "monthly" }),
       interpolatedValues: computeInterpolatedSeries(raw),
     };
-  }, [series, period]);
+  }, [series, granularity]);
 
   const { currency, rate } = useCurrency();
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
-  const granularity = granularityFromPeriod(period);
   const locale = getCopyLocale();
   const rangeLabels = React.useMemo(
     () => formatTrendRange(from, to, granularity, locale),

@@ -14,20 +14,33 @@ import {
   normalizeAccessToken,
   resolveAuthAccessToken,
 } from "../lib/auth-token";
-import { copy } from "../lib/copy";
+import { copy, getCopyLocale } from "../lib/copy";
 import { useLocale } from "../hooks/useLocale.js";
 import { useCurrency } from "../hooks/useCurrency.js";
 import { useTokenFormat } from "../hooks/useTokenFormat.js";
 import { TOKEN_FORMAT_MODES } from "../lib/token-format.js";
 import { getDetailsSortColumns, sortDailyRows } from "../lib/daily";
-import { getRangeForPeriod } from "../lib/date-range";
+import { ALL_TIME_START, getRangeForPeriod } from "../lib/date-range";
+import {
+  aggregateRowsByMonth,
+  aggregateRowsByWeek,
+  ALL_TIME_MONTHS_REQUEST,
+  firstRecordedMonth,
+  formatMonthYear,
+  getRangePresetRange,
+  matchRangePreset,
+  RANGE_PRESET_TAB,
+  rangeGrain,
+  trimAllTimeMonths,
+  windowStart,
+} from "../lib/overview-range";
 import {
   DEFAULT_OVERVIEW_PERIOD,
   OVERVIEW_PERIODS,
   readOverviewPeriod,
   resolveDashboardOpeningPeriods,
 } from "../lib/overview-period-pref.js";
-import { DETAILS_PAGE_SIZE, paginateRows, trimLeadingZeroMonths } from "../lib/details";
+import { DETAILS_PAGE_SIZE, paginateRows } from "../lib/details";
 import {
   toDisplayNumber,
   toFiniteNumber,
@@ -59,6 +72,8 @@ import {
 } from "../lib/api";
 import { ActivityHeatmap } from "../ui/dashboard/components/ActivityHeatmap.jsx";
 import { DashboardView } from "../ui/dashboard/views/DashboardView.jsx";
+import { getDateFnsLocale } from "../ui/dashboard/components/DateRangePopover.jsx";
+import { formatRangeDates } from "../ui/dashboard/components/range-label";
 import { useAccountDevices } from "../hooks/use-account-devices";
 import { DeviceUsageCard } from "../ui/dashboard/components/DeviceUsageCard.jsx";
 import { formatDeviceLabel } from "../lib/device-label.js";
@@ -380,8 +395,20 @@ export function DashboardPage({
   const [customTo, setCustomTo] = useState(trendReturn?.to ?? null);
   const [customTimes, setCustomTimes] = useState(trendReturn?.times ?? null);
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
-  const period = screenshotMode ? "total" : selectedPeriod;
+  // This fork: the Year tab is the last twelve months. To everything
+  // downstream it is a custom range — daily rows, merged into weeks — so no
+  // other piece has to learn a new period; the tab strip is told which tab is
+  // on.
+  const isYearTab = !screenshotMode && selectedPeriod === "year";
+  const period = screenshotMode ? "total" : isYearTab ? "custom" : selectedPeriod;
   const range = useMemo(() => {
+    if (isYearTab) {
+      return getRangeForPeriod("year", {
+        timeZone,
+        offsetMinutes: tzOffsetMinutes,
+        now: mockNow,
+      });
+    }
     if (period === "custom" && customFrom && customTo) {
       return { from: customFrom, to: customTo };
     }
@@ -390,11 +417,13 @@ export function DashboardPage({
       offsetMinutes: tzOffsetMinutes,
       now: mockNow,
     });
-  }, [mockNow, period, timeZone, tzOffsetMinutes, customFrom, customTo]);
+  }, [mockNow, period, timeZone, tzOffsetMinutes, customFrom, customTo, isYearTab]);
   const from = range.from;
   const to = range.to;
   const allowTimes = isLocalMode && !accountView && !publicMode && !mockEnabled && !screenshotMode;
-  const timeWindow = allowTimes && period === "custom" && customTimes
+  // A time of day belongs to a range picked in the calendar, not to the Year
+  // tab, even when one was set for the range before it.
+  const timeWindow = allowTimes && !isYearTab && period === "custom" && customTimes
     ? `${from}T${customTimes.start}/${to}T${customTimes.end}` : "";
 
   const [storedDevice, setSelectedDevice] = useState(null);
@@ -537,14 +566,21 @@ export function DashboardPage({
       }),
     [mockNow, timeZone, tzOffsetMinutes],
   );
+  // This fork: "total" asks from the first day there can be, but the daily
+  // breakdown only ever shows the last thirty days, so its rows keep being
+  // asked for by the same two years as before.
+  const dailyBreakdownFrom = useMemo(
+    () => (period === "total" ? windowStart(to, 24) || from : from),
+    [period, from, to],
+  );
   const dailyBreakdownRange = useMemo(() => {
     return buildDailyBreakdownRange({
       period,
-      selectedFrom: from,
+      selectedFrom: dailyBreakdownFrom,
       selectedTo: to,
       todayKey,
     });
-  }, [from, period, to, todayKey]);
+  }, [dailyBreakdownFrom, period, to, todayKey]);
 
   const {
     daily,
@@ -673,7 +709,9 @@ export function DashboardPage({
     period,
     from,
     to,
-    months: 24,
+    // This fork: "total" asks for everything; the local API answers with every
+    // month it has whatever the number, and a cloud function caps it itself.
+    months: period === "total" ? ALL_TIME_MONTHS_REQUEST : 24,
     cacheKey,
     timeZone: trendTimeZone,
     tzOffsetMinutes: trendTzOffsetMinutes,
@@ -687,6 +725,20 @@ export function DashboardPage({
     deviceId: selectedDevice,
     profile: selectedProfile,
   });
+
+  // This fork: a long custom range is drawn by week, and a very long one by
+  // month, merged here from the daily rows so that the chart and the details
+  // list agree. "total" is drawn from the first month that has usage.
+  const trendGrain = useMemo(() => rangeGrain({ period, from, to }), [period, from, to]);
+  const mergedTrendRows = useMemo(() => {
+    if (trendGrain === "weekly") return aggregateRowsByWeek(trendRows, { from, to });
+    if (trendGrain === "monthly" && period === "custom") return aggregateRowsByMonth(trendRows);
+    return null;
+  }, [trendGrain, period, trendRows, from, to]);
+  const totalRows = useMemo(
+    () => (period === "total" ? trimAllTimeMonths(trendRows, todayKey) : null),
+    [period, trendRows, todayKey],
+  );
 
   // Stable useTrendData config handed to the zoom modal so it can hold its OWN
   // data instance for granularity drill-down (30min/Day/Month) without mutating
@@ -753,10 +805,11 @@ export function DashboardPage({
 
   const detailsDateKey = useMemo(() => {
     if (period === "day") return "hour";
-    if (period === "total") return "month";
+    if (trendGrain === "monthly") return "month";
     return "day";
-  }, [period]);
+  }, [period, trendGrain]);
   const detailsColumns = useMemo(() => getDetailsSortColumns(detailsDateKey), [detailsDateKey]);
+  const detailsDateLocale = useMemo(() => getDateFnsLocale(getCopyLocale()), [resolvedLocale]);
   const dailyBreakdownDateKey = "day";
   const dailyBreakdownColumns = useMemo(() => getDetailsSortColumns(dailyBreakdownDateKey), []);
   const [sort, setSort] = useState(() => ({ key: "day", dir: "desc" }));
@@ -778,11 +831,11 @@ export function DashboardPage({
       return Array.isArray(trendRows) ? trendRows.filter((row) => row?.hour && !row?.future) : [];
     }
     if (period === "total") {
-      const rows = Array.isArray(trendRows)
-        ? trendRows.filter((row) => row?.month && !row?.future)
+      return Array.isArray(totalRows)
+        ? totalRows.filter((row) => row?.month && !row?.future)
         : [];
-      return trimLeadingZeroMonths(rows);
     }
+    if (mergedTrendRows) return mergedTrendRows.filter((row) => !row?.future);
     // 对于 week/month/all/today 等，优先使用 visibleDaily
     // 如果数据为空或全是 missing，回退到最近30天的 daily 数据
     const rows = visibleDaily;
@@ -795,7 +848,7 @@ export function DashboardPage({
         .filter((row) => row?.day);
     }
     return rows;
-  }, [period, trendRows, visibleDaily, daily]);
+  }, [period, trendRows, totalRows, mergedTrendRows, visibleDaily, daily]);
   const sortedDetails = useMemo(
     () => sortDailyRows(detailsRows, effectiveSort),
     [detailsRows, effectiveSort],
@@ -847,9 +900,18 @@ export function DashboardPage({
     if (period === "day") {
       return Array.isArray(trendRows) ? trendRows.filter((row) => row?.hour) : [];
     }
-    return trendRows;
-  }, [daily, period, trendRows, useDailyTrend]);
-  const trendFromForDisplay = useDailyTrend ? from : trendFrom;
+    if (period === "total") return totalRows || trendRows;
+    return mergedTrendRows || trendRows;
+  }, [daily, period, trendRows, totalRows, mergedTrendRows, useDailyTrend]);
+  // "total" starts at the first month that has usage; until the rows arrive,
+  // at the two years the tab used to show, so no label ever reads 1970.
+  const totalFromForDisplay = useMemo(() => {
+    if (totalRows?.length) return `${String(totalRows[0].month).slice(0, 7)}-01`;
+    return windowStart(to, 24) || from;
+  }, [totalRows, to, from]);
+  const trendFromForDisplay = useDailyTrend
+    ? from
+    : period === "total" ? totalFromForDisplay : trendFrom;
   const trendToForDisplay = useDailyTrend ? to : trendTo;
   const canDrillIntoSessions = isLocalMode && !publicMode && !accountView && !mockEnabled && !screenshotMode &&
     localDevicesReady && !selectedDevice && !activeDevices.some((device) => device.imported_at);
@@ -898,6 +960,10 @@ export function DashboardPage({
       if (datePart && timePart) {
         return `${datePart} ${timePart.slice(0, 5)}`;
       }
+    }
+    // This fork: a merged week is listed as the days it covers.
+    if (row?.weekEnd) {
+      return formatRangeDates(row.weekStart || value, row.weekEnd, detailsDateLocale);
     }
     return value;
   }
@@ -1001,6 +1067,60 @@ export function DashboardPage({
       setSelectedPeriod(prevPeriod);
     }
   }, [selectedPeriod, customFrom, customTo, prevPeriod]);
+
+  // This fork: a quick pick in the Custom popover. One that is what a tab
+  // shows goes to that tab; the others are a custom range that keeps the
+  // pick's name.
+  const handleRangePresetPick = useCallback((id) => {
+    const tab = RANGE_PRESET_TAB[id];
+    if (tab) {
+      handlePeriodChange(tab);
+      return;
+    }
+    const picked = getRangePresetRange(id, todayKey);
+    if (picked) handleCustomRangeApply(picked.from, picked.to);
+  }, [handlePeriodChange, handleCustomRangeApply, todayKey]);
+
+  // This fork: what the tab strip and the label under the total need to know
+  // beyond the period — which tab is on, the quick pick a custom range is the
+  // same as, and for "total" where the data starts.
+  const activePreset = period === "custom" && !isYearTab && !customTimes && from && to
+    ? matchRangePreset(from, to, todayKey)
+    : null;
+  const overviewRange = useMemo(() => {
+    const extras = {
+      activePeriod: screenshotMode ? "total" : selectedPeriod,
+      presetId: activePreset,
+      onPresetPick: handleRangePresetPick,
+      todayKey,
+    };
+    if (period !== "total") return extras;
+    // The local API answers with everything it has. A cloud function answers
+    // from the first day it keeps and returns that day as its `from`, so there
+    // the label says where the data starts instead of calling it all.
+    const since = firstRecordedMonth(totalRows);
+    const keptFrom = accountView && typeof trendFrom === "string" && trendFrom > ALL_TIME_START
+      ? trendFrom
+      : null;
+    if (!since) {
+      extras.label = copy("usage.range.total_all_empty");
+    } else if (keptFrom) {
+      extras.label = copy("usage.range.total_cloud", {
+        since: formatMonthYear(since, getCopyLocale()),
+      });
+      extras.hint = copy("usage.range.total_cloud_hint", {
+        date: formatRangeDates(keptFrom, keptFrom, detailsDateLocale),
+      });
+    } else {
+      extras.label = copy("usage.range.total_all", {
+        since: formatMonthYear(since, getCopyLocale()),
+      });
+    }
+    return extras;
+  }, [
+    screenshotMode, selectedPeriod, activePreset, handleRangePresetPick, todayKey, period,
+    totalRows, accountView, trendFrom, detailsDateLocale,
+  ]);
 
   // Refreshes can originate from the manual button, a visibility event, and
   // the local queue watcher at nearly the same time.  Keep one in-flight
@@ -1361,10 +1481,12 @@ export function DashboardPage({
     activeDays,
     summary,
     topModels: rankedModels,
-    trendRows: trendRowsForDisplay,
+    // A merged week or month is not a day: the card's figures are worked out
+    // per day, so it keeps the daily rows the merges were made from.
+    trendRows: mergedTrendRows ? trendRows : trendRowsForDisplay,
     today: todayKey,
     period,
-    periodFrom: from,
+    periodFrom: period === "total" ? totalFromForDisplay : from,
     periodTo: to,
     heatmap,
     costLabel: summaryCostValue,
@@ -1517,11 +1639,15 @@ export function DashboardPage({
       setSelectedPeriod={handlePeriodChange}
       customFrom={customFrom}
       allowTimes={allowTimes}
-      customTimes={allowTimes ? customTimes : null}
+      // The Year tab is a whole-day range, whatever the range before it had.
+      customTimes={allowTimes && !isYearTab ? customTimes : null}
       customTo={customTo}
       onCustomRangeApply={handleCustomRangeApply}
       customRangeOpen={customRangeOpen}
       onCustomRangeOpenChange={handleCustomRangeOpenChange}
+      rangeExtras={overviewRange}
+      trendGrain={trendGrain}
+      detailsTableGrain={period === "total" ? "monthly" : mergedTrendRows ? trendGrain : null}
       metricsRows={metricsRows}
       summaryLabel={summaryLabel}
       summaryValue={summaryValue}

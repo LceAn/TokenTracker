@@ -4,16 +4,21 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardPage } from "./DashboardPage.jsx";
 import { persistOverviewPeriod } from "../lib/overview-period-pref.js";
+import { copy } from "../lib/copy";
+import { formatMonthYear } from "../lib/overview-range";
 
 const mockState = vi.hoisted(() => ({
   latestViewProps: null,
   navigate: null,
   routeSeq: 0,
+  // This fork: the two things the total's label depends on.
+  accountView: false,
+  trend: null,
 }));
 
 vi.mock("../contexts/AccountViewContext.jsx", () => ({
   useAccountView: () => ({
-    accountView: false,
+    accountView: mockState.accountView,
     revision: 0,
     resolving: false,
     scopeSwitchable: false,
@@ -82,7 +87,7 @@ vi.mock("../hooks/use-project-usage-summary", () => ({
 }));
 
 vi.mock("../hooks/use-trend-data", () => ({
-  useTrendData: () => ({
+  useTrendData: () => (mockState.trend ?? {
     rows: [],
     from: "2026-04-01",
     to: "2026-04-30",
@@ -162,6 +167,8 @@ vi.mock("../ui/dashboard/views/DashboardView.jsx", () => ({
         data-custom-open={String(props.customRangeOpen)}
         data-custom-from={props.customFrom ?? ""}
         data-custom-to={props.customTo ?? ""}
+        data-usage-from={props.usageFrom ?? ""}
+        data-usage-to={props.usageTo ?? ""}
       />
     );
   },
@@ -196,6 +203,8 @@ describe("DashboardPage opening range", () => {
     window.history.replaceState({}, "", "/");
     mockState.latestViewProps = null;
     mockState.navigate = null;
+    mockState.accountView = false;
+    mockState.trend = null;
   });
 
   afterEach(() => {
@@ -209,7 +218,7 @@ describe("DashboardPage opening range", () => {
     await renderDashboard();
 
     expect(screen.getByTestId("dashboard-view")).toHaveAttribute("data-period", "week");
-    expect(mockState.latestViewProps.periodsForDisplay).toEqual(["day", "week", "month", "total", "custom"]);
+    expect(mockState.latestViewProps.periodsForDisplay).toEqual(["day", "week", "month", "year", "total", "custom"]);
   });
 
   it("forces calendar month in publicMode even when a local opening range is saved", async () => {
@@ -330,5 +339,130 @@ describe("DashboardPage opening range", () => {
       mockState.navigate("/");
     });
     expect(screen.getByTestId("dashboard-view")).toHaveAttribute("data-period", "total");
+  });
+
+  // This fork: the Year tab, and the quick picks of the Custom popover.
+  it("opens on the Year tab as the last twelve months", async () => {
+    persistOverviewPeriod("year");
+    await renderDashboard();
+
+    // The data side sees a custom range; the tab strip is told that Year is on.
+    expect(screen.getByTestId("dashboard-view")).toHaveAttribute("data-period", "custom");
+    const props = mockState.latestViewProps;
+    expect(props.rangeExtras.activePeriod).toBe("year");
+    expect(props.trendGrain).toBe("weekly");
+    expect(props.detailsTableGrain).toBe("weekly");
+    expect(props.customTimes).toBeNull();
+
+    const [year, month] = props.usageTo.split("-").map(Number);
+    const first = new Date(year, month - 12, 1);
+    expect(props.usageFrom).toBe(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-01`);
+    expect(props.usageTo).toBe(props.rangeExtras.todayKey);
+  });
+
+  it("sends a quick pick that is a tab to that tab, and makes the others custom ranges", async () => {
+    await renderDashboard();
+    const view = () => screen.getByTestId("dashboard-view");
+
+    act(() => {
+      mockState.latestViewProps.rangeExtras.onPresetPick("today");
+    });
+    expect(view()).toHaveAttribute("data-period", "day");
+
+    act(() => {
+      mockState.latestViewProps.rangeExtras.onPresetPick("last30");
+    });
+    expect(view()).toHaveAttribute("data-period", "custom");
+    expect(view()).toHaveAttribute("data-custom-open", "false");
+    expect(mockState.latestViewProps.rangeExtras.presetId).toBe("last30");
+    const today = mockState.latestViewProps.rangeExtras.todayKey;
+    const from = new Date(`${today}T00:00:00Z`);
+    from.setUTCDate(from.getUTCDate() - 29);
+    expect(view()).toHaveAttribute("data-custom-from", from.toISOString().slice(0, 10));
+    expect(view()).toHaveAttribute("data-custom-to", today);
+
+    act(() => {
+      mockState.latestViewProps.rangeExtras.onPresetPick("last12Months");
+    });
+    expect(view()).toHaveAttribute("data-period", "custom");
+    expect(mockState.latestViewProps.rangeExtras.activePeriod).toBe("year");
+
+    act(() => {
+      mockState.latestViewProps.rangeExtras.onPresetPick("all");
+    });
+    expect(view()).toHaveAttribute("data-period", "total");
+    expect(mockState.latestViewProps.trendGrain).toBe("monthly");
+  });
+
+  it("names a range from the calendar after the quick pick it matches, unless it has a time of day", async () => {
+    await renderDashboard();
+    const { rangeExtras, onCustomRangeApply } = mockState.latestViewProps;
+    const { todayKey } = rangeExtras;
+
+    act(() => {
+      onCustomRangeApply(todayKey, todayKey);
+    });
+    expect(mockState.latestViewProps.rangeExtras.presetId).toBe("today");
+
+    act(() => {
+      onCustomRangeApply(todayKey, todayKey, { start: "09:00", end: "18:00" });
+    });
+    expect(mockState.latestViewProps.rangeExtras.presetId).toBeNull();
+  });
+
+  // Three months, the middle one idle, as the monthly rows arrive.
+  const TOTAL_TREND = {
+    from: "1970-01-01",
+    to: "2026-12-19",
+    loading: false,
+    refresh: vi.fn(async () => {}),
+    rows: [
+      { month: "2026-10", total_tokens: 5, billable_total_tokens: 5 },
+      { month: "2026-11", total_tokens: 0, billable_total_tokens: 0 },
+      { month: "2026-12", total_tokens: 9, billable_total_tokens: 9 },
+    ],
+  };
+  const SINCE = formatMonthYear("2026-10", "en");
+
+  it("says where Total starts and calls it all when the local API answered everything", async () => {
+    mockState.trend = TOTAL_TREND;
+    await renderDashboard();
+
+    act(() => {
+      mockState.latestViewProps.setSelectedPeriod("total");
+    });
+
+    const props = mockState.latestViewProps;
+    expect(props.trendGrain).toBe("monthly");
+    expect(props.detailsTableGrain).toBe("monthly");
+    expect(props.rangeExtras.label).toBe(copy("usage.range.total_all", { since: SINCE }));
+    expect(props.rangeExtras.hint).toBeUndefined();
+    // The chart starts at the first month with usage, not at the first day there can be.
+    expect(props.trendFromForDisplay).toBe("2026-10-01");
+  });
+
+  it("says what the cloud keeps, and from which day, when a cloud function cut the range", async () => {
+    mockState.accountView = true;
+    mockState.trend = { ...TOTAL_TREND, from: "2024-12-19" };
+    await renderDashboard();
+
+    act(() => {
+      mockState.latestViewProps.setSelectedPeriod("total");
+    });
+
+    const { label, hint } = mockState.latestViewProps.rangeExtras;
+    expect(label).toBe(copy("usage.range.total_cloud", { since: SINCE }));
+    expect(hint).toBe(copy("usage.range.total_cloud_hint", { date: "Dec 19, 2024" }));
+  });
+
+  it("says only that it is all the usage when nothing is recorded", async () => {
+    mockState.trend = { ...TOTAL_TREND, rows: [{ month: "2026-12", total_tokens: 0, billable_total_tokens: 0 }] };
+    await renderDashboard();
+
+    act(() => {
+      mockState.latestViewProps.setSelectedPeriod("total");
+    });
+
+    expect(mockState.latestViewProps.rangeExtras.label).toBe(copy("usage.range.total_all_empty"));
   });
 });

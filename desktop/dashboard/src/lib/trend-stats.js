@@ -174,6 +174,15 @@ export function formatBucketRange(row, granularity, locale) {
     return formatMonthKey(raw, locale);
   }
 
+  // This fork: a merged week keeps its Monday in `day`, and the days it covers
+  // in `weekStart` and `weekEnd` when the range begins or ends inside it.
+  if (granularity === "weekly") {
+    const start = String(row.weekStart || row.day || row.label || "");
+    const end = String(row.weekEnd || row.day || "");
+    if (start === end) return formatDayKey(start, locale);
+    return `${formatDayKey(start, locale)} – ${formatDayKey(end, locale)}`;
+  }
+
   // daily
   const raw = String(row.day || row.label || "");
   return formatDayKey(raw, locale);

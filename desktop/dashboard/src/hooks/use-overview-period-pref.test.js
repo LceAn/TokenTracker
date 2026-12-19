@@ -50,10 +50,15 @@ describe("useOverviewPeriodPref", () => {
 
     act(() => {
       result.current.setOverviewPeriod("custom");
-      result.current.setOverviewPeriod("year");
+      result.current.setOverviewPeriod("quarter");
       result.current.setOverviewPeriod(null);
     });
     expect(result.current.period).toBe("day");
+
+    act(() => {
+      result.current.setOverviewPeriod("year");
+    });
+    expect(result.current.period).toBe("year");
   });
 
   it("syncs with cross-tab storage events and ignores unrelated keys", () => {

@@ -17,6 +17,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **按上传用量算出的十二枚成就，自部署实例和本分支的在线版也自己算了**。「Token 巨擘」「高光之日」「妙笔生花」「马拉松」「连胜火焰」「周末战士」「势头」「模型通」「尝鲜先锋」「多面手」「领奖台」「老兵」这十二枚原来只有官方云计算，连着别的实例时成就页上这一块一直是锁着的。现在实例用自己保存的用量来算：规则、阈值和官方云的是同一份（安装文件是从上游那一个文件里取的），只升不降，按 UTC 的天算。排行榜的每一行带着这个人最好的三枚和已获得的总数；公开主页显示已获得的成就；自己的成就页能看到每一枚的进度，和官方云上一样。
 - **「功能对比」里「成就」那一行，社区版从「一半」改成「有」**。在线版的「社区版多了什么」页面和「关于 → 功能对比」的说明跟着改了：十六枚徽章在本分支的实例上都有，其中十二枚从 2.2.6 起。
 - **同步了上游 v1.5.57 到 v1.5.59**。会话页先显示上次读到的内容，再只刷新变了的部分；新增 FreePi CLI 的用量和费用追踪，支持的工具到了 49 个。另有上游的三个修复：DeepSeek Harness 里没有内容大小信息的大会话现在能在 128 MiB 限制内解码；Codex 配置里多行 notify 数组中的注释不再干扰扫描；依赖升级。上游让面板里的 GitHub 星标按钮能直接给仓库加星、加过之后只显示星数——本分支的两个星标按钮照旧指向本分支的仓库，点一下打开仓库页面，星数照旧显示。上游的「更新内容」弹窗和内置的 1.5.x 说明仍然没有带进来，本分支有自己的。
+- **首页的日期范围重新排过：多了「年」，「总计」是全部用量，「自定义」里有快捷项**。页签现在是「日、周、月、年、总计、自定义」。「年」是最近 12 个月，从本月往前数第 12 个月的 1 日到今天。「总计」原来是最近 24 个月，下面的日期又只写月和日，12 月里打开正好是「1月1日 — 12月19日」，看着像只有一年；现在是这台电脑上的全部用量，趋势图从第一个有用量的月份画起，下面写着「自2024年3月起 · 全部」。连着云端账号时，云端只保留最近一段时间的用量，这时写「自…起 · 云端保留的范围内」，下一行写明云端的数据最早到哪一天。「自定义」的弹层左边多了十二个快捷项：今天、昨天、最近 7 天、最近 14 天、最近 30 天、最近 90 天、本月、上月、今年、去年、最近 12 个月、全部，点一下就应用。和页签重合的四个（今天、本月、最近 12 个月、全部）直接跳到对应的页签；其余的落在「自定义」上，页签上显示快捷项的名字。日期现在带年份：跨年的范围两头都写，不在今年的写上那一年。跨度超过 92 天的范围按周来看：趋势图一根柱子是一周，「每日细目」变成「每周细目」，最新的一周在最上面，每页 12 行；超过两年的按月；92 天以内和以前一样按日。设置里「打开时的范围」多了「年」。
 
 ### 升级
 
@@ -34,6 +35,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ### 已知限制
 
 - 十二枚成就的界面是在线版上核对的：榜单每一行的徽章、公开主页里的「成就」和「社区版多了什么」页面的新文字，用未登录的浏览器看过；账号自己的徽章视图（带没获得的那些）只用接口核对过，没有在浏览器里登录看成就页，也没有在打包好的桌面程序里看过。
+- 首页日期范围的界面是在浏览器里用模拟数据核对的（中文和英文，宽屏和手机宽度）。云端账号下「总计」的那两行说明只由测试核对，没有在在线版上登录看；这些也都没有在打包好的桌面程序里看过。
 
 ---
 
@@ -44,6 +46,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - **The twelve achievements worked out from uploaded usage are worked out by self-hosted instances and by this fork's hosted instance too.** Token Titan, Big Day, Wordsmith, Marathoner, On Fire, Weekend Warrior, Momentum, Model Polyglot, Trendsetter, Multitool, Podium and Veteran existed only on the official cloud, so on any other instance that part of the achievements page stayed locked. An instance works them out from the usage it holds now: by the official cloud's own rules and thresholds (the install file takes them from upstream's one file), a tier only moving up, in UTC days. Each row of the leaderboard carries a user's best three and how many they have earned; a profile page shows the ones earned; the owner's achievements page shows the progress of every one, as on the official cloud.
 - **In the comparison the Achievements row reads "yes" for the community edition instead of "partly".** The hosted instance's page for what the community edition adds and the notes under About → Compare say so too: all sixteen badges are on this fork's instances, twelve of them from 2.2.6.
 - **Upstream v1.5.57 to v1.5.59 is merged.** The Sessions page shows what it read last time first and refreshes only what changed; FreePi CLI sessions are tracked for usage and cost, bringing the supported tools to 49. Three fixes come too: large DeepSeek Harness sessions whose frames carry no content size decode within the 128 MiB cap; comments inside a multi-line Codex notify array no longer break the scan; dependencies are bumped. Upstream's GitHub star button in the dashboard can star the repository directly and shows the count alone once starred — this fork's two star buttons still lead to this fork's repository, opening its page on a click, with the count shown as before. Upstream's post-update What's New modal and its bundled 1.5.x notes are still not taken: this fork has its own.
+- **The Dashboard's date ranges are arranged again: a Year tab, Total as all the usage, and quick picks under Custom.** The tabs read Day, Week, Month, Year, Total and Custom. Year is the last twelve months, from the first of the month eleven back to today. Total used to be the last 24 months, and the dates under it named no year, so opened in December it read "Jan 1 — Dec 19" and looked like a single year; it is now all the usage this computer holds, with the trend drawn from the first month that has usage and "Since March 2024 · all of it" written under it. On a cloud account, where the cloud keeps only the most recent usage, it reads "Since … · what the cloud keeps", and the line under it says from which day the cloud's data starts. The Custom popover has twelve quick picks at its left — Today, Yesterday, Last 7 days, Last 14 days, Last 30 days, Last 90 days, This month, Last month, This year, Last year, Last 12 months and All time — and one click applies one. The four that are what a tab shows (Today, This month, Last 12 months, All time) go to that tab; the others land on Custom, named after the pick. Dates carry the year now: both ends of a range that crosses one, and the year of a range that is not in this one. A range longer than 92 days is shown by week — one bar a week in the trend, and the Daily Breakdown becomes a Weekly Breakdown with the newest week first, twelve rows to a page; longer than two years, by month; up to 92 days it stays by day, as before. The Opening range under Settings → Appearance gains Year.
 
 ### Upgrading
 
@@ -61,6 +64,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ### Known limitations
 
 - The twelve achievements' interface was checked on the hosted instance: the badges on each row of the board, the Achievements part of a profile page and the new words of the page for what the community edition adds, in a browser that is not signed in; an account's own badge view (with the ones not earned) was checked through the API alone, the achievements page was not looked at signed in in a browser, and none of it in the packaged desktop apps.
+- The Dashboard's date ranges were checked in a browser on made-up figures (Chinese and English, at a desktop's and a phone's width). The two lines under Total on a cloud account were checked by their test alone, not signed in on the hosted instance; none of it was looked at in the packaged desktop apps.
 
 ## [2.2.5] — 2026-12-17 · 上游 v1.5.57
 
