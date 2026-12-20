@@ -45,10 +45,13 @@ export type Theme = {
   unlock: ThemeUnlock | null;
 };
 
+// "locked" is not a fault in how a theme is written, and is never given out
+// here: the provider says it of one of the app's own themes, kept shut until
+// the badge it asks for is held (ui/theme/unlock.js).
 export type ThemeProblemReason =
   | "schema" | "object" | "id" | "name" | "text" | "version"
   | "missing" | "color" | "contrast"
-  | "boolean" | "number" | "range" | "choice" | "image" | "unlock";
+  | "boolean" | "number" | "range" | "choice" | "image" | "unlock" | "locked";
 export type ThemeProblem = { path: string; reason: ThemeProblemReason };
 
 export const DEFAULT_GLASS: ThemeGlass = Object.freeze({

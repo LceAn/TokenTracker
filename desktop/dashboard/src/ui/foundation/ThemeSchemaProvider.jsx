@@ -10,8 +10,11 @@
 // and can be changed under the default look too, so what was changed is kept
 // in a key of its own and written into a second style element.
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
 import { isNativeEmbed, setNativeSetting } from "../../lib/native-bridge";
 import { isTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
+import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
+import { unlockOf } from "../theme/unlock.js";
 import { LOOK_STORAGE_KEY, lookCss, lookOf, mergeLook, parseLookValue, wornTheme } from "../../lib/theme/look";
 import { themeCss } from "../../lib/theme/tokens";
 
@@ -85,8 +88,16 @@ function Backdrop({ kind, image }) {
 }
 
 export function ThemeSchemaProvider({ children }) {
-  const [theme, setThemeState] = useState(readTheme);
+  const [kept, setThemeState] = useState(readTheme);
   const [keptLook, setKeptLook] = useState(readKeptLook);
+  // This fork: a theme that comes with the app may ask for a badge, and is
+  // worn only while the account holds it. While the badges are being brought
+  // it stays on, so one that is earned does not flash off and on at every
+  // opening; once they are brought and do not open it, the page goes back to
+  // the default look, and the theme stays where it is kept.
+  const gate = useThemeUnlock(BUILT_IN_THEMES);
+  const themeIsOpen = gate.open;
+  const theme = Boolean(kept) && gate.settled && !themeIsOpen(kept) ? null : kept;
   const [dark, setDark] = useState(readDark);
   const css = useMemo(() => (theme ? themeCss(theme) : ""), [theme]);
   const look = useMemo(() => keptLook ?? lookOf(theme), [keptLook, theme]);
@@ -132,9 +143,10 @@ export function ThemeSchemaProvider({ children }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  // A theme is checked again on its way in, wherever it comes from.
+  // A theme is checked again on its way in, wherever it comes from — and one
+  // of the app's own that asks for a badge is refused until it is held.
   const setTheme = useCallback((next, { keepLook = false } = {}) => {
-    if (!isTheme(next)) return false;
+    if (!isTheme(next) || !themeIsOpen(next)) return false;
     setThemeState(next);
     storeTheme(next);
     // A theme brings its own look; what was changed on the one before goes with
@@ -144,7 +156,7 @@ export function ThemeSchemaProvider({ children }) {
       storeLook(null);
     }
     return true;
-  }, []);
+  }, [themeIsOpen]);
 
   /** Some of the look changed, under the theme worn or under the default look. */
   const setLook = useCallback((patch) => {
@@ -160,12 +172,13 @@ export function ThemeSchemaProvider({ children }) {
     storeLook(null);
   }, []);
 
-  /** Text that should hold a theme — a paste, a file. It is applied only when it does. */
+  /** Text that should hold a theme — a paste, a file. It is applied only when it does; a theme kept shut says what opens it. */
   const applyThemeText = useCallback((text) => {
     const { theme: next, problems } = parseThemeText(text);
+    if (next && !themeIsOpen(next)) return { theme: null, problems: [{ path: "unlock", reason: "locked", ask: unlockOf(next) }] };
     if (next && setTheme(next)) return { theme: next, problems: [] };
     return { theme: null, problems };
-  }, [setTheme]);
+  }, [setTheme, themeIsOpen]);
 
   // The macOS window's own tint follows the transparency of the glass. (The
   // Windows host reads the look's variables instead, from the page.)

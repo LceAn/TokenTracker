@@ -14,6 +14,13 @@ import { ThemePalette } from "./ThemePalette.jsx";
 // element and from the browser's storage.
 const showToastMock = vi.hoisted(() => vi.fn());
 const downloadMock = vi.hoisted(() => vi.fn());
+// This fork: three of the themes that come with the app ask for a badge before
+// they may be worn. The account here is signed in and holds all three, unless
+// a test says otherwise; what it holds is the badges hook's to say.
+const held = vi.hoisted(() => ({ badges: [], signedIn: true, settled: true }));
+vi.mock("../../hooks/use-cloud-badges.js", () => ({
+  useCloudBadges: () => ({ status: held.settled ? "ready" : "loading", achievements: held.badges, signedIn: held.signedIn, settled: held.settled, withheld: [] }),
+}));
 vi.mock("../../ui/components/Toast.jsx", () => ({ showToast: showToastMock }));
 vi.mock("../../ui/share/capture-share-card", () => ({ downloadBlobAsFile: downloadMock }));
 
@@ -30,10 +37,18 @@ function mount() {
   return render(<ThemeSchemaProvider><ThemePalette /></ThemeSchemaProvider>);
 }
 
+const EARNS_ALL = [{ id: "streak", tier: 2 }, { id: "veteran", tier: 1 }, { id: "token_titan", tier: 2 }];
+const lockOn = (name) => card(copy(`settings.theme.name.${name}`));
+// A theme's card while it is shut: its name carries what opens it after a full stop.
+const shutCard = (name) => screen.getByRole("button", { name: new RegExp(`^${copy(`settings.theme.name.${name}`)}\\. `) });
+
 beforeEach(() => {
   window.localStorage.clear();
   showToastMock.mockReset();
   downloadMock.mockReset();
+  held.badges = EARNS_ALL;
+  held.signedIn = true;
+  held.settled = true;
 });
 
 afterEach(cleanup);
@@ -182,6 +197,87 @@ describe("ThemePalette (this fork)", () => {
     await user.click(screen.getByRole("button", { name: copy("settings.theme.reset") }));
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(card(copy("settings.theme.default_name"))).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("themes that ask for a badge (this fork)", () => {
+  it("greys a theme the account has not earned, says on its card what opens it, and chooses nothing when it is pressed", async () => {
+    held.badges = [{ id: "veteran", tier: 1 }];
+    mount();
+    const user = userEvent.setup();
+
+    const amber = shutCard("amber");
+    expect(amber).toHaveAttribute("aria-disabled", "true");
+    // The sentence is the card's name and its tip; the card itself carries only the badge and the tier, it being narrow.
+    expect(amber.getAttribute("aria-label")).toBe(`${copy("settings.theme.name.amber")}. ${copy("settings.theme.unlock.with", { badge: copy("achievements.badge.streak.name"), tier: copy("achievements.tier.silver") })}`);
+    expect(amber.getAttribute("title")).toBe(copy("settings.theme.unlock.with", { badge: copy("achievements.badge.streak.name"), tier: copy("achievements.tier.silver") }));
+    expect(amber).toHaveTextContent(`${copy("achievements.badge.streak.name")} · ${copy("achievements.tier.silver")}`);
+    expect(amber).not.toHaveTextContent(copy("settings.theme.unlock.with", { badge: copy("achievements.badge.streak.name"), tier: copy("achievements.tier.silver") }));
+    expect(shutCard("violet")).toHaveAttribute("aria-disabled", "true");
+    expect(lockOn("sakura")).not.toHaveAttribute("aria-disabled");
+    // The two that ask nothing are open to everybody.
+    for (const id of ["sea-salt", "graphite"]) expect(lockOn(id)).not.toHaveAttribute("aria-disabled");
+    expect(card(copy("settings.theme.default_name"))).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByText(copy("settings.theme.unlock.note"))).toBeTruthy();
+
+    await user.click(amber);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(styleText()).toBe("");
+  });
+
+  it("says that nobody is signed in, and what to earn, before the rest", () => {
+    held.badges = [];
+    held.signedIn = false;
+    mount();
+    expect(shutCard("amber").getAttribute("aria-label")).toBe(`${copy("settings.theme.name.amber")}. ${copy("settings.theme.unlock.sign_in", { badge: copy("achievements.badge.streak.name"), tier: copy("achievements.tier.silver") })}`);
+  });
+
+  it("says nothing is shut until the account's badges are brought, so an earned theme does not grey for a moment", () => {
+    held.badges = [];
+    held.settled = false;
+    mount();
+    expect(lockOn("amber")).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText(copy("settings.theme.unlock.note"))).toBeNull();
+  });
+
+  it("wears them like any other once the badge is held", async () => {
+    mount();
+    const user = userEvent.setup();
+    for (const id of ["amber", "violet", "sakura"]) expect(lockOn(id)).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText(copy("settings.theme.unlock.note"))).toBeNull();
+    await user.click(lockOn("amber"));
+    expect(worn().id).toBe("amber");
+  });
+
+  it("refuses a theme of the app's own pasted in while it is shut, and says what opens it", async () => {
+    held.badges = [];
+    mount();
+    const user = userEvent.setup();
+
+    await user.click(card(copy("settings.theme.import_paste")));
+    await user.click(screen.getByRole("textbox", { name: copy("settings.theme.paste_area") }));
+    await user.paste(JSON.stringify(builtIn("amber")));
+    await user.click(screen.getByRole("button", { name: copy("settings.theme.import_apply") }));
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent(copy("settings.theme.problem.locked", { badge: copy("achievements.badge.streak.name"), tier: copy("achievements.tier.silver") }));
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(styleText()).toBe("");
+  });
+
+  it("wears a theme brought in whatever an unlock in it says: only the app's own can ask", async () => {
+    held.badges = [];
+    mount();
+    const user = userEvent.setup();
+    const outsider = { ...builtIn("amber"), id: "my-amber", unlock: { badge: "streak", tier: 4 } };
+
+    await user.click(card(copy("settings.theme.import_paste")));
+    await user.click(screen.getByRole("textbox", { name: copy("settings.theme.paste_area") }));
+    await user.paste(JSON.stringify(outsider));
+    await user.click(screen.getByRole("button", { name: copy("settings.theme.import_apply") }));
+
+    expect(worn().id).toBe("my-amber");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 

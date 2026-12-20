@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemesPage } from "./ThemesPage.jsx";
+import { copy } from "../../lib/copy";
 import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
 import { parseTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { ISSUES_URL } from "../../lib/release-repo";
@@ -17,6 +18,12 @@ vi.mock("../../lib/config", () => ({ siteUrl: (path) => `https://instance.exampl
 
 const showToastMock = vi.hoisted(() => vi.fn());
 vi.mock("../../ui/components/Toast.jsx", () => ({ showToast: showToastMock }));
+// This fork: three of the themes ask for a badge before their code is given
+// out. The visitor here is signed in and holds all three, unless a test says otherwise.
+const held = vi.hoisted(() => ({ badges: [], signedIn: true }));
+vi.mock("../../hooks/use-cloud-badges.js", () => ({
+  useCloudBadges: () => ({ status: "ready", achievements: held.badges, signedIn: held.signedIn, settled: true, withheld: [] }),
+}));
 
 const clipboard = vi.hoisted(() => ({ allowed: true, written: [] }));
 vi.mock("../../lib/safe-browser", () => ({
@@ -42,11 +49,16 @@ const cardOf = (theme) => document.getElementById(theme.id);
 const copyButton = (theme) => within(cardOf(theme)).getByRole("button", { name: "themes.copy" });
 const worn = (index) => parseTheme(BUILT_IN_THEMES[index]).theme;
 
+const EARNS_ALL = [{ id: "streak", tier: 2 }, { id: "veteran", tier: 1 }, { id: "token_titan", tier: 2 }];
+const TIERS = ["", "bronze", "silver", "gold", "diamond"];
+
 beforeEach(() => {
   window.localStorage.clear();
   showToastMock.mockReset();
   clipboard.written.length = 0;
   clipboard.allowed = true;
+  held.badges = EARNS_ALL;
+  held.signedIn = true;
 });
 
 describe("ThemesPage (this fork)", () => {
@@ -99,6 +111,37 @@ describe("ThemesPage (this fork)", () => {
     const offer = within(how).getByRole("link", { name: "themes.share" });
     expect(offer.getAttribute("href")).toBe(`${ISSUES_URL}/new/choose`);
     expect(offer.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("gives no code for a theme the account has not earned, and says on its card what opens it", () => {
+    held.badges = [];
+    mount();
+    for (const source of BUILT_IN_THEMES) {
+      const theme = parseTheme(source).theme;
+      const card = cardOf(theme);
+      if (!theme.unlock) {
+        expect(copyButton(theme)).toBeInTheDocument();
+        continue;
+      }
+      expect(within(card).queryByRole("button")).toBeNull();
+      const ask = theme.unlock;
+      expect(card).toHaveTextContent(copy("settings.theme.unlock.with", { badge: copy(`achievements.badge.${ask.badge}.name`), tier: copy(`achievements.tier.${TIERS[ask.tier]}`) }));
+    }
+    expect(screen.getByText("themes.unlock_note")).toBeTruthy();
+  });
+
+  it("says nothing is shut while every badge is held", () => {
+    mount();
+    for (const source of BUILT_IN_THEMES) expect(copyButton(parseTheme(source).theme)).toBeInTheDocument();
+    expect(screen.queryByText("themes.unlock_note")).toBeNull();
+  });
+
+  it("tells a visitor signed out to sign in first, and says under the cards how a shut theme opens", () => {
+    held.badges = [];
+    held.signedIn = false;
+    mount();
+    expect(cardOf(worn(1))).toHaveTextContent("settings.theme.unlock.sign_in:");
+    expect(screen.getByText("themes.unlock_note")).toBeInTheDocument();
   });
 
   it("is the themes place of the site's header, and shares its own address", async () => {

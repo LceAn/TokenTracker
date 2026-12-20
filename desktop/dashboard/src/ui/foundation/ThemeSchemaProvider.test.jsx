@@ -9,6 +9,8 @@ import { ThemeSchemaProvider, THEME_STORAGE_KEY, useThemeSchema } from "./ThemeS
 // read by a small probe, and what it writes is read from the document.
 const seaSalt = () => parseThemeText(JSON.stringify(BUILT_IN_THEMES[0])).theme;
 const amber = () => parseThemeText(JSON.stringify(BUILT_IN_THEMES[1])).theme;
+// One that asks nothing, for what a theme does regardless of the rule.
+const graphite = () => parseThemeText(JSON.stringify(BUILT_IN_THEMES[4])).theme;
 // The accent as the page's style writes it (three numbers), and what the probe
 // says while a theme is worn: both read from the theme, none written out here.
 const triplet = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
@@ -16,6 +18,13 @@ const wornAs = (theme, mode) => `${theme.id}:${mode}:${theme.colors[mode].accent
 
 // What applyThemeText handed back, for a test to read.
 const applied = { last: undefined };
+// This fork: three of the themes that come with the app ask for a badge. What
+// the account holds is the badges hook's to say; here it is signed in and
+// holds all three, unless a test says otherwise.
+const held = vi.hoisted(() => ({ badges: [], settled: true }));
+vi.mock("../../hooks/use-cloud-badges.js", () => ({
+  useCloudBadges: () => ({ status: held.settled ? "ready" : "loading", achievements: held.badges, signedIn: true, settled: held.settled, withheld: [] }),
+}));
 
 function Probe() {
   const { theme, mode, accent, look, worn, setTheme, setLook, resetTheme, applyThemeText } = useThemeSchema();
@@ -31,6 +40,9 @@ function Probe() {
       <button type="button" onClick={() => setLook({ glass: { transparency: 0.6 } })}>{"more-clear"}</button>
       <button type="button" onClick={() => setLook({ backdrop: { kind: "aurora" } })}>{"aurora"}</button>
       <button type="button" onClick={() => setTheme(seaSalt(), { keepLook: true })}>{"keep-look"}</button>
+      <button type="button" onClick={() => setTheme(amber())}>{"wear-amber"}</button>
+      <button type="button" onClick={() => { applied.last = applyThemeText(serializeTheme(amber())); }}>{"apply-amber"}</button>
+      <button type="button" onClick={() => setTheme(graphite())}>{"wear-graphite"}</button>
     </div>
   );
 }
@@ -47,8 +59,12 @@ const stored = () => window.localStorage.getItem(THEME_STORAGE_KEY);
 const keptLook = () => window.localStorage.getItem(LOOK_STORAGE_KEY);
 const root = () => document.documentElement;
 
+const EARNS_ALL = [{ id: "streak", tier: 2 }, { id: "veteran", tier: 1 }, { id: "token_titan", tier: 2 }];
+
 beforeEach(() => {
   window.localStorage.clear();
+  held.badges = EARNS_ALL;
+  held.settled = true;
 });
 
 afterEach(() => {
@@ -123,17 +139,17 @@ describe("ThemeSchemaProvider (this fork)", () => {
     expect(style()).toBeNull();
 
     // As a browser has it: the storage holds the new value when the event comes.
-    window.localStorage.setItem(THEME_STORAGE_KEY, serializeTheme(amber()));
+    window.localStorage.setItem(THEME_STORAGE_KEY, serializeTheme(graphite()));
     act(() => {
-      window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: serializeTheme(amber()) }));
+      window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: serializeTheme(graphite()) }));
     });
-    expect(probe()).toBe(wornAs(amber(), "light"));
-    expect(style().getAttribute("data-tt-theme")).toBe("amber");
+    expect(probe()).toBe(wornAs(graphite(), "light"));
+    expect(style().getAttribute("data-tt-theme")).toBe("graphite");
 
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: "something-else", newValue: "x" }));
     });
-    expect(probe()).toBe(wornAs(amber(), "light"));
+    expect(probe()).toBe(wornAs(graphite(), "light"));
 
     window.localStorage.removeItem(THEME_STORAGE_KEY);
     act(() => {
@@ -167,6 +183,60 @@ describe("ThemeSchemaProvider (this fork)", () => {
     expect(probe()).toBe("none");
     // A later version may know it.
     expect(stored()).toBe('{"schema":"tt-theme/v9","id":"later"}');
+  });
+});
+
+describe("a theme that asks for a badge (this fork)", () => {
+  it("is worn while the account holds the badge, as any other theme is", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, serializeTheme(amber()));
+    mount();
+    expect(probe()).toBe(wornAs(amber(), "light"));
+  });
+
+  it("kept from elsewhere, is not worn while the badge is not held — and stays kept, and comes back once it is", () => {
+    held.badges = [];
+    window.localStorage.setItem(THEME_STORAGE_KEY, serializeTheme(amber()));
+    mount();
+    expect(style()).toBeNull();
+    expect(probe()).toBe("none");
+    expect(JSON.parse(stored()).id).toBe("amber");
+
+    // Earned since: the page hears of it and wears the theme it kept.
+    held.badges = EARNS_ALL;
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: serializeTheme(amber()) }));
+    });
+    expect(probe()).toBe(wornAs(amber(), "light"));
+  });
+
+  it("stays on while the badges are being brought, so an earned theme does not flash off at every opening", () => {
+    held.settled = false;
+    window.localStorage.setItem(THEME_STORAGE_KEY, serializeTheme(amber()));
+    mount();
+    expect(probe()).toBe(wornAs(amber(), "light"));
+  });
+
+  it("is refused when handed over without the badge, and a theme that asks nothing is worn", () => {
+    held.badges = [];
+    mount();
+
+    act(() => screen.getByText("wear-amber").click());
+    expect(style()).toBeNull();
+    expect(stored()).toBeNull();
+
+    act(() => screen.getByText("wear-graphite").click());
+    expect(probe()).toBe(wornAs(graphite(), "light"));
+  });
+
+  it("is refused as a paste without the badge, and what opens it is said", () => {
+    held.badges = [];
+    applied.last = undefined;
+    mount();
+
+    act(() => screen.getByText("apply-amber").click());
+    expect(applied.last.theme).toBeNull();
+    expect(applied.last.problems).toEqual([{ path: "unlock", reason: "locked", ask: { badge: "streak", tier: 2 } }]);
+    expect(stored()).toBeNull();
   });
 });
 

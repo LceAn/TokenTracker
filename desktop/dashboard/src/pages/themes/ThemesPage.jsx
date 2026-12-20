@@ -2,11 +2,15 @@
 // app, each with its code to copy and paste under Settings → Appearance →
 // Theme, and how a theme is made, so someone can make one of their own.
 //
+// A theme that asks for a badge has no code to carry away until the signed-in
+// account holds it; its card says what opens it.
+//
 // The validator that counts raw text in a JSX file takes anything between a
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own, and every word of
 // the page comes from the copy registry.
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Lock } from "lucide-react";
 import { siteUrl } from "../../lib/config";
 import { copy } from "../../lib/copy";
 import { parseTheme, serializeTheme } from "../../lib/theme/schema";
@@ -18,6 +22,8 @@ import { showToast } from "../../ui/components/Toast.jsx";
 import { PublicPageShell } from "../../ui/public/PublicPageShell.jsx";
 import { ThemePreview, themeName } from "../../ui/theme/ThemePreview.jsx";
 import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
+import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
+import { unlockText, unlockOf } from "../../ui/theme/unlock.js";
 
 const BUTTON = "inline-flex min-h-9 items-center rounded-lg bg-oai-brand-600 px-3 text-xs font-medium text-white no-underline transition-colors hover:bg-oai-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 dark:text-oai-gray-950";
 
@@ -48,10 +54,27 @@ function offeredThemes() {
   return BUILT_IN_THEMES.map((source) => parseTheme(source).theme).filter(Boolean);
 }
 
+// What opens a theme that is shut, on its card, where its code would be.
+function ShutNote({ text }) {
+  return (
+    <p className="mt-4 flex items-start gap-1.5 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+      <Lock size={13} className="mt-0.5 shrink-0" aria-hidden />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 function ThemeShowcase() {
   const mode = useThemeSchema().mode;
-  const offered = offeredThemes();
+  const offered = useMemo(() => offeredThemes(), []);
+  // Which of them the account may wear; nothing is said to be shut until the badges are brought.
+  const gate = useThemeUnlock(offered);
+  const shutOf = (theme) => (gate.settled && !gate.open(theme) ? unlockText(unlockOf(theme), { signedIn: gate.signedIn }) : null);
+  const anyShut = offered.some((theme) => {
+    return shutOf(theme) !== null;
+  });
   return (
+    <>
     <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <li>
         <article className="flex h-full flex-col rounded-xl border border-oai-gray-200 p-4 dark:border-oai-gray-800">
@@ -67,12 +90,16 @@ function ThemeShowcase() {
             <h3 className="mt-3 text-sm font-semibold">{themeName(theme.id, theme.name)}</h3>
             {theme.author ? <p className="mt-1 text-xs text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.theme.by", { name: theme.author })}</p> : null}
             <div className="mt-auto">
-              <ThemeCode theme={theme} />
+              {shutOf(theme) ? <ShutNote text={shutOf(theme)} /> : <ThemeCode theme={theme} />}
             </div>
           </article>
         </li>
       ))}
     </ul>
+    {anyShut ? (
+      <p className="mt-6 text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">{copy("themes.unlock_note")}</p>
+    ) : null}
+    </>
   );
 }
 
@@ -83,6 +110,7 @@ function HowThemeIsMade() {
         {copy("themes.how.title")}
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">{copy("themes.how.body")}</p>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">{copy("themes.how.unlock")}</p>
       <p className="mt-3 max-w-3xl text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">{copy("themes.how.start")}</p>
       <a
         href={`${ISSUES_URL}/new/choose`}

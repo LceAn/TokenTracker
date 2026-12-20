@@ -2887,6 +2887,10 @@ settings.theme.problem.range,ui,SettingsPage,ThemeImportDialog,problem_range,"�
 settings.theme.problem.choice,ui,SettingsPage,ThemeImportDialog,problem_choice,"“{{path}}” is not one of the values it may take.",,active
 settings.theme.problem.image,ui,SettingsPage,ThemeImportDialog,problem_image,"“backdrop.image” is to be an https address or a data:image picture.",,active
 settings.theme.problem.unlock,ui,SettingsPage,ThemeImportDialog,problem_unlock,"“unlock” is not written as it should be.",,active
+settings.theme.unlock.with,ui,SettingsPage,ThemePalette,unlock_with,"Earn {{badge}} · {{tier}} to open this theme",,active
+settings.theme.unlock.sign_in,ui,SettingsPage,ThemePalette,unlock_sign_in,"Sign in and earn {{badge}} · {{tier}} to open this theme",,active
+settings.theme.problem.locked,ui,SettingsPage,ThemeImportDialog,problem_locked,"This theme opens once you hold {{badge}} · {{tier}}.",,active
+settings.theme.unlock.note,ui,SettingsPage,ThemePalette,unlock_note,"A greyed theme opens with an achievement; its card says which badge and tier.",,active
 settings.theme.imported,ui,SettingsPage,ThemePalette,imported,"Now wearing “{{name}}”.",,active
 settings.theme.reset,ui,SettingsPage,ThemePalette,reset,"Back to the default",,active
 settings.theme.reset_hint,ui,SettingsPage,ThemePalette,reset_hint,"Take the theme off; the page is forest green again.",,active
@@ -2939,7 +2943,9 @@ themes.copied,ui,ThemesPage,ThemesPage,copied,"Theme code copied. Paste it under
 themes.how.title,ui,ThemesPage,ThemesPage,title,"How a theme is made",,active
 themes.how.body,ui,ThemesPage,ThemesPage,body,"A theme is a JSON file. Its schema is tt-theme/v1; it has an id (lower-case letters, digits and dashes), a name, an author and a version. colors names six colours for light and six for dark, each as hex: accent, bg, surface, text, muted and border. glass is optional — controls and surfaces as switches, transparency 0–0.9, blur 0–40 px, saturation 0.5–2, refraction, rim and light 0–2, dispersion 0–0.5 — and so are shape (radius, 0–2) and backdrop (kind: none, aurora or image; an image as an https address or a data URL under 2 MB). A field left out takes its default. The words must stand out from their background: text too close in colour to bg or surface is refused on import.",,active
 themes.how.start,ui,ThemesPage,ThemesPage,start,"The quickest way is to start from one on this page: copy its code and change the colours. A theme whose words are hard to read on their background is refused when it is pasted, with the reason.",,active
+themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"unlock belongs to the themes that come with the app: the badge and the tier of it that open one of them. In a theme of your own it does nothing, and a theme brought in is worn as it is.",,active
 themes.share,ui,ThemesPage,ThemesPage,share,"Share a theme you made",,active
+themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Some of these open with an achievement: earn the badge and tier a card names, then choose the theme under Settings → Appearance → Theme.",,active
 settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,"Transparency, blur and liquid strength come with a theme. Change them here — under the default look or a theme — and they are written into the theme when it is given out.",,active
 settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
 settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active

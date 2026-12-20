@@ -7,5 +7,6 @@
   "colors": {
     "light": { "accent": "#d97706", "bg": "#fdf9f0", "surface": "#ffffff", "text": "#231c11", "muted": "#7d715f", "border": "#e9dfcd" },
     "dark": { "accent": "#fbbf24", "bg": "#15100a", "surface": "#20190f", "text": "#f6efe2", "muted": "#ab9e8b", "border": "#3a3020" }
-  }
+  },
+  "unlock": {"badge": "streak", "tier": 2}
 }

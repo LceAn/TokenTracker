@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { askedNames } from "../../ui/theme/unlock.js";
 import { Control } from "../../ui/components/GlassControls.jsx";
 
 /** One problem with a theme, as a sentence: where, and what is the matter. */
@@ -23,6 +24,8 @@ export function problemText(problem) {
   if (reason === "version") return copy("settings.theme.problem.version");
   if (reason === "image") return copy("settings.theme.problem.image");
   if (reason === "unlock") return copy("settings.theme.problem.unlock");
+  // Nothing the matter with how it is written (this fork): a theme of the app's own, kept shut until a badge is held. `ask` is what it asks.
+  if (reason === "locked") return copy("settings.theme.problem.locked", askedNames(problem.ask));
   // Said of a place.
   if (reason === "object") return path ? copy("settings.theme.problem.section", at) : copy("settings.theme.problem.whole");
   if (reason === "missing") return copy("settings.theme.problem.missing", at);

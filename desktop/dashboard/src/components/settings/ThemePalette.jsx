@@ -4,11 +4,15 @@
 // and a theme brought in or given out as a tt-theme/v1 file. What is chosen
 // here is worn by the whole page at once.
 //
+// This fork: a theme that comes with the app may ask for a badge before it
+// may be worn. Its card stays grey, with what opens it written on it, until
+// the signed-in account holds that.
+//
 // The validator that counts raw text in a JSX file takes anything between a
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own.
-import React, { useRef, useState } from "react";
-import { Pipette } from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import { Lock, Pipette } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { MAX_IMAGE, parseTheme, serializeTheme } from "../../lib/theme/schema";
@@ -18,8 +22,10 @@ import { BUILT_IN_THEMES, DEFAULT_PREVIEW } from "../../content/themes/built-ins
 import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
 import { showToast } from "../../ui/components/Toast.jsx";
 import { Control } from "../../ui/components/GlassControls.jsx";
+import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
 import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
+import { askedLabel, unlockText, unlockOf } from "../../ui/theme/unlock.js";
 import { ThemePreview, themeName } from "../../ui/theme/ThemePreview.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, Slider, ToggleSwitch } from "./Controls.jsx";
 import { ThemeImportDialog } from "./ThemeImportDialog.jsx";
@@ -59,25 +65,48 @@ function toneLabel(tone) {
   return copy("settings.theme.tone.gray");
 }
 
+// What opens a theme that is shut, on its card.
+function ShutLine({ text }) {
+  return (
+    <span className="flex items-start gap-1 text-[11px] leading-4 text-oai-gray-500 dark:text-oai-gray-400">
+      <Lock size={11} className="mt-0.5 shrink-0" aria-hidden />
+      <span>{text}</span>
+    </span>
+  );
+}
+
+// A line under the cards, while any of them is shut: what the grey means.
+function ShutNote() {
+  return <p className="text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.theme.unlock.note")}</p>;
+}
+
 // A card is a plain button, not a glass control: a control is made a pill of
-// one fixed height, and a card holds a picture and a name.
-function ThemeCard({ id, name, author, preview, selected, onPick }) {
+// one fixed height, and a card holds a picture and a name. `shut` is what
+// opens a theme the account has not earned; while it is said, the card is grey
+// and chooses nothing. The sentence is the card's name and its tip; on the
+// card itself, too narrow for a sentence, only the badge and the tier.
+function ThemeCard({ id, name, author, preview, selected, onPick, shut, shutLabel }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={name}
-      title={author ? copy("settings.theme.by", { name: author }) : undefined}
-      onClick={onPick}
+      aria-disabled={shut ? true : undefined}
+      aria-label={shut ? `${name}. ${shut}` : name}
+      title={shut || (author ? copy("settings.theme.by", { name: author }) : undefined)}
+      onClick={() => {
+        if (!shut) onPick();
+      }}
       className={cn(
         "flex min-w-0 flex-col gap-2.5 rounded-xl border bg-oai-white p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 dark:bg-oai-gray-900",
         selected
           ? "border-oai-brand-500 ring-1 ring-oai-brand-500"
           : "border-oai-gray-200 hover:border-oai-gray-300 dark:border-oai-gray-800 dark:hover:border-oai-gray-700",
+        shut ? "cursor-not-allowed opacity-60 hover:border-oai-gray-200 dark:hover:border-oai-gray-800" : null,
       )}
     >
       <ThemePreview colours={preview} />
       <span className="truncate text-xs font-medium text-oai-black dark:text-oai-white">{name}</span>
+      {shut ? <ShutLine text={shutLabel} /> : null}
     </button>
   );
 }
@@ -87,8 +116,23 @@ function ThemeCards() {
   const mode = palette.mode;
   const current = palette.theme;
   // A theme that comes with the app is checked like any other before it is offered.
-  const offered = BUILT_IN_THEMES.map((theme) => ({ theme: parseTheme(theme).theme, name: themeName(theme.id, theme.name), author: theme.author || "" }))
-    .filter((entry) => entry.theme);
+  const offered = useMemo(
+    () =>
+      BUILT_IN_THEMES.map((theme) => ({ theme: parseTheme(theme).theme, name: themeName(theme.id, theme.name), author: theme.author || "" })).filter(
+        (entry) => entry.theme,
+      ),
+    [],
+  );
+  // This fork: what of them the account may wear. Until the badges are
+  // brought nothing is said to be shut, so a theme that is earned does not
+  // grey for a moment at every opening of the page; a card that asks is not
+  // chosen meanwhile.
+  const gate = useThemeUnlock(offered.map((entry) => entry.theme));
+  const shutOf = (theme) => {
+    if (!theme || !gate.settled || gate.open(theme)) return null;
+    return unlockText(unlockOf(theme), { signedIn: gate.signedIn });
+  };
+  const anyShut = offered.some((entry) => shutOf(entry.theme) !== null);
   const cards = [
     { id: "", theme: null, name: copy("settings.theme.default_name"), author: "", preview: DEFAULT_PREVIEW[mode] },
     ...offered.map((entry) => ({
@@ -104,22 +148,27 @@ function ThemeCards() {
   // Choosing the default takes the theme off. A theme chosen again — one of
   // one's own, with another accent — keeps the glass as it was set.
   function pick(theme, keepLook) {
-    if (theme) palette.setTheme(theme, { keepLook });
-    else palette.resetTheme();
+    if (theme) {
+      if (!gate.open(theme)) return;
+      palette.setTheme(theme, { keepLook });
+    } else palette.resetTheme();
   }
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      {cards.map((card) => (
-        <ThemeCard
-          key={card.id || "default"}
-          id={card.id}
-          name={card.name}
-          author={card.author}
-          preview={card.preview}
-          selected={current ? current.id === card.id : card.id === ""}
-          onPick={() => pick(card.theme)}
-        />
-      ))}
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {cards.map((card) => (
+          <ThemeCard
+            key={card.id || "default"}
+            id={card.id}
+            name={card.name}
+            author={card.author}
+            preview={card.preview}
+            selected={current ? current.id === card.id : card.id === ""}
+            onPick={() => pick(card.theme)}
+            shut={shutOf(card.theme)}
+            shutLabel={card.theme && unlockOf(card.theme) ? askedLabel(unlockOf(card.theme)) : null}
+          />
+        ))}
       {own ? (
         <ThemeCard
           id={own.id}
@@ -130,7 +179,9 @@ function ThemeCards() {
           onPick={() => pick(own, true)}
         />
       ) : null}
-    </div>
+      </div>
+      {anyShut ? <ShutNote /> : null}
+    </>
   );
 }
 
