@@ -79,6 +79,17 @@ npm --prefix dashboard run build
 
 anon key 是实例的公开访问凭据，本来就在网页源码里，不是秘密。产物在 `dashboard/dist/`，整目录传到网页根目录即可。改了 `public/` 下的静态页、`copy.csv` 的 meta、或 `config.ts` 里的仓库地址，都要重新构建。
 
+### 主题格式
+
+界面的主题是一份 `tt-theme/v1` 的 JSON。字段和取值范围以 `dashboard/src/lib/theme/schema.ts` 为准，校验也在那里：不是主题的、颜色写错的、文字和底色太接近看不清的，导入时逐条说出原因并拒绝。自带的五份在 `dashboard/src/content/themes/`，由 `built-ins.js` 列出。网站 `/themes` 页的「怎么做主题」是写给访客看的同一份说明，改格式时两处一起改。改这一块要守住下面几条：
+
+- **不选主题时，界面和加主题之前一模一样。** 色板类写成 `rgb(var(--tt-rgb-…) / <alpha-value>)`，每个变量的回退值就是样式表原来的颜色，`tokens.test.ts` 把这些回退值逐个钉住了。改 `tailwind.config.cjs` 里的色板，或者改 `lib/theme/tokens.ts` 把一个主题展开成变量的规则，这条都要仍然成立。
+- **`glass.controls` 导出时写，戴上时不读。** 控件是不是液态玻璃，是外观自己的设置（`tokentracker-appearance`），它比主题先到各个平台的宿主程序里；戴上一个主题不会改它。导出的主题里带着这个开关的值，只是为了让文件说出这个主题是在什么设置下做的。不要反过来让主题去动这个开关。
+- **只有程序自带的主题能靠成就解锁。** 主题里的 `unlock`（一枚徽章和它的等级）只对 `built-ins.js` 列出的主题有用，判断在 `dashboard/src/ui/theme/unlock.js`。要给一款自带主题加门槛或者去掉，改它那份 JSON。粘贴进来的、从文件导入的、在设置里自己调出来的主题，写了这个字段也不起作用，并且要保持这样：这是本分支给自己的主题发的奖励，不是谁能给别人加的锁。
+- **表示含义的颜色不跟主题走。** 成功、警告、错误、各个服务商的颜色，还有图表和热力图的配色，都保持原样，`tokens.test.ts` 也钉住了这一条。要给它们换颜色，走各自的设置，不接主题的变量。
+- **上游的液态玻璃组件库不改。** `dashboard/vendor/components/liquid-glass` 的许可要求原样分发。本分支的玻璃效果都写在自己的文件里：`ui/components/GlassControls.jsx`（控件）、`ui/foundation/surface-glass.css`（卡片和面板）、`lib/theme/look.ts`（这些设置怎么存、怎么写成变量）。
+- **文案照旧登记。** 主题页、主题的导入和导出、`/themes` 页的每一句话都在 `copy.csv` 里；`zh` 和 `zh-TW` 必须有，本分支还一起补 `ja`、`ko`、`de`、`fr`。
+
 ### 提交约定
 
 - 提交信息用英文，使用 `feat:`、`fix:`、`refactor:`、`docs:`、`test:`、`chore:`、`ci:` 这些前缀。
@@ -273,6 +284,17 @@ npm --prefix dashboard run build
 ```
 
 The anon key is the instance's public credential and already ships in the page source; it is not a secret. The output is `dashboard/dist/`; copy the whole directory to the web root. Rebuild after changing anything under `public/`, the meta rows in `copy.csv`, or the repository URLs in `config.ts`.
+
+### The theme format
+
+A theme is one piece of `tt-theme/v1` JSON. The fields and their ranges are whatever `dashboard/src/lib/theme/schema.ts` says, and the checking is there too: what is not a theme, a colour written wrong, words too close to their background to be read are refused on import, each with its reason. The five that come with the app are under `dashboard/src/content/themes/`, listed by `built-ins.js`. The "How a theme is made" on the site's `/themes` page is the same description written for visitors; change both together. A few rules hold when working here:
+
+- **Without a theme the interface is exactly what it was before themes.** The palette classes are written `rgb(var(--tt-rgb-…) / <alpha-value>)`, and each variable's fallback is the colour the style sheet had; `tokens.test.ts` pins those fallbacks one by one. This has to stay true through any change to the palette in `tailwind.config.cjs` or to how `lib/theme/tokens.ts` grows a theme into variables.
+- **`glass.controls` is written on export and not read on wear.** Whether the controls are liquid glass is the appearance's own setting (`tokentracker-appearance`), which reached the native hosts before themes did; wearing a theme does not change it. A theme given out carries the switch's value only so that the file says what it was made with. Do not have a theme move the switch.
+- **Only the themes that come with the app can be unlocked by an achievement.** A theme's `unlock` — a badge and the tier of it — is read for the themes `built-ins.js` lists, by `dashboard/src/ui/theme/unlock.js`. To put one of them behind a badge, or to take it out, change its JSON. In a theme pasted in, brought from a file or made on the Theme page the field does nothing, and it should stay that way: it is a reward this fork gives with its themes, not a lock anybody can put on somebody's page.
+- **Colours that mean something do not follow a theme.** Success, warning and error, each provider's colours, and the charts and the heatmap stay as they are; `tokens.test.ts` pins this too. To recolour them, go through their own settings, not the theme's variables.
+- **The liquid glass kit from upstream is not modified.** `dashboard/vendor/components/liquid-glass` is distributed under terms that require it as it is. What the fork does with glass is in files of its own: `ui/components/GlassControls.jsx` (the controls), `ui/foundation/surface-glass.css` (cards and panels), `lib/theme/look.ts` (how the settings are kept and written as variables).
+- **Copy is registered as everywhere else.** Every sentence of the Theme page, of importing and exporting a theme, and of `/themes` is in `copy.csv`, with `zh` and `zh-TW` — and, in this fork, `ja`, `ko`, `de` and `fr`.
 
 ### Commit conventions
 
