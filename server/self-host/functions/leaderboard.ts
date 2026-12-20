@@ -48,6 +48,9 @@ export interface BoardUser {
   show_github_url: boolean;
   display_name: string | null;
   avatar_url: string | null;
+  // The badge worn as a title, and the tier it is held at (step 21). Absent
+  // for a user who wears none, and on an instance without the step.
+  badge_title?: { id: string; tier: number } | null;
 }
 
 export interface BoardWindow {
@@ -284,15 +287,24 @@ export async function boardUsers(client: BoardClient, userIds: string[]): Promis
 // any name to show is shown the same way.
 export const ANONYMOUS_NAME = "Anonymous";
 
-/** The name, picture and link a board entry or a profile shows for a user. */
-export function shownOf(user: BoardUser | undefined): { display_name: string; avatar_url: string | null; github_url: string | null; is_anonymous: boolean } {
+/**
+ * The name, picture, link and title a board entry or a profile shows for a
+ * user. The title is the badge worn (step 21): a badge like the ones an entry
+ * lists, so it is shown for a user without a name as those are.
+ */
+export function shownOf(user: BoardUser | undefined): { display_name: string; avatar_url: string | null; github_url: string | null; is_anonymous: boolean; badge_title: { id: string; tier: number } | null } {
   const is_anonymous = Boolean(user?.leaderboard_anonymous);
+  const title = user?.badge_title;
   return {
     display_name: is_anonymous || !user?.display_name ? ANONYMOUS_NAME : user.display_name,
     avatar_url: is_anonymous ? null : user?.avatar_url || null,
     // Anonymous goes before the link: a name hidden is not linked either.
     github_url: !is_anonymous && user?.show_github_url ? user?.github_url || null : null,
     is_anonymous,
+    // Only what is worn at a tier it is held at; the database says so, and anything else is none.
+    badge_title: title && typeof title.id === "string" && title.id && Number(title.tier) >= 1
+      ? { id: title.id, tier: Number(title.tier) }
+      : null,
   };
 }
 
@@ -384,6 +396,42 @@ export async function userBadges(client: BoardClient, userId: string, includeUne
     ({ data, error } = await client.database.rpc("user_badges_full", { p_user_id: userId, p_include_unearned: includeUnearned }));
   } catch { failed = true; }
   return failed || error || !Array.isArray(data) ? [] : (data as BadgeRow[]);
+}
+
+// ── What a user wears ───────────────────────────────────────────────────────
+
+// What a user wears of their badges (step 21): the one worn as a title beside
+// their name, and the ones — at most six, in the order chosen — to show first
+// on their profile. The database keeps both, decides what may be worn (a badge
+// its user holds), and names the tier each is held at.
+export interface WornBadges { badge_title: BoardBadge | null; showcase: BoardBadge[] }
+
+/** The database's answer about what a user wears, with anything in it that is not a badge worn left out. */
+export function wornOf(value: unknown): WornBadges {
+  const worn = (badge: unknown): BoardBadge | null => {
+    if (!badge || typeof badge !== "object") return null;
+    const { id, tier } = badge as { id?: unknown; tier?: unknown };
+    return typeof id === "string" && id && Number(tier) >= 1 ? { id, tier: Number(tier) } : null;
+  };
+  const row = (value && typeof value === "object" ? value : {}) as { badge_title?: unknown; showcase?: unknown };
+  return {
+    badge_title: worn(row.badge_title),
+    showcase: Array.isArray(row.showcase) ? row.showcase.map(worn).filter((badge): badge is BoardBadge => badge !== null) : [],
+  };
+}
+
+/**
+ * What the given user wears. Null where the instance has not run the step
+ * that keeps it or did not answer: nothing is shown of it then, and nothing
+ * may be saved.
+ */
+export async function wornBadges(client: BoardClient, userId: string): Promise<WornBadges | null> {
+  let data: unknown; let error: unknown; let failed = false;
+  try {
+    ({ data, error } = await client.database.rpc("self_host_badge_profile", { p_user_id: userId }));
+  } catch { failed = true; }
+  if (failed || error || !data || typeof data !== "object") return null;
+  return wornOf(data);
 }
 
 /**

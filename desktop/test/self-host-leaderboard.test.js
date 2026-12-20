@@ -49,10 +49,11 @@ test("the switch reads a user as on the board until they turn it off, and answer
   const grace=await instance.user({email:"grace.hopper@navy.example"});
   const read=caller=>instance.request(SWITCH,undefined,caller);
   // Nothing has been written for a new account. The board is public by default, so that reads as on.
+  // What the user wears of their badges is in the answer too (step 21): nothing yet.
   const first=await read(ada);
   assert.equal(first.response.status,200,first.data.error);
-  assert.deepEqual(Object.keys(first.data).sort(),["anonymous","display_name","enabled","github_url","share_token","show_github_url","updated_at"]);
-  assert.deepEqual(first.data,{enabled:true,anonymous:false,share_token:null,updated_at:null,display_name:"Ada Lovelace",github_url:null,show_github_url:false});
+  assert.deepEqual(Object.keys(first.data).sort(),["anonymous","badge_title","display_name","enabled","github_url","share_token","show_github_url","showcase","updated_at"]);
+  assert.deepEqual(first.data,{enabled:true,anonymous:false,share_token:null,updated_at:null,display_name:"Ada Lovelace",github_url:null,show_github_url:false,badge_title:null,showcase:[]});
   // An account without a name of its own goes by the first part of its address.
   assert.equal((await read(grace)).data.display_name,"grace.hopper");
   // Only a token's own signed-in user gets an answer, or a change.
@@ -264,11 +265,13 @@ test("a profile page shows a user's place and numbers as the board has them, and
     usage(30,{hour_start:day(-20)+"T12:00:00Z"})]);
   const result=await page(owner,"tz=UTC");
   assert.equal(result.response.status,200,result.data.error);
-  assert.deepEqual(Object.keys(result.data).sort(),["badges","badges_include_unearned","best_day","by_provider","daily_trend","heatmap","models","period","streak","totals","user"]);
+  assert.deepEqual(Object.keys(result.data).sort(),["badges","badges_include_unearned","best_day","by_provider","daily_trend","heatmap","models","period","showcase","streak","totals","user"]);
   // The place and the two headline numbers are the board's row for the same days.
   const me=(await board("user_id="+owner)).data.me;
+  // The user wears no title and shows no badge first (step 21): said so, as none and as an empty list.
   assert.deepEqual(result.data.user,{user_id:owner,display_name:"Profiled",avatar_url:"https://avatars.example/profiled.png",github_url:null,
-    is_anonymous:false,pro_active:false,rank:me.rank});
+    is_anonymous:false,pro_active:false,rank:me.rank,badge_title:null});
+  assert.deepEqual(result.data.showcase,[]);
   assert.deepEqual(result.data.totals,{source:"activity_window",total_tokens:me.total_tokens,estimated_cost_usd:me.estimated_cost_usd,
     active_days:2,avg_per_day_usd:result.data.totals.avg_per_day_usd});
   assert.equal(typeof result.data.totals.avg_per_day_usd,"number");
@@ -415,10 +418,11 @@ test("a board of one tool ranks the users by what they spent on it, and comes sh
   assert.equal(claude.agent,"claude");
   assert.deepEqual(claude.entries.map(entry=>[entry.user_id,entry.rank,entry.total_tokens,entry.display_name]),
     [[silver.owner,1,200,"Silver"],[mixed.owner,2,30,"Mixed"]]);
-  // The short form, as upstream keeps it for the clients that had it: no cost, and nothing but the board.
+  // The short form, as upstream keeps it for the clients that had it: no cost, and nothing but the board — and the title (step 21).
   const [first,second]=claude.entries;
-  assert.deepEqual(Object.keys(first).sort(),["avatar_url","badge_count","badges","display_name","estimated_cost_usd","is_anonymous",
+  assert.deepEqual(Object.keys(first).sort(),["avatar_url","badge_count","badge_title","badges","display_name","estimated_cost_usd","is_anonymous",
     "is_me","is_public","pro_active","rank","total_tokens","user_id"]);
+  assert.equal(first.badge_title,null);
   assert.deepEqual([first.is_public,first.is_anonymous,first.avatar_url,first.estimated_cost_usd,first.is_me,first.total_tokens],
     [true,false,null,null,false,200]);
   assert.deepEqual([claude.total_entries,claude.total_pages,claude.me,claude.sources,claude.from,claude.to],
@@ -560,9 +564,13 @@ test("the board's two functions are built from upstream's profile function and t
     assert.match(list,/self_host_leaderboard_rows/);assert.match(list,/Failed to fetch leaderboard/);
     assert.match(profile,/self_host_leaderboard_users/);assert.match(profile,/user_id is required/);assert.match(profile,/Failed to fetch profile/);
     for(const code of [list,profile])assert.ok(!code.includes("tokentracker_leaderboard_snapshots"));
-    // The switch is upstream's, but for the one line that reads it: a missing row is on.
-    assert.ok(switcher.includes("enabled: data?.leaderboard_public ?? true,"));
-    assert.ok(!switcher.includes("enabled: data?.leaderboard_public || false,"));
+    // The switch is upstream's whole handler under another name, with the bundle's own around it.
+    // The bundle's calls it first, and reads a missing row as on — on this instance the board is public by default.
+    const start=switcher.indexOf("async function upstreamHandler(req)");
+    assert.ok(start>0,"upstream's handler is kept under another name");
+    assert.ok(!switcher.includes("export default async function"),"and is no longer the entry");
+    assert.match(switcher,/await upstreamHandler\(req\)/);
+    assert.match(switcher,/data\.updated_at == null\) data\.enabled = await onTheBoard\(/);
     assert.match(switcher,/Invalid GitHub URL\. Use https:\/\/github\.com/);
   } finally {await fs.rm(directory,{recursive:true,force:true});}
 });

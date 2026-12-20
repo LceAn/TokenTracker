@@ -1,10 +1,11 @@
-import { HardDrive, MonitorSmartphone } from "lucide-react";
+import { Award, HardDrive, MonitorSmartphone, Star } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import React from "react";
 import { copy } from "../../lib/copy";
 import { AchievementBadge } from "./AchievementBadge";
 import { badgeProgress } from "./achievement-format";
 import { BADGE_CATALOG, badgeCopyKey, sortBadges } from "./badge-catalog";
+import { isHeld, leadWithShowcase } from "./BadgeTitleChip.jsx";
 import { tierName, TIER_PALETTE } from "./tier-palette";
 
 /**
@@ -26,6 +27,12 @@ import { tierName, TIER_PALETTE } from "./tier-palette";
  * "local") are marked. "local", the default: this device's alone. "account":
  * signed in, with the account's answer in use — the best any of its devices
  * did, the same on all of them.
+ *
+ * This fork — what the user wears, on an instance that keeps it (self-host
+ * step 21), each marked on its coin: `titleId`, the badge worn as a title;
+ * `showcase`, the ids shown first on a profile — which lead the wall when
+ * `leadWithShowcase` is set, in the order chosen, and are marked wherever
+ * they stand. A name that is no badge on the wall marks nothing.
  */
 export function AchievementsSection({
   achievements,
@@ -36,6 +43,9 @@ export function AchievementsSection({
   size = "xl",
   columns = "default",
   animateIn = false,
+  titleId = null,
+  showcase = null,
+  leadWithShowcase: lead = false,
   className = "",
 }) {
   const reducedMotion = useReducedMotion();
@@ -69,8 +79,11 @@ export function AchievementsSection({
         .map((entry) => ({ entry, record: byId.get(entry.id) }))
         .filter((c) => c.record && (c.record.tier || 0) >= 1)
         .map((c) => ({ ...c, id: c.entry.id, tier: c.record.tier })),
-    ).map(({ entry, record }) => ({ entry, record }));
+    ).map(({ entry, record }) => ({ entry, record, id: entry.id, tier: record.tier }));
   }
+  // The ones chosen to be shown first lead a profile's wall, in the order chosen.
+  const shownFirst = new Set((Array.isArray(showcase) ? showcase : []).map(String));
+  if (lead && shownFirst.size) cells = leadWithShowcase(cells, [...shownFirst]);
 
   if (cells.length === 0) return null;
 
@@ -86,6 +99,9 @@ export function AchievementsSection({
   return (
     <div className={`${optical} grid justify-between gap-y-7 ${gridCols} ${className}`}>
       {cells.map(({ entry, record }, index) => {
+        // What the user wears, on its coin: a mark for the title, one for the showcase.
+        const isFirst = isHeld(record) && shownFirst.has(entry.id);
+        const isTitle = isHeld(record) && entry.id === titleId;
         const earned = (record.tier || 0) >= 1;
         const name = copy(badgeCopyKey(entry.id, "name"));
         const tName = earned ? tierName(record.tier) : null;
@@ -107,13 +123,24 @@ export function AchievementsSection({
               tier: tName ? copy(`achievements.tier.${tName}`) : copy("achievements.modal.locked"),
             })}
           >
-            <AchievementBadge
-              badgeId={entry.id}
-              tier={record.tier}
-              locked={!earned}
-              size={size}
-              className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105"
-            />
+            <span className="relative">
+              <AchievementBadge
+                badgeId={entry.id}
+                tier={record.tier}
+                locked={!earned}
+                size={size}
+                className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105"
+              />
+              {isFirst && (
+                <span
+                  title={copy("achievements.showcase.name")}
+                  aria-label={copy("achievements.showcase.name")}
+                  className="absolute -right-1 -top-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-oai-brand-600 text-white ring-2 ring-white dark:bg-oai-brand-500 dark:ring-oai-gray-950"
+                >
+                  <Star size={9} strokeWidth={3} fill="currentColor" aria-hidden />
+                </span>
+              )}
+            </span>
             <span className="mt-2.5 flex w-full items-center justify-center gap-1">
               <span
                 title={name}
@@ -121,6 +148,15 @@ export function AchievementsSection({
               >
                 {name}
               </span>
+              {isTitle && (
+                <span
+                  title={copy("achievements.title.name")}
+                  aria-label={copy("achievements.title.name")}
+                  className="inline-flex shrink-0 text-oai-brand-600 dark:text-oai-brand-400"
+                >
+                  <Award size={11} strokeWidth={2.4} aria-hidden />
+                </span>
+              )}
               {entry.scope === "local" && (
                 <span
                   title={shared ? copy("achievements.scope.account") : copy("achievements.page.local_note")}

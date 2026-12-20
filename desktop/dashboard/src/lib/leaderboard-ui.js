@@ -86,6 +86,8 @@ export function prependMeRowToPage({ entries, me, meLabel }) {
     total_tokens: me?.total_tokens ?? "0",
     estimated_cost_usd: me?.estimated_cost_usd ?? null,
     badges: Array.isArray(me?.badges) ? me.badges : [],
+    // This fork: the badge worn as a title, as the signed-in user's row names it (self-host step 21).
+    badge_title: me?.badge_title ?? null,
   };
 
   return [pinnedRow, ...rows];

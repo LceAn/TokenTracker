@@ -17,6 +17,7 @@ import { ActivityHeatmap } from "../../../ui/dashboard/components/ActivityHeatma
 import { LikeButton } from "../../../ui/dashboard/components/LikeButton.jsx";
 import { AchievementsSection } from "../../../ui/achievements/AchievementsSection.jsx";
 import { AvatarWithBadge } from "../../../ui/achievements/AvatarWithBadge.jsx";
+import { BadgeTitleChip } from "../../../ui/achievements/BadgeTitleChip.jsx";
 import { highestBadge } from "../../../ui/achievements/badge-catalog";
 import { ProfileActivityChart } from "./ProfileActivityChart.jsx";
 import { ProfileCard, ProfileFigure } from "./ProfileCard.jsx";
@@ -218,6 +219,8 @@ function ProfileHero({ user, rank, badges, totals, streak, period, isOwn, viewer
                 {user?.display_name || "—"}
               </h1>
               <LeaderboardProBadge proActive={user?.pro_active === true} />
+              {/* This fork: the badge worn as a title, on an instance that keeps one (self-host step 21). */}
+              <BadgeTitleChip title={user?.badge_title} size="md" />
               {isOwn ? (
                 <span className="inline-flex shrink-0 items-center rounded-full border border-oai-brand-500/30 bg-oai-brand-500/10 px-2 py-0.5 text-[11px] font-semibold leading-4 text-oai-brand-700 dark:border-oai-brand-400/25 dark:text-oai-brand-300">
                   {copy("leaderboard.profile_page.hero.you")}
@@ -411,10 +414,14 @@ export function ProfilePageBody({ data, currency, rate, isOwn = false, viewerId 
         ) : null}
         {badges.length > 0 ? (
           <ProfileCard title={copy("achievements.section.title")} className="order-6 md:order-none md:col-span-2 xl:col-span-3">
+            {/* This fork: the badge worn as a title is marked, and the ones chosen to be shown first lead, in the order chosen. */}
             <AchievementsSection
               achievements={badges}
               isOwn={isOwn && Boolean(data.badges_include_unearned)}
               scope="cloud"
+              titleId={user?.badge_title?.id ?? null}
+              showcase={data.showcase}
+              leadWithShowcase
               onSelect={setSelectedBadge}
             />
           </ProfileCard>

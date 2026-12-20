@@ -1421,5 +1421,15 @@
   "achievements.notice.earned": "업적 획득: {{badge}} · {{tier}}",
   "achievements.notice.up": "「{{badge}}」이(가) {{tier}}(으)로 올라갔습니다",
   "achievements.notice.more": "{{first}}, 외 {{count}}개 업적 획득",
-  "achievements.notice.view": "보기"
+  "achievements.notice.view": "보기",
+  "achievements.title.name": "칭호",
+  "achievements.title.tooltip": "칭호 · {{name}} · {{tier}}",
+  "achievements.title.set": "칭호로 설정",
+  "achievements.title.clear": "칭호 해제",
+  "achievements.showcase.name": "전시장",
+  "achievements.showcase.add": "전시장에 추가",
+  "achievements.showcase.remove": "전시장에서 제거",
+  "achievements.showcase.full": "전시장에는 최대 6개까지 넣을 수 있습니다",
+  "achievements.profile.hint": "획득한 배지를 열어 칭호로 설정하거나 프로필에 먼저 보이게 할 수 있습니다.",
+  "achievements.profile.error.failed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요."
 }

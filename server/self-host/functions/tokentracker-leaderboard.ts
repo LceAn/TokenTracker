@@ -24,7 +24,9 @@
  * are current, then asks for the best three of each user on the page and of
  * the signed-in user's. They are read as a courtesy — a list that cannot get
  * them is still a list, without badges. A Pro mark is the official cloud's
- * alone, and is not shown.
+ * alone, and is not shown. An entry also carries the badge a user wears as a
+ * title (`badge_title`: the badge and the tier it is held at, null for
+ * none; step 21), wherever it carries the name it shows.
  *
  * A dashboard since upstream v1.5.56 asks for more than the list (report-public.ts):
  *   tools=1        each entry's tokens by tool (`tool_tokens`), and every tool
@@ -144,9 +146,9 @@ export default async function (req: Request): Promise<Response> {
     const tokens = toolTokens(user, agent);
     if (!includeTools) {
       // The short form, as upstream keeps it for the clients that had it.
-      const { display_name, avatar_url, is_anonymous } = shownOf(known?.get(user.user_id));
+      const { display_name, avatar_url, is_anonymous, badge_title } = shownOf(known?.get(user.user_id));
       return {
-        rank, user_id: user.user_id, is_public: true, display_name, avatar_url, is_anonymous,
+        rank, user_id: user.user_id, is_public: true, display_name, avatar_url, is_anonymous, badge_title,
         total_tokens: tokens, estimated_cost_usd: null, ...badgesOf(badges, user.user_id), pro_active: false,
       };
     }

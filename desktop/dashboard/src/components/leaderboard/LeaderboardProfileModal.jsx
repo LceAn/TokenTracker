@@ -26,6 +26,7 @@ import { safeWriteClipboard } from "../../lib/safe-browser";
 import { getBrowserTimeZone, getBrowserTimeZoneOffsetMinutes } from "../../lib/timezone";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
 import { BadgeStrip } from "../../ui/achievements/BadgeStrip.jsx";
+import { BadgeTitleChip } from "../../ui/achievements/BadgeTitleChip.jsx";
 import { TokenFormatModeOverride } from "../../ui/foundation/TokenFormatProvider.jsx";
 import { useInstanceFunction } from "../../hooks/use-instance-function.js";
 
@@ -243,6 +244,8 @@ function Header({ user, onClose }) {
             {user?.display_name || "—"}
           </h2>
           <LeaderboardProBadge proActive={user?.pro_active === true} />
+          {/* This fork: the badge worn as a title, on an instance that keeps one (self-host step 21). */}
+          <BadgeTitleChip title={user?.badge_title} />
           {user?.rank ? (
             <span className={cn(
               "shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-bold font-mono uppercase tracking-wider border shadow-sm",
@@ -543,8 +546,10 @@ export function ProfileContent({ data, currency, rate, onClose }) {
         {badges.length > 0 && (
           <section className="border-t border-oai-gray-200/70 dark:border-oai-gray-800/60 pt-5">
             <SectionLabel>{copy("achievements.section.title")}</SectionLabel>
+            {/* This fork: the badges a profile shows first lead, in the order chosen. */}
             <BadgeStrip
               badges={badges}
+              showcase={data.showcase}
               isOwn={isOwnProfile && Boolean(data.badges_include_unearned)}
               onSelect={setSelectedBadge}
             />

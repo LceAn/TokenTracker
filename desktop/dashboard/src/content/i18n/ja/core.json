@@ -1421,5 +1421,15 @@
   "achievements.notice.earned": "実績を獲得：{{badge}} · {{tier}}",
   "achievements.notice.up": "「{{badge}}」が{{tier}}に昇格",
   "achievements.notice.more": "{{first}}、ほか{{count}}件の実績を獲得",
-  "achievements.notice.view": "見る"
+  "achievements.notice.view": "見る",
+  "achievements.title.name": "タイトル",
+  "achievements.title.tooltip": "タイトル · {{name}} · {{tier}}",
+  "achievements.title.set": "タイトルにする",
+  "achievements.title.clear": "タイトルを外す",
+  "achievements.showcase.name": "ショーケース",
+  "achievements.showcase.add": "ショーケースに追加",
+  "achievements.showcase.remove": "ショーケースから外す",
+  "achievements.showcase.full": "ショーケースに入れられるのは6枚までです",
+  "achievements.profile.hint": "獲得済みのバッジを開くと、タイトルに設定したり、プロフィールのショーケースに追加したりできます。",
+  "achievements.profile.error.failed": "保存できませんでした。しばらくしてからもう一度お試しください。"
 }

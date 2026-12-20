@@ -7,6 +7,7 @@ import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { Badge3DCoin } from "./Badge3DCoin";
 import { badgeProgress, formatBadgeValue, latestAchievedAt } from "./achievement-format";
 import { BADGE_BY_ID, badgeCopyKey } from "./badge-catalog";
+import { BadgeProfileActions } from "./BadgeProfileActions";
 import { TIER_ORDER, TIER_PALETTE, tierName } from "./tier-palette";
 
 function formatDate(value) {
@@ -59,7 +60,7 @@ function TierTrack({ badge }) {
   );
 }
 
-function BadgeDetailBody({ badge, onClose }) {
+function BadgeDetailBody({ badge, onClose, profile }) {
   const entry = BADGE_BY_ID.get(badge.id);
   const name = copy(badgeCopyKey(badge.id, "name"));
   const earned = (badge.tier || 0) >= 1;
@@ -179,6 +180,8 @@ function BadgeDetailBody({ badge, onClose }) {
           <TierTrack badge={badge} />
         </div>
       </dl>
+      {/* This fork: on an instance that keeps titles, the two switches for a badge its user holds; a page that has none to pass shows none. */}
+      <BadgeProfileActions badge={badge} profile={profile} />
     </div>
   );
 }
@@ -204,8 +207,12 @@ const POPUP_CLASS = cn(
  * profile popup the transformed ancestor then bounds the overlay to the
  * popup box — acceptable there; on the achievements page it covers the
  * viewport.
+ *
+ * `profile`, where a page has one to pass, is what `useBadgeProfile` gives for
+ * the signed-in user on an instance: with it the detail carries the switches
+ * to wear the badge as a title or to show it first on the profile.
  */
-export function BadgeDetailModal({ badge, onClose }) {
+export function BadgeDetailModal({ badge, onClose, profile }) {
   const inline = isNativeWindowsApp();
   const isOpen = Boolean(badge);
 
@@ -232,7 +239,7 @@ export function BadgeDetailModal({ badge, onClose }) {
           aria-hidden
         />
         <div className={POPUP_CLASS}>
-          <BadgeDetailBody badge={badge} onClose={onClose} />
+          <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} />
         </div>
       </div>
     );
@@ -252,7 +259,7 @@ export function BadgeDetailModal({ badge, onClose }) {
             <Dialog.Title render={<h2 className="sr-only" />}>
               {copy(badgeCopyKey(badge.id, "name"))}
             </Dialog.Title>
-            <BadgeDetailBody badge={badge} onClose={onClose} />
+            <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} />
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

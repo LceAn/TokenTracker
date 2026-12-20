@@ -1,8 +1,8 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getAccountDeviceBadges, getLocalAchievements, getUserBadges, pushAccountDeviceBadges } from "../lib/api";
+import { getAccountDeviceBadges, getLocalAchievements, getPublicVisibility, getUserBadges, pushAccountDeviceBadges, setPublicVisibility } from "../lib/api";
 import { forgetReportedBadges, lastReportedBadges, rememberReportedBadges } from "../ui/achievements/device-badges.js";
 import { SEEN_KEY } from "../ui/achievements/badge-notices.js";
 import { ACCOUNT_BADGES_RETRY_DELAYS_MS, ACCOUNT_BADGES_WAIT_MS } from "../hooks/use-achievements";
@@ -47,6 +47,14 @@ vi.mock("../lib/api", () => ({
   getUserBadges: vi.fn(),
   getAccountDeviceBadges: vi.fn(),
   pushAccountDeviceBadges: vi.fn(),
+  getPublicVisibility: vi.fn(),
+  setPublicVisibility: vi.fn(),
+}));
+// This fork: a badge's detail is drawn inline here, as the Windows app draws
+// it, so that what it carries can be read without a portal.
+vi.mock("../lib/native-bridge.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  isNativeWindowsApp: () => true,
 }));
 vi.mock("../contexts/InsforgeAuthContext.jsx", () => ({ useInsforgeAuth: () => auth }));
 vi.mock("../lib/cloud-sync-prefs", () => ({ getCloudSyncEnabled: () => prefs.cloudSyncOn }));
@@ -514,5 +522,72 @@ describe("the next goal (this fork)", () => {
     renderPage();
     await shown("Project Hopper", "Locked");
     expect(document.querySelector("[data-next-goal]")).toBeNull();
+  });
+});
+
+// This fork: the title and the showcase an account wears on an instance.
+describe("the title and the showcase (this fork)", () => {
+  // The account signed in, its badges brought, and the switch answering.
+  const signedIn = (answer) => {
+    auth.user = { id: "user-1" };
+    getUserBadges.mockResolvedValue({ badges: CLOUD });
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    getPublicVisibility.mockResolvedValue(answer);
+  };
+  // An instance that keeps titles: it answers with the two. Of a save it says back what it kept.
+  const instance = (badge_title = { id: "token_titan", tier: 2 }, showcase = []) => ({
+    enabled: true, anonymous: false, share_token: null, updated_at: "2026-12-19T00:00:00.000Z",
+    badge_title: typeof badge_title === "string" ? { id: badge_title, tier: 2 } : badge_title,
+    showcase: showcase.map((id) => ({ id, tier: 2 })),
+  });
+
+  it("is offered once the instance says it keeps them: said under the title, marked on the wall, switched in a badge's detail", async () => {
+    signedIn(instance());
+    setPublicVisibility.mockImplementation(async ({ badge_title, showcase }) => instance(badge_title, showcase));
+    renderPage();
+    await shown("Token Titan", "Silver");
+    expect(await screen.findByText("achievements.profile.hint")).toBeInTheDocument();
+    expect(getPublicVisibility).toHaveBeenCalledWith({ accessToken: TOKEN });
+    // The title, marked on its coin — once, on the badge it is.
+    const marks = document.querySelectorAll('span[aria-label="achievements.title.name"]');
+    expect(marks).toHaveLength(1);
+    expect(marks[0].closest("button").getAttribute("aria-label")).toContain("Token Titan");
+    expect(document.querySelectorAll('span[aria-label="achievements.showcase.name"]')).toHaveLength(0);
+    // In the detail: each switch says what is worn, and turns it.
+    fireEvent.click(await shown("Token Titan", "Silver"));
+    expect(await screen.findByRole("button", { name: "achievements.title.clear" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "achievements.showcase.add" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(screen.getByRole("button", { name: "achievements.showcase.add" }));
+    await waitFor(() => expect(setPublicVisibility).toHaveBeenCalledWith({ accessToken: TOKEN, badge_title: "token_titan", showcase: ["token_titan"] }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "achievements.showcase.remove" })).toHaveAttribute("aria-pressed", "true"));
+    // Off again, and off the title.
+    fireEvent.click(screen.getByRole("button", { name: "achievements.title.clear" }));
+    await waitFor(() => expect(setPublicVisibility).toHaveBeenLastCalledWith({ accessToken: TOKEN, badge_title: null, showcase: ["token_titan"] }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "achievements.title.set" })).toHaveAttribute("aria-pressed", "false"));
+    saidNothing();
+  });
+
+  it("is not offered where the answer does not say the instance keeps them, as the official cloud's does not", async () => {
+    signedIn({ enabled: true, anonymous: false, share_token: null, updated_at: null, display_name: "Dana", github_url: null, show_github_url: false });
+    renderPage();
+    await shown("Token Titan", "Silver");
+    await waitFor(() => expect(getPublicVisibility).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(screen.queryByText("achievements.profile.hint")).toBeNull();
+    expect(document.querySelector('span[aria-label="achievements.title.name"]')).toBeNull();
+    fireEvent.click(atOnce("Token Titan", "Silver"));
+    await waitFor(() => expect(document.querySelector(".fixed.inset-0")).not.toBeNull());
+    expect(document.querySelector("[data-badge-profile-actions]")).toBeNull();
+    saidNothing();
+  });
+
+  it("is not asked for while nobody is signed in", async () => {
+    getUserBadges.mockResolvedValue({ badges: [] });
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    await act(async () => {});
+    expect(getPublicVisibility).not.toHaveBeenCalled();
+    expect(screen.queryByText("achievements.profile.hint")).toBeNull();
   });
 });

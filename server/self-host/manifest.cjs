@@ -43,13 +43,21 @@ const privateFunctions = [
 // the switch, turned by the signed-in user it is about.
 const publicFunctions = ["tokentracker-device-flow-authorize","tokentracker-device-flow-poll",
   "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile"];
-// The board's list and profile pages have a handler of their own, in
-// functions/ next to this file; the rest of what they run is upstream's.
-const leaderboardFunctions = ["tokentracker-leaderboard","tokentracker-leaderboard-profile"];
 // Upstream's profile function, everything before its handler: the pricing
 // above all, which the board's two functions price rows with as it does.
 const leaderboardHelpersSource = "dashboard/edge-patches/tokentracker-leaderboard-profile.ts";
 const leaderboardHandlersStart = "export default async function (req: Request): Promise<Response> {";
+// The board's list and profile pages have a handler of their own, in
+// functions/ next to this file; the rest of what they run is upstream's. Each
+// of the three says what it takes of upstream's file. `before`: everything
+// upstream defines before its handler, with the bundle's handler after it.
+// `whole`: all of upstream's, its handler kept under another name, with the
+// bundle's handler after that to call it and add to what it answers.
+const handlerFunctions = {
+  "tokentracker-public-visibility": {whole:"dashboard/edge-patches/tokentracker-public-visibility.ts"},
+  "tokentracker-leaderboard": {before:leaderboardHelpersSource},
+  "tokentracker-leaderboard-profile": {before:leaderboardHelpersSource},
+};
 function steps() {
   const sessions=readMigration("migrations/20260817120000_account-session-states.sql");
   const concurrent=readMigration("migrations/20260719152022_harden-backend-concurrency.sql");
@@ -122,6 +130,10 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // instance from the usage it holds. Appended like the five before it. Its
     // SQL is put together from upstream's file and the bundle's own, not read.
     {id:"20-self-host-usage-badges",sql:usageBadgesSql()},
+    // The badge a user wears as a title and the ones shown first on their
+    // profile, with the board's read of a user carrying the title. Appended
+    // like the six before it.
+    {id:"21-self-host-badge-profile",sql:readOwn("badge-profile.sql")},
   ];
 }
 // The twelve achievements the official cloud works out. Upstream defines and
@@ -162,5 +174,5 @@ function usageBadgesSql(source, own) {
     throw Error("usage-badges.sql does not name each part of the badge source exactly once");
   return template.replace(/[ \t]*\{\{(storage|days|facts|reads)\}\}\n?/g,(whole,name)=>parts[name].replace(/\s+$/,"")+"\n\n");
 }
-module.exports={root,read,functionSql,privateFunctions,publicFunctions,leaderboardFunctions,
+module.exports={root,read,functionSql,privateFunctions,publicFunctions,handlerFunctions,
   leaderboardHelpersSource,leaderboardHandlersStart,steps,usageBadgesSource,usageBadgesSql};

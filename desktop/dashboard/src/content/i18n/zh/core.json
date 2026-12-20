@@ -1702,5 +1702,15 @@
   "achievements.notice.earned": "成就达成：{{badge}} · {{tier}}",
   "achievements.notice.up": "「{{badge}}」升到了{{tier}}",
   "achievements.notice.more": "{{first}}，另有 {{count}} 枚成就达成",
-  "achievements.notice.view": "去看看"
+  "achievements.notice.view": "去看看",
+  "achievements.title.name": "称号",
+  "achievements.title.tooltip": "称号 · {{name}} · {{tier}}",
+  "achievements.title.set": "设为称号",
+  "achievements.title.clear": "取消称号",
+  "achievements.showcase.name": "展示柜",
+  "achievements.showcase.add": "加入展示柜",
+  "achievements.showcase.remove": "移出展示柜",
+  "achievements.showcase.full": "展示柜最多放 6 枚",
+  "achievements.profile.hint": "点开一枚已获得的徽章，可以把它设为称号，或放进主页的展示柜。",
+  "achievements.profile.error.failed": "没保存上，请稍后再试。"
 }

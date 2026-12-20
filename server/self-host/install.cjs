@@ -56,7 +56,8 @@ function buildSql({transactional=true}={}) {
       'tokentracker_merge_unreported_tokens(jsonb,bigint,bigint,bigint,bigint,bigint)',
       'cloud_merge_device_usage(uuid,text,uuid,uuid,boolean)',
       'self_host_usage_deduped(timestamptz,timestamptz)','self_host_badges_refresh(integer)',
-      'user_badges_assign_serials()','user_badges_compact(uuid[])','user_badges_full(uuid,boolean)'] LOOP
+      'user_badges_assign_serials()','user_badges_compact(uuid[])','user_badges_full(uuid,boolean)',
+      'self_host_badge_profile(uuid)','self_host_badge_profile_save(uuid,text,text[])'] LOOP
       IF to_regprocedure('public.'||v_name) IS NULL THEN RAISE EXCEPTION 'Installed function is missing: %',v_name; END IF;
       IF has_function_privilege('anon','public.'||v_name,'EXECUTE') OR
         has_function_privilege('authenticated','public.'||v_name,'EXECUTE') THEN

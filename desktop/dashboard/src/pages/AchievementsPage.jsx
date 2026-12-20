@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "../hooks/use-achievements.js";
 import { useBadgeNotices } from "../hooks/use-badge-notices.js";
+import { useBadgeProfile } from "../hooks/use-badge-profile.js";
 import { cloudBadgesSettled, resolveCloudBadgeIdentity, useCloudBadges } from "../hooks/use-cloud-badges.js";
 import { copy } from "../lib/copy";
 import { ISSUES_URL } from "../lib/config";
@@ -97,6 +98,18 @@ export default function AchievementsPage() {
     ready: account.settled && (account.status === "account" || account.status === "device"),
     enabled: look,
   });
+  // This fork: what the account wears on an instance — a title and a showcase,
+  // among the badges the instance works out — asked for once they were
+  // brought. Marked on the wall, and switched in a badge's detail.
+  const wears = useBadgeProfile({
+    signedIn: look && signedIn,
+    userId,
+    getAccessToken: auth?.getAccessToken,
+    enabled: cloud.status === "ready",
+  });
+  const worn = wears.supported
+    ? { supported: true, titleId: wears.titleId, showcase: wears.showcase, wearTitle: wears.wearTitle, showFirst: wears.showFirst }
+    : undefined;
 
   return (
     <div className="flex flex-1 flex-col font-oai text-oai-black antialiased dark:text-oai-white">
@@ -116,6 +129,11 @@ export default function AchievementsPage() {
                   ? copy("achievements.scope.account")
                   : copy("achievements.page.local_note")}
               </p>
+              {worn && (
+                <p data-badge-profile-hint className="mt-1 text-xs text-oai-gray-400 dark:text-oai-gray-500">
+                  {copy("achievements.profile.hint")}
+                </p>
+              )}
             </div>
             {!loading && (
               <div className="shrink-0 text-right">
@@ -200,6 +218,8 @@ export default function AchievementsPage() {
                 columns="wide"
                 size="lg"
                 animateIn
+                titleId={worn?.titleId ?? null}
+                showcase={worn?.showcase ?? null}
                 onSelect={setSelectedBadge}
               />
               <p className="mt-10 text-center text-xs text-oai-gray-400 dark:text-oai-gray-500">
@@ -220,7 +240,7 @@ export default function AchievementsPage() {
 
       {selectedBadge && (
         <React.Suspense fallback={null}>
-          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} />
+          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} profile={worn} />
         </React.Suspense>
       )}
     </div>

@@ -523,6 +523,8 @@ export async function setPublicVisibility({
   display_name,
   github_url,
   show_github_url,
+  badge_title,
+  showcase,
 }: AnyRecord = {}) {
   const body: AnyRecord = {};
   if (enabled !== undefined) body.enabled = Boolean(enabled);
@@ -531,6 +533,13 @@ export async function setPublicVisibility({
   // null is a valid value (clears the URL), so check for presence via `in`-style
   if (github_url !== undefined) body.github_url = github_url === null ? null : String(github_url);
   if (show_github_url !== undefined) body.show_github_url = Boolean(show_github_url);
+  // This fork: what the user wears of the badges an instance works out for
+  // them (self-host step 21), which an instance that has not run the step
+  // leaves alone. The title is a badge's id, or null for none; the showcase
+  // is a list of ids in the order chosen. Each sent alone keeps the other.
+  if (badge_title !== undefined) body.badge_title = badge_title === null ? null : String(badge_title);
+  // A showcase that is not a list is not sent at all: an empty list would mean "show none first".
+  if (Array.isArray(showcase)) body.showcase = showcase.map(String);
   return fetchInsforgeFunction("tokentracker-public-visibility", {
     accessToken,
     method: "POST",

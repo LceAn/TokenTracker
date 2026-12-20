@@ -2,6 +2,7 @@ import React from "react";
 import { copy } from "../../lib/copy";
 import { AchievementBadge } from "./AchievementBadge";
 import { badgeCopyKey, BADGE_BY_ID, sortBadges } from "./badge-catalog";
+import { leadWithShowcase } from "./BadgeTitleChip.jsx";
 import { tierName } from "./tier-palette";
 
 /**
@@ -10,11 +11,16 @@ import { tierName } from "./tier-palette";
  * it clear of the stack; clicking opens the detail dialog. 44px coins keep
  * the ≥40px touch-target rule while the -10px overlap keeps a full 12-badge
  * set inside ~420px.
+ *
+ * This fork: `showcase`, the ids a profile shows first, lead the strip in the
+ * order chosen.
  */
-export function BadgeStrip({ badges, isOwn = false, onSelect, className = "" }) {
-  const list = sortBadges(
+export function BadgeStrip({ badges, isOwn = false, onSelect, showcase = null, className = "" }) {
+  const sorted = sortBadges(
     (Array.isArray(badges) ? badges : []).filter((b) => b && BADGE_BY_ID.has(b.id)),
-  ).filter((b) => isOwn || (b.tier || 0) >= 1);
+  );
+  const list = (Array.isArray(showcase) && showcase.length ? leadWithShowcase(sorted, showcase) : sorted)
+    .filter((b) => isOwn || (b.tier || 0) >= 1);
 
   if (list.length === 0) return null;
 

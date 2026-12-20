@@ -1419,5 +1419,15 @@
   "achievements.notice.earned": "Erfolg verdient: {{badge}} · {{tier}}",
   "achievements.notice.up": "{{badge}} ist auf {{tier}} gestiegen",
   "achievements.notice.more": "{{first}} – und {{count}} weitere verdient",
-  "achievements.notice.view": "Ansehen"
+  "achievements.notice.view": "Ansehen",
+  "achievements.title.name": "Titel",
+  "achievements.title.tooltip": "Als Titel getragen · {{name}} · {{tier}}",
+  "achievements.title.set": "Als Titel tragen",
+  "achievements.title.clear": "Titel ablegen",
+  "achievements.showcase.name": "Vitrine",
+  "achievements.showcase.add": "In die Vitrine",
+  "achievements.showcase.remove": "Aus der Vitrine",
+  "achievements.showcase.full": "In die Vitrine passen höchstens sechs Abzeichen",
+  "achievements.profile.hint": "Öffne ein Abzeichen, das du hast, um es als Titel zu tragen oder auf deinem Profil zuerst zu zeigen.",
+  "achievements.profile.error.failed": "Das konnte nicht gespeichert werden. Versuche es später noch einmal."
 }

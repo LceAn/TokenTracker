@@ -52,6 +52,7 @@ import { LeaderboardAvatar } from "../components/LeaderboardAvatar.jsx";
 import { LeaderboardProBadge } from "../components/LeaderboardProBadge.jsx";
 import { LeaderboardProviderColumnHeader } from "../components/LeaderboardProviderColumnHeader.jsx";
 import { BadgeMini } from "../ui/achievements/BadgeMini.jsx";
+import { BadgeTitleChip, wornTitle } from "../ui/achievements/BadgeTitleChip.jsx";
 
 const LeaderboardProfileModal = lazy(() =>
   import("../components/leaderboard/LeaderboardProfileModal.jsx").then((m) => ({
@@ -370,7 +371,12 @@ function MobileLeaderboardRow({
               {rowName}
             </span>
             <LeaderboardProBadge proActive={entry?.pro_active === true} />
-            <BadgeMini badges={entry?.badges} className="shrink-0 scale-95" />
+            {/* This fork: on a phone the title a user wears stands in for the coins, which would not fit beside it. */}
+            {wornTitle(entry?.badge_title) ? (
+              <BadgeTitleChip title={entry.badge_title} />
+            ) : (
+              <BadgeMini badges={entry?.badges} className="shrink-0 scale-95" />
+            )}
           </div>
           <div className="mt-1 text-[11px] text-oai-gray-400 dark:text-oai-gray-500">
             <span>{selectedTool ? copy("leaderboard.tools.overall") : copy("leaderboard.column.est_cost")}</span>
@@ -928,7 +934,8 @@ export function LeaderboardPage({
                     >
                       <RankCell rank={entry?.rank} placeholder={placeholder} />
                     </td>
-                    <td className={lbStickyTdUser(true)}>
+                    {/* This fork: a row whose user wears a title has room for it beside the name, without the name being cut. */}
+                    <td className={cn(lbStickyTdUser(true), wornTitle(entry?.badge_title) && "sm:max-w-[min(330px,45vw)]")}>
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           className={cn(
@@ -953,6 +960,7 @@ export function LeaderboardPage({
                         </span>
                         <span className="truncate font-semibold text-oai-black dark:text-oai-white">{name}</span>
                         <LeaderboardProBadge proActive={entry?.pro_active === true} />
+                        <BadgeTitleChip title={entry?.badge_title} className="hidden sm:inline-flex" />
                         <BadgeMini badges={entry?.badges} className="hidden sm:inline-flex" />
                       </div>
                     </td>
@@ -979,7 +987,7 @@ export function LeaderboardPage({
                   <td className={cn(lbStickyTdRank(false), "font-medium text-oai-gray-500 dark:text-oai-gray-400")}>
                     <RankCell rank={entry?.rank} placeholder={placeholder} />
                   </td>
-                  <td className={lbStickyTdUser(false)}>
+                  <td className={cn(lbStickyTdUser(false), wornTitle(entry?.badge_title) && "sm:max-w-[min(330px,45vw)]")}>
                     <div className="flex min-w-0 items-center gap-2">
                       <span
                         className={cn(
@@ -1004,6 +1012,7 @@ export function LeaderboardPage({
                       </span>
                       <span className="truncate font-medium text-oai-gray-800 dark:text-oai-gray-200">{name}</span>
                       <LeaderboardProBadge proActive={entry?.pro_active === true} />
+                      <BadgeTitleChip title={entry?.badge_title} className="hidden sm:inline-flex" />
                       <BadgeMini badges={entry?.badges} className="hidden sm:inline-flex" />
                     </div>
                   </td>

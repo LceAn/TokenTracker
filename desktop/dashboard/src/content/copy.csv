@@ -1815,6 +1815,16 @@ achievements.notice.earned,dashboard,AchievementsPage,badge-notices,earned,"Achi
 achievements.notice.up,dashboard,AchievementsPage,badge-notices,up,"{{badge}} moved up to {{tier}}",,active
 achievements.notice.more,dashboard,AchievementsPage,badge-notices,more,"{{first}}, and {{count}} more earned",,active
 achievements.notice.view,dashboard,AchievementsPage,badge-notices,view,"See them",,active
+achievements.title.name,dashboard,*,BadgeTitleChip,name,"Title",,active
+achievements.title.tooltip,dashboard,*,BadgeTitleChip,tooltip,"Worn as title · {{name}} · {{tier}}",,active
+achievements.title.set,dashboard,AchievementsPage,BadgeProfileActions,set,"Wear as title",,active
+achievements.title.clear,dashboard,AchievementsPage,BadgeProfileActions,clear,"Take off the title",,active
+achievements.showcase.name,dashboard,*,AchievementsSection,name,"Showcase",,active
+achievements.showcase.add,dashboard,AchievementsPage,BadgeProfileActions,add,"Show first on profile",,active
+achievements.showcase.remove,dashboard,AchievementsPage,BadgeProfileActions,remove,"Remove from showcase",,active
+achievements.showcase.full,dashboard,AchievementsPage,BadgeProfileActions,full,"The showcase holds six badges at most",,active
+achievements.profile.hint,dashboard,AchievementsPage,AchievementsPage,hint,"Open a badge you hold to wear it as your title, or to show it first on your profile.",,active
+achievements.profile.error.failed,dashboard,AchievementsPage,BadgeProfileActions,failed,"That could not be saved. Try again later.",,active
 sessions.card.title,dashboard,DashboardPage,SessionInsightsCard,title,"Session efficiency",,active
 sessions.card.subtitle,dashboard,DashboardPage,SessionInsightsCard,subtitle,"Comparable edit-turn signals across Claude and Codex",,active
 sessions.card.loading,dashboard,DashboardPage,SessionInsightsCard,loading,"Analyzing local session metadata…",,active

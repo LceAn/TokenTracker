@@ -17,11 +17,14 @@
  * Achievements are the official cloud's twelve, worked out by the instance
  * from the usage it holds (step 20): a profile shows the ones its user has
  * earned, and the user's own view of it shows the rest as progress. They are
- * read as a courtesy — a page that cannot get them is still a page. Pro marks
- * and likes are the official cloud's. A profile here has its numbers, its
- * days, its models and its badges, and nothing to click on besides.
+ * read as a courtesy — a page that cannot get them is still a page. Of them
+ * the user may wear one as a title beside their name, and choose up to six to
+ * be shown first (step 21): the page names the title and the showcase in the
+ * order chosen. Pro marks and likes are the official cloud's. A profile here
+ * has its numbers, its days, its models and its badges, and nothing to click
+ * on besides.
  */
-import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, refreshBadges, shownOf, userBadges } from "self-host-leaderboard-shared";
+import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, refreshBadges, shownOf, userBadges, wornBadges } from "self-host-leaderboard-shared";
 import type { BadgeRow, RankedUser } from "self-host-leaderboard-shared";
 
 export default async function (req: Request): Promise<Response> {
@@ -206,6 +209,21 @@ export default async function (req: Request): Promise<Response> {
     badges = await userBadges(client, userId, isSelf);
   } catch { /* a profile is shown without them */ }
 
+  // What the user wears, as far as this page shows the badges it names: the
+  // title beside the name, and the showcase first among the badges. Read as
+  // the badges are — a page that cannot get them shows neither.
+  let worn = { badge_title: null, showcase: [] as string[] };
+  try {
+    const choice = await wornBadges(client, userId);
+    if (choice) {
+      const shown = new Set(badges.filter((badge) => (badge.tier || 0) >= 1).map((badge) => badge.id));
+      worn = {
+        badge_title: choice.badge_title && shown.has(choice.badge_title.id) ? choice.badge_title : null,
+        showcase: choice.showcase.filter((badge) => shown.has(badge.id)).map((badge) => badge.id),
+      };
+    }
+  } catch { /* shown without them */ }
+
   return json({
     user: {
       user_id: userId,
@@ -215,6 +233,7 @@ export default async function (req: Request): Promise<Response> {
       is_anonymous: shown.is_anonymous,
       pro_active: false,
       rank: about.leaderboard_public && mine ? mine.rank : null,
+      badge_title: worn.badge_title,
     },
     period: {
       kind: period,
@@ -245,5 +264,7 @@ export default async function (req: Request): Promise<Response> {
     daily_trend: dailyTrend,
     badges,
     badges_include_unearned: isSelf,
+    // The badges chosen to be shown first, by id and in the order chosen; each is among `badges`.
+    showcase: worn.showcase,
   });
 }

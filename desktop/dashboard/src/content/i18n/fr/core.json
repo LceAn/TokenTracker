@@ -1376,5 +1376,15 @@
   "achievements.notice.earned": "Succès obtenu : {{badge}} · {{tier}}",
   "achievements.notice.up": "{{badge}} passe au niveau {{tier}}",
   "achievements.notice.more": "{{first}}, et {{count}} autres obtenus",
-  "achievements.notice.view": "Voir"
+  "achievements.notice.view": "Voir",
+  "achievements.title.name": "Titre",
+  "achievements.title.tooltip": "Porté comme titre · {{name}} · {{tier}}",
+  "achievements.title.set": "Porter comme titre",
+  "achievements.title.clear": "Retirer le titre",
+  "achievements.showcase.name": "Vitrine",
+  "achievements.showcase.add": "Mettre en vitrine",
+  "achievements.showcase.remove": "Retirer de la vitrine",
+  "achievements.showcase.full": "La vitrine accueille six badges au plus",
+  "achievements.profile.hint": "Ouvrez un badge que vous détenez pour le porter comme titre ou le montrer en premier sur votre profil.",
+  "achievements.profile.error.failed": "Cela n’a pas pu être enregistré. Réessayez plus tard."
 }
