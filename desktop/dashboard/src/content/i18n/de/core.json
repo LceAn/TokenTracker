@@ -1429,5 +1429,7 @@
   "achievements.showcase.remove": "Aus der Vitrine",
   "achievements.showcase.full": "In die Vitrine passen höchstens sechs Abzeichen",
   "achievements.profile.hint": "Öffne ein Abzeichen, das du hast, um es als Titel zu tragen oder auf deinem Profil zuerst zu zeigen.",
-  "achievements.profile.error.failed": "Das konnte nicht gespeichert werden. Versuche es später noch einmal."
+  "achievements.profile.error.failed": "Das konnte nicht gespeichert werden. Versuche es später noch einmal.",
+  "achievements.withheld.mark": "Erst ab {{count}} auf der Rangliste",
+  "achievements.withheld.sentence": "Dieses Abzeichen wird vergeben, sobald die Rangliste mindestens {{count}} Leute zählt. Auf einer kleinen Rangliste sagt ein Platz nichts."
 }

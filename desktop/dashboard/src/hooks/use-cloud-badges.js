@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { getUserBadges } from "../lib/api";
+import { readWithheld } from "../lib/badge-withheld.js";
 import { isMockEnabled } from "../lib/mock-data";
 
 // This fork: the badges an instance works out for the signed-in account, as a
@@ -68,6 +69,8 @@ export function useCloudBadges({ refreshOn = null, enabled = true } = {}) {
         setState({
           status: "ready",
           achievements: Array.isArray(data?.badges) ? data.badges : [],
+          // What the instance withholds while its board is too small for it (this fork, step 21), for the page to say so.
+          withheld: readWithheld(data?.withheld),
           userId,
         });
       } catch {

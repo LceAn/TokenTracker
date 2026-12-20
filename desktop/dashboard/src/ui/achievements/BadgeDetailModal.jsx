@@ -8,6 +8,7 @@ import { Badge3DCoin } from "./Badge3DCoin";
 import { badgeProgress, formatBadgeValue, latestAchievedAt } from "./achievement-format";
 import { BADGE_BY_ID, badgeCopyKey } from "./badge-catalog";
 import { BadgeProfileActions } from "./BadgeProfileActions";
+import { withheldOf } from "../../lib/badge-withheld.js";
 import { TIER_ORDER, TIER_PALETTE, tierName } from "./tier-palette";
 
 function formatDate(value) {
@@ -60,9 +61,62 @@ function TierTrack({ badge }) {
   );
 }
 
-function BadgeDetailBody({ badge, onClose, profile }) {
+// The way to the next tier: its name, what is left of the figure, and how far along.
+function BadgeProgress({ badge, earned, tName, progress, valueText, entry, nextTierName }) {
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+        <span>
+          {badge.tier >= 4
+            ? copy("achievements.modal.max_tier")
+            : copy("achievements.modal.progress_to_next", {
+                tier: copy(`achievements.tier.${nextTierName}`),
+              })}
+        </span>
+        {badge.tier < 4 && badge.next_threshold != null ? (
+          <span className="font-mono tabular-nums">
+            {/* rank counts DOWN toward the next tier — an arrow reads as
+                direction, "/" would read as a fraction */}
+            {valueText} {badge.lower_is_better ? "→" : "/"}{" "}
+            {formatBadgeValue(entry?.format, badge.next_threshold)}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-oai-gray-200 dark:bg-oai-gray-800">
+        <div
+          className="h-full rounded-full transition-[width] duration-500"
+          style={{
+            width: `${Math.round((badge.tier >= 4 ? 1 : progress) * 100)}%`,
+            background: earned
+              ? `linear-gradient(90deg, ${TIER_PALETTE[tName].rim[0]} 0%, ${TIER_PALETTE[tName].ring} 55%, ${TIER_PALETTE[tName].rim[1]} 100%)`
+              : "rgba(128,134,130,0.75)",
+            boxShadow: earned ? "inset 0 1px 1px rgba(255,255,255,0.35)" : undefined,
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
+// This fork: why a badge the instance withholds stays locked — the board holds
+// fewer than it needs — in place of the way to a tier, which leads nowhere
+// until the board grows.
+function WithheldNote({ minimumUsers }) {
+  const said = copy("achievements.withheld.sentence", { count: minimumUsers });
+  return (
+    <p data-badge-withheld className="text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+      {said}
+    </p>
+  );
+}
+
+function BadgeDetailBody({ badge, onClose, profile, withheld }) {
   const entry = BADGE_BY_ID.get(badge.id);
   const name = copy(badgeCopyKey(badge.id, "name"));
+  // This fork: what the instance withholds of this badge, where it does (step
+  // 21) — how many the board has to hold — for a badge not earned. One that is
+  // withheld has no figure to show: there is no place kept.
+  const needs = Number(badge.tier) < 1 ? withheldOf(withheld, badge.id) : null;
   const earned = (badge.tier || 0) >= 1;
   const tName = earned ? tierName(badge.tier) : null;
   const achievedDate = formatDate(
@@ -142,38 +196,22 @@ function BadgeDetailBody({ badge, onClose, profile }) {
       <dl className="mt-5 w-full space-y-3 border-t border-oai-gray-200/70 pt-4 text-left dark:border-oai-gray-800/60">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <dt className="text-oai-gray-500 dark:text-oai-gray-400">{copy("achievements.modal.value_label")}</dt>
-          <dd className="font-mono font-semibold tabular-nums text-oai-black dark:text-white">{valueText}</dd>
+          <dd className="font-mono font-semibold tabular-nums text-oai-black dark:text-white">{needs ? "···" : valueText}</dd>
         </div>
         <div>
-          <div className="flex items-baseline justify-between gap-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-            <span>
-              {badge.tier >= 4
-                ? copy("achievements.modal.max_tier")
-                : copy("achievements.modal.progress_to_next", {
-                    tier: copy(`achievements.tier.${nextTierName}`),
-                  })}
-            </span>
-            {badge.tier < 4 && badge.next_threshold != null ? (
-              <span className="font-mono tabular-nums">
-                {/* rank counts DOWN toward the next tier — an arrow reads as
-                    direction, "/" would read as a fraction */}
-                {valueText} {badge.lower_is_better ? "→" : "/"}{" "}
-                {formatBadgeValue(entry?.format, badge.next_threshold)}
-              </span>
-            ) : null}
-          </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-oai-gray-200 dark:bg-oai-gray-800">
-            <div
-              className="h-full rounded-full transition-[width] duration-500"
-              style={{
-                width: `${Math.round((badge.tier >= 4 ? 1 : progress) * 100)}%`,
-                background: earned
-                  ? `linear-gradient(90deg, ${TIER_PALETTE[tName].rim[0]} 0%, ${TIER_PALETTE[tName].ring} 55%, ${TIER_PALETTE[tName].rim[1]} 100%)`
-                  : "rgba(128,134,130,0.75)",
-                boxShadow: earned ? "inset 0 1px 1px rgba(255,255,255,0.35)" : undefined,
-              }}
+          {needs ? (
+            <WithheldNote minimumUsers={needs} />
+          ) : (
+            <BadgeProgress
+              badge={badge}
+              earned={earned}
+              tName={tName}
+              progress={progress}
+              valueText={valueText}
+              entry={entry}
+              nextTierName={nextTierName}
             />
-          </div>
+          )}
         </div>
         <div className="flex items-center justify-between gap-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">
           <span>{copy("achievements.modal.tier_history")}</span>
@@ -211,8 +249,12 @@ const POPUP_CLASS = cn(
  * `profile`, where a page has one to pass, is what `useBadgeProfile` gives for
  * the signed-in user on an instance: with it the detail carries the switches
  * to wear the badge as a title or to show it first on the profile.
+ *
+ * `withheld` (this fork), what the instance withholds while its board is too
+ * small for it: a badge among it is shown as locked for that reason, in place
+ * of the way to its next tier.
  */
-export function BadgeDetailModal({ badge, onClose, profile }) {
+export function BadgeDetailModal({ badge, onClose, profile, withheld }) {
   const inline = isNativeWindowsApp();
   const isOpen = Boolean(badge);
 
@@ -239,7 +281,7 @@ export function BadgeDetailModal({ badge, onClose, profile }) {
           aria-hidden
         />
         <div className={POPUP_CLASS}>
-          <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} />
+          <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} withheld={withheld} />
         </div>
       </div>
     );
@@ -259,7 +301,7 @@ export function BadgeDetailModal({ badge, onClose, profile }) {
             <Dialog.Title render={<h2 className="sr-only" />}>
               {copy(badgeCopyKey(badge.id, "name"))}
             </Dialog.Title>
-            <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} />
+            <BadgeDetailBody badge={badge} onClose={onClose} profile={profile} withheld={withheld} />
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

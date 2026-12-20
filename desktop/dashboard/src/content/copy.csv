@@ -1825,6 +1825,8 @@ achievements.showcase.remove,dashboard,AchievementsPage,BadgeProfileActions,remo
 achievements.showcase.full,dashboard,AchievementsPage,BadgeProfileActions,full,"The showcase holds six badges at most",,active
 achievements.profile.hint,dashboard,AchievementsPage,AchievementsPage,hint,"Open a badge you hold to wear it as your title, or to show it first on your profile.",,active
 achievements.profile.error.failed,dashboard,AchievementsPage,BadgeProfileActions,failed,"That could not be saved. Try again later.",,active
+achievements.withheld.mark,dashboard,AchievementsPage,AchievementsSection,withheld_mark,"Given once the board holds at least {{count}}",,active
+achievements.withheld.sentence,dashboard,AchievementsPage,BadgeDetailModal,withheld_sentence,"This badge is given once the board holds at least {{count}} people. On a board of a few, a place says nothing.",,active
 sessions.card.title,dashboard,DashboardPage,SessionInsightsCard,title,"Session efficiency",,active
 sessions.card.subtitle,dashboard,DashboardPage,SessionInsightsCard,subtitle,"Comparable edit-turn signals across Claude and Codex",,active
 sessions.card.loading,dashboard,DashboardPage,SessionInsightsCard,loading,"Analyzing local session metadata…",,active

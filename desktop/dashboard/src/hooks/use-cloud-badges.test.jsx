@@ -71,6 +71,18 @@ describe("the badges an instance works out for the account", () => {
     expect(asks.calls).toEqual([]);
   });
 
+  it("bring what the instance withholds while its board is too small for it, and nothing where it says nothing", async () => {
+    asks.answer = async () => ({ badges: [{ id: "streak", tier: 1 }], withheld: [{ id: "podium", minimum_users: "100.0" }, { id: "no_such_badge" }] });
+    const first = renderHook(() => useCloudBadges());
+    await waitFor(() => expect(first.result.current.status).toBe("ready"));
+    expect(first.result.current.withheld).toEqual([{ id: "podium", minimum_users: 100 }]);
+    first.unmount();
+    asks.answer = async () => badgesOf("streak");
+    const second = renderHook(() => useCloudBadges());
+    await waitFor(() => expect(second.result.current.status).toBe("ready"));
+    expect(second.result.current.withheld).toEqual([]);
+  });
+
   it("are said as failed when the asking fails the first time", async () => {
     asks.answer = async () => { throw new Error("offline"); };
     const { result } = renderHook(() => useCloudBadges());

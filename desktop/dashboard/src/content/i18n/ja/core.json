@@ -1431,5 +1431,7 @@
   "achievements.showcase.remove": "ショーケースから外す",
   "achievements.showcase.full": "ショーケースに入れられるのは6枚までです",
   "achievements.profile.hint": "獲得済みのバッジを開くと、タイトルに設定したり、プロフィールのショーケースに追加したりできます。",
-  "achievements.profile.error.failed": "保存できませんでした。しばらくしてからもう一度お試しください。"
+  "achievements.profile.error.failed": "保存できませんでした。しばらくしてからもう一度お試しください。",
+  "achievements.withheld.mark": "ランキングに {{count}} 人以上いると付きます",
+  "achievements.withheld.sentence": "このバッジはランキングに {{count}} 人以上いるときに初めて付きます。人数が少ないとき、順位は何も語りません。"
 }

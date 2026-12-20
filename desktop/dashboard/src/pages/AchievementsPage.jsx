@@ -220,6 +220,7 @@ export default function AchievementsPage() {
                 animateIn
                 titleId={worn?.titleId ?? null}
                 showcase={worn?.showcase ?? null}
+                withheld={cloud.withheld}
                 onSelect={setSelectedBadge}
               />
               <p className="mt-10 text-center text-xs text-oai-gray-400 dark:text-oai-gray-500">
@@ -240,7 +241,7 @@ export default function AchievementsPage() {
 
       {selectedBadge && (
         <React.Suspense fallback={null}>
-          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} profile={worn} />
+          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} profile={worn} withheld={cloud.withheld} />
         </React.Suspense>
       )}
     </div>

@@ -1653,5 +1653,7 @@
   "achievements.showcase.remove": "移出展示櫃",
   "achievements.showcase.full": "展示櫃最多放 6 枚",
   "achievements.profile.hint": "點開一枚已獲得的徽章，可以把它設為稱號，或放進主頁的展示櫃。",
-  "achievements.profile.error.failed": "沒保存上，請稍後再試。"
+  "achievements.profile.error.failed": "沒保存上，請稍後再試。",
+  "achievements.withheld.mark": "榜上至少 {{count}} 人才發等級",
+  "achievements.withheld.sentence": "榜上至少要有 {{count}} 個人，這枚徽章才發等級。人少的時候，名次說明不了什麼。"
 }

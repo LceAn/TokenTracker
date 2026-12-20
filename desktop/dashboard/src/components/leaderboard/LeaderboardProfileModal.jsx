@@ -659,7 +659,7 @@ export function ProfileContent({ data, currency, rate, onClose }) {
 
       {selectedBadge && (
         <React.Suspense fallback={null}>
-          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} />
+          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} withheld={data.withheld} />
         </React.Suspense>
       )}
     </>

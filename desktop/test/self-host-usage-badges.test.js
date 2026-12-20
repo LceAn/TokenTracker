@@ -39,6 +39,16 @@ const player=async rows=>{
   const owner=await instance.user();const device=await issue(owner,"Player");
   await upload(device,rows);return {owner,device};
 };
+// How many a board must hold for the badge of places to be given (step 21):
+// the catalog's lowest threshold for it, read as the database keeps it.
+const placeNeeds=async()=>Number((await instance.db.query("SELECT bronze FROM tokentracker_badge_catalog WHERE badge_id='podium'")).rows[0].bronze);
+// A board that holds that many (step 21): as many accounts again, each with
+// one token of a model of their own on a day long past — no streak of theirs
+// own, and nobody else's numbers moved. Made once; the board keeps them.
+let crowd=0;
+const fullBoard=async()=>{
+  for(const needed=await placeNeeds();crowd<needed;crowd+=1) await player([usage(weekDay(7,0),1,{model:"crowd"})]);
+};
 const get=(slug,query,caller)=>instance.request(slug+(query?"?"+query:""),undefined,caller);
 const board=(query="",caller)=>get(BOARD,"period=total"+(query?"&"+query:""),caller);
 // An ask of the board for a user's own row: it makes the badges current too.
@@ -177,6 +187,8 @@ test("the badges are upstream's: every part is taken from its one file when the 
 });
 
 test("a user's badges follow their usage by upstream's rules, and their tokens are the board's own numbers",async()=>{
+  // A board large enough for a place to be a badge, so that the badge of places is among them.
+  await fullBoard();
   const tag=randomUUID().slice(0,8);
   // Two models nobody had used, on a day five accounts use them: a debut.
   const fresh=[`new-a-${tag}`,`new-b-${tag}`];const late=`late-${tag}`;const first=`first-${tag}`;
@@ -253,6 +265,7 @@ test("the board shows the best three of a user's badges and how many they have, 
   ]);
   // What is earned, as the database keeps it: the tier's order, then the catalog's.
   const me=await mine(owner);
+  await fullBoard();
   const earned=["big_day","multitool","podium","streak","token_titan","wordsmith"];
   const kept=(await rowsOf(owner)).filter(row=>row.tier>=1);
   assert.deepEqual(sorted(kept.map(row=>row.id)),earned);
@@ -271,7 +284,8 @@ test("the board shows the best three of a user's badges and how many they have, 
   // counts models used within a week of their debut.
   const own=await ownBadges(owner,owner);
   assert.equal(own.response.status,200,own.data.error);
-  assert.deepEqual(Object.keys(own.data).sort(),["badges","badges_include_unearned"]);
+  assert.deepEqual(Object.keys(own.data).sort(),["badges","badges_include_unearned","withheld"]);
+  assert.deepEqual(own.data.withheld,[]);
   assert.deepEqual([own.data.badges_include_unearned,own.data.badges.map(row=>[row.id,row.tier>0])],
     [true,[...kept.map(row=>[row.id,true]),...["marathoner","weekend_warrior","polyglot","veteran"].map(id=>[id,false])]]);
   // A stranger's and an anonymous view of the page: the earned ones alone, and said so.
@@ -289,10 +303,12 @@ test("the board shows the best three of a user's badges and how many they have, 
   assert.equal((await ownBadges(owner)).response.status,403);
   // An account with no usage has no badges to show, not an error.
   const idle=await instance.user();
-  assert.deepEqual(await ownBadges(idle,idle).then(result=>[result.response.status,result.data]),[200,{badges:[],badges_include_unearned:true}]);
+  assert.deepEqual(await ownBadges(idle,idle).then(result=>[result.response.status,result.data]),[200,{badges:[],badges_include_unearned:true,withheld:[]}]);
 });
 
 test("a tier only moves up: usage that stops counting lowers no badge, and a place once reached stays the best",async()=>{
+  // A board large enough for a place to be a badge, so that the badge of places is among them.
+  await fullBoard();
   const owner=await instance.user();const kept=await issue(owner,"Kept");const retired=await issue(owner,"Retired");
   await upload(kept,[usage(fromToday(-1),1000000),usage(fromToday(-2),1000000),usage(fromToday(-3),1000000)]);
   await upload(retired,[usage(fromToday(-1),99000000)]);
@@ -347,6 +363,8 @@ test("the refresh runs when the usage has changed or when its last run is old: o
 });
 
 test("the place a badge keeps is the one on the board as it stands, among the users on it",async()=>{
+  // A board large enough for a place to be a badge, so that the badge of places is among them.
+  await fullBoard();
   const first=await player([usage(fromToday(-1),300)]);
   const second=await player([usage(fromToday(-1),200,{source:"claude",model:"claude-sonnet-4-5"})]);
   const third=await player([usage(fromToday(-1),100)]);
@@ -425,7 +443,7 @@ test("a function deployed ahead of its step shows no badges, and the board and t
   try {
     const still=await mine(owner);
     assert.deepEqual([still.total_tokens,still.badges,still.badge_count],[50000000,[],0]);
-    assert.deepEqual(await ownBadges(owner,owner).then(result=>[result.response.status,result.data]),[200,{badges:[],badges_include_unearned:true}]);
+    assert.deepEqual(await ownBadges(owner,owner).then(result=>[result.response.status,result.data]),[200,{badges:[],badges_include_unearned:true,withheld:[]}]);
     const shown=await page(owner);
     assert.deepEqual([shown.response.status,shown.data.badges,shown.data.badges_include_unearned],[200,[],false]);
     assert.equal((await ownBadges(owner,await instance.user())).response.status,403);

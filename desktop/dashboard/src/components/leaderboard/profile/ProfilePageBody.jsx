@@ -423,6 +423,7 @@ export function ProfilePageBody({ data, currency, rate, isOwn = false, viewerId 
               titleId={user?.badge_title?.id ?? null}
               showcase={data.showcase}
               leadWithShowcase
+              withheld={data.withheld}
               onSelect={setSelectedBadge}
             />
           </ProfileCard>
@@ -430,7 +431,7 @@ export function ProfilePageBody({ data, currency, rate, isOwn = false, viewerId 
       </div>
       {selectedBadge ? (
         <Suspense fallback={null}>
-          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} />
+          <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} withheld={data.withheld} />
         </Suspense>
       ) : null}
     </div>

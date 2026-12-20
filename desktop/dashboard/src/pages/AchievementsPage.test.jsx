@@ -591,3 +591,37 @@ describe("the title and the showcase (this fork)", () => {
     expect(screen.queryByText("achievements.profile.hint")).toBeNull();
   });
 });
+
+// This fork: a badge the instance withholds while its board is too small for it.
+describe("a badge the instance withholds (this fork)", () => {
+  // The account signed in, its badges brought, and the switch answering as the official cloud's does.
+  const signedIn = (withheld) => {
+    auth.user = { id: "user-1" };
+    getUserBadges.mockResolvedValue({ badges: CLOUD, badges_include_unearned: true, withheld });
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    getPublicVisibility.mockResolvedValue({ enabled: true, anonymous: false, share_token: null, updated_at: null, display_name: "Dana", github_url: null, show_github_url: false });
+  };
+
+  it("is marked on the wall, and its detail says what the board has to hold instead of the way to a tier", async () => {
+    signedIn([{ id: "podium", minimum_users: 100 }]);
+    renderPage();
+    await shown("Token Titan", "Silver");
+    const mark = document.querySelector("[data-badge-withheld]");
+    expect(mark).not.toBeNull();
+    expect(mark.getAttribute("aria-label")).toBe("achievements.withheld.mark:" + JSON.stringify({ count: 100 }));
+    expect(mark.closest("button").getAttribute("aria-label")).toContain("achievements.badge.podium.name");
+    expect(document.querySelectorAll("[data-badge-withheld]")).toHaveLength(1);
+    fireEvent.click(atOnce("achievements.badge.podium.name", "Locked"));
+    expect(await screen.findByText("achievements.withheld.sentence:" + JSON.stringify({ count: 100 }))).toBeInTheDocument();
+    expect(screen.queryByText(/achievements\.modal\.progress_to_next/)).toBeNull();
+  });
+
+  it("is not spoken of where the instance says nothing, as the official cloud's does not", async () => {
+    signedIn(undefined);
+    renderPage();
+    await shown("Token Titan", "Silver");
+    await act(async () => {});
+    expect(document.querySelector("[data-badge-withheld]")).toBeNull();
+  });
+});

@@ -1386,5 +1386,7 @@
   "achievements.showcase.remove": "Retirer de la vitrine",
   "achievements.showcase.full": "La vitrine accueille six badges au plus",
   "achievements.profile.hint": "Ouvrez un badge que vous détenez pour le porter comme titre ou le montrer en premier sur votre profil.",
-  "achievements.profile.error.failed": "Cela n’a pas pu être enregistré. Réessayez plus tard."
+  "achievements.profile.error.failed": "Cela n’a pas pu être enregistré. Réessayez plus tard.",
+  "achievements.withheld.mark": "Donné dès que le classement compte au moins {{count}} personnes",
+  "achievements.withheld.sentence": "Ce badge est donné quand le classement compte au moins {{count}} personnes : sur un petit classement, une place ne dit rien."
 }

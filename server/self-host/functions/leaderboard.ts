@@ -398,6 +398,40 @@ export async function userBadges(client: BoardClient, userId: string, includeUne
   return failed || error || !Array.isArray(data) ? [] : (data as BadgeRow[]);
 }
 
+// ── What the instance withholds ─────────────────────────────────────────────
+
+// A badge the instance gives no tier of while the board is too small for it to
+// mean anything (step 21): the badge of places, while fewer users than its
+// lowest threshold names are on the board. A page is told, to say why the
+// badge stays locked.
+export interface WithheldBadge { id: string; minimum_users: number }
+
+/** The database's answer about what is withheld, with anything in it that is not such a badge left out. */
+export function withheldOf(value: unknown): WithheldBadge[] {
+  if (!Array.isArray(value)) return [];
+  const withheld: WithheldBadge[] = [];
+  for (const row of value as { id?: unknown; minimum_users?: unknown }[]) {
+    const minimum = Number(row?.minimum_users);
+    if (typeof row?.id === "string" && row.id && Number.isFinite(minimum) && minimum >= 1) {
+      withheld.push({ id: row.id, minimum_users: Math.round(minimum) });
+    }
+  }
+  return withheld;
+}
+
+/**
+ * What the instance withholds. Nothing where the instance has not run the step
+ * that withholds anything or did not answer, as nothing is withheld there.
+ */
+export async function withheldBadges(client: BoardClient): Promise<WithheldBadge[]> {
+  let data: unknown; let error: unknown; let failed = false;
+  try {
+    ({ data, error } = await client.database.rpc("self_host_badge_gate", {}));
+  } catch { failed = true; }
+  if (failed || error || !Array.isArray(data)) return [];
+  return withheldOf(data);
+}
+
 // ── What a user wears ───────────────────────────────────────────────────────
 
 // What a user wears of their badges (step 21): the one worn as a title beside

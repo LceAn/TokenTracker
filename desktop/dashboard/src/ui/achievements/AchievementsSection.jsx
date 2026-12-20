@@ -1,7 +1,8 @@
-import { Award, HardDrive, MonitorSmartphone, Star } from "lucide-react";
+import { Award, HardDrive, MonitorSmartphone, Star, Users } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import React from "react";
 import { copy } from "../../lib/copy";
+import { readWithheld } from "../../lib/badge-withheld.js";
 import { AchievementBadge } from "./AchievementBadge";
 import { badgeProgress } from "./achievement-format";
 import { BADGE_CATALOG, badgeCopyKey, sortBadges } from "./badge-catalog";
@@ -33,6 +34,11 @@ import { tierName, TIER_PALETTE } from "./tier-palette";
  * `showcase`, the ids shown first on a profile — which lead the wall when
  * `leadWithShowcase` is set, in the order chosen, and are marked wherever
  * they stand. A name that is no badge on the wall marks nothing.
+ *
+ * `withheld`, what the instance withholds while its board is too small for it
+ * to mean anything (step 21): such a badge, locked on the owner's wall, has a
+ * mark beside its name — there is no way to it but the board growing — and its
+ * detail says so.
  */
 export function AchievementsSection({
   achievements,
@@ -46,6 +52,7 @@ export function AchievementsSection({
   titleId = null,
   showcase = null,
   leadWithShowcase: lead = false,
+  withheld = null,
   className = "",
 }) {
   const reducedMotion = useReducedMotion();
@@ -95,6 +102,9 @@ export function AchievementsSection({
   // coin graphic so the coins (not the boxes) sit on the container edges.
   const optical = size === "lg" ? "mx-0 sm:-mx-2" : "-mx-2 sm:-mx-4";
   const cellPadding = size === "lg" ? "px-0" : "px-1";
+  // The badges the instance withholds, by id, with what the board has to hold.
+  const needsOf = new Map();
+  for (const entry of readWithheld(withheld)) needsOf.set(entry.id, entry.minimum_users);
 
   return (
     <div className={`${optical} grid justify-between gap-y-7 ${gridCols} ${className}`}>
@@ -102,6 +112,10 @@ export function AchievementsSection({
         // What the user wears, on its coin: a mark for the title, one for the showcase.
         const isFirst = isHeld(record) && shownFirst.has(entry.id);
         const isTitle = isHeld(record) && entry.id === titleId;
+        // Withheld by the instance while the board is too small for it (step
+        // 21), and so locked for a reason of the board's: marked beside its name.
+        const withheldHere = isOwn ? needsOf.get(entry.id) ?? null : null;
+        const withheldMark = withheldHere ? copy("achievements.withheld.mark", { count: withheldHere }) : null;
         const earned = (record.tier || 0) >= 1;
         const name = copy(badgeCopyKey(entry.id, "name"));
         const tName = earned ? tierName(record.tier) : null;
@@ -155,6 +169,11 @@ export function AchievementsSection({
                   className="inline-flex shrink-0 text-oai-brand-600 dark:text-oai-brand-400"
                 >
                   <Award size={11} strokeWidth={2.4} aria-hidden />
+                </span>
+              )}
+              {!earned && withheldMark && (
+                <span data-badge-withheld={entry.id} title={withheldMark} aria-label={withheldMark} className="inline-flex shrink-0 text-oai-gray-400 dark:text-oai-gray-500">
+                  <Users size={11} strokeWidth={2} aria-hidden />
                 </span>
               )}
               {entry.scope === "local" && (

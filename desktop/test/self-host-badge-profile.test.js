@@ -54,6 +54,8 @@ const asServer=(db,name,args=[])=>db.transaction(async tx=>{
   await tx.exec("SET LOCAL ROLE project_admin");
   return (await tx.query(`SELECT ${name}(${args.map((_,index)=>"$"+(index+1)).join(",")}) AS r`,args)).rows[0].r;
 });
+// How many a board must hold for the badge of places to be given: the catalog's lowest threshold for it, read as the database keeps it.
+const placeNeeds=async()=>Number((await instance.db.query("SELECT bronze FROM tokentracker_badge_catalog WHERE badge_id='podium'")).rows[0].bronze);
 
 test("the step is appended after the usage badges', and an instance that had the twenty gains it without touching the rest",async()=>{
   const db=await platform();
@@ -130,8 +132,14 @@ test("the step's file carries no threshold of the cloud's, and the board's read 
     assert.ok(readOf(before).includes(line),line);
     assert.ok(readOf(step.sql).includes(line),line);
   }
-  // The size of a showcase is this step's own rule, and nothing else in it is a number to compare usage with.
-  for(const literal of ["100000000000","10000000000","100000000","thresholds","catalog"]) assert.ok(!step.sql.includes(literal),literal);
+  // The size of a showcase is this step's own rule, and nothing in its code is
+  // a number to compare usage with. The catalog of thresholds is read — its
+  // lowest for the badge of places, the number of users a board must hold —
+  // and never written.
+  const code=step.sql.replace(/--[^\n]*/g,"");
+  for(const literal of ["100000000000","10000000000","100000000","thresholds"]) assert.ok(!code.includes(literal),literal);
+  assert.ok(!/INTO public\.tokentracker_badge_catalog|UPDATE public\.tokentracker_badge_catalog/.test(code),"the catalog is not written");
+  assert.match(code,/SELECT c\.bronze INTO v_needed\s+FROM public\.tokentracker_badge_catalog c\s+WHERE c\.badge_id = 'podium' AND c\.lower_is_better/);
   assert.equal(step.sql.split("v_count > 6").length,2);
   // The page goes by the same number for how many a showcase holds: it stops offering before the instance would refuse.
   const { SHOWCASE_MAX } = await import(pathToFileURL(path.join(manifest.root, "dashboard/src/lib/badge-profile.js")).href);
@@ -262,7 +270,9 @@ test("the board and a profile show the title a user wears at the tier it is held
   // A user who wears none has an empty list; the user's own badge view is as it was.
   assert.deepEqual([bare.owner&&(await page(bare.owner)).data.showcase,(await page(bare.owner)).data.user.badge_title],[[],null]);
   const own=await page(owner,"view=badges",owner);
-  assert.deepEqual(Object.keys(own.data).sort(),["badges","badges_include_unearned"]);
+  assert.deepEqual(Object.keys(own.data).sort(),["badges","badges_include_unearned","withheld"]);
+  // The badge of places is withheld on a board of a few (step 21): said so, with what the board has to hold.
+  assert.deepEqual(own.data.withheld,[{id:"podium",minimum_users:await placeNeeds()}]);
   // Off the board, the page — title and showcase with it — is the owner's alone.
   await ask(owner,{enabled:false});
   assert.equal((await page(owner)).response.status,404);

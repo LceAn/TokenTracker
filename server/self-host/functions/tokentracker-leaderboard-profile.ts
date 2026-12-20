@@ -23,9 +23,15 @@
  * order chosen. Pro marks and likes are the official cloud's. A profile here
  * has its numbers, its days, its models and its badges, and nothing to click
  * on besides.
+ *
+ * A badge the instance withholds — the badge of places, while the board holds
+ * fewer users than its lowest threshold names (step 21) — has no row, so it is
+ * shown as not earned. The user's own view says that it is withheld and what
+ * the board lacks (`withheld`), for the page to say so instead of a progress
+ * bar that would lead nowhere.
  */
-import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, refreshBadges, shownOf, userBadges, wornBadges } from "self-host-leaderboard-shared";
-import type { BadgeRow, RankedUser } from "self-host-leaderboard-shared";
+import { boardPeriod, boardSource, boardWindow, boardUsers, rankedBoard, refreshBadges, shownOf, userBadges, withheldBadges, wornBadges } from "self-host-leaderboard-shared";
+import type { BadgeRow, RankedUser, WithheldBadge } from "self-host-leaderboard-shared";
 
 export default async function (req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
@@ -52,7 +58,12 @@ export default async function (req: Request): Promise<Response> {
   if (url.searchParams.get("view") === "badges") {
     if (!isSelf) return json({ error: "Forbidden" }, 403);
     try { await refreshBadges(client); } catch { /* read what is kept */ }
-    return json({ badges: await userBadges(client, userId, true), badges_include_unearned: true });
+    return json({
+      badges: await userBadges(client, userId, true),
+      badges_include_unearned: true,
+      // What is withheld and why the board is too small for it, for the page to say so.
+      withheld: await withheldBadges(client),
+    });
   }
 
   // Who may see the page follows from who is on the board. A user that turned
@@ -204,9 +215,12 @@ export default async function (req: Request): Promise<Response> {
   // for this user alone — every badge for the user themselves, the earned
   // ones for anybody else.
   let badges: BadgeRow[] = [];
+  let withheld: WithheldBadge[] = [];
   try {
     await refreshBadges(client);
     badges = await userBadges(client, userId, isSelf);
+    // Why a badge stays locked is for the user alone: anybody else is shown the earned ones only.
+    if (isSelf) withheld = await withheldBadges(client);
   } catch { /* a profile is shown without them */ }
 
   // What the user wears, as far as this page shows the badges it names: the
@@ -264,6 +278,8 @@ export default async function (req: Request): Promise<Response> {
     daily_trend: dailyTrend,
     badges,
     badges_include_unearned: isSelf,
+    // The badges the instance gives no tier of while the board is too small, with what the board has to hold.
+    withheld,
     // The badges chosen to be shown first, by id and in the order chosen; each is among `badges`.
     showcase: worn.showcase,
   });

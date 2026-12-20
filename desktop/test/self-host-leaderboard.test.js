@@ -43,6 +43,8 @@ const page=(userId,query="",caller)=>get(PAGE,"user_id="+userId+(query?"&"+query
 const turn=async(caller,body)=>{
   const result=await instance.request(SWITCH,body,caller);assert.equal(result.response.status,200,result.data.error);return result.data;
 };
+// How many a board must hold for the badge of places to be given (step 21): the catalog's lowest threshold for it, read as the database keeps it.
+const placeNeeds=async()=>Number((await instance.db.query("SELECT bronze FROM tokentracker_badge_catalog WHERE badge_id='podium'")).rows[0].bronze);
 
 test("the switch reads a user as on the board until they turn it off, and answers their own token alone",async()=>{
   const ada=await instance.user({name:"Ada Lovelace",email:"ada@analytical.example"});
@@ -108,11 +110,12 @@ test("the board ranks an instance's users by their tokens, and has the public on
   assert.deepEqual(top.by_source,{codex:300});
   assert.deepEqual(second.by_source,{claude:200});
   assert.deepEqual(result.data.sources,[{source:"codex",total_tokens:300},{source:"claude",total_tokens:200}]);
-  // An entry's badges are the instance's own. With this much usage the only one
-  // earned is the place on the board — first of four, a diamond by the official
-  // thresholds, which were made for a board of many more.
+  // An entry's badges are the instance's own. With this much usage none is
+  // earned: the place on the board would be one — first of four — but the
+  // badge of places is given on a board of as many users as its lowest
+  // threshold names, and this one holds four (step 21).
   assert.deepEqual([top.avatar_url,top.github_url,top.is_anonymous,top.is_public,top.is_me,top.badges,top.badge_count,top.pro_active],
-    [null,null,false,true,false,[{id:"podium",tier:4}],1,false]);
+    [null,null,false,true,false,[],0,false]);
   assert.deepEqual([top.period,top.from_day,top.to_day],["week",day(-2),day(0)]);
   assert.deepEqual([result.data.total_entries,result.data.total_pages,result.data.me,result.data.from,result.data.to,result.data.generated_at],
     [2,1,null,day(-2),day(0),today.toISOString()]);
@@ -262,10 +265,11 @@ test("a profile page shows a user's place and numbers as the board has them, and
   setClock(t);
   const owner=await instance.user({name:"Profiled",avatar:"https://avatars.example/profiled.png",email:"profiled@example.test"});
   await upload(await issue(owner,"Profiled"),[usage(300),usage(120,{hour_start:day(-1)+"T12:00:00Z",source:"claude",model:"claude-sonnet-4-5"}),
-    usage(30,{hour_start:day(-20)+"T12:00:00Z"})]);
+    // Three days in a row, three weeks back: a streak, and with it a badge the page shows — the place on the board is not one on a board of a few.
+    usage(30,{hour_start:day(-20)+"T12:00:00Z"}),usage(30,{hour_start:day(-19)+"T12:00:00Z"}),usage(30,{hour_start:day(-18)+"T12:00:00Z"})]);
   const result=await page(owner,"tz=UTC");
   assert.equal(result.response.status,200,result.data.error);
-  assert.deepEqual(Object.keys(result.data).sort(),["badges","badges_include_unearned","best_day","by_provider","daily_trend","heatmap","models","period","showcase","streak","totals","user"]);
+  assert.deepEqual(Object.keys(result.data).sort(),["badges","badges_include_unearned","best_day","by_provider","daily_trend","heatmap","models","period","showcase","streak","totals","user","withheld"]);
   // The place and the two headline numbers are the board's row for the same days.
   const me=(await board("user_id="+owner)).data.me;
   // The user wears no title and shows no badge first (step 21): said so, as none and as an empty list.
@@ -288,23 +292,28 @@ test("a profile page shows a user's place and numbers as the board has them, and
   // A profile shows the badges its user has earned and no other; their own view
   // of it has the rest too, as progress.
   assert.equal(result.data.badges_include_unearned,false);
+  // Why a badge stays locked is said to the user alone: the badge of places, withheld on this board of a few (step 21), with what the board has to hold.
+  assert.deepEqual(result.data.withheld,[]);
   const own=await page(owner,"tz=UTC",owner);
   assert.equal(own.response.status,200,own.data.error);
   assert.equal(own.data.badges_include_unearned,true);
+  assert.deepEqual(own.data.withheld,[{id:"podium",minimum_users:await placeNeeds()}]);
   assert.ok(own.data.badges.length>result.data.badges.length);
   assert.ok(result.data.badges.length>0);
+  assert.ok(result.data.badges.some(badge=>badge.id==="streak"&&badge.tier>=1));
+  assert.ok(!own.data.badges.some(badge=>badge.id==="podium"));
   assert.deepEqual(result.data.badges,own.data.badges.filter(badge=>badge.tier>=1));
   // Over everything: the totals are the board's and say so, and the days are the last year's.
   const total=await page(owner,"period=total&tz=UTC");
   assert.deepEqual([total.data.totals.source,total.data.totals.total_tokens,total.data.totals.active_days,total.data.period.from,total.data.period.to,
-    total.data.period.kind],["leaderboard_snapshot",450,3,day(-364),day(0),"total"]);
+    total.data.period.kind],["leaderboard_snapshot",510,5,day(-364),day(0),"total"]);
   const month=await page(owner,"period=month&tz=UTC");
   const monthBoard=(await board("period=month&user_id="+owner)).data.me;
   const monthDays=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+1,0)).getUTCDate();
   assert.deepEqual([month.data.period.from,month.data.daily_trend.length,month.data.totals.source,month.data.user.rank,month.data.totals.total_tokens],
     [day(0).slice(0,7)+"-01",monthDays,"activity_window",monthBoard.rank,monthBoard.total_tokens]);
-  // The month holds the day three weeks back as well: the same two models, on three days.
-  assert.deepEqual([month.data.daily_trend.reduce((sum,point)=>sum+point.total_tokens,0),month.data.models.count,month.data.totals.active_days],[450,2,3]);
+  // The month holds the three days three weeks back as well: the same two models, on five days.
+  assert.deepEqual([month.data.daily_trend.reduce((sum,point)=>sum+point.total_tokens,0),month.data.models.count,month.data.totals.active_days],[510,2,5]);
 });
 
 test("a profile page opens for whoever is on the board and for nobody else, and says which only to them",async t=>{
@@ -321,7 +330,7 @@ test("a profile page opens for whoever is on the board and for nobody else, and 
   assert.equal((await get(PAGE)).response.status,400);
   // The dashboard asks a user's own page for their achievements. Nobody else may ask, and an account with no usage has none to show.
   const badges=await page(idle,"view=badges",idle);
-  assert.deepEqual([badges.response.status,badges.data],[200,{badges:[],badges_include_unearned:true}]);
+  assert.deepEqual([badges.response.status,badges.data],[200,{badges:[],badges_include_unearned:true,withheld:[{id:"podium",minimum_users:await placeNeeds()}]}]);
   assert.equal((await page(idle,"view=badges",stranger)).response.status,403);
   assert.equal((await page(idle,"view=badges")).response.status,403);
   // It answers nothing but a read.

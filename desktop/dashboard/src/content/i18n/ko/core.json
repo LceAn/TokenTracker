@@ -1431,5 +1431,7 @@
   "achievements.showcase.remove": "전시장에서 제거",
   "achievements.showcase.full": "전시장에는 최대 6개까지 넣을 수 있습니다",
   "achievements.profile.hint": "획득한 배지를 열어 칭호로 설정하거나 프로필에 먼저 보이게 할 수 있습니다.",
-  "achievements.profile.error.failed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요."
+  "achievements.profile.error.failed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  "achievements.withheld.mark": "보드에 {{count}}명 이상 있어야 부여됩니다",
+  "achievements.withheld.sentence": "이 배지는 보드에 {{count}}명 이상이 있어야 부여됩니다. 사람이 적을 때 순위는 아무것도 말해 주지 못합니다."
 }
