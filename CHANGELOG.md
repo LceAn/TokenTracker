@@ -36,6 +36,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **本分支的在线版**：2026-12-18 已经更新完——数据库补上了第 20 步，两个排行榜函数和网页换成了这一版的，十二枚成就现在就在上面（它的版本号仍是 2.2.5，因为 2.2.6 还没有发布）。桌面程序里的变化要等 2.2.6 发布；网页上重新排过的 `/features` 和新的 `/themes`，要等网页按这一版重新部署。
 - **称号和展示柜**要等在线版再更新一次（第 21 步、函数和网页）；动手之前会先确认。在那之前，在线版上的成就页没有这两个开关，和现在一样。README 徽章和主页卡片也在那次更新里：部署之前，在线版上的「复制 README 徽章」照旧不出现。「领奖台」的这条规则同样在第 21 步里：在那之前，在线版上这枚徽章照原来的方式发。
+- **分享图和靠成就解锁的主题只改了程序和网页**，不动实例：桌面程序要等 2.2.6 发布；在线版要等网页按这一版重新部署，部署之后就能用——它们看的徽章在线版上已经有了（第 20 步，2026-12-18）。
 
 ### 给自己部署实例的人
 
@@ -94,6 +95,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - **This fork's hosted instance**: it was brought up to date on 2026-12-18 — step 20 added to its database, the two leaderboard functions and the web page replaced — and the twelve achievements are on it now (its version number is still 2.2.5, as 2.2.6 is not released). What changes inside the desktop app waits for 2.2.6; the arranged `/features` and the new `/themes` wait for the web page to be deployed again on this version.
 - **The title and the showcase** wait for the hosted instance to be brought up to date once more (step 21, the functions and the web page); that will be confirmed first. Until then the achievements page on the hosted instance has neither switch, as now. The README badge and the profile card are in that update too: until it is deployed, "Copy README badge" is still not offered on the hosted instance. Podium's rule is in step 21 as well: until then the badge is given on the hosted instance as it was.
+- **The share image and the themes a badge opens change only the app and the web page**, not an instance: the desktop app waits for 2.2.6; the hosted instance waits for its web page to be deployed again, and works once it is — the badges they read are on the hosted instance already (step 20, 2026-12-18).
 
 ### For those who run their own instance
 
