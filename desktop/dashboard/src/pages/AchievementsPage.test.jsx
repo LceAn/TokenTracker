@@ -30,6 +30,8 @@ const LABELS = vi.hoisted(() => ({
   "achievements.sync.reason.network": "The server did not answer.",
   "achievements.sync.reason.session": "The sign-in is no longer valid. Sign in again.",
   "achievements.sync.retry": "Try again",
+  "achievements.share.action": "Make a share image",
+  "achievements.share.disabled": "Earn a badge first",
 }));
 
 const auth = vi.hoisted(() => ({
@@ -59,6 +61,14 @@ vi.mock("../lib/native-bridge.js", async (importOriginal) => ({
 vi.mock("../contexts/InsforgeAuthContext.jsx", () => ({ useInsforgeAuth: () => auth }));
 vi.mock("../lib/cloud-sync-prefs", () => ({ getCloudSyncEnabled: () => prefs.cloudSyncOn }));
 vi.mock("../lib/mock-data", () => ({ isMockEnabled: () => false }));
+// This fork: the share image's dialog is stood in for, so that what opens it,
+// and what it is given, are what is read.
+vi.mock("../ui/achievements/share/AchievementsShareDialog.jsx", () => ({
+  default: ({ open, data }) => {
+    if (!open) return null;
+    return <div data-testid="share-dialog">{data.name}|{data.site ? "site" : "nosite"}|{data.badges.length}</div>;
+  },
+}));
 vi.mock("../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : LABELS[key] || key),
 }));
@@ -258,7 +268,8 @@ describe("AchievementsPage and the badges a device computes", () => {
       await shown("Project Hopper", "Bronze");
       await shown("Model Devotion", "Locked");
       await shown("Token Titan", "Silver");
-      expect(screen.getAllByRole("button")).toHaveLength(16);
+      // This fork adds the share image's button to the head; the wall's own are the sixteen badges.
+    expect(screen.getAllByRole("button", { name: /^achievements\.badge\.aria:/ })).toHaveLength(16);
       expect(markers(container, ACCOUNT_LABEL)).toHaveLength(4);
       expect(markers(container, "Local")).toHaveLength(0);
       expect(screen.getByText(ACCOUNT_LABEL)).toBeInTheDocument();
@@ -323,7 +334,8 @@ describe("AchievementsPage and the badges a device computes", () => {
     // The cloud's badges are as the cloud sent them, untouched by any of it.
     expect(getUserBadges).toHaveBeenCalledWith({ accessToken: TOKEN, userId: "user-1" });
     await shown("Token Titan", "Silver");
-    expect(screen.getAllByRole("button")).toHaveLength(16);
+    // This fork adds the share image's button to the head; the wall's own are the sixteen badges.
+    expect(screen.getAllByRole("button", { name: /^achievements\.badge\.aria:/ })).toHaveLength(16);
     expect(screen.queryByText(LABELS["achievements.signin.prompt"])).toBeNull();
     saidNothing();
   });
@@ -623,5 +635,55 @@ describe("a badge the instance withholds (this fork)", () => {
     await shown("Token Titan", "Silver");
     await act(async () => {});
     expect(document.querySelector("[data-badge-withheld]")).toBeNull();
+  });
+});
+
+describe("the share image (this fork)", () => {
+  // The account signed in and named, its badges brought.
+  const signedIn = () => {
+    auth.user = { id: "user-1" };
+    auth.displayName = "Dana";
+    getUserBadges.mockResolvedValue({ badges: CLOUD });
+    getAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    pushAccountDeviceBadges.mockResolvedValue({ achievements: HELD });
+    getPublicVisibility.mockResolvedValue({ enabled: true, anonymous: false, share_token: null, updated_at: null, display_name: "Dana", github_url: null, show_github_url: false });
+  };
+  const button = () => document.querySelector("[data-achievements-share]");
+
+  beforeEach(() => {
+    auth.displayName = "";
+  });
+
+  it("is offered once a badge is held, and opens on the badges held under the account's name", async () => {
+    signedIn();
+    renderPage();
+    await shown("Token Titan", "Silver");
+    await act(async () => {});
+    expect(button().disabled).toBe(false);
+    expect(button().textContent).toBe("Make a share image");
+    fireEvent.click(button());
+    // the cloud's badge, and three of the account's
+    expect((await screen.findByTestId("share-dialog")).textContent).toBe("Dana|site|4");
+  });
+
+  it("is not offered while nothing is held, and says why", async () => {
+    getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN.map((entry) => ({ ...entry, tier: 0 })) });
+    renderPage();
+    await screen.findByText(LOCAL_NOTE);
+    await act(async () => {});
+    expect(button().disabled).toBe(true);
+    expect(button().title).toBe("Earn a badge first");
+    fireEvent.click(button());
+    await act(async () => {});
+    expect(screen.queryByTestId("share-dialog")).toBeNull();
+  });
+
+  it("is made for nobody's wall when nobody is signed in, whatever badges this device holds", async () => {
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    fireEvent.click(button());
+    // In the app with no account on any instance there is no site to name: the
+    // server would name the original project's, which holds nothing of this user's.
+    expect((await screen.findByTestId("share-dialog")).textContent).toBe("|nosite|1");
   });
 });

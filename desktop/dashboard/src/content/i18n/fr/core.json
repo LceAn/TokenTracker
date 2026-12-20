@@ -1388,5 +1388,18 @@
   "achievements.profile.hint": "Ouvrez un badge que vous détenez pour le porter comme titre ou le montrer en premier sur votre profil.",
   "achievements.profile.error.failed": "Cela n’a pas pu être enregistré. Réessayez plus tard.",
   "achievements.withheld.mark": "Donné dès que le classement compte au moins {{count}} personnes",
-  "achievements.withheld.sentence": "Ce badge est donné quand le classement compte au moins {{count}} personnes : sur un petit classement, une place ne dit rien."
+  "achievements.withheld.sentence": "Ce badge est donné quand le classement compte au moins {{count}} personnes : sur un petit classement, une place ne dit rien.",
+  "achievements.share.action": "Créer une image à partager",
+  "achievements.share.disabled": "Gagnez d'abord un badge",
+  "achievements.share.title": "Image des badges à partager",
+  "achievements.share.heading": "Les badges de {{name}}",
+  "achievements.share.heading_anon": "Mes badges",
+  "achievements.share.note": "L'image porte votre nom et l'adresse de ce site. Jetez-y un œil avant de la publier.",
+  "achievements.share.note_anon": "L'image porte l'adresse de ce site. Jetez-y un œil avant de la publier.",
+  "achievements.share.working": "Création de l'image…",
+  "achievements.share.failed": "L'image n'a pas pu être créée.",
+  "achievements.share.retry": "Réessayer",
+  "achievements.share.download": "Télécharger l'image",
+  "achievements.share.copy": "Copier l'image",
+  "achievements.share.note_plain": "L'image ne porte que les badges : ni nom, ni adresse."
 }

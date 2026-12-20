@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ImageDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "../hooks/use-achievements.js";
@@ -7,14 +8,19 @@ import { useBadgeProfile } from "../hooks/use-badge-profile.js";
 import { cloudBadgesSettled, resolveCloudBadgeIdentity, useCloudBadges } from "../hooks/use-cloud-badges.js";
 import { copy } from "../lib/copy";
 import { ISSUES_URL } from "../lib/config";
+import { isLocalDashboardHost } from "../lib/host-mode.mjs";
 import { isMockEnabled } from "../lib/mock-data";
 import { AchievementsSection } from "../ui/achievements/AchievementsSection.jsx";
 import { BADGE_CATALOG } from "../ui/achievements/badge-catalog.js";
 import { GoalReached, GoalRow } from "../ui/achievements/BadgeGoal.jsx";
 import { everyBadgeAtTop, nextGoal } from "../ui/achievements/badge-goal.js";
+import { buildAchievementsPoster } from "../ui/achievements/share/achievements-poster.js";
+import { useThemeSchema } from "../ui/foundation/ThemeSchemaProvider.jsx";
 
 // Lazy: 3D coin + dialog ship only when a badge is clicked.
 const BadgeDetailModal = React.lazy(() => import("../ui/achievements/BadgeDetailModal.jsx"));
+// This fork: the wall as a picture to share, drawn when it is asked for.
+const AchievementsShareDialog = React.lazy(() => import("../ui/achievements/share/AchievementsShareDialog.jsx"));
 
 // This fork: the cloud badges and the identity they are asked for live in a
 // hook of their own now, which the Dashboard's card for the next goal shares.
@@ -62,6 +68,7 @@ export default function AchievementsPage() {
     cloudSyncOn,
   });
   const [selectedBadge, setSelectedBadge] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
   // The wall waits for the account's badges too: shown the device's own three
   // first, it would recolor and reorder a moment later.
   const loading = local.status === "loading" || !cloud.settled || !account.settled;
@@ -110,6 +117,26 @@ export default function AchievementsPage() {
   const worn = wears.supported
     ? { supported: true, titleId: wears.titleId, showcase: wears.showcase, wearTitle: wears.wearTitle, showFirst: wears.showFirst }
     : undefined;
+  // This fork: what the share picture is to show — the badges held, under the
+  // name of the signed-in account, on the site they were earned on, in the
+  // colours of the theme the page wears. It is drawn when the dialog opens.
+  const wornLook = useThemeSchema();
+  const shareName = signedIn && !mockEnabled ? auth?.displayName || "" : "";
+  const shareTheme = wornLook ? wornLook.theme : null;
+  const shareMode = wornLook
+    ? wornLook.mode
+    : typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
+  // The site the badges were earned on: the one the page is on, or, in the
+  // app, the one its server names for the instance in use. In the app with no
+  // account on any instance there is none to name — the server would name the
+  // original project's, which has nothing of this user's.
+  const shareSite = !isLocalDashboardHost() || cloud.signedIn ? undefined : "";
+  const poster = useMemo(
+    () => buildAchievementsPoster({ achievements: merged, total, name: shareName, site: shareSite, theme: shareTheme, mode: shareMode }),
+    [merged, total, shareName, shareSite, shareTheme, shareMode],
+  );
 
   return (
     <div className="flex flex-1 flex-col font-oai text-oai-black antialiased dark:text-oai-white">
@@ -147,6 +174,18 @@ export default function AchievementsPage() {
                     style={{ width: `${Math.round((earnedCount / total) * 100)}%` }}
                   />
                 </div>
+                {/* This fork: the wall as a picture, once there is one badge to show. */}
+                <button
+                  type="button"
+                  data-achievements-share
+                  onClick={() => setShareOpen(true)}
+                  disabled={earnedCount < 1}
+                  title={earnedCount < 1 ? copy("achievements.share.disabled") : undefined}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-oai-gray-200 px-2.5 py-1.5 text-xs font-medium text-oai-gray-600 transition-colors duration-200 hover:border-oai-gray-300 hover:bg-oai-gray-100 active:scale-[0.98] disabled:cursor-default disabled:opacity-50 disabled:hover:border-oai-gray-200 disabled:hover:bg-transparent dark:border-oai-gray-800 dark:text-oai-gray-300 dark:hover:border-oai-gray-700 dark:hover:bg-oai-gray-900 dark:disabled:hover:border-oai-gray-800 dark:disabled:hover:bg-transparent"
+                >
+                  <ImageDown size={14} strokeWidth={2} aria-hidden />
+                  {copy("achievements.share.action")}
+                </button>
               </div>
             )}
           </div>
@@ -242,6 +281,11 @@ export default function AchievementsPage() {
       {selectedBadge && (
         <React.Suspense fallback={null}>
           <BadgeDetailModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} profile={worn} withheld={cloud.withheld} />
+        </React.Suspense>
+      )}
+      {shareOpen && (
+        <React.Suspense fallback={null}>
+          <AchievementsShareDialog open data={poster} onClose={() => setShareOpen(false)} />
         </React.Suspense>
       )}
     </div>

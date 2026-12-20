@@ -1433,5 +1433,18 @@
   "achievements.profile.hint": "獲得済みのバッジを開くと、タイトルに設定したり、プロフィールのショーケースに追加したりできます。",
   "achievements.profile.error.failed": "保存できませんでした。しばらくしてからもう一度お試しください。",
   "achievements.withheld.mark": "ランキングに {{count}} 人以上いると付きます",
-  "achievements.withheld.sentence": "このバッジはランキングに {{count}} 人以上いるときに初めて付きます。人数が少ないとき、順位は何も語りません。"
+  "achievements.withheld.sentence": "このバッジはランキングに {{count}} 人以上いるときに初めて付きます。人数が少ないとき、順位は何も語りません。",
+  "achievements.share.action": "シェア画像を作る",
+  "achievements.share.disabled": "まずバッジを獲得しましょう",
+  "achievements.share.title": "バッジのシェア画像",
+  "achievements.share.heading": "{{name}} のバッジ",
+  "achievements.share.heading_anon": "私のバッジ",
+  "achievements.share.note": "画像にはあなたの名前とこのサイトのアドレスが入ります。投稿する前に確認してください。",
+  "achievements.share.note_anon": "画像にはこのサイトのアドレスが入ります。投稿する前に確認してください。",
+  "achievements.share.working": "画像を作っています…",
+  "achievements.share.failed": "画像を作れませんでした。",
+  "achievements.share.retry": "もう一度",
+  "achievements.share.download": "画像を保存",
+  "achievements.share.copy": "画像をコピー",
+  "achievements.share.note_plain": "画像にはバッジだけが入ります。名前もサイトのアドレスも入りません。"
 }

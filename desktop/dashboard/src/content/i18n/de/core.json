@@ -1431,5 +1431,18 @@
   "achievements.profile.hint": "Öffne ein Abzeichen, das du hast, um es als Titel zu tragen oder auf deinem Profil zuerst zu zeigen.",
   "achievements.profile.error.failed": "Das konnte nicht gespeichert werden. Versuche es später noch einmal.",
   "achievements.withheld.mark": "Erst ab {{count}} auf der Rangliste",
-  "achievements.withheld.sentence": "Dieses Abzeichen wird vergeben, sobald die Rangliste mindestens {{count}} Leute zählt. Auf einer kleinen Rangliste sagt ein Platz nichts."
+  "achievements.withheld.sentence": "Dieses Abzeichen wird vergeben, sobald die Rangliste mindestens {{count}} Leute zählt. Auf einer kleinen Rangliste sagt ein Platz nichts.",
+  "achievements.share.action": "Bild zum Teilen machen",
+  "achievements.share.disabled": "Erst ein Abzeichen verdienen",
+  "achievements.share.title": "Abzeichen-Bild zum Teilen",
+  "achievements.share.heading": "{{name}}s Abzeichen",
+  "achievements.share.heading_anon": "Meine Abzeichen",
+  "achievements.share.note": "Auf dem Bild stehen dein Name und die Adresse dieser Seite. Sieh es dir an, bevor du es zeigst.",
+  "achievements.share.note_anon": "Auf dem Bild steht die Adresse dieser Seite. Sieh es dir an, bevor du es zeigst.",
+  "achievements.share.working": "Das Bild wird gemacht…",
+  "achievements.share.failed": "Das Bild konnte nicht gemacht werden.",
+  "achievements.share.retry": "Noch einmal",
+  "achievements.share.download": "Bild herunterladen",
+  "achievements.share.copy": "Bild kopieren",
+  "achievements.share.note_plain": "Auf dem Bild stehen nur die Abzeichen: kein Name und keine Adresse."
 }

@@ -1655,5 +1655,18 @@
   "achievements.profile.hint": "點開一枚已獲得的徽章，可以把它設為稱號，或放進主頁的展示櫃。",
   "achievements.profile.error.failed": "沒保存上，請稍後再試。",
   "achievements.withheld.mark": "榜上至少 {{count}} 人才發等級",
-  "achievements.withheld.sentence": "榜上至少要有 {{count}} 個人，這枚徽章才發等級。人少的時候，名次說明不了什麼。"
+  "achievements.withheld.sentence": "榜上至少要有 {{count}} 個人，這枚徽章才發等級。人少的時候，名次說明不了什麼。",
+  "achievements.share.action": "產生分享圖",
+  "achievements.share.disabled": "獲得第一枚成就後可以產生",
+  "achievements.share.title": "成就分享圖",
+  "achievements.share.heading": "{{name}} 的成就",
+  "achievements.share.heading_anon": "我的成就",
+  "achievements.share.note": "圖上有你的名字和這個站點的地址，發出去之前看一眼。",
+  "achievements.share.note_anon": "圖上有這個站點的地址，發出去之前看一眼。",
+  "achievements.share.working": "正在產生…",
+  "achievements.share.failed": "圖片沒產生出來。",
+  "achievements.share.retry": "再試一次",
+  "achievements.share.download": "下載圖片",
+  "achievements.share.copy": "複製圖片",
+  "achievements.share.note_plain": "圖上只有徽章，沒有名字，也沒有站點的地址。"
 }

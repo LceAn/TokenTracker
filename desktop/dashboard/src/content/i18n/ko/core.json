@@ -1433,5 +1433,18 @@
   "achievements.profile.hint": "획득한 배지를 열어 칭호로 설정하거나 프로필에 먼저 보이게 할 수 있습니다.",
   "achievements.profile.error.failed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   "achievements.withheld.mark": "보드에 {{count}}명 이상 있어야 부여됩니다",
-  "achievements.withheld.sentence": "이 배지는 보드에 {{count}}명 이상이 있어야 부여됩니다. 사람이 적을 때 순위는 아무것도 말해 주지 못합니다."
+  "achievements.withheld.sentence": "이 배지는 보드에 {{count}}명 이상이 있어야 부여됩니다. 사람이 적을 때 순위는 아무것도 말해 주지 못합니다.",
+  "achievements.share.action": "공유 이미지 만들기",
+  "achievements.share.disabled": "먼저 배지를 획득하세요",
+  "achievements.share.title": "배지 공유 이미지",
+  "achievements.share.heading": "{{name}}님의 배지",
+  "achievements.share.heading_anon": "내 배지",
+  "achievements.share.note": "이미지에는 내 이름과 이 사이트 주소가 담깁니다. 올리기 전에 한번 확인하세요.",
+  "achievements.share.note_anon": "이미지에는 이 사이트 주소가 담깁니다. 올리기 전에 한번 확인하세요.",
+  "achievements.share.working": "이미지를 만드는 중…",
+  "achievements.share.failed": "이미지를 만들지 못했습니다.",
+  "achievements.share.retry": "다시 시도",
+  "achievements.share.download": "이미지 다운로드",
+  "achievements.share.copy": "이미지 복사",
+  "achievements.share.note_plain": "이미지에는 배지만 담깁니다. 이름도 사이트 주소도 들어가지 않습니다."
 }
