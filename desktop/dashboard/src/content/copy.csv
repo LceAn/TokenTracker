@@ -2748,7 +2748,7 @@ settings.plans.item.sidebar.note,ui,SettingsPage,FeatureGuide,note_sidebar,And t
 settings.plans.item.about.note,ui,SettingsPage,FeatureGuide,note_about,"What the fork changes, what it offered upstream and how that stands, and what comes next.",,active
 settings.plans.cell.leaderboard.community,ui,SettingsPage,FeatureGuide,cell_leaderboard_community,"Each instance its own, with a board per tool",,active
 settings.plans.cell.leaderboard.official,ui,SettingsPage,FeatureGuide,cell_leaderboard_official,The official board,,active
-settings.plans.cell.profile.community,ui,SettingsPage,FeatureGuide,cell_profile_community,"Pages yes, README badge not yet",,active
+settings.plans.cell.profile.community,ui,SettingsPage,FeatureGuide,cell_profile_community,"Each instance its own, the badge from 2.2.6",,active
 settings.plans.cell.share.local,ui,SettingsPage,FeatureGuide,cell_share_local,Cards only,,active
 settings.plans.cell.achievements.local,ui,SettingsPage,FeatureGuide,cell_achievements_local,This device's own,,active
 settings.plans.cell.achievements.community,ui,SettingsPage,FeatureGuide,cell_achievements_community,All sixteen from 2.2.6,,active

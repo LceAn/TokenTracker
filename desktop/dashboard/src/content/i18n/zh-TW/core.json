@@ -1238,7 +1238,7 @@
   "settings.plans.item.about.note": "本分支改了什麼、向上游提過什麼、結果如何，以及接下來做什麼。",
   "settings.plans.cell.leaderboard.community": "每個實例自己的榜，還按工具分榜",
   "settings.plans.cell.leaderboard.official": "官方的那一塊榜",
-  "settings.plans.cell.profile.community": "主頁有，README 徽章還沒有",
+  "settings.plans.cell.profile.community": "每個實例自己的，徽章 2.2.6 起",
   "settings.plans.cell.share.local": "只有卡片",
   "settings.plans.cell.achievements.local": "只有這台裝置的",
   "settings.plans.cell.achievements.community": "2.2.6 起十六枚都有",

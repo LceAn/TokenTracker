@@ -128,10 +128,10 @@ describe("FeatureGuide", () => {
     expect(within(cells[2]).getByText("settings.plans.cell.leaderboard.official")).toBeInTheDocument();
   });
 
-  it("gives the profile a half mark on this fork's instances, saying the README badge is not there yet", () => {
+  it("gives the profile fully in both clouds, saying whose page and badge it is", () => {
     renderGuide();
     const cells = cellsOf("profile");
-    expect(cells.map(markOf)).toEqual(["settings.plans.value.no", "settings.plans.value.partial", "settings.plans.value.yes"]);
+    expect(cells.map(markOf)).toEqual(["settings.plans.value.no", "settings.plans.value.yes", "settings.plans.value.yes"]);
     expect(within(cells[1]).getByText("settings.plans.cell.profile.community")).toBeInTheDocument();
   });
 

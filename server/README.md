@@ -13,7 +13,7 @@
 | 部分 | 放在哪里 | 管什么 |
 | --- | --- | --- |
 | InsForge 平台 | `api.example.com` | 开源的后端即服务：PostgreSQL、登录、数据接口、函数运行时 |
-| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 20 个后端函数 |
+| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 22 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
 
 - 客户端（桌面程序、命令行、网页）只和 `api.example.com` 说话，走 HTTPS。其余端口不对外开放，7130 的处理见第 1 步。
@@ -82,9 +82,9 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 22 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后六步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）、`19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）和 `20-self-host-usage-badges`（按上传用量算出的十二枚成就所用的表和函数，见「按用量算出的成就」）。
+文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 23 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后七步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）、`19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）、`20-self-host-usage-badges`（按上传用量算出的十二枚成就所用的表和函数，见「按用量算出的成就」）和 `21-self-host-badge-profile`（用户设为称号的徽章，以及个人主页上优先展示的几枚，见「把徽章设为称号，以及放进 README 的徽章」）。
 
-确认一下安装记录，应该有 22 行：
+确认一下安装记录，应该有 23 行：
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d insforge \
@@ -106,7 +106,7 @@ docker compose exec -T postgres psql -U postgres -d insforge \
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-得到 20 个打包好的函数和一份清单 `functions.json`。
+得到 22 个打包好的函数和一份清单 `functions.json`。
 
 函数运行时需要知道一个地址：设备配对时给用户打开的验证链接指向哪里。写进一个小文件 `tokentracker.env`：
 
@@ -130,7 +130,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-看到 `20 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 默认每 5 分钟只允许 15 次函数写入（创建、更新、删除都算），20 个会超出一格（多出 5 个）：脚本传到第 16 个时会被挡住，按实例给出的等待时间停一会儿（最多 5 分钟），窗口一过自动接着传，不需要盯着。刚部署完就重跑也会这样被限流。实例如果调高了这个限制，就不受影响。
+看到 `22 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 默认每 5 分钟只允许 15 次函数写入（创建、更新、删除都算），22 个会超出一格（多出 7 个）：脚本传到第 16 个时会被挡住，按实例给出的等待时间停一会儿（最多 5 分钟），窗口一过自动接着传，不需要盯着。刚部署完就重跑也会这样被限流。实例如果调高了这个限制，就不受影响。
 
 关于密钥，只需要上面那一个。InsForge 自己已经给函数提供了 `INSFORGE_BASE_URL`、`ANON_KEY`、`API_KEY` 和签名公钥，部署脚本遇到这些平台自带的会自动跳过。
 
@@ -206,7 +206,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 在服务器的真实 HTTPS 地址上逐条确认：
 
 1. **平台在线。** `curl https://api.example.com/api/health` 返回 `"status":"ok"`。
-2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 20 个 `"active"`：
+2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 22 个 `"active"`：
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -228,10 +228,15 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
    ```
    返回 200 和一个 JSON，里面有 `entries`。还没有人同步过用量时它是空列表 `[]`，不是错误。
 9. **成就能读。** 带着已登录用户的令牌请求 `GET /functions/tokentracker-leaderboard-profile?user_id=<用户 ID>&view=badges`，返回 200 和一个 `badges` 列表；换了令牌里的用户 ID 再请求，返回 403。
+10. **徽章图片在。** 不指名要谁的，它会拒绝——回的也是一张图片，这就是它装好了的凭证（没装的实例在这里返回 404）：
+    ```bash
+    curl -s -o /dev/null -w "%{http_code}\n" https://api.example.com/functions/tokentracker-badge-svg
+    ```
+    打印 `400`。带上 `?user_id=<用户 ID>`（一个同步过用量的账号）时打印 `200`，返回的就是徽章本身。
 
 ## 排行榜和公开主页
 
-实例有一个自己的排行榜，和官方的公开排行榜没有关系：榜上的用量是实例里的账号自己同步上来的，每次打开时从数据库里现算，没有快照，也没有缓存。网页的排行榜页面列出本周、本月和全部时间里用量最多的账号；点一个人会打开这个人的公开主页，上面有名次、用量、最近一年的活跃情况和常用的模型。按上传用量算出的 12 个成就，实例从 2.2.6 起自己算：榜单上每个人都带着最好的三枚和总数，公开主页显示已获得的成就，见「按用量算出的成就」。点赞和 Pro 标记是官方云的功能，自部署的实例上没有。设备上各自计算的徽章则有（2.2.4 及以前是 3 个，2.2.5 起是 4 个），并且在账号的各台设备之间共享，见下一节。
+实例有一个自己的排行榜，和官方的公开排行榜没有关系：榜上的用量是实例里的账号自己同步上来的，每次打开时从数据库里现算，没有快照，也没有缓存。网页的排行榜页面列出本周、本月和全部时间里用量最多的账号；点一个人会打开这个人的公开主页，上面有名次、用量、最近一年的活跃情况和常用的模型。按上传用量算出的 12 个成就，实例从 2.2.6 起自己算：榜单上每个人都带着最好的三枚和总数，公开主页显示已获得的成就，见「按用量算出的成就」。点赞和 Pro 标记是官方云的功能，自部署的实例上没有。设备上各自计算的徽章则有（2.2.4 及以前是 3 个，2.2.5 起是 4 个），并且在账号的各台设备之间共享，见下一节。2.2.6 起，用户可以把一枚自己得到的徽章设为称号，跟在名字旁边，再挑几枚放在个人主页的最上面；个人主页上还有一个能放进 README 的徽章，见「把徽章设为称号，以及放进 README 的徽章」和它后面的一节。
 
 - **默认上榜。** 账号只要同步过用量就会出现在榜上，不需要另外开启。名字取自己填的显示名称，没有就取账号的昵称，再没有就取邮箱 `@` 前面的部分。
 - **怎么下榜。** 在「设置 → 账号 → 公开主页」的卡片里关掉「在排行榜上显示我」，网页和桌面程序里都可以。关掉后，下一次打开榜单就不在了，名次由后面的人补上；公开主页只有本人登录后能看，别人打开是 404。重新打开开关就恢复上榜。
@@ -262,6 +267,32 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 - **规模。** 计算要把用量表整个读一遍，数据库给这一次计算设了 60 秒的上限。超时，或者网关先断开了，那一次不算，成就保持上一次的结果，下一次打开再算；用量表很大的实例上，第一次计算会慢一些。
 - **已经装好的实例**重新生成并执行一次安装文件就能补上这一步，然后再部署函数、重新构建网页，见下面的「日常维护 → 升级」。函数先于安装步骤部署上去也不会报错，只是显示没有徽章。
 
+## 把徽章设为称号，以及放进 README 的徽章
+
+徽章原先只能看。从 2.2.6 起，拿到一枚徽章的用户可以在成就页对它做两件事：设为称号，以及放在个人主页的最前面。
+
+- **安装器加的东西。** 第 21 步 `21-self-host-badge-profile` 给 `tokentracker_user_settings` 加两列：`badge_title`（设为称号的那枚徽章）和 `showcase`（个人主页上优先展示的徽章，最多六枚，按选定的顺序）。配套两个数据库函数：`self_host_badge_profile` 读用户戴了什么，`self_host_badge_profile_save` 保存。能不能保存由数据库说了算：称号和展示位必须是这个用户已得到的徽章，最多六枚、每枚只能出现一次，点到的不是这些就拒绝，什么都不写。榜单读取用户的 `self_host_leaderboard_users` 从这一步起带着称号。客户端角色都不能直接读这两列，也不能调用这两个函数。
+- **长什么样。** 登录后，成就页上一枚已获得的徽章点开，下面有两个开关：「设为称号」和「在个人主页优先展示」。称号跟在排行榜每一行和个人主页的名字旁边；手机上它替掉三枚小徽章。展示的几枚按选定的顺序排在个人主页成就栏的最前面。
+- **谁能看到。** 名字显示在哪里，称号就跟到哪里，所以匿名上榜的用户照样戴着称号；下了榜的用户，除了自己的成就页，哪里都不显示称号。
+- **部署函数改了什么。** `tokentracker-public-visibility` 换掉：它为已登录的用户本人保存这两样，和一直保存的几个开关放在一起。两个排行榜函数也换掉：榜单的每一项带着称号（`badge_title`），个人主页带着称号和展示的几枚（`showcase`）。重新构建的网页带上这两个开关，并显示称号。
+- **已经装好的实例**重新生成并执行一次安装文件就能补上这一步，然后再部署函数、重新构建网页，见「日常维护 → 升级」。在这之前，实例的回应里没有这两样，也不保存，页面只在实例说明了自己保存这两样的地方才给出开关。
+
+## 放进 README 的徽章，和嵌在网页上的卡片
+
+同一次部署还带来两个函数，都是公开的，因为 `<img>` 不带密钥：`tokentracker-badge-svg` 是 shields.io 风格、只带一个数字的小徽章，`tokentracker-embed-svg` 是 README 或网页上嵌的那张宽的个人卡片。官方云上它们读的是定时任务刷新的快照；在你的实例上，它们读的是榜单——每次被请求时按用量表现算，显示的就是这个人在榜上那一行的数字。
+
+```text
+https://api.example.com/functions/tokentracker-badge-svg?user_id=<用户 ID>&metric=tokens&period=total
+https://api.example.com/functions/tokentracker-badge-svg?user_id=<用户 ID>&metric=rank&period=week&label=My+rank
+https://api.example.com/functions/tokentracker-embed-svg?user_id=<用户 ID>&theme=dark&period=total
+```
+
+- **徽章显示什么。** `metric` 可以是 `tokens`、`cost` 或 `rank`，`period` 可以是 `week`、`month` 或 `total`，默认是 tokens 和全部时间。`label` 和 `color` 设左边和右边的文字与颜色，`style=flat-square` 是直角，`compact=0` 把数字写全。名次徽章的名字就是榜单上显示的那个名字，匿名上榜的是「Anonymous」。卡片接受 `theme`（`light` 或 `dark`）和 `period`。
+- **谁拿得到。** 和榜单一致：关掉上榜的账号拿到一张写着「private」的图；这段时间没有用量的账号、或者根本不是账号的 ID，拿到「not found」；没法处理的请求拿到一张写着哪里不对的图，状态码也对得上。图片上永远不会出现榜单不显示的数字；这两个函数不读令牌，谁去要同一个人的徽章，拿到的都一样。
+- **在个人主页上。** 以一个在榜上的主页的主人身份登录，页面上的「复制 README 徽章」给出卡片的 Markdown，链接到个人主页。它只在实例有这个函数时才出现：页面会先为自己的徽章问一次，没做过这次部署的实例在那里返回 404，页面就不会给出一个只会显示破图的东西。
+- **卡片上写着你的站点。** 上游的卡片在名字下面写着「tokentracker.cc」；在你的实例上写的是 `TOKENTRACKER_DASHBOARD_URL` 里的地址（主机名和路径），没有设置时保留上游的那一个字。
+- **规模。** 每次请求都按这段时间把榜单现算一遍，和打开榜单一样，受同一个 8 秒上限约束；超时的那次请求拿到写着「lookup failed」的图。回答可以让浏览器或 CDN 保留六十秒（响应头里就是这么写的），所以一个 README 被很多人打开时，不是每个人打开都现算一遍。
+
 ## 合并重复的设备记录
 
 同一台电脑改过名、换过身份，或者它的历史是从别的服务器（例如官方云）导入过来的，账号下就会有两条设备记录，总计里同一段用量算两遍。在网页仪表盘「用量」页的设备卡片里，把鼠标放到旧的那一行上，点合并图标，选要保留的那条：面板先列出合并的结果（这条记录的全部历史用量里，多少是另一条已经有的，多少会补进去），点「合并」才执行。
@@ -280,7 +311,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 - **把已有第 17 步的实例升上来。** 安装文件多出第 18 步 `18-self-host-device-badges`：设备徽章借以在账号各设备间共享的表，以及合并它们的函数。部署函数会多出第 19 个，`tokentracker-device-badges`。重新构建的网页带上使用它的成就页面。三样没做齐之前，这三个徽章仍只留在各自的设备上，其他功能不受影响；见「设备上计算的徽章」。
 - **把已有第 18 步的实例升上来。** 安装文件多出第 19 步 `19-self-host-device-merge`：记录每次合并的表，以及把一条设备记录并入另一条的数据库函数。部署函数会多出第 20 个，`tokentracker-device-merge`。重新构建的网页带上设备卡片里的合并操作。三样没做齐之前，卡片上没有合并的图标，其他功能不受影响；见「合并重复的设备记录」。
 - **把已有第 19 步的实例升到 2.2.5。** 安装文件和数据库都没有变化。重新部署函数会换掉两个排行榜函数：`tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，它们的回应改成上游 v1.5.56 的形状：榜单的回应带一份工具清单（`tools`，每个工具有人数和 Token），每个人的条目带按工具的用量（`tool_tokens`，带上 `tools=1` 时才有），带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数不换网页时，旧网页照旧显示它那一版按工具分列的榜。重新构建的网页据此画出工具榜，以及按时刻筛选、分析表、本机额度账号、两张新海报、更新标志和第四枚徽章。两样先后无所谓。见「排行榜和公开主页」。
-- **把已有第 19 步的实例升到 2.2.6（已经升到 2.2.5 的也一样）。** 安装文件多出第 20 步 `20-self-host-usage-badges`：十二枚成就所用的三张表和四个函数。重新部署函数会再换掉两个排行榜函数 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，数目不变；重新构建的网页带上「功能对比」里的新说法。三样没做齐之前，这一块和 2.2.5 一样（锁着），其他功能不受影响；先执行安装文件，再部署函数；见「按用量算出的成就」。
+- **把已有第 19 步的实例升到 2.2.6（已经升到 2.2.5 的也一样）。** 安装文件多出两步。第 20 步 `20-self-host-usage-badges`：十二枚成就所用的三张表和四个函数。第 21 步 `21-self-host-badge-profile`：用户设为称号的徽章，以及个人主页上优先展示的几枚。重新部署函数会换掉三个——再换一次两个排行榜函数 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，以及 `tokentracker-public-visibility`——并新增两个，`tokentracker-badge-svg` 和 `tokentracker-embed-svg`：实例从 20 个函数变成 22 个。重新构建的网页带上「功能对比」里的新说法、称号和展示的开关，以及 README 徽章。三样没做齐之前，这一块和 2.2.5 一样（锁着），其他功能不受影响；先执行安装文件，再部署函数；见「按用量算出的成就」「把徽章设为称号，以及放进 README 的徽章」和「放进 README 的徽章，和嵌在网页上的卡片」。
 - **第四枚徽章「专情模型」（2.2.5）。** 安装文件和数据库都没有变化：那张表每个徽章一行，徽章叫什么名字都放得下。重新部署函数会换掉 `tokentracker-device-badges`，只有它列着一份报告里可以有哪些徽章。实例还没有换之前，桌面程序在那里只报另外三枚，这一枚只显示每台设备自己算出来的。
 - **价格表（2.2.5）。** 重新部署函数还会换掉三个在实例上算账号金额的函数：`tokentracker-account-summary`、`tokentracker-account-daily` 和 `tokentracker-account-model-breakdown`，它们带的价格表多了这一版新增的模型（MiniMax-M4-Highspeed、GPT-6.3 Astra 和它的 Healthcare 版、GPT-6.1 Terra Healthcare、GPT-6 Luna Healthcare、Antigravity 的几个变体）。实例还没有换之前，账号口径（各台设备合计）的金额里，这些模型按旧价格表算；本机口径的金额由桌面程序自己算，不受影响。
 - **换密钥。** 改了 `.env` 里的密钥后，在管理界面或用部署脚本的 `--env-file` 更新函数用到的值。数据库密码在首次初始化之后改 `.env` 是不生效的。
@@ -391,7 +422,6 @@ curl -s https://api.example.com/api/auth/public-config
 
 - **2.1.0 之前装的实例上，账单接口返回 503。** 用 16 步的安装文件装的实例上，`/functions/tokentracker-billing` 读取账号时一律返回 503 `billing_operation_failed`：它列出用户的订单时要用到 `tokentracker_cloud_orders` 的四列，而旧的安装文件没有建这四列，所以网页显示不出免费成员的身份。2.1.0 的安装文件补上了它们（`15-cloud-order-columns`）。2026-12-01 在本机的 InsForge v2.3.3 上核对过两种情形：用 2.1.0 的服务端安装包从零安装；以及从 v2.0.0 标签的 16 步建库结果，用 2.1.0 的安装文件和函数升级。升级前这个接口返回 503，升级后返回 200 和 `"hosting_mode":"self_hosted"`；不带令牌返回 401 `sign_in_required`。
 - **网页空状态里的安装提示还指向官方 npm 包。** 账号还没有数据时，网页会提示运行 `npx --yes tokentracker-cli init`，那是上游发布的包，默认连官方云。社区版目前以桌面安装包为主要分发方式，这条提示还没改；照它做的话，装下来的是官方 CLI。
-- **README 徽章需要额外函数。** 个人页的徽章片段调用 `tokentracker-embed-svg`，它不在这 20 个函数里，自建实例上会 404。
 - **从官方云迁移数据时，迁移量可能算高。** 同一个 `(hour_start, source, model)` 只保留 `total_tokens` 最大的一条，而客户端的 `queue.jsonl` 是不断累加的快照。迁移时每个键取最大值再上传，不要把队列逐行求和。
 
 下面几条来自早先的一次自部署记录，当时基于更早的代码，我们在当前代码上没有复现，改数据库或函数时可以参考：
@@ -404,12 +434,12 @@ curl -s https://api.example.com/api/auth/public-config
 
 | 路径 | 内容 |
 | --- | --- |
-| `self-host/` | 安装器（`install.cjs`）、函数构建（`build-functions.cjs`）、函数部署（`deploy-functions.cjs`）、登记 GitHub / Google / 微软登录（`configure-signin.cjs`）、安装清单（`manifest.cjs`）、建库脚本（`baseline.sql`、`aggregation.sql` 等），排行榜两个函数自己的那段代码（`functions/`），以及给开发者用的验收工具（`acceptance.cjs`） |
+| `self-host/` | 安装器（`install.cjs`）、函数构建（`build-functions.cjs`）、函数部署（`deploy-functions.cjs`）、登记 GitHub / Google / 微软登录（`configure-signin.cjs`）、安装清单（`manifest.cjs`）、建库脚本（`baseline.sql`、`aggregation.sql` 等），五个函数里本分支自己写的那段（`functions/`），以及给开发者用的验收工具（`acceptance.cjs`） |
 | `migrations/` | 官方数据库的迁移历史（PostgreSQL），共 59 个。**不要在新数据库上执行**，安装器会从这里挑出需要的部分 |
 | `cloudflare/` | 官方托管云的新后端（Cloudflare Worker）的源码。它和上游的账号、支付、公开排行榜以及官方域名绑在一起，**不支持自托管** |
 | `docs/` | 上游写的自托管文档原文 |
 
-还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)，共 49 个 `.ts` 文件。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 20 个。排行榜的两个函数只取其中处理请求之前的部分，处理请求的代码是本分支自己写的，在 `self-host/functions/`。
+还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)，共 49 个 `.ts` 文件。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 22 个。排行榜的两个函数和两张图片的函数只取其中处理请求之前的部分，处理请求的代码是本分支自己写的，在 `self-host/functions/`。
 
 ## 官方云和自部署实例各走哪里
 

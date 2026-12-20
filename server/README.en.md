@@ -13,7 +13,7 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 20 backend functions |
+| TokenTracker's application part | installed into InsForge | Tables, permissions and 22 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
@@ -82,9 +82,9 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 22 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last six are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice"); and `20-self-host-usage-badges`, the tables and functions behind the twelve achievements worked out from uploaded usage (see "The achievements worked out from usage").
+The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 23 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last seven are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice"); `20-self-host-usage-badges`, the tables and functions behind the twelve achievements worked out from uploaded usage (see "The achievements worked out from usage"); and `21-self-host-badge-profile`, the badge a user wears as a title and the ones shown first on their profile page (see "A badge worn as a title, and a badge for a README").
 
-Check the installation ledger, which should have 22 rows:
+Check the installation ledger, which should have 23 rows:
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d insforge \
@@ -106,7 +106,7 @@ Back in the root of the repository on the build machine:
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-This gives you 20 bundled functions and a manifest, `functions.json`.
+This gives you 22 bundled functions and a manifest, `functions.json`.
 
 The function runtime needs to know one address: where the verification link that device pairing opens should lead. Put it in a small file, `tokentracker.env`:
 
@@ -130,7 +130,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-When it prints `20 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 20 overrun one window by five: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
+When it prints `22 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 22 overrun one window by seven: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
@@ -206,7 +206,7 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 20:
+2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 22:
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -228,10 +228,15 @@ Confirm each of these on the real HTTPS address:
    ```
    It answers 200 with a JSON body that has `entries`. Until somebody has synced usage, that is the empty list `[]`, which is not an error.
 9. **The achievements can be read.** With a signed-in user's token, request `GET /functions/tokentracker-leaderboard-profile?user_id=<user id>&view=badges`; it answers 200 with a `badges` list, and 403 once the user id is changed to another account's.
+10. **The badge image is there.** Asked for nobody, it refuses — with an image, and that is the proof it is installed (an instance without it answers 404 here):
+    ```bash
+    curl -s -o /dev/null -w "%{http_code}\n" https://api.example.com/functions/tokentracker-badge-svg
+    ```
+    It prints `400`. With `?user_id=<user id>` of an account that has synced usage it prints `200` and the badge itself.
 
 ## The leaderboard and profile pages
 
-The instance has a leaderboard of its own, unrelated to the official public leaderboard: the usage on it is what the instance's own accounts synced, and it is computed from the database each time it is opened, with no snapshot and no cache. The dashboard's leaderboard page lists the accounts with the most usage this week, this month and ever; clicking a person opens their profile page, with their place, their usage, their activity over the last year and the models they use most. The twelve achievements worked out from uploaded usage are worked out by the instance itself from 2.2.6 on: each person on the board carries their best three and how many they have, and a profile page shows the ones earned; see "The achievements worked out from usage". Likes and the Pro mark belong to the official cloud and are not there on a self-hosted instance. The badges each device computes for itself are there (three up to 2.2.4, four from 2.2.5 on), and are shared across an account's devices; see the next section.
+The instance has a leaderboard of its own, unrelated to the official public leaderboard: the usage on it is what the instance's own accounts synced, and it is computed from the database each time it is opened, with no snapshot and no cache. The dashboard's leaderboard page lists the accounts with the most usage this week, this month and ever; clicking a person opens their profile page, with their place, their usage, their activity over the last year and the models they use most. The twelve achievements worked out from uploaded usage are worked out by the instance itself from 2.2.6 on: each person on the board carries their best three and how many they have, and a profile page shows the ones earned; see "The achievements worked out from usage". Likes and the Pro mark belong to the official cloud and are not there on a self-hosted instance. The badges each device computes for itself are there (three up to 2.2.4, four from 2.2.5 on), and are shared across an account's devices; see the next section. From 2.2.6 a user can wear one of their badges as a title beside their name, and pick a few to show first on their profile page; and a profile page has a badge to put in a README; see "A badge worn as a title, and a badge for a README" and the section after it.
 
 - **On the board by default.** An account is on the board as soon as it has synced usage; there is nothing to turn on. Its name is the display name it set, else the account's nickname, else the part of the address before the `@`.
 - **How to leave it.** In "Settings → Account → Public profile", turn off "Show me on the leaderboard" on the card; it works on the web page and in the desktop app. From the next time the board is opened, the account is gone and the others move up. The profile page then opens for its own user alone; anybody else gets a 404. Turning the switch back on puts the account back on the board.
@@ -262,6 +267,32 @@ Twelve achievements — Token Titan, Big Day, Wordsmith, Marathoner, On Fire, We
 - **Size.** The computation reads the whole usage table, and the database gives it a limit of sixty seconds. If it runs past that, or the gateway drops the request first, that computation does not count: the badges stay as they were and are worked out at the next opening. On an instance with a very large usage table the first computation is the slow one.
 - **An instance that is already installed** takes the step by generating and running the install file again, then deploying the functions and rebuilding the web page; see "Upgrades" under "Day-to-day maintenance" below. Functions deployed ahead of the step do not fail; they show no badges.
 
+## A badge worn as a title, and a badge for a README
+
+A badge could only be looked at. From 2.2.6 a user who holds one can do two things with it on the achievements page: wear it as a title, and show it first on their profile page.
+
+- **What the installer adds.** Step 21, `21-self-host-badge-profile`, adds two columns to `tokentracker_user_settings`: `badge_title` (the badge worn as a title) and `showcase` (the badges to show first on the profile page, at most six, in the order chosen). Two database functions go with them: `self_host_badge_profile` reads what a user wears, and `self_host_badge_profile_save` saves it. The saving is the database's decision: a title and a showcase entry must be a badge the user holds, six at most and each once, and a request that names anything else is refused with nothing written. The board's read of a user, `self_host_leaderboard_users`, carries the title from this step on. No client role can reach the columns or call the functions directly.
+- **What it looks like.** Signed in, an earned badge on the achievements page opens with two switches under it: "Wear as title" and "Show first on profile". The title stands beside the name on every row of the board and on the profile page; on a phone it stands in for the three small coins. The showcase leads the row of badges on the profile page, in the order chosen.
+- **Who may see it.** A title is shown wherever the name is shown, so a user who goes without a name on the board still wears it; one who left the board wears it nowhere but their own achievements page.
+- **What the deploy changes.** `tokentracker-public-visibility` is replaced: it saves the two beside the switches it always saved, for the signed-in user alone. The two leaderboard functions are replaced too: the list carries the title on each entry (`badge_title`), and a profile page the title and the showcase (`showcase`). The rebuilt web page carries the switches and shows the title.
+- **An instance that is already installed** takes the step by generating and running the install file again, then deploying the functions and rebuilding the web page; see "Upgrades". Until then the instance answers without the two and saves none of them, and the page offers the switches only where the instance has said that it keeps them.
+
+## A badge in a README, and a card on a page
+
+Two more functions come with the same deploy, and both are public, because an `<img>` sends no key: `tokentracker-badge-svg`, a shields.io-style badge with one figure, and `tokentracker-embed-svg`, the wide profile card a README or a web page embeds. On the official cloud they read a snapshot that a job refreshes. On your instance they read the board, computed from the usage rows each time they are asked, and show what the user's row there shows.
+
+```text
+https://api.example.com/functions/tokentracker-badge-svg?user_id=<user id>&metric=tokens&period=total
+https://api.example.com/functions/tokentracker-badge-svg?user_id=<user id>&metric=rank&period=week&label=My+rank
+https://api.example.com/functions/tokentracker-embed-svg?user_id=<user id>&theme=dark&period=total
+```
+
+- **What a badge shows.** `metric` is `tokens`, `cost` or `rank`, and `period` is `week`, `month` or `total`; the defaults are tokens and everything ever. `label` and `color` set the left-hand word and the right-hand colour, `style=flat-square` gives square corners, and `compact=0` writes the number in full. A badge for a place is named after the user as the board shows them — "Anonymous" for one that goes without a name. The card takes `theme` (`light` or `dark`) and `period`.
+- **Who gets one.** As on the board. An account that turned the board off gets an image that says "private"; one with no usage in the period, or no account, gets "not found"; an ask that cannot be used gets an image that says what is wrong, with the status that goes with it. An image is never a figure the board does not show, and the two read no token: whoever asks for a user's badge gets the same one.
+- **On a profile page.** Signed in as the owner of a profile that is on the board, "Copy README badge" gives the Markdown for the card, linking to the profile page. It is offered only where the instance has the function: the page asks for its own badge first, and an instance that has not had this deploy answers 404 there, so nothing is offered that would be a broken image.
+- **The card names your site.** Upstream's card says "tokentracker.cc" under its name. On your instance it says the address in `TOKENTRACKER_DASHBOARD_URL`, host and path; where that is not set, upstream's word stays.
+- **Size.** Each ask computes the board for the period, as opening it does, under the same eight-second limit; an ask that runs past it gets the image that says "lookup failed". An answer may be kept for sixty seconds by a browser or a CDN, which is what its headers say, so a badge in a README that many people open is not computed for each of them.
+
 ## Merging a device record that is registered twice
 
 A machine that was renamed or re-identified, or whose history was imported from another server (the official cloud, say), is listed twice under the account, and the account total counts the same usage twice. In the web dashboard's device card on the Usage page, hover the old row, click the merge icon and choose the record to keep: the panel first lists what the merge would do, of all the usage on this record, how much the other one already has and how much will be carried over, and only the Merge button carries it out.
@@ -280,7 +311,7 @@ A machine that was renamed or re-identified, or whose history was imported from 
 - **Upgrading an instance that has step 17.** The install file gains step 18, `18-self-host-device-badges`: the table the device-computed badges are shared through, and the function that merges them. The deploy brings the nineteenth function, `tokentracker-device-badges`. The rebuilt dashboard carries the achievements page that uses it. Until all three are there, those three badges stay on each device alone, and nothing else is affected; see "The badges a device computes".
 - **Upgrading an instance that has step 18.** The install file gains step 19, `19-self-host-device-merge`: the table that records each merge, and the database function that folds one device record into another. The deploy brings the twentieth function, `tokentracker-device-merge`. The rebuilt dashboard carries the merge action in the device card. Until all three are there, the card shows no merge icon and nothing else is affected; see "Merging a device record that is registered twice".
 - **Upgrading an instance that has step 19 to 2.2.5.** The install file and the database are unchanged. The deploy replaces two functions, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, whose answers take the shape of upstream v1.5.56: the board's answer carries a list of tools (`tools`, each with its users and its tokens) and each entry carries its usage by tool (`tool_tokens`, only with `tools=1`), and with `agent=<tool>` the board is ranked by that tool. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so with the functions alone replaced that page shows its own column-for-each-tool board as before. The rebuilt web page draws tool rankings from them, and carries the filter by time, the Analysis table, accounts on this device, the two new posters, the update mark and the fourth badge. The two can go in either order. See "The leaderboard and profile pages".
-- **Upgrading an instance that has step 19 to 2.2.6 (one already on 2.2.5 too).** The install file gains step 20, `20-self-host-usage-badges`: the three tables and the four functions behind the twelve achievements. The deploy replaces the two leaderboard functions again, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, with no change in their number; the rebuilt web page carries what the comparison says now. Until all three are there, this part is as in 2.2.5 (locked) and nothing else is affected; run the install file first and deploy the functions after it. See "The achievements worked out from usage".
+- **Upgrading an instance that has step 19 to 2.2.6 (one already on 2.2.5 too).** The install file gains two steps. Step 20, `20-self-host-usage-badges`: the three tables and the four functions behind the twelve achievements. Step 21, `21-self-host-badge-profile`: the badge a user wears as a title and the ones shown first on their profile page. The deploy replaces three functions — the two leaderboard functions again, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, and `tokentracker-public-visibility` — and adds two, `tokentracker-badge-svg` and `tokentracker-embed-svg`: an instance has twenty-two functions where it had twenty. The rebuilt web page carries what the comparison says now, the switches for the title and the showcase, and the README badge. Until all three are there, this part is as in 2.2.5 (locked) and nothing else is affected; run the install file first and deploy the functions after it. See "The achievements worked out from usage", "A badge worn as a title, and a badge for a README" and "A badge in a README, and a card on a page".
 - **The fourth badge, Model Devotion (2.2.5).** The install file and the database are unchanged: the table has a row per badge and takes a badge of any name. The deploy replaces `tokentracker-device-badges`, the one place that lists the badges a report may carry. Until an instance has it, the desktop app reports the other three there, and this one shows what each device computed by itself.
 - **The price table (2.2.5).** Deploying the functions again also replaces the three that work out what an account's usage comes to on the instance — `tokentracker-account-summary`, `tokentracker-account-daily` and `tokentracker-account-model-breakdown` — whose price table gains the models new in this version (MiniMax-M4-Highspeed, GPT-6.3 Astra and its Healthcare edition, GPT-6.1 Terra Healthcare, GPT-6 Luna Healthcare and several Antigravity variants). Until an instance has them, the account-wide cost of these models is worked out with the old table; what one device's own usage comes to is worked out in the desktop app and does not change.
 - **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
@@ -392,7 +423,6 @@ These are real problems with self-hosting today. This fork documents them; the f
 
 - **The billing endpoint on an instance from before 2.1.0.** With the 16-step installer, `/functions/tokentracker-billing` answered every account read with 503 `billing_operation_failed`: it lists a user's orders with four columns of `tokentracker_cloud_orders` that the installer did not create, so the dashboard could not show the free membership. The 2.1.0 installer adds them (`15-cloud-order-columns`). Checked on 2026-12-01 on a local InsForge v2.3.3: installed from scratch from the 2.1.0 server bundle, and upgraded from the v2.0.0 tag's 16-step schema with the 2.1.0 install file and functions. The endpoint answered 503 before the upgrade and 200 after it, with `"hosting_mode":"self_hosted"`; without a token it answers 401 `sign_in_required`.
 - **The empty-state install hint still names the official npm package.** With no data yet, the dashboard tells people to run `npx --yes tokentracker-cli init`. That package is published upstream and connects to the official cloud by default. This fork distributes desktop installers; the hint has not been changed, and following it installs the official CLI.
-- **The README badge needs another function.** The badge snippet on a profile calls `tokentracker-embed-svg`, which is not among the 20 either, so it answers 404 on a self-built instance.
 - **Migrating data from the official cloud can overcount.** For each `(hour_start, source, model)` only the row with the highest `total_tokens` is kept, while the client's `queue.jsonl` is a running snapshot. Take the maximum per key when migrating; do not sum the queue line by line.
 
 The next few come from an earlier self-hosting record, on older code. We did not reproduce them on the current code; they may help when changing the database or the functions:
@@ -405,12 +435,12 @@ The next few come from an earlier self-hosting record, on older code. We did not
 
 | Path | Contents |
 | --- | --- |
-| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), registering GitHub / Google / Microsoft sign-in (`configure-signin.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql` and the rest), the fork's own part of the two leaderboard functions (`functions/`), and an acceptance harness for developers (`acceptance.cjs`) |
+| `self-host/` | The installer (`install.cjs`), the function build (`build-functions.cjs`), the function deploy (`deploy-functions.cjs`), registering GitHub / Google / Microsoft sign-in (`configure-signin.cjs`), the install manifest (`manifest.cjs`), the schema scripts (`baseline.sql`, `aggregation.sql` and the rest), the fork's own part of five functions (`functions/`), and an acceptance harness for developers (`acceptance.cjs`) |
 | `migrations/` | The migration history of the official database (PostgreSQL), 59 files. **Never run them on a new database**; the installer picks out the parts it needs |
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |
 
-One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 49 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 20 that self-hosting needs from there. For the leaderboard's two it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
+One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 49 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 22 that self-hosting needs from there. For the leaderboard's two and the two images it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
 
 ## Where requests go: official cloud versus a self-hosted instance
 

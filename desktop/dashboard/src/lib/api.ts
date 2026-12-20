@@ -21,7 +21,7 @@ import { dataBaseUrlFor, functionUrlFor, fetchFunctionResponse } from "./functio
 import { CLOUDFLARE_API_URL, OFFICIAL_INSFORGE_URL } from "./insforge-deployment-config.mjs";
 import { clearCloudPromptFailure, recordCloudPromptFailure } from "./cloud-prompt-policy.js";
 import { isLocalDashboardHost } from "./host-mode";
-import { isFunctionMissingError } from "./function-errors";
+import { isFunctionMissingError, isImageAnswerError } from "./function-errors";
 
 type AnyRecord = Record<string, any>;
 
@@ -426,7 +426,18 @@ async function fetchInsforgeFunction(slug: string, options: {
     err.reason = await failureReason(res);
     throw err;
   }
-  const data = await res.json();
+  let data: AnyRecord;
+  try {
+    data = await res.json();
+  } catch (error) {
+    // An answer that is not JSON is not read here: the two badge functions
+    // answer an image. It is passed on as that, with what the answer was, for
+    // a caller that asks only whether the function answered at all.
+    throw Object.assign(error instanceof Error ? error : new Error(String(error)), {
+      status: res.status,
+      contentType: res.headers?.get?.("content-type") ?? null,
+    });
+  }
   assertBackendInstance(baseUrl, anonKey);
   return data;
 }
@@ -489,10 +500,11 @@ const askedFunctions = new Map<string, Promise<boolean | null>>();
  * and remembered.
  *
  * Resolves `false` only on the gateway's own word that there is no such
- * function, and `true` when the function answered in JSON. Anything else —
- * a request that got no answer, or an answer that is not read here, as an
- * image is not — resolves `null`, is asked again next time, and is for the
- * caller to read as "not known to be missing".
+ * function, and `true` when the function answered — in JSON, or with an
+ * image, as the two badge functions do and nothing else here reads. Anything
+ * else — a request that got no answer, or an answer that is neither —
+ * resolves `null`, is asked again next time, and is for the caller to read
+ * as "not known to be missing".
  */
 export async function probeInstanceFunction(slug: string, params?: AnyRecord): Promise<boolean | null> {
   const key = `${getInsforgeRemoteUrl()} ${slug}`;
@@ -500,7 +512,7 @@ export async function probeInstanceFunction(slug: string, params?: AnyRecord): P
   if (asked) return asked;
   const answer = fetchInsforgeFunction(slug, { params, cache: "no-store" }).then(
     () => true,
-    (error: unknown) => (isFunctionMissingError(error) ? false : null),
+    (error: unknown) => (isFunctionMissingError(error) ? false : isImageAnswerError(error) ? true : null),
   );
   askedFunctions.set(key, answer);
   answer.then((has) => {

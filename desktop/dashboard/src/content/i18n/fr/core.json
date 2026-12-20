@@ -1096,7 +1096,7 @@
   "settings.plans.item.about.note": "Ce que le fork change, ce qu'il a proposé en amont et où cela en est, et ce qui vient ensuite.",
   "settings.plans.cell.leaderboard.community": "Un classement par instance, avec un tableau par outil",
   "settings.plans.cell.leaderboard.official": "Le classement officiel",
-  "settings.plans.cell.profile.community": "Pages oui, badge README pas encore",
+  "settings.plans.cell.profile.community": "Un profil par instance, le badge dès 2.2.6",
   "settings.plans.cell.share.local": "Cartes seulement",
   "settings.plans.cell.achievements.local": "Ceux de cet appareil seulement",
   "settings.plans.cell.achievements.community": "Les seize dès 2.2.6",

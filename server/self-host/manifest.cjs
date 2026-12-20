@@ -37,26 +37,35 @@ const privateFunctions = [
   "tokentracker-device-badges",
   // Last for the same reason: one device record folded into another.
   "tokentracker-device-merge",
+  // Last for the same reason: the two images a README takes — a badge and a
+  // profile card — which upstream reads from a snapshot and the bundle's
+  // read from the board.
+  "tokentracker-badge-svg","tokentracker-embed-svg",
 ];
 // The browser calls these directly, with no server of its own in between: the
-// device sign-in's two, the board and its profile pages, read by anyone, and
-// the switch, turned by the signed-in user it is about.
+// device sign-in's two, the board and its profile pages, read by anyone, the
+// switch, turned by the signed-in user it is about, and the two images, which
+// an <img> asks for and so carry no key.
 const publicFunctions = ["tokentracker-device-flow-authorize","tokentracker-device-flow-poll",
-  "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile"];
+  "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile",
+  "tokentracker-badge-svg","tokentracker-embed-svg"];
 // Upstream's profile function, everything before its handler: the pricing
-// above all, which the board's two functions price rows with as it does.
+// above all, which the board's two functions price rows with as it does, and
+// the two images after them as well.
 const leaderboardHelpersSource = "dashboard/edge-patches/tokentracker-leaderboard-profile.ts";
 const leaderboardHandlersStart = "export default async function (req: Request): Promise<Response> {";
-// The board's list and profile pages have a handler of their own, in
-// functions/ next to this file; the rest of what they run is upstream's. Each
-// of the three says what it takes of upstream's file. `before`: everything
-// upstream defines before its handler, with the bundle's handler after it.
-// `whole`: all of upstream's, its handler kept under another name, with the
-// bundle's handler after that to call it and add to what it answers.
+// Five functions have a handler of the bundle's own, in functions/. Each
+// says what it takes of upstream's file, and what to call it when a line of it
+// moved. `before`: everything upstream defines before its handler, with the
+// bundle's handler after it. `whole`: all of upstream's, its handler kept
+// under another name, with the bundle's handler after that to call it and add
+// to what it answers.
 const handlerFunctions = {
-  "tokentracker-public-visibility": {whole:"dashboard/edge-patches/tokentracker-public-visibility.ts"},
-  "tokentracker-leaderboard": {before:leaderboardHelpersSource},
-  "tokentracker-leaderboard-profile": {before:leaderboardHelpersSource},
+  "tokentracker-public-visibility": {whole:"dashboard/edge-patches/tokentracker-public-visibility.ts",what:"Public visibility"},
+  "tokentracker-leaderboard": {before:leaderboardHelpersSource,what:"Leaderboard profile"},
+  "tokentracker-leaderboard-profile": {before:leaderboardHelpersSource,what:"Leaderboard profile"},
+  "tokentracker-badge-svg": {before:"dashboard/edge-patches/tokentracker-badge-svg.ts",what:"README badge"},
+  "tokentracker-embed-svg": {before:"dashboard/edge-patches/tokentracker-embed-svg.ts",what:"Profile card"},
 };
 function steps() {
   const sessions=readMigration("migrations/20260817120000_account-session-states.sql");

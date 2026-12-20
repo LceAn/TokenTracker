@@ -1027,7 +1027,7 @@
   "settings.plans.item.about.note": "Was der Fork ändert, was er upstream vorgeschlagen hat und wie das steht, und was als Nächstes kommt.",
   "settings.plans.cell.leaderboard.community": "Jede Instanz ihre eigene, mit einem Ranking je Werkzeug",
   "settings.plans.cell.leaderboard.official": "Das offizielle Ranking",
-  "settings.plans.cell.profile.community": "Seiten ja, README-Abzeichen noch nicht",
+  "settings.plans.cell.profile.community": "Jede Instanz ihre eigene, das Abzeichen ab 2.2.6",
   "settings.plans.cell.share.local": "Nur Karten",
   "settings.plans.cell.achievements.local": "Nur die dieses Geräts",
   "settings.plans.cell.achievements.community": "Ab 2.2.6 alle sechzehn",

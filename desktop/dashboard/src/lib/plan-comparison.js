@@ -34,8 +34,8 @@
 // no pages under About for the pull requests it was offered or for a roadmap,
 // and no way to bring an official account's history to another server. The
 // hosted instance serves the leaderboard, the public profile pages and the
-// visibility toggle, and from 2.2.6 the twelve badges a server works out; the
-// README SVG badge remains official-cloud only.
+// visibility toggle, and from 2.2.6 the twelve badges a server works out and
+// the README badge with the profile card.
 
 export const PLAN_COLUMNS = [
   { id: "local", label: "settings.plans.column.local", hint: "settings.plans.column.localHint" },
@@ -82,8 +82,9 @@ export const PLAN_GROUPS = [
         community: "settings.plans.cell.leaderboard.community",
         official: "settings.plans.cell.leaderboard.official",
       }),
-      // Profile pages work on this fork's instances; README SVG badges are still official-only.
-      row("profile", { local: "no", community: "partial", official: "yes" }, {
+      // Profile pages and the README badge work on this fork's instances, the
+      // badge from 2.2.6, each instance its own.
+      row("profile", { local: "no", community: "yes", official: "yes" }, {
         community: "settings.plans.cell.profile.community",
       }),
       // A share card is made on this machine; a public link needs a profile page.

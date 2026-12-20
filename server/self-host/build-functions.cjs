@@ -76,7 +76,7 @@ async function buildFunctions(directory) {
           .replaceAll(complete,'verification_uri_complete: verificationUri + "?user_code=" + encodeURIComponent(user_code),');
         return {contents,loader:"ts",resolveDir:path.dirname(args.path)};
       });
-      // Three functions have a handler of the bundle's own, in functions/.
+      // Five functions have a handler of the bundle's own, in functions/.
       // What each takes of upstream's file is said in the manifest: what it
       // defines before its handler, or all of it with the handler kept under
       // another name. The place where that handler starts is looked for
@@ -85,17 +85,29 @@ async function buildFunctions(directory) {
       builder.onResolve({filter:/^self-host-handler:/},args=>({path:args.path,namespace:"self-host-handler"}));
       builder.onLoad({filter:/^self-host-handler:/,namespace:"self-host-handler"},async args=>{
         const slug=args.path.slice("self-host-handler:".length);
-        const {before,whole}=handlerFunctions[slug];
+        const {before,whole,what}=handlerFunctions[slug];
         const handler=await fs.readFile(path.join(__dirname,"functions",slug+".ts"),"utf8");
         const upstream=await fs.readFile(path.join(root,before??whole),"utf8");
         if(upstream.split(leaderboardHandlersStart).length!==2)
-          throw Error((before?"Leaderboard profile":"Public visibility")+" source changed; review where its handler starts");
+          throw Error(what+" source changed; review where its handler starts");
         const contents=before
           ?upstream.slice(0,upstream.indexOf(leaderboardHandlersStart))+"\n"+handler
           :upstream.replace(leaderboardHandlersStart,"async function upstreamHandler(req: Request): Promise<Response> {")+"\n"+handler;
         return {contents,loader:"ts",resolveDir:path.join(root,"dashboard/edge-patches")};
       });
       builder.onResolve({filter:/^self-host-leaderboard-shared$/},()=>({path:path.join(__dirname,"functions/leaderboard.ts")}));
+      // The two images price the rows of the board as the account pages price
+      // a row, with what upstream's profile function defines before its
+      // handler — the board's own two have it in front of them, and for these
+      // it is a module of their own, reached by this name, that gives the
+      // pricing and the client.
+      builder.onResolve({filter:/^self-host-board-pricing$/},()=>({path:"self-host-board-pricing",namespace:"self-host-pricing"}));
+      builder.onLoad({filter:/^self-host-board-pricing$/,namespace:"self-host-pricing"},async()=>{
+        const upstream=await fs.readFile(path.join(root,leaderboardHelpersSource),"utf8");
+        if(upstream.split(leaderboardHandlersStart).length!==2)throw Error("Leaderboard profile source changed; review where its handler starts");
+        for(const name of ["function getClient()","function computeRowCost("])if(!upstream.includes(name))throw Error("Leaderboard profile source changed: "+name.slice(9)+" is not there; review what the images price with");
+        return {contents:upstream.slice(0,upstream.indexOf(leaderboardHandlersStart))+"\nexport { computeRowCost, getClient };\n",loader:"ts",resolveDir:path.join(root,"dashboard/edge-patches")};
+      });
     }};
     const entry=handlerFunctions[slug]?"self-host-handler:"+slug:path.join(root,"dashboard/edge-patches",slug+".ts");
     const output=await build({entryPoints:[entry],write:false,bundle:true,format:"iife",globalName:"__selfHostHandler",

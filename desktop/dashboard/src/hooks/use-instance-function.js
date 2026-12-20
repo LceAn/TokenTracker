@@ -4,7 +4,9 @@ import { probeInstanceFunction } from "../lib/api";
 /**
  * Whether the instance in use has a function. A page shows what a function
  * gives only where there is one: a badge to embed in a README is the official
- * cloud's, and an instance deployed without it would give a broken image.
+ * cloud's, and this fork's instances' from 2.2.6; an instance deployed without
+ * it would give a broken image. The badge functions answer an image, which
+ * counts as an answer.
  *
  * `undefined` while the instance is being asked; then `false` where the
  * instance has no such function, `true` where it answered, and `null` where

@@ -11,3 +11,19 @@ export function isFunctionMissingError(err: unknown): boolean {
   const failed = err as { status?: unknown; reason?: unknown } | null;
   return failed?.status === 404 && typeof failed.reason === "string" && /function not found/i.test(failed.reason);
 }
+
+/**
+ * Whether a failed call was answered by an image.
+ *
+ * The two badge functions — a README badge and a profile card — answer an
+ * SVG and nothing else, so a caller that reads JSON finds every answer of
+ * theirs a failure. A successful one is the function's own word that it is
+ * there, which fetchInsforgeFunction keeps as `status` and `contentType`.
+ * A refusal of theirs is not read as that word: the image it would give is
+ * not one to put in a README.
+ */
+export function isImageAnswerError(err: unknown): boolean {
+  const failed = err as { status?: unknown; contentType?: unknown } | null;
+  return typeof failed?.status === "number" && failed.status >= 200 && failed.status < 300
+    && typeof failed.contentType === "string" && /^image\//i.test(failed.contentType.trim());
+}

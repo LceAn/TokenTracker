@@ -1029,7 +1029,7 @@
   "settings.plans.item.about.note": "이 포크가 바꾼 것, 업스트림에 제안한 것과 그 결과, 그리고 다음에 할 일입니다.",
   "settings.plans.cell.leaderboard.community": "인스턴스마다 자체 순위표와 도구별 순위표",
   "settings.plans.cell.leaderboard.official": "공식 순위표",
-  "settings.plans.cell.profile.community": "페이지는 있고 README 배지는 아직",
+  "settings.plans.cell.profile.community": "인스턴스마다 자체, 배지는 2.2.6부터",
   "settings.plans.cell.share.local": "카드만",
   "settings.plans.cell.achievements.local": "이 기기만",
   "settings.plans.cell.achievements.community": "2.2.6부터 16개 모두",

@@ -17,6 +17,13 @@ const answer = (status: number, body: unknown) => async () => ({
   status,
   json: async () => body,
 });
+// What the two badge functions answer: an SVG and nothing else.
+const image = (status: number) => async () => ({
+  ok: status < 400,
+  status,
+  headers: { get: () => "image/svg+xml; charset=utf-8" },
+  json: async () => { throw new SyntaxError("Unexpected token <"); },
+});
 
 describe("whether an instance has a function", () => {
   beforeEach(() => {
@@ -40,15 +47,32 @@ describe("whether an instance has a function", () => {
     await expect(probeInstanceFunction("tokentracker-profile-likes")).resolves.toBe(true);
   });
 
-  it("is not known when the function fails on its own account, or when it answers something that is not read", async () => {
+  it("is true when the function answers an image, which read as JSON fails: the badge is the function's own word", async () => {
+    const fetchMock = vi.fn(image(200));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(probeInstanceFunction("tokentracker-badge-svg", { user_id: "u1" })).resolves.toBe(true);
+    // And it is kept, as an answer in JSON would be.
+    await expect(probeInstanceFunction("tokentracker-badge-svg", { user_id: "u1" })).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not known when the function fails on its own account, or when it answers something that is neither read nor an image", async () => {
     // A 404 of the function's own is not the gateway's.
     vi.stubGlobal("fetch", vi.fn(answer(404, { error: "Not found" })));
     await expect(probeInstanceFunction("a")).resolves.toBeNull();
-    // An image is an answer, and not JSON.
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected token <"); } })));
+    // A page served for a path nothing answers is not a function's word, though it came back well.
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html; charset=utf-8" }, json: async () => { throw new SyntaxError("Unexpected token <"); },
+    })));
     await expect(probeInstanceFunction("b")).resolves.toBeNull();
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
+    // An answer with nothing said of what it is.
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } })));
+    await expect(probeInstanceFunction("c")).resolves.toBeNull();
+    // The badge's own refusal — a profile that is off the board has no image to put in a README.
+    vi.stubGlobal("fetch", vi.fn(image(403)));
     await expect(probeInstanceFunction("d")).resolves.toBeNull();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
+    await expect(probeInstanceFunction("e")).resolves.toBeNull();
   });
 
   it("asks once per remote for an answer that is kept, and again for one that is not known", async () => {

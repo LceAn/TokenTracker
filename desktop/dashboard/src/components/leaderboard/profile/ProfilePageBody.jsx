@@ -129,9 +129,10 @@ function ProfileHero({ user, rank, badges, totals, streak, period, isOwn, viewer
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
   const handle = extractGithubHandle(user?.github_url);
   const streakDays = Number(streak?.current_days) || 0;
-  // A badge to embed in a README is the official cloud's. An instance that has
-  // none would give a broken image, so the button is offered only where the instance
-  // is known to have it: a request that got no answer is no proof that it does.
+  // A badge to embed in a README is the official cloud's, and this fork's
+  // instances' from 2.2.6. An instance that has none would give a broken image,
+  // so the button is offered only where the instance is known to have it: a
+  // request that got no answer is no proof that it does.
   const embedBadge = useInstanceFunction("tokentracker-embed-svg", {
     enabled: isOwn && Boolean(user?.user_id),
     params: { user_id: user?.user_id },

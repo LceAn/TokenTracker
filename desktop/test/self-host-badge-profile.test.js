@@ -309,7 +309,7 @@ test("the switch is built from upstream's whole function and the bundle's handle
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-badge-profile-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.equal(built.functions.length,20);
+    assert.equal(built.functions.length,22);
     const [switcher,list,profile]=await Promise.all([SWITCH,BOARD,PAGE].map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     // Upstream's handler is in whole, once, under another name; the bundle's is the entry and calls it first.
     assert.match(switcher,/async function upstreamHandler\(req\) \{/);

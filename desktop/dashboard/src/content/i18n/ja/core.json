@@ -1029,7 +1029,7 @@
   "settings.plans.item.about.note": "このフォークが変えたこと、上流に提案したこととその結果、そして次にすることです。",
   "settings.plans.cell.leaderboard.community": "インスタンスごとに独自のランキングと、ツール別のランキング",
   "settings.plans.cell.leaderboard.official": "公式のランキング",
-  "settings.plans.cell.profile.community": "ページはあり、README バッジはまだ",
+  "settings.plans.cell.profile.community": "インスタンスごとに独自、バッジは 2.2.6 から",
   "settings.plans.cell.share.local": "カードのみ",
   "settings.plans.cell.achievements.local": "この端末だけ",
   "settings.plans.cell.achievements.community": "2.2.6 から16個すべて",

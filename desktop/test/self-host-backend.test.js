@@ -181,7 +181,7 @@ test("installer refuses incomplete platform roles, existing unregistered applica
 });
 
 test("installation and function manifests exclude production data repairs and merchant secrets",async()=>{
-  assert.equal(instance.manifest.functions.length,20);
+  assert.equal(instance.manifest.functions.length,22);
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-device-flow-authorize"));
   // The official cloud binding is private: it speaks only to a signed-in user.
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-official-link"&&!f.public));
@@ -194,6 +194,9 @@ test("installation and function manifests exclude production data repairs and me
   assert.deepEqual(instance.manifest.functions.filter(f=>/public-visibility|leaderboard/.test(f.slug)).map(f=>f.slug).sort(),
     ["tokentracker-leaderboard","tokentracker-leaderboard-profile","tokentracker-public-visibility"]);
   assert.ok(instance.manifest.functions.filter(f=>/public-visibility|leaderboard/.test(f.slug)).every(f=>f.public));
+  // The two images, a README badge and a profile card, are asked for by an <img>, which sends no key: public too.
+  assert.deepEqual(instance.manifest.functions.filter(f=>/-svg$/.test(f.slug)).map(f=>[f.slug,f.public]),
+    [["tokentracker-badge-svg",true],["tokentracker-embed-svg",true]]);
   assert.ok(!instance.manifest.serverSecrets.some(name=>/WAFFO|PADDLE|ALIPAY|WECHAT/.test(name)));
   assert.ok(!buildSql().includes("ban-confirmed-leaderboard-manipulation"));
 });

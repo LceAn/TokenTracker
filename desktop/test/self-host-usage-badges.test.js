@@ -401,7 +401,7 @@ test("the two functions are built with the bundle, read the badges by name, and 
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-usage-badges-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.equal(built.functions.length,20);
+    assert.equal(built.functions.length,22);
     const [list,profile]=await Promise.all(["tokentracker-leaderboard","tokentracker-leaderboard-profile"]
       .map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     // Each makes the badges current, then reads what it shows: the list the

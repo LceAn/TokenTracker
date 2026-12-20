@@ -332,11 +332,11 @@ test("the badges function is built with the bundle, after the three, and private
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-device-badges-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.deepEqual(built.functions.at(-2),{slug:"tokentracker-device-badges",file:"tokentracker-device-badges.js",public:false});
-    assert.equal(built.functions.length,20);
-    assert.equal(built.functions.filter(func=>func.public).length,5);
+    assert.deepEqual(built.functions[18],{slug:"tokentracker-device-badges",file:"tokentracker-device-badges.js",public:false});
+    assert.equal(built.functions.length,22);
+    assert.equal(built.functions.filter(func=>func.public).length,7);
     // The eighteen that came before keep their order.
-    assert.deepEqual(built.functions.slice(0,-2).map(func=>func.slug),manifest.privateFunctions.slice(0,-2));
+    assert.deepEqual(built.functions.slice(0,18).map(func=>func.slug),manifest.privateFunctions.slice(0,18));
     assert.ok(!manifest.publicFunctions.includes("tokentracker-device-badges"));
     const code=await fs.readFile(path.join(directory,"tokentracker-device-badges.js"),"utf8");
     assert.ok(code.startsWith("module.exports = async function(req)"));

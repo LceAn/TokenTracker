@@ -441,9 +441,10 @@ export function ProfileContent({ data, currency, rate, onClose }) {
   const badgeSnippet = user?.user_id
     ? `[![My AI coding usage](${getInsforgeRemoteUrl()}/functions/tokentracker-embed-svg?user_id=${user.user_id}&theme=dark)](${profileUrl}?ref=readme)`
     : null;
-  // A badge to embed in a README is the official cloud's. An instance that has
-  // none would give a broken image, so its chip is offered only where the instance
-  // is known to have it: a request that got no answer is no proof that it does.
+  // A badge to embed in a README is the official cloud's, and this fork's
+  // instances' from 2.2.6. An instance that has none would give a broken image,
+  // so its chip is offered only where the instance is known to have it: a
+  // request that got no answer is no proof that it does.
   const embedBadge = useInstanceFunction("tokentracker-embed-svg", {
     enabled: isOwnProfile && Boolean(user?.user_id),
     params: { user_id: user?.user_id },
