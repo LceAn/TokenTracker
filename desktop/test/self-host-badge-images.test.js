@@ -11,12 +11,12 @@ let instance,ids;
 test.before(async()=>{
   instance=await fixture();
   ids={};
-  ids.ada=await player({name:"Ada Lovelace"},[usage(fromToday(-3),1500000),usage(fromToday(-2),500000,{source:"claude",model:"claude-sonnet-4-5"}),
+  ids.ada=await player({name:"Ada Lovelace"},[usage(thisPeriod(),1500000),usage(thisPeriod(),500000,{source:"claude",model:"claude-sonnet-4-5"}),
     usage(fromToday(-40),9000000)]);
-  ids.bo=await player({name:"Bo"},[usage(fromToday(-1),800000)]);
-  ids.anon=await player({name:"No Name"},[usage(fromToday(-1),700000)]);
+  ids.bo=await player({name:"Bo"},[usage(thisPeriod(),800000)]);
+  ids.anon=await player({name:"No Name"},[usage(thisPeriod(),700000)]);
   await instance.request(SWITCH,{anonymous:true},ids.anon);
-  ids.cy=await player({name:"Cy"},[usage(fromToday(-2),400000,{source:"gemini",model:"gemini-2.5-pro"})]);
+  ids.cy=await player({name:"Cy"},[usage(thisPeriod(),400000,{source:"gemini",model:"gemini-2.5-pro"})]);
   await instance.request(SWITCH,{enabled:false},ids.cy);
   // An account with nothing synced, and one whose only usage is older than a week.
   ids.dee=await instance.user({name:"Dee"});
@@ -24,8 +24,25 @@ test.before(async()=>{
 });
 
 const BADGE="tokentracker-badge-svg",CARD="tokentracker-embed-svg",BOARD="tokentracker-leaderboard",SWITCH="tokentracker-public-visibility";
-const DAY=24*60*60*1000;
+const DAY=24*60*60*1000,HOUR=60*60*1000;
 const fromToday=offset=>new Date(Date.now()+offset*DAY).toISOString().slice(0,10)+"T12:00:00Z";
+// The instant of the rows that are to be on every board. A week on the board
+// starts on a Monday and a month is the calendar month, so the rows are never
+// dated before the later of this week's Monday and the first of the month: put
+// one to three days back, they fell in the week before whenever the test ran
+// on a Monday, nobody was on the week's board, and the badge said "not found".
+// (2026-12-21 was a Monday.) The instant is an hour old at least where the day
+// allows, and always in the past.
+function thisPeriod(){
+  const now=Date.now(),today=new Date(now),day=today.toISOString().slice(0,10);
+  const midnight=Date.parse(day+"T00:00:00Z");
+  const floor=Math.max(midnight-((today.getUTCDay()+6)%7)*DAY,Date.parse(day.slice(0,7)+"-01T00:00:00Z"));
+  let at=midnight-3*DAY+12*HOUR;
+  if(at<floor)at=floor;
+  const latest=Math.floor((now-HOUR)/HOUR)*HOUR;
+  if(at>latest)at=Math.max(latest,floor);
+  return new Date(at).toISOString().replace(".000Z","Z");
+}
 const usage=(hour_start,tokens,over={})=>({hour_start,source:"codex",model:"gpt-5",input_tokens:tokens,
   output_tokens:0,cached_input_tokens:0,cache_creation_input_tokens:0,reasoning_output_tokens:0,total_tokens:tokens,
   billable_total_tokens:tokens,total_cost_usd:0,conversation_count:1,...over});
