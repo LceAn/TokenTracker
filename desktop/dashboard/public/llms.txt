@@ -20,6 +20,7 @@ at https://github.com/xiufengsun/TokenTracker.
 - [Source and releases](https://github.com/LceAn/TokenTracker)
 - [Leaderboard](__TOKENTRACKER_SITE_ORIGIN__/leaderboard)
 - [What the community edition adds](__TOKENTRACKER_SITE_ORIGIN__/features) — the highlights, the comparison with the original project's cloud, and which way to run it is for whom
+- [Themes](__TOKENTRACKER_SITE_ORIGIN__/themes) — the themes that come with the app, how a theme is made, and where to offer one
 - [Claude IP check](__TOKENTRACKER_SITE_ORIGIN__/ip-check)
 - [Pricing](__TOKENTRACKER_SITE_ORIGIN__/pricing.html) — everything is free
 

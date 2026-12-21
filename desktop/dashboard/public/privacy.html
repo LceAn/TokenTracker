@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>隐私政策 | Token Tracker 社区版</title><link rel="stylesheet" href="/legal.css"></head><body><header><a href="/">Token Tracker 社区版</a></header><main><h1>隐私政策</h1>
-<p><em>最后更新：2026-12-15 · 适用于本网站（本实例）、本分支发布的 Windows / macOS / Linux 程序，以及本分支的云端服务。</em></p>
+<p><em>最后更新：2026-12-21 · 适用于本网站（本实例）、本分支发布的 Windows / macOS / Linux 程序，以及本分支的云端服务。</em></p>
 
 <h2>中文</h2>
 <h3>谁在运营这个实例</h3>
@@ -27,6 +27,7 @@
 </ul>
 <p>同步是增量的，按用量桶合并。随时可以在设置里暂停同步或退出登录，之后不再上传新数据。</p>
 <p>从 2.2.5 起（随上游同步进来的功能），登录并开启同步后，程序还会把这台设备各个服务商额度窗口的最新读数报给实例：服务商、窗口、已用百分比和重置时间，不含服务商的原始响应、账号标识和凭据。随上游 v1.5.57 起，这份读数还带着没用完的重置额度的数量和到期时间（Codex 一个合计，ZCode 分 5 小时和每周两个），不带额度的编号、发放时间和类型。本实例没有接收它的服务，收到即拒收，不保存任何读数。</p>
+<p>成就不另收数据。按上传用量算的十二枚成就，实例用你已经上传的用量自己算；本机算出的徽章，在登录并开启同步后报给实例（只有等级、数值和每个等级的达成时间），账号的各台设备因此显示同一份。从 2.2.6 起，实例还保存你在成就页上的两个选择：哪一枚徽章作为称号、哪几枚放在公开主页的最前面——只是徽章的名字，由你自己选，随时可以取消。成就墙的分享图在你的设备上画成，不上传。</p>
 
 <h3>本实例的日志与分析</h3>
 <p>本实例的网页不接入第三方行为分析，也不做会话录制。服务器为了排障会保留常规访问日志（IP、时间、路径、状态码），保留时间由维护者按容量决定。桌面程序内置匿名使用统计，可用环境变量 <code>TOKENTRACKER_NO_TELEMETRY=1</code> 或配置项 <code>"telemetry": false</code> 关闭。</p>
@@ -64,6 +65,7 @@
 </ul>
 <p>Sync is incremental and merges by bucket. You can pause syncing or sign out at any time; no new data is uploaded afterwards.</p>
 <p>From 2.2.5 on (a feature that came with the upstream sync), once you are signed in with sync on, the app also offers the instance the latest reading of each of this device's provider quota windows: the provider, the window, the percentage used and the reset time — never the provider's raw response, account IDs or credentials. From upstream v1.5.57 on, that reading also carries the count and the expiry times of unused reset credits (one count for Codex, a 5-hour and a weekly one for ZCode), never a credit's ID, grant time or type. This instance does not run the service that receives it: the offer is refused and no reading is kept.</p>
+<p>Achievements bring no data of their own. The twelve achievements worked out from usage are worked out by the instance from the usage you have already uploaded; the badges a device computes are reported to the instance once you are signed in with sync on (the tier, the value and the date each tier was reached, nothing else), so that all of an account's devices show the same ones. From 2.2.6 on the instance also keeps two choices you make on the achievements page: which badge you wear as a title and which ones stand first on your public profile — the names of badges alone, chosen by you and taken back at any time. The share image of the achievements wall is made on your device and is not uploaded.</p>
 
 <h3>Logs and analytics on this instance</h3>
 <p>The web app served here ships no third-party product analytics and no session recording. The server keeps ordinary access logs (IP, time, path, status) for troubleshooting, for as long as capacity allows. The desktop app includes anonymous usage analytics, which you can disable with <code>TOKENTRACKER_NO_TELEMETRY=1</code> or <code>"telemetry": false</code>.</p>

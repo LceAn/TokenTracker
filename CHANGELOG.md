@@ -10,6 +10,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.6] — 2026-12-21 · 上游 v1.5.59
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.6
+
 ### 这一版有什么
 
 #### 新增
@@ -34,9 +38,9 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 升级
 
-- **本分支的在线版**：2026-12-21 已经按这一版更新完（它的版本号仍是 2.2.5，因为 2.2.6 还没有发布）。数据库先在 2026-12-18 补上了第 20 步，这一天补上了第 21 步；函数换掉六个、新建两个（`tokentracker-badge-svg` 和 `tokentracker-embed-svg`），从二十个变成二十二个，读回来和发布包里的逐个一致；网页换成了按这一版构建的。所以十二枚成就（2026-12-18 起）、称号和展示柜、README 徽章和主页卡片、「领奖台」的规则、重新排过的 `/features`、新的 `/themes`，在在线版上现在都有。桌面程序里的变化要等 2.2.6 发布。
+- **本分支的在线版**：2026-12-21 已经按这一版更新完。数据库先在 2026-12-18 补上了第 20 步，这一天补上了第 21 步；函数换掉六个、新建两个（`tokentracker-badge-svg` 和 `tokentracker-embed-svg`），从二十个变成二十二个，读回来和发布包里的逐个一致；网页换成了按这一版构建的。所以十二枚成就（2026-12-18 起）、称号和展示柜、README 徽章和主页卡片、「领奖台」的规则、重新排过的 `/features`、新的 `/themes`，在在线版上现在都有。桌面程序里的变化随 2.2.6 发布。
 - **在线版上的「领奖台」已经收回**：它的榜上一共只有几个人，不到一百。第 21 步执行时，这枚徽章从榜上每个人那里都拿走了——五个账号上原来都有；现在成就页上它是锁着的，写着「榜上至少 100 人才发等级」。榜上的人够一百之后，会按各人当时的名次再发。
-- **分享图和靠成就解锁的主题只改了程序和网页**，不动实例：桌面程序要等 2.2.6 发布；在线版的网页 2026-12-21 已经按这一版重新部署，现在就能用——它们看的徽章在线版上早有了（第 20 步，2026-12-18）。
+- **分享图和靠成就解锁的主题只改了程序和网页**，不动实例：桌面程序里随 2.2.6 发布；在线版的网页 2026-12-21 已经按这一版重新部署，已经能用——它们看的徽章在线版上早有了（第 20 步，2026-12-18）。
 
 ### 给自己部署实例的人
 
@@ -60,7 +64,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 首页日期范围的界面是在浏览器里用模拟数据核对的（中文和英文，宽屏和手机宽度）。云端账号下「总计」的那两行说明只由测试核对，没有在在线版上登录看；这些也都没有在打包好的桌面程序里看过。
 - 限额页的界面是在浏览器里用模拟数据核对的（中文和英文，浅色和深色，宽屏和手机宽度）；整理时的拖动是用鼠标真的拖过一次的。读不出来时的那个样子是让请求失败后看的。这些都没有在打包好的桌面程序里看过，也没有在在线版上看。
 - 主题和玻璃的界面是在浏览器里核对的（中文和英文；浅色和深色各看过）。不选主题时颜色不变这一条，是把界面实际用到的颜色类逐个读出来和改动前对比过的。Windows 程序给页面加的那层效果（窗口的色调、主卡的圆角）是把程序注入的那段 CSS 原样放进浏览器、底下垫一张模糊的图来看的，不是在打包好的程序里：写这些的时候做开发的这台机器上已经开着一个，而程序只允许开一个。macOS 的改动已经在 GitHub 的 macOS 构建上编译过，单元测试也过了（2026-12-19），还没有在 Mac 上看过实际效果。
-- 两页公开页面是在浏览器里对着构建好的网页核对的：中文和英文各看了 1440 宽和 390 宽、浅色和深色；法文在 390 宽下看了筛选的三个按钮——它们的英文、法文、德文、日文、韩文都改短了，原先第三个会被屏幕右边切掉。筛选、搜索、手机上点选列，都是真的点过、输入过的。剪贴板是模拟的：一次当作写入成功，一次当作被拒绝。是把网页放在一个不是本机的主机名下看的，当时不是在在线版上；在线版 2026-12-21 部署之后，这两页用未登录的浏览器在在线版上打开过（中文，1440 宽，浅色），都正常显示，没有脚本出错，页脚那一行在在线版上没有再单独看。桌面程序里的「在网页上查看」只有自动测试。这些都没有在打包好的桌面程序里看过。
+- 两页公开页面是在浏览器里对着构建好的网页核对的：中文和英文各看了 1440 宽和 390 宽、浅色和深色；法文在 390 宽下看了筛选的三个按钮——它们的英文、法文、德文、日文、韩文都改短了，原先第三个会被屏幕右边切掉。筛选、搜索、手机上点选列，都是真的点过、输入过的。剪贴板是模拟的：一次当作写入成功，一次当作被拒绝。在线版上页脚下面那行「价格 · 服务条款 · 隐私 · 问题反馈」，是把网页放在一个不是本机的主机名下看的，当时不是在在线版上；在线版 2026-12-21 部署之后，这两页用未登录的浏览器在在线版上打开过（中文，1440 宽，浅色），都正常显示，没有脚本出错，页脚那一行在在线版上没有再单独看。桌面程序里的「在网页上查看」只有自动测试。这些都没有在打包好的桌面程序里看过。
 - 成就的提示、纸屑和「下一个目标」是在浏览器里看的：卡片和成就页那一行用的是模拟数据；提示和纸屑用的是预先放进浏览器里的「上次看到的等级」和一份替身的本机徽章（中文；宽屏和手机宽度，浅色和深色）。英文只有自动测试。没有在打包好的桌面程序里看过，所以纸屑在 macOS 和 Windows 的程序窗口里是什么样子没有看过。
 - 称号和展示柜的界面是在浏览器里对着一个替身的实例核对的：中文和英文，宽屏和手机宽度，浅色和深色；「加入展示柜」是真的点过一次的，墙上的角标跟着变了。数据库那一边（第 21 步、什么能戴、函数先于步骤部署）是在隔离的测试实例上核对过的。在线版 2026-12-21 升级之后，接口这一边从外部核对过：榜上没有人的行带称号，公开主页带着空的展示柜和空的 `withheld`，陌生人的徽章视角仍是 403。登录之后在在线版上设称号、放进展示柜的样子还没有在浏览器里看过，也没有在打包好的桌面程序里看过。
 - 两个图片函数是在隔离的测试实例上核对的：数字和榜单逐项对过（三种时间段、Token、花费和名次），各种拒绝的回答、匿名、下榜、不读令牌、榜单问不到时谁的都不给，都看过；画出来的样子（深色和浅色的卡片、几种徽章和写着拒绝理由的图）在浏览器里看过。面板上的「复制 README 徽章」按钮是在浏览器里对着一个用图片回答的替身看过的（中文和英文，宽屏和手机宽度）：自己的主页上有，别人的主页上没有，图片回答的是拒绝时也没有。在线版 2026-12-21 部署之后，不带任何密钥从外部取过榜上第一个人的徽章和卡片（深色、浅色各一）、一个不存在的人的徽章（404）和一个写错的请求（400），都是 SVG。「复制 README 徽章」在在线版上还没有真的点过（要登录）；也没有在打包好的桌面程序里看过。
@@ -94,9 +98,9 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### Upgrading
 
-- **This fork's hosted instance**: it was brought up to date on this version on 2026-12-21 (its version number is still 2.2.5, as 2.2.6 is not released). Its database gained step 20 on 2026-12-18 and step 21 on this day; six functions were replaced and two created (`tokentracker-badge-svg` and `tokentracker-embed-svg`), twenty becoming twenty-two, and each of the twenty-two was read back and found to be the package's own code; its web page is the one built from this version. So the twelve achievements (since 2026-12-18), the title and the showcase, the README badge and the profile card, Podium's rule, the arranged `/features`, the new `/themes`, the share image and the three themes a badge opens are all on the hosted instance now. What changes inside the desktop app waits for 2.2.6.
+- **This fork's hosted instance**: it was brought up to date on this version on 2026-12-21. Its database gained step 20 on 2026-12-18 and step 21 on this day; six functions were replaced and two created (`tokentracker-badge-svg` and `tokentracker-embed-svg`), twenty becoming twenty-two, and each of the twenty-two was read back and found to be the package's own code; its web page is the one built from this version. So the twelve achievements (since 2026-12-18), the title and the showcase, the README badge and the profile card, Podium's rule, the arranged `/features`, the new `/themes`, the share image and the three themes a badge opens are all on the hosted instance now. What changes inside the desktop app comes with 2.2.6.
 - **Podium has been taken back on the hosted instance**: its board holds a handful of users, fewer than a hundred. As step 21 ran, the badge was taken from everybody on it — five accounts held it; on the achievements page there it is locked now, saying it is given once the board holds at least 100. Once the board holds that many it is given again, by the places its users hold then.
-- **The share image and the themes a badge opens change only the app and the web page**, not an instance: the desktop app waits for 2.2.6; the hosted instance's web page was deployed again on this version on 2026-12-21, and they work there now — the badges they read were on the hosted instance already (step 20, 2026-12-18).
+- **The share image and the themes a badge opens change only the app and the web page**, not an instance: in the desktop app they come with 2.2.6; the hosted instance's web page was deployed again on this version on 2026-12-21, and they work there now — the badges they read were on the hosted instance already (step 20, 2026-12-18).
 
 ### For those who run their own instance
 
