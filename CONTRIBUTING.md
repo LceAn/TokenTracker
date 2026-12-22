@@ -119,7 +119,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 遇到冲突时：
 
-1. `README.md`、`README.en.md`、`CONTRIBUTING.md`、`FORK.md`、`ROADMAP.md`、`CHANGELOG.md`、`server/README*.md`、`desktop/README.md` 是本分支自己的文档，保留本分支的版本。上游对 README 的修改不需要带过来。
+1. `README.md`、`README.en.md`、`CONTRIBUTING.md`、`FORK.md`、`ROADMAP.md`、`CHANGELOG.md`、`server/README*.md`、`desktop/README.md` 和 `docs/readme/`（两份 README 用的截图）是本分支自己的文档，保留本分支的版本。上游对 README 的修改不需要带过来。
 2. 下面这些文件里，本分支只改过路径。保留本分支的路径写法，同时带上游的其它改动：
    - `desktop/test/` 下读取 `.github/workflows/` 的 8 个测试；
    - `desktop/test/`、`desktop/scripts/` 下读取 `server/migrations/` 的约 28 个文件；
@@ -325,7 +325,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 When there are conflicts:
 
-1. `README.md`, `README.en.md`, `CONTRIBUTING.md`, `FORK.md`, `ROADMAP.md`, `CHANGELOG.md`, `server/README*.md` and `desktop/README.md` are this fork's own documents. Keep the fork's version; upstream's README changes do not need to come across.
+1. `README.md`, `README.en.md`, `CONTRIBUTING.md`, `FORK.md`, `ROADMAP.md`, `CHANGELOG.md`, `server/README*.md`, `desktop/README.md` and `docs/readme/` (the pictures the two READMEs show) are this fork's own documents. Keep the fork's version; upstream's README changes do not need to come across.
 2. In the files below, this fork changed only paths. Keep the fork's path spelling and take upstream's other changes:
    - the 8 tests under `desktop/test/` that read `.github/workflows/`;
    - the 28 or so files under `desktop/test/` and `desktop/scripts/` that read `server/migrations/`;
