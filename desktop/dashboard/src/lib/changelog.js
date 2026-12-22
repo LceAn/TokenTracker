@@ -82,6 +82,9 @@ export function changelogRelease(entry) {
     prerelease: false,
     draft: false,
     source: "changelog",
+    // Which version of the original project the release carries; GitHub's
+    // list does not say, and the About page of the site does.
+    upstream: entry.upstream || "",
   };
 }
 

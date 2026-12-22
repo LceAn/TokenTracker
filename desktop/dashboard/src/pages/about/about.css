@@ -1,0 +1,25 @@
+/* This fork: the changes of the current version on the About page. A change
+   that has more to it than the sentence it is read by is folded, and shows a
+   small mark that turns over once it is unfolded. */
+.tt-about-change > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tt-about-change > summary::after {
+  content: "";
+  flex: none;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.5;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.tt-about-change[open] > summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}

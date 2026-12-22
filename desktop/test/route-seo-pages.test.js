@@ -18,9 +18,10 @@ function read(relativePath) {
 const ROUTE_PAGES = [
   { route: "/ip-check", file: "/ip-check.html", canonical: "https://www.tokentracker.cc/ip-check" },
   { route: "/leaderboard", file: "/leaderboard.html", canonical: "https://www.tokentracker.cc/leaderboard" },
-  // This fork: the page of what the community edition adds, and the themes page.
+  // This fork: the page of what the community edition adds, the themes page, and the About page.
   { route: "/features", file: "/features.html", canonical: "https://www.tokentracker.cc/features" },
   { route: "/themes", file: "/themes.html", canonical: "https://www.tokentracker.cc/themes" },
+  { route: "/about", file: "/about.html", canonical: "https://www.tokentracker.cc/about" },
 ];
 
 // The route pages and the files Vite copies verbatim are authored against the

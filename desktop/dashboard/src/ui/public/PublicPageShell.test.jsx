@@ -44,6 +44,7 @@ describe("PublicPageShell (this fork)", () => {
     mount({ active: "features" });
     const places = [
       ["public.nav.leaderboard", "/leaderboard"],
+      ["public.nav.about", "/about"],
       ["public.nav.features", "/features"],
       ["public.nav.themes", "/themes"],
       ["public.nav.selfhost", "/self-host"],

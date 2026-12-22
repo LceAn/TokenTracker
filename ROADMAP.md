@@ -16,6 +16,7 @@
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
+| 网站的「关于」页，首页通向整个站 | 在线版首页的页头多了「关于」和「功能对比」，页脚是三栏站点导航。新的 `/about` 页写给访客看：这是什么、现在哪个版本、基于上游哪一版；这一版更新了什么（从随网页打包的更新日志里读，按读者的语言显示，分成新增、改进、修复，点开看全文）；和原版的差异（亮点、三种用法、对比表）；以前的版本 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
@@ -59,6 +60,7 @@ The version after 2.2.6: the one piece left for later — signing in with a GitH
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
+| The site's About page, and a home page that leads to the rest of the site | The home page of the hosted instance gains About and Compare in its header and a footer of the site in three columns. The new `/about` page is for a visitor: what this is, which version is out and on which upstream version; what the version brings (read from the release notes that ship with the web page, in the reader's language, under what was added, what got better and what was fixed, each unfolding to the whole of it); how it differs from the original (the highlights, the three ways, the comparison); and the versions before | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |

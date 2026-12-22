@@ -2912,6 +2912,26 @@ public.footer.notes,ui,FeaturesPage,PublicPageShell,notes,"Changelog",,active
 public.footer.roadmap,ui,FeaturesPage,PublicPageShell,roadmap,"Roadmap",,active
 public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Source on GitHub",,active
 public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"A fork of Token Tracker, by its original author xiufengsun",,active
+public.nav.about,ui,AboutPage,PublicPageShell,about,"About",,active
+public.footer.feedback,ui,AboutPage,AboutPage,feedback,"Report an issue",,active
+about.title,ui,AboutPage,AboutPage,title,"About the community edition",,active
+about.lead,ui,AboutPage,AboutPage,lead,"Token Tracker Community is a fork of Token Tracker, the free and open-source dashboard for AI coding usage and cost. It is the same local-first app — Claude Code, Codex, Cursor and more on one dashboard — with a hosted edition you can run yourself, devices merged into one account, and themes and glass over the whole interface. This page says which version is out and what it brings, and where it differs from the original project.",,active
+about.jump.label,ui,AboutPage,AboutPage,jump_label,"On this page",,active
+about.facts.version,ui,AboutPage,AboutPage,facts_version,"Version",,active
+about.facts.released,ui,AboutPage,AboutPage,facts_released,"Released",,active
+about.facts.upstream,ui,AboutPage,AboutPage,facts_upstream,"Built on upstream",,active
+about.facts.license,ui,AboutPage,AboutPage,facts_license,"Licence",,active
+about.version.title,ui,AboutPage,AboutPage,version_title,"What this version brings",,active
+about.version.releasePage,ui,AboutPage,AboutPage,version_releasePage,"Release page",,active
+about.version.full,ui,AboutPage,AboutPage,version_full,"The whole changelog: how to upgrade, notes for those who run their own instance, and known limits.",,active
+about.diff.title,ui,AboutPage,AboutPage,diff_title,"How it differs from the original",,active
+about.diff.lead,ui,AboutPage,AboutPage,diff_lead,"The original project's app is here as it was. What the community edition adds is below: the nine things worth naming first, then the three ways to run it, then the comparison row by row — the same table the app shows under About.",,active
+about.diff.more,ui,AboutPage,AboutPage,diff_more,"The comparison page has the same table with filters and a search.",,active
+about.earlier.title,ui,AboutPage,AboutPage,earlier_title,"Earlier versions",,active
+landing.site.label,ui,LandingPage,SiteNav,label,"The site",,active
+landing.site.product,ui,LandingPage,SiteNav,product,"Product",,active
+landing.site.community,ui,LandingPage,SiteNav,community,"Community",,active
+landing.site.project,ui,LandingPage,SiteNav,project,"Project",,active
 features.web.badge,ui,FeaturesPage,Hero,badge,"Community edition",,active
 features.web.title,ui,FeaturesPage,Hero,title,"What the community edition adds",,active
 features.web.lead,ui,FeaturesPage,Hero,lead,"The same local-first dashboard for AI coding usage — Claude Code, Codex, Cursor and more — with a hosted leaderboard you can run yourself, devices merged into one account, and themes and glass over the whole interface.",,active

@@ -10,6 +10,8 @@ import { LV3_CSS_VARS } from "./v3/palette.js";
 import { REPO_URL } from "../../lib/config";
 import { LegalLinks } from "../components/LegalLinks.jsx";
 import { useCommunityStats } from "../../hooks/use-community-stats.js";
+// This fork: the home page's links to the site's own pages.
+import { SiteFooterNav, SiteHeaderLinks } from "../public/SiteNav.jsx";
 import { HeroSection } from "./v3/HeroSection.jsx";
 import { ToolsStrip } from "./v3/ToolsStrip.jsx";
 import { HowItWorksSection } from "./v3/HowItWorksSection.jsx";
@@ -100,6 +102,8 @@ export function MarketingLanding({
             >
               {copy("nav.leaderboard")}
             </Link>
+            {/* This fork: the site's About page and its comparison, which the landing page had no way to. */}
+            <SiteHeaderLinks />
 
             {/* 未登录场景下，Open Dashboard 应该作为次级文字导航链接并排展示 */}
             {!signedIn && !authLoading && (
@@ -184,7 +188,11 @@ export function MarketingLanding({
       </main>
 
       <footer className="border-t border-oai-gray-900 bg-oai-gray-950 py-12">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-sm text-oai-gray-400 sm:flex-row sm:px-6">
+        {/* This fork: the rest of the site, listed — the landing page led to none of its pages. */}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <SiteFooterNav />
+        </div>
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-sm text-oai-gray-400 sm:flex-row sm:px-6">
           <p>{copy("landing.v2.footer.line")}</p>
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Link to="/cloud" className="font-medium text-oai-gray-400 transition-colors hover:text-white">

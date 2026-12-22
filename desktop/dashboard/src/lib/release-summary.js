@@ -53,7 +53,9 @@ export function inlineText(nodes) {
     .join("");
 }
 
-function categoryOfHeading(text) {
+// Exported for the About page of the site, which reads the same groups from
+// the notes and shows every change, where the dialog caps each group.
+export function categoryOfHeading(text) {
   const value = String(text || "").trim().replace(/[：:|]/g, "").trim();
   if (!value) return null;
   const hit = CATEGORY_MATCHERS.find((entry) => entry.heading.test(value));

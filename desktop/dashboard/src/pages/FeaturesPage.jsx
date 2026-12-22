@@ -9,30 +9,15 @@
 // The validator that counts raw text in a JSX file takes anything between a
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own.
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { siteUrl } from "../lib/config";
 import { Choices, Highlights } from "../components/settings/FeatureGuide.jsx";
 import { PublicPageShell } from "../ui/public/PublicPageShell.jsx";
 import { CompareTable } from "./features/CompareTable.jsx";
 import { EditionCards } from "./features/EditionCards.jsx";
 import { Hero } from "./features/Hero.jsx";
+import { useNarrowScreen } from "./features/use-narrow-screen.js";
 import "./features/features.css";
-
-// Below this width the comparison table shows one column at a time, picked
-// from the cards above it; the whole table would not fit.
-const PHONE = "(max-width: 47.99rem)";
-
-function useNarrowScreen() {
-  const [narrow, setNarrow] = useState(() => typeof window === "undefined" || typeof window.matchMedia !== "function" ? false : window.matchMedia(PHONE).matches);
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return undefined;
-    const media = window.matchMedia(PHONE);
-    const onChange = () => setNarrow(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-  return narrow;
-}
 
 export function FeaturesPage() {
   const pageRef = useRef(null);

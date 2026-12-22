@@ -1,5 +1,5 @@
-// This fork: the frame of a public page of the site — /features, /themes — a
-// page anyone can be sent to, signed in or not: a header with the site's
+// This fork: the frame of a public page of the site — /features, /themes,
+// /about — a page anyone can be sent to, signed in or not: a header with the
 // places in it, the page in a column of its own, and a footer that says what
 // the project is and where its notes are. It has no sidebar: a visitor sent
 // here for one page is not being given the app.
@@ -19,6 +19,7 @@ import "./public-page.css";
 // Where the header's links go: the pages of this app by their path, the rest by their address.
 const PLACES = [
   { id: "leaderboard", to: "/leaderboard", label: "public.nav.leaderboard" },
+  { id: "about", to: "/about", label: "public.nav.about" },
   { id: "features", to: "/features", label: "public.nav.features" },
   { id: "themes", to: "/themes", label: "public.nav.themes" },
   { id: "selfhost", to: "/self-host", label: "public.nav.selfhost" },

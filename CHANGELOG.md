@@ -10,6 +10,20 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- **网站有了「关于」页，首页通向整个站了。** 在线版的首页（token.lcean.com）原来是上游那张宣传页：页头只有「云服务、排行榜、仪表板、登录」，页脚只有一行说明和几个链接，本分支做的「功能对比」和「主题」两页从首页点不进去，站点上也没有一页写着这一版更新了什么。现在页头多了「关于」和「功能对比」；页脚是三栏站点导航——产品（功能对比、主题、自部署、下载）、社区（排行榜、云服务）、项目（关于、更新日志、路线图、源码）。新的 `/about` 是写给访客的一页，从上到下是：这是什么，现在是哪个版本、基于上游哪一版、发布于哪天，许可是什么；这一版更新了什么——从随网页打包的更新日志里读，中文读者看到中文、其余语言看到英文，分成新增、改进、修复三组，每一条先列出它开头的那一句，点开看这一条的全文，每组不设上限（程序里「更新内容」的弹窗每组只列十条）；和原版的差异——九个亮点、三种用法、逐项的对比表，和 `/features` 是同一份；以前的版本，每个带着日期和它基于的上游版本，链到各自的发布页。「功能对比」「主题」这些公开页面的页头也多了「关于」。这一页给搜索引擎读的页面、站点地图里的一项和 `llms.txt` 里的一行一起加了。手机上页头的链接会折成两行。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- **The site has an About page, and the home page leads to the rest of the site.** The home page of the hosted instance (token.lcean.com) was the original project's landing page: a header with Cloud, Leaderboard, Dashboard and Sign in, a footer of one line and a few links, no way from it to this fork's Compare and Themes pages, and no page of the site saying what the current version brought. The header gains About and Compare; the footer is the site in three columns — Product (Compare, Themes, Self-host, Download), Community (Leaderboard, Cloud) and Project (About, Changelog, Roadmap, Source). The new `/about` is a page for a visitor. Top to bottom: what this is — which version is out, on which version of the original project, released when, and under what licence; what the version brings — read from the release notes that ship with the web page, Chinese for a reader of Chinese and English for every other language, under what was added, what got better and what was fixed, each change listed by the sentence it opens with and unfolding to the whole of it, with no cap on a group (the app's What's new dialog stops at ten); how it differs from the original — the highlights, the three ways and the comparison, the same ones as on `/features`; and the versions before, each with its date and the upstream version it was on, linked to its release page. The header of the public pages (Compare, Themes and the rest) gains About too. A page for a search engine to read, an entry in the sitemap and a line in `llms.txt` come with it. On a phone the header's links wrap to two rows.
+
 ## [2.2.6] — 2026-12-21 · 上游 v1.5.59
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.6

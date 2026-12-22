@@ -519,6 +519,65 @@ const ROUTE_SEO_PAGES = [
       </p>
     </main>`,
   },
+  // This fork: the site's About page — what the current version brings and how it differs from the original project.
+  {
+    file: "about.html",
+    url: "https://www.tokentracker.cc/about",
+    title: "About Token Tracker Community — the fork of Token Tracker: what is new and what it adds",
+    description:
+      "Token Tracker Community is a free fork of Token Tracker: the same local-first dashboard for AI coding usage and cost, with a hosted edition you can run yourself, devices merged into one account, and themes and glass over the whole interface. See what the current version brings and how it differs from the original project.",
+    jsonld: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.tokentracker.cc/#organization",
+          name: "Token Tracker",
+          url: "https://www.tokentracker.cc/",
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://www.tokentracker.cc/about#webpage",
+          url: "https://www.tokentracker.cc/about",
+          name: "About Token Tracker Community",
+          isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
+          description:
+            "What the community edition of Token Tracker is, what the current version brings, how it differs from the original project, and the versions before it.",
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.tokentracker.cc/" },
+            { "@type": "ListItem", position: 2, name: "About", item: "https://www.tokentracker.cc/about" },
+          ],
+        },
+      ],
+    },
+    seed: `<main class="aeo-seed-content" aria-label="About Token Tracker Community">
+      <h1>About Token Tracker Community</h1>
+      <p>
+        Token Tracker Community is a fork of Token Tracker, the free and open-source dashboard for AI coding usage and cost.
+        It is the same local-first app, with a hosted edition you can run yourself, devices merged into one account, and themes
+        and glass over the whole interface. This page says which version is out, what it brings, how it differs from the original
+        project, and which versions came before.
+      </p>
+      <h2>What this version brings</h2>
+      <p>
+        The release notes of the current version, as the project's changelog writes them: what was added, what got better and
+        what was fixed, each change with the whole of its note. A link goes to the release page and to the whole changelog.
+      </p>
+      <h2>How it differs from the original</h2>
+      <p>
+        The nine things worth naming first, the three ways to run it (the local app, this fork's hosted edition, the original
+        project's cloud), and the comparison row by row: the same table the app shows under About.
+      </p>
+      <h2>关于 Token Tracker 社区版</h2>
+      <p>
+        Token Tracker 社区版是原项目的分支：同一个本地优先的 AI 编程用量面板，多了可以自己搭的在线版、多台设备合并到一个账号、
+        整个界面的主题和玻璃。这一页写的是现在是哪个版本、这一版带来了什么、和原版差在哪里，以及以前的版本。
+      </p>
+    </main>`,
+  },
 ];
 
 // Static files that Vite copies verbatim cannot take part in
