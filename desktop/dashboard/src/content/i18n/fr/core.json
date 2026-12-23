@@ -1333,6 +1333,8 @@
   "public.footer.roadmap": "Feuille de route",
   "public.footer.source": "Source sur GitHub",
   "public.footer.upstream": "Un fork de Token Tracker, par son auteur d’origine, xiufengsun.",
+  "public.theme.toLight": "Passer au thème clair",
+  "public.theme.toDark": "Passer au thème sombre",
   "public.nav.about": "À propos",
   "public.footer.feedback": "Signaler un problème",
   "about.title": "À propos de l’édition communautaire",

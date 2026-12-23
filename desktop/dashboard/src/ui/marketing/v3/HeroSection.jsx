@@ -36,6 +36,8 @@ export function HeroSection({
   installCopied,
   onCopyInstallCommand,
   githubLabel,
+  // This fork: false on the light look — the galaxy is drawn on the night alone.
+  galaxy = true,
 }) {
   const sectionRef = useRef(null);
   const copyRef = useRef(null);
@@ -137,9 +139,12 @@ export function HeroSection({
             slice it — while the disc itself is parked in the lower half, with
             the live counter floating on its bright core. */}
         <div className={galaxyStageClassName(animate)}>
-          <React.Suspense fallback={null}>
-            <TokenGalaxy mode={galaxyMode} progressRef={progressRef} />
-          </React.Suspense>
+          {/* This fork: by day the stage holds the counter alone, and three.js is not fetched. */}
+          {galaxy ? (
+            <React.Suspense fallback={null}>
+              <TokenGalaxy mode={galaxyMode} progressRef={progressRef} />
+            </React.Suspense>
+          ) : null}
 
           {/* Outer div owns the centering; GSAP animates the inner one so the
               -50% translate never gets clobbered by the tween's transform. */}

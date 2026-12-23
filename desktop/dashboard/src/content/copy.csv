@@ -2912,6 +2912,8 @@ public.footer.notes,ui,FeaturesPage,PublicPageShell,notes,"Changelog",,active
 public.footer.roadmap,ui,FeaturesPage,PublicPageShell,roadmap,"Roadmap",,active
 public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Source on GitHub",,active
 public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"A fork of Token Tracker, by its original author xiufengsun",,active
+public.theme.toLight,ui,AboutPage,SiteThemeButton,to_light,"Switch to the light look",,active
+public.theme.toDark,ui,AboutPage,SiteThemeButton,to_dark,"Switch to the dark look",,active
 public.nav.about,ui,AboutPage,PublicPageShell,about,"About",,active
 public.footer.feedback,ui,AboutPage,AboutPage,feedback,"Report an issue",,active
 about.title,ui,AboutPage,AboutPage,title,"About the community edition",,active

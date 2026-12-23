@@ -1659,6 +1659,8 @@
   "public.footer.roadmap": "路线图",
   "public.footer.source": "在 GitHub 上看源码",
   "public.footer.upstream": "基于 xiufengsun 的 Token Tracker。",
+  "public.theme.toLight": "切换到浅色",
+  "public.theme.toDark": "切换到深色",
   "public.nav.about": "关于",
   "public.footer.feedback": "问题反馈",
   "about.title": "关于社区版",

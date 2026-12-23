@@ -1378,6 +1378,8 @@
   "public.footer.roadmap": "로드맵",
   "public.footer.source": "GitHub에서 소스 보기",
   "public.footer.upstream": "xiufengsun의 Token Tracker에서 갈라져 나온 포크입니다.",
+  "public.theme.toLight": "라이트 테마로 전환",
+  "public.theme.toDark": "다크 테마로 전환",
   "public.nav.about": "소개",
   "public.footer.feedback": "문제 신고",
   "about.title": "커뮤니티 에디션 소개",

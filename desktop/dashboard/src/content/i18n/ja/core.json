@@ -1378,6 +1378,8 @@
   "public.footer.roadmap": "ロードマップ",
   "public.footer.source": "GitHub でソースを見る",
   "public.footer.upstream": "xiufengsun さんの Token Tracker から分岐したフォークです。",
+  "public.theme.toLight": "ライトテーマに切り替える",
+  "public.theme.toDark": "ダークテーマに切り替える",
   "public.nav.about": "概要",
   "public.footer.feedback": "問題を報告",
   "about.title": "コミュニティ版について",

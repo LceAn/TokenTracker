@@ -134,10 +134,11 @@ export function LeaderboardSection({ copy, animate, stats, tokenFallback, devsFa
           </div>
 
           <div className="lv3-lb-col w-full lg:col-span-7">
+            {/* This fork: the panel takes the page's own panel colour — by day that is a light one. */}
             <BorderGlow
               edgeSensitivity={30}
               glowColor="138 122 255"
-              backgroundColor={LV3.panel}
+              backgroundColor="var(--lv3-panel)"
               borderRadius={16}
               glowRadius={35}
               glowIntensity={1.0}

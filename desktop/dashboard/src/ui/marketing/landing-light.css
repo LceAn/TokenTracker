@@ -1,0 +1,184 @@
+/* This fork: the landing page in its light look.
+   The page was drawn for a dark sky alone. Its root is marked
+   `.tt-landing-light` when the theme is light (see landing-look.js), and
+   here it gets a light palette, and the few utilities its sections use to
+   say "ink", "the light of a button", "glass on the sky" and "the sky" are
+   read the other way round. Nothing else in the sections changes: a utility
+   is read by its name, and these rules stand outside Tailwind's layers, so
+   they win over the utility itself wherever both match.
+   The colours live here and nowhere else in the page's scripts. */
+
+.tt-landing-light {
+  /* The light sky, its panels and its lines. The accent stays the accent. */
+  --lv3-bg: #fbfaff;
+  --lv3-panel: #ffffff;
+  --lv3-accent: #8a7aff;
+  --lv3-accent-faint: rgba(138, 122, 255, 0.16);
+  --lv3-accent-ghost: rgba(138, 122, 255, 0.08);
+  /* The accent as words: the dark look's is too pale to be read on white. */
+  --lv3-accent-soft: #6b58e6;
+  --lv3-glint: #d84fa3;
+  --lv3-line: rgba(138, 122, 255, 0.3);
+  --lv3-scrim: rgba(251, 250, 255, 0.82);
+  /* What the sections' grays and whites become. */
+  --lv3-ink: #10121a;
+  --lv3-ink-hover: #262a36;
+  --lv3-muted: #4a5160;
+  --lv3-faint: #69707f;
+  --lv3-edge: #e3e2ee;
+  --lv3-tint: #f3f2fa;
+  --lv3-glass: rgba(16, 18, 26, 0.05);
+  color: var(--lv3-ink);
+  background-color: var(--lv3-bg);
+}
+
+/* ---- Words ---------------------------------------------------------------- */
+
+/* Ink: the headings, the figures, and what a link turns on hover. */
+.tt-landing-light :is(.text-white, .hover\:text-white:hover),
+.tt-landing-light .group:hover .group-hover\:text-white {
+  color: var(--lv3-ink);
+}
+
+/* The second line of the headline is a gradient that starts at the ink. */
+.tt-landing-light .from-white {
+  --tw-gradient-from: var(--lv3-ink);
+}
+
+/* The muted words of the dark sky are too pale on white. */
+.tt-landing-light .text-oai-gray-200 {
+  color: var(--lv3-muted);
+}
+.tt-landing-light .text-oai-gray-300 {
+  color: var(--lv3-faint);
+}
+.tt-landing-light .text-oai-gray-400 {
+  color: var(--lv3-muted);
+}
+
+/* ---- The light of a button ------------------------------------------------ */
+
+/* A white button on the dark sky is the one to press: on a light page it is the dark one. */
+.tt-landing-light :is(button, a).bg-white {
+  background-color: var(--lv3-ink);
+  color: #ffffff;
+}
+.tt-landing-light :is(button, a).bg-white:hover {
+  background-color: var(--lv3-ink-hover);
+}
+
+/* ---- Glass on the sky ----------------------------------------------------- */
+
+.tt-landing-light :is(.bg-white\/10, .bg-white\/\[0\.02\], .bg-white\/\[0\.025\], .bg-white\/\[0\.03\]) {
+  background-color: var(--lv3-glass);
+}
+.tt-landing-light .hover\:bg-white\/\[0\.02\]:hover {
+  background-color: var(--lv3-glass);
+}
+.tt-landing-light :is(.border-white\/10, .border-white\/15, .border-white\/20) {
+  border-color: var(--lv3-edge);
+}
+.tt-landing-light .hover\:border-white\/25:hover {
+  border-color: #c9c6dc;
+}
+
+/* ---- The sky and its panels ----------------------------------------------- */
+
+.tt-landing-light :is(.bg-oai-gray-950, .bg-oai-gray-900) {
+  background-color: var(--lv3-tint);
+}
+.tt-landing-light :is(.bg-oai-gray-950\/50, .bg-oai-black\/60) {
+  background-color: rgba(243, 242, 250, 0.7);
+}
+/* The header once the page has scrolled under it. */
+.tt-landing-light .bg-oai-gray-950\/80 {
+  background-color: rgba(251, 250, 255, 0.86);
+}
+/* Boxes that were the night: the command line, the chips, the screenshot's frame, the cards. */
+.tt-landing-light :is(.bg-oai-black, .bg-\[\#080808\]) {
+  background-color: #ffffff;
+}
+/* The status bar under the leaderboard's rows, and a dot along the steps. */
+.tt-landing-light .bg-black\/\[0\.15\] {
+  background-color: var(--lv3-tint);
+}
+.tt-landing-light .bg-oai-gray-700 {
+  background-color: #d4d2e2;
+}
+/* The button that copies the command, and a figure without a picture. */
+.tt-landing-light :is(.bg-oai-gray-800, .bg-oai-gray-900).text-oai-gray-200 {
+  background-color: var(--lv3-tint);
+  color: var(--lv3-muted);
+}
+.tt-landing-light .hover\:bg-oai-gray-800:hover {
+  background-color: var(--lv3-edge);
+}
+.tt-landing-light .hover\:text-white:hover.text-oai-gray-200 {
+  color: var(--lv3-ink);
+}
+.tt-landing-light .bg-oai-gray-900.text-oai-gray-400 {
+  background-color: var(--lv3-edge);
+  color: var(--lv3-faint);
+}
+/* The capability cards: white, with the shadow a sheet of paper throws. */
+.tt-landing-light .lv3-cap-card {
+  box-shadow: 0 1px 2px rgba(16, 18, 26, 0.04), 0 16px 36px -20px rgba(16, 18, 26, 0.24);
+}
+/* The window of "how it works" threw the night's shadow. */
+.tt-landing-light .shadow-black\/40 {
+  --tw-shadow-color: rgba(16, 18, 26, 0.14);
+}
+
+/* ---- Lines ---------------------------------------------------------------- */
+
+.tt-landing-light :is(.border-oai-gray-700, .border-oai-gray-800, .border-oai-gray-900) {
+  border-color: var(--lv3-edge);
+}
+.tt-landing-light .border-oai-gray-800\/80 {
+  border-color: var(--lv3-edge);
+}
+.tt-landing-light .divide-oai-gray-800\/60 > :not(:last-child),
+.tt-landing-light .divide-oai-gray-800\/60 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--lv3-edge);
+}
+/* The line the steps of "how it works" stand along. */
+.tt-landing-light .bg-oai-gray-800 {
+  background-color: var(--lv3-edge);
+}
+
+/* ---- What belongs to the night alone -------------------------------------- */
+
+/* The stars scattered over the download section: spans with no words in them. */
+.tt-landing-light div[aria-hidden="true"] > span.absolute.rounded-full:is(.bg-white, .bg-\[color\:var\(--lv3-accent-soft\)\]) {
+  display: none;
+}
+/* The stroke the headline's second line wears to stand off the night is not needed by day. */
+.tt-landing-light h1 span[style*="text-stroke"] {
+  -webkit-text-stroke-color: transparent !important;
+}
+/* The counter's shadow lifted it off the particles; by day a faint halo of the accent is enough. */
+.tt-landing-light p[style*="text-shadow"] {
+  text-shadow: 0 0 36px rgba(138, 122, 255, 0.24) !important;
+}
+
+/* ---- Where the galaxy was ------------------------------------------------- */
+
+/* By day the hero keeps the counter, on a soft wash of the accent and the
+   rings the galaxy turned in. (The galaxy itself is not drawn: see
+   MarketingLanding.jsx.) */
+.tt-landing-light > main > section:first-child > div {
+  background-image:
+    radial-gradient(30rem 20rem at 50% 68vh, rgba(138, 122, 255, 0.16), rgba(138, 122, 255, 0) 70%),
+    radial-gradient(24rem 17rem at 84% 10%, rgba(216, 79, 163, 0.07), rgba(216, 79, 163, 0) 70%),
+    radial-gradient(26rem 18rem at 10% 34%, rgba(138, 122, 255, 0.08), rgba(138, 122, 255, 0) 70%);
+  background-repeat: no-repeat;
+}
+.tt-landing-light > main > section:first-child > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 50% 68vh, rgba(138, 122, 255, 0.18) 0 1px, transparent 1px 72px);
+  -webkit-mask-image: radial-gradient(circle at 50% 68vh, #000 0, #000 18rem, transparent 40rem);
+  mask-image: radial-gradient(circle at 50% 68vh, #000 0, #000 18rem, transparent 40rem);
+}

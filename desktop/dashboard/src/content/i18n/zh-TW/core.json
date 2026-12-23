@@ -1600,6 +1600,8 @@
   "public.footer.roadmap": "路線圖",
   "public.footer.source": "在 GitHub 上看原始碼",
   "public.footer.upstream": "基於 xiufengsun 的 Token Tracker。",
+  "public.theme.toLight": "切換到淺色",
+  "public.theme.toDark": "切換到深色",
   "public.nav.about": "關於",
   "public.footer.feedback": "問題回饋",
   "about.title": "關於社群版",

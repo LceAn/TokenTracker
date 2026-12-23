@@ -13,6 +13,8 @@ import { CHANGELOG_URL, ISSUES_URL, LATEST_RELEASE_URL, REPO_URL, ROADMAP_URL, U
 // release page, the whole changelog, the roadmap and the original project.
 vi.mock("../../lib/copy", () => ({ copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key), getCopyLocale: () => "en" }));
 vi.mock("../../lib/config", () => ({ siteUrl: (path) => `https://instance.example${path}` }));
+// The page's header carries the site's light/dark switch, which reads the theme.
+vi.mock("../../hooks/useTheme.js", () => ({ useTheme: () => ({ resolvedTheme: "light", setTheme: vi.fn() }) }));
 
 function mount() {
   return render(

@@ -6,7 +6,11 @@ import { HeaderGithubStar } from "../components/HeaderGithubStar.jsx";
 import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
 import { useInsforgeAuth } from "../../contexts/InsforgeAuthContext.jsx";
 import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
-import { LV3_CSS_VARS } from "./v3/palette.js";
+// This fork: the page follows the theme — a light look beside the dark one it was drawn for — and has the site's switch in its header.
+import { landingLook } from "./landing-look.js";
+import { useTheme } from "../../hooks/useTheme.js";
+import { SiteThemeButton } from "../public/SiteThemeButton.jsx";
+import "./landing-light.css";
 import { REPO_URL } from "../../lib/config";
 import { LegalLinks } from "../components/LegalLinks.jsx";
 import { useCommunityStats } from "../../hooks/use-community-stats.js";
@@ -56,11 +60,15 @@ export function MarketingLanding({
   const tokenFallback = Number(copy("landing.v3.stats.fallback_tokens")) || 0;
   const devsFallback = Number(copy("landing.v3.stats.fallback_devs")) || 0;
   const githubLabel = copy("landing.cta.secondary");
+  // This fork: dark as it was drawn, or the light look, as the theme says.
+  const { resolvedTheme } = useTheme();
+  const look = landingLook(resolvedTheme);
 
   return (
     <div
-      className="relative min-h-screen overflow-x-hidden bg-[color:var(--lv3-bg)] text-oai-white font-oai antialiased dark"
-      style={LV3_CSS_VARS}
+      className={cn("relative min-h-screen overflow-x-hidden bg-[color:var(--lv3-bg)] font-oai antialiased", look.className)}
+      style={look.style}
+      data-landing-mode={look.mode}
     >
       <header
         className={cn(
@@ -115,6 +123,9 @@ export function MarketingLanding({
               </Link>
             )}
 
+            {/* This fork: the site's light/dark switch, in reach on a phone too. */}
+            <SiteThemeButton tone="sky" />
+
             {/* Dashboard / Sign In 按钮及头像区 */}
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               {authLoading ? (
@@ -158,6 +169,7 @@ export function MarketingLanding({
           installCopied={installCopied}
           onCopyInstallCommand={onCopyInstallCommand}
           githubLabel={githubLabel}
+          galaxy={look.mode === "dark"}
         />
         {/* Show the product first (capabilities + screenshot), enumerate the
             supported agents, THEN explain the mechanism. */}

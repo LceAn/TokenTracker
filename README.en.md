@@ -56,7 +56,7 @@ When the official cloud became a paid subscription, users who wanted cloud sync 
 
 - **Themes: the whole interface follows.** Settings → Appearance → Theme comes with six themes — the default forest green, Sea Salt, Amber, Violet, Sakura and Graphite (the high-contrast one). The accent, the tint of the greys, the strength, transparency and blur of the liquid glass, the radius, the density and the backdrop are yours to set. A theme is one piece of JSON that can be exported and imported. Three themes ask for an achievement.
 - **Liquid glass across the interface.** Beyond buttons and switches, cards, panels and dialogs are liquid glass too (it can be turned off), and the Windows and macOS apps' windows follow the transparency.
-- **Light and dark.** The theme switch sits at the bottom of the sidebar, or the look follows the system.
+- **Light and dark.** The theme switch sits at the bottom of the sidebar, or the look follows the system. The website has one too: a switch in the header of the home page and of every public page (Compare, Themes, About), and the home page has a look for the day.
 - **A sidebar you can arrange.** Under Settings → Appearance → Sidebar, hide individual pages, drag items across groups to reorder them, or reset to defaults. Three layouts switch at once: Community V2 (the default), Community V1 and Original.
 - **Settings in pages.** Three groups — General, Account and Other — with sub-pages under Appearance, Usage & Limits, Cloud and About.
 - **A themes page on the website.** [token.lcean.com/themes](https://token.lcean.com/themes) lists the themes that come with the app: click "Copy theme code" and paste it under Settings to wear one.

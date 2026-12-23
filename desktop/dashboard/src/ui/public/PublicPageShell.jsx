@@ -14,6 +14,7 @@ import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { CHANGELOG_URL, LATEST_RELEASE_URL, REPO_URL, ROADMAP_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
 import { safeWriteClipboard } from "../../lib/safe-browser";
+import { SiteThemeButton } from "./SiteThemeButton.jsx";
 import "./public-page.css";
 
 // Where the header's links go: the pages of this app by their path, the rest by their address.
@@ -75,6 +76,10 @@ function Header({ active, wide }) {
                 </li>
               );
             })}
+            {/* This fork: the site's light/dark switch — these pages have no sidebar to keep one. */}
+            <li>
+              <SiteThemeButton />
+            </li>
           </ul>
         </nav>
       </div>

@@ -18,6 +18,10 @@ vi.mock("../../lib/safe-browser", () => ({
   },
 }));
 
+// The header carries the site's light/dark switch, which reads the theme.
+const theme = vi.hoisted(() => ({ resolvedTheme: "light", setTheme: vi.fn() }));
+vi.mock("../../hooks/useTheme.js", () => ({ useTheme: () => theme }));
+
 const PAGE_TITLE = "the page in hand";
 const SHARED = "https://instance.example/features";
 
@@ -37,6 +41,8 @@ const footer = () => screen.getByRole("navigation", { name: "public.footer.label
 beforeEach(() => {
   clipboard.written.length = 0;
   clipboard.allowed = true;
+  theme.resolvedTheme = "light";
+  theme.setTheme.mockReset();
 });
 
 describe("PublicPageShell (this fork)", () => {
@@ -66,6 +72,23 @@ describe("PublicPageShell (this fork)", () => {
       return link.getAttribute("aria-current") !== null;
     });
     expect(marked).toHaveLength(1);
+  });
+
+  it("carries the light/dark switch in its header, which turns a light page to the dark look", () => {
+    mount();
+    const switcher = within(header()).getByRole("button", { name: "public.theme.toDark" });
+    expect(switcher).toHaveAttribute("data-theme-toggle", "light");
+    fireEvent.click(switcher);
+    expect(theme.setTheme).toHaveBeenCalledWith("dark");
+  });
+
+  it("and a dark page to the light one", () => {
+    theme.resolvedTheme = "dark";
+    mount();
+    const switcher = within(header()).getByRole("button", { name: "public.theme.toLight" });
+    expect(switcher).toHaveAttribute("data-theme-toggle", "dark");
+    fireEvent.click(switcher);
+    expect(theme.setTheme).toHaveBeenCalledWith("light");
   });
 
   it("holds the page in the main landmark", () => {

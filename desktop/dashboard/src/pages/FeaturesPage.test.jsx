@@ -13,6 +13,8 @@ import { FORK_SITE_URL, LATEST_RELEASE_URL, OFFICIAL_SITE_URL } from "../lib/rel
 // shows one column at a time, picked from the cards.
 vi.mock("../lib/copy", () => ({ copy: (key) => key }));
 vi.mock("../lib/config", () => ({ siteUrl: (path) => `https://instance.example${path}` }));
+// The page's header carries the site's light/dark switch, which reads the theme.
+vi.mock("../hooks/useTheme.js", () => ({ useTheme: () => ({ resolvedTheme: "light", setTheme: vi.fn() }) }));
 
 const clipboard = vi.hoisted(() => ({ allowed: true, written: [] }));
 vi.mock("../lib/safe-browser", () => ({
