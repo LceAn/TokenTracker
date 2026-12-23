@@ -5,7 +5,7 @@ import { useAppUpdates } from "../hooks/use-app-updates.js";
 import { useUpdatePreferences } from "../hooks/use-update-preferences.js";
 import { intervalMs } from "../lib/update-preferences";
 import { RELEASE_REPO } from "../lib/release-repo";
-import { onNativeOpenUpdates } from "../lib/native-bridge";
+import { isNativeApp, onNativeOpenUpdates } from "../lib/native-bridge";
 import { hasUpdate } from "../lib/release-version";
 
 // One release check for the whole dashboard: the sidebar's button, the About
@@ -90,8 +90,15 @@ export function UpdatesProvider({ children }) {
   // A version seen for the first time is recorded; when it replaced an older
   // one, its notes are shown once. The first run ever has nothing to compare,
   // and a version whose notes are not at hand yet waits for them.
+  //
+  // Inside an app only — any app, also one whose shell reports no version of
+  // its own, for there the page's number is the app's: it changes when the app
+  // is updated. An app updates, and its reader is told what arrived; a page
+  // in a browser does not — its number changes whenever the site is built
+  // again, which is no event of the reader's — so there the sheet never opens
+  // by itself, and the notes stay under About and on the site's About page.
   useEffect(() => {
-    if (typeof window === "undefined" || !currentVersion) return undefined;
+    if (typeof window === "undefined" || !currentVersion || !isNativeApp()) return undefined;
     // The sheet can be turned off: it then stays closed after an update, and
     // the release notes remain in Settings.
     if (!preferences.whatsNew) return undefined;

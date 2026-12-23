@@ -168,6 +168,10 @@ describe("UpdatesProvider", () => {
   });
 
   it("shows a new version's notes once, on the first start that runs it", async () => {
+    // Inside an app: a shell opens its page with `?app=1` the first time, and
+    // the mark stays with the profile. This shell reports no number of its
+    // own, so the build's is read.
+    window.localStorage.setItem("tokentracker_native_app", "1");
     window.localStorage.setItem("tokentracker_whatsnew_seen", "1.2.2");
     // The build is 1.2.3. The changelog of this test's build does not know
     // it, so the page waits for GitHub's answer that does.
@@ -192,7 +196,28 @@ describe("UpdatesProvider", () => {
     expect(result.current.fresh).toBeNull();
   });
 
+  it("opens nothing in a browser, though the page's own number changed, and remembers nothing there", async () => {
+    // A browser has no update: the site was built again. The sheet is for an
+    // app's reader after the app updated, so here it stays closed.
+    window.localStorage.setItem("tokentracker_whatsnew_seen", "1.2.2");
+    fetchMock.mockResolvedValue(ok([release("v1.2.3"), release("v1.2.2")]));
+    const { UpdatesProvider, useUpdates } = await loadFresh();
+    // The provider reads its request from the address, so it lives in a router.
+    const Wrapper = ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>
+        <UpdatesProvider>{children}</UpdatesProvider>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useUpdates(), { wrapper: Wrapper });
+    await settled(result);
+
+    expect(result.current.open).toBe(false);
+    expect(result.current.fresh).toBeNull();
+    expect(window.localStorage.getItem("tokentracker_whatsnew_seen")).toBe("1.2.2");
+  });
+
   it("opens nothing on the first run ever, but remembers the version it ran", async () => {
+    window.localStorage.setItem("tokentracker_native_app", "1");
     fetchMock.mockResolvedValue(ok([release("v1.2.3")]));
     const { UpdatesProvider, useUpdates } = await loadFresh();
     // The provider reads its request from the address, so it lives in a router.
@@ -210,6 +235,7 @@ describe("UpdatesProvider", () => {
   });
 
   it("opens nothing for the version it already ran", async () => {
+    window.localStorage.setItem("tokentracker_native_app", "1");
     window.localStorage.setItem("tokentracker_whatsnew_seen", "1.2.3");
     fetchMock.mockResolvedValue(ok([release("v1.2.3")]));
     const { UpdatesProvider, useUpdates } = await loadFresh();
