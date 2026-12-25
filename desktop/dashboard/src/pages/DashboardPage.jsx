@@ -9,6 +9,7 @@ import { useUsageData } from "../hooks/use-usage-data";
 import { useUsageLimits } from "../hooks/use-usage-limits";
 import { useLimitsDisplayPrefs } from "../hooks/use-limits-display-prefs.js";
 import { useUsageModelBreakdown } from "../hooks/use-usage-model-breakdown";
+import { useModelGroups } from "../hooks/use-model-groups.js";
 import { buildProfileOptions, mergeKnownProfiles, profileSourceIds } from "../lib/profile-filter.js";
 import {
   isAccessTokenReady,
@@ -1477,13 +1478,19 @@ export function DashboardPage({
     [summary?.conversation_count],
   );
 
+  // The spellings the user merged into one row (Settings → Model prices →
+  // Models you merged). Read once on the local server; the cloud account
+  // views and the leaderboard keep what the tables report.
+  const { loaded: modelGroupState } = useModelGroups();
+  // A new array every render would re-run the memos below on every render.
+  const modelGroups = useMemo(() => modelGroupState?.groups || null, [modelGroupState]);
   const fleetData = useMemo(
-    () => buildFleetData(modelBreakdown, { copyFn: copy }),
-    [modelBreakdown],
+    () => buildFleetData(modelBreakdown, { copyFn: copy, groups: modelGroups }),
+    [modelBreakdown, modelGroups],
   );
   const rankedModels = useMemo(
-    () => buildTopModels(modelBreakdown, { limit: Number.MAX_SAFE_INTEGER, copyFn: copy }),
-    [modelBreakdown],
+    () => buildTopModels(modelBreakdown, { limit: Number.MAX_SAFE_INTEGER, copyFn: copy, groups: modelGroups }),
+    [modelBreakdown, modelGroups],
   );
   const topModels = useMemo(() => rankedModels.slice(0, 3), [rankedModels]);
 

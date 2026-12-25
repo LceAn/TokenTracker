@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -1270,5 +1270,70 @@ describe("UsageOverview", () => {
     expect(grid.parentElement.contains(noticeRow)).toBe(true);
     expect(grid.parentElement.contains(allModels)).toBe(false);
     expect(noticeRow.compareDocumentPosition(allModels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe("UsageOverview · models the user merged into one row", () => {
+  const fleetData = [
+    {
+      source: "claude",
+      label: "CLAUDE",
+      totalPercent: "100.00",
+      usage: 1400,
+      usd: 14,
+      models: [
+        {
+          id: "group:claude-sonnet-4",
+          name: "claude-sonnet-4",
+          groupName: "claude-sonnet-4",
+          merged: true,
+          usage: 800,
+          requests: 4,
+          cost: 8,
+          tokens: { input: 600, output: 200, cached: 0, cacheCreate: 0, reasoning: 0 },
+          members: [
+            { id: "claude-sonnet-4-20250514", name: "claude-sonnet-4-20250514", usage: 500, requests: 3, cost: 5, source: "claude" },
+            { id: "anthropic/claude-sonnet-4-20250514", name: "anthropic/claude-sonnet-4-20250514", usage: 300, requests: 1, cost: 3, source: "claude" },
+          ],
+        },
+        { id: "claude-opus-4", name: "claude-opus-4", usage: 600, requests: 2, cost: 6 },
+      ],
+    },
+  ];
+
+  it("shows a merged row with a badge, and clicking it unfolds each spelling with its own usage", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <UsageOverview
+        period="month"
+        periods={["month"]}
+        summaryLabel="Total"
+        summaryValue="1400"
+        fleetData={fleetData}
+        from="2026-07-01"
+        to="2026-07-31"
+      />,
+    );
+    await act(async () => { await user.click(screen.getByRole("button", { name: /CLAUDE/i })); });
+
+    // The group row is one row, named after the group, with a merged badge.
+    const rows = container.querySelectorAll("[data-model-rank-row]");
+    expect(rows).toHaveLength(2);
+    const groupButton = screen.getByRole("button", { name: /claude-sonnet-4\b/i });
+    expect(groupButton).toHaveAttribute("aria-expanded", "false");
+    expect(groupButton).toHaveTextContent(copy("usage.overview.merged_group_badge", { count: 2 }));
+
+    // The spellings are not listed until the row is clicked.
+    expect(container.querySelector("[data-model-group-members]")).toBeNull();
+    await act(async () => { await user.click(groupButton); });
+    expect(groupButton).toHaveAttribute("aria-expanded", "true");
+    const members = container.querySelector("[data-model-group-members]");
+    expect(members).not.toBeNull();
+    expect(within(members).getByText("claude-sonnet-4-20250514")).toBeVisible();
+    expect(within(members).getByText("anthropic/claude-sonnet-4-20250514")).toBeVisible();
+
+    // An ordinary row has no badge and no spelling list.
+    const plainRow = screen.getByText("claude-opus-4");
+    expect(plainRow).not.toHaveTextContent(copy("usage.overview.merged_group_badge", { count: 2 }));
   });
 });

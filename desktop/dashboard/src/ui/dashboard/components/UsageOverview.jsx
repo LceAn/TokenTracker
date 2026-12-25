@@ -1007,6 +1007,7 @@ function ModelSpeedTierRows({ model }) {
  */
 function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded }) {
   const { formatTokensTooltip } = useTokenFormat();
+  const merged = hasMergedGroup(model);
   return (
     <>
       <span
@@ -1014,6 +1015,17 @@ function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint
         title={model.name}
       >
         {model.name}
+        {merged && (
+          <>
+            {" "}
+            <span
+              className="ml-0.5 rounded-full bg-oai-gray-100 px-1.5 align-middle text-[10px] leading-4 font-medium text-oai-gray-500 dark:bg-oai-gray-800 dark:text-oai-gray-400"
+              title={copy("usage.overview.merged_group_hint")}
+            >
+              {copy("usage.overview.merged_group_badge", { count: modelGroupMemberCount(model) })}
+            </span>
+          </>
+        )}
       </span>
       <span
         title={formatTokensTooltip(model.usage)}
@@ -1048,11 +1060,71 @@ function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint
   );
 }
 
+/** The spellings a model row was merged from; empty for an ordinary row. */
+function modelGroupMembers(model) {
+  const members = model?.members;
+  return Array.isArray(members) && members.length > 1 ? members : [];
+}
+
+/** Whether a model row stands for a group the user merged. */
+function hasMergedGroup(model) {
+  return modelGroupMembers(model).length > 0;
+}
+
+/** How many spellings a group row holds. */
+function modelGroupMemberCount(model) {
+  const members = model?.members;
+  return Array.isArray(members) ? members.length : 0;
+}
+
+/**
+ * Under a merged row: the spellings that make it up — where the usage came
+ * from, its tokens, requests and cost — the row's chevron unfolds them.
+ */
+function ModelGroupMembers({ members }) {
+  const { currency, rate } = useCurrency();
+  const { formatTokens, formatTokensTooltip } = useTokenFormat();
+  return (
+    <div className="mb-2 flex flex-col gap-y-1" data-model-group-members>
+      {members.map((member, index) => {
+        const costLabel = formatCost(member.cost, currency, rate);
+        return (
+          <div
+            key={`${member.id || member.name}-${member.source || ""}-${index}`}
+            className="flex flex-wrap items-baseline gap-x-3 text-[11px] tabular-nums"
+          >
+            <span
+              className="min-w-0 break-all font-mono text-oai-gray-600 dark:text-oai-gray-300"
+              title={member.name}
+            >
+              {member.name}
+            </span>
+            {member.source && (
+              <span className="text-oai-gray-400 dark:text-oai-gray-500">
+                {formatProviderDisplayName(member.source)}
+              </span>
+            )}
+            <span
+              title={formatTokensTooltip(member.usage)}
+              className="text-oai-gray-600 dark:text-oai-gray-300"
+            >
+              {formatTokens(Math.max(0, Number(member.usage) || 0))}
+            </span>
+            {costLabel && <span className="text-oai-gray-600 dark:text-oai-gray-300">{costLabel}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Renders the per-model usage rows for one provider (or the all-models list).
  * Rows whose backend entry carries token-type splits become expandable; the
  * expanded state shows the five split values under the row, plus the
  * Standard/Fast/Ultrafast speed-tier lines when the backend reported them.
+ * A row the user merged from several spellings unfolds them first, with each
+ * spelling's own tokens and cost.
  */
 function ModelUsageRows({ models, color }) {
   const { currency, rate } = useCurrency();
@@ -1075,11 +1147,14 @@ function ModelUsageRows({ models, color }) {
         const costHint = copy(subscriptionUsage ? "dashboard.cost_breakdown.subscription_usage_hint" : "dashboard.cost_breakdown.unpriced");
         const clampedShare = Math.max(0, Math.min(100, Number(model.share) || 0));
         const rowKey = model.id || model.name;
-        // A row expands only when the backend supplied token-type splits;
-        // rows without them keep the exact legacy non-interactive markup.
+        // A row expands when the backend supplied token-type splits, or when
+        // it is a group the user merged: the group unfolds to its spellings.
+        // Rows without either keep the exact legacy non-interactive markup.
         // Split math lives in the .ts helper so this file stays free of
         // inline comparisons that the ui-hardcode scanner would flag.
-        const expandable = hasModelTokenSplits(model);
+        const groupMembers = modelGroupMembers(model);
+        const isGroup = groupMembers.length > 1;
+        const expandable = hasModelTokenSplits(model) || isGroup;
         const isExpanded = expandable && expandedModel === rowKey;
         const gridClassName = MODEL_ROW_GRID;
         const headerProps = { model, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded };
@@ -1101,6 +1176,7 @@ function ModelUsageRows({ models, color }) {
             )}
             {isExpanded && (
               <>
+                {isGroup && <ModelGroupMembers members={groupMembers} />}
                 <ModelTokenSplits tokens={model.tokens} />
                 <ModelSpeedTierRows model={model} />
                 <p className="pb-2 text-[11px] leading-relaxed text-oai-gray-500 dark:text-oai-gray-400">

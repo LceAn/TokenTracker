@@ -3259,3 +3259,26 @@ wrapped.account_announcement,dashboard,*,Wrapped,account_announcement,"See your 
 wrapped.announcement.title,dashboard,*,Wrapped,announcement.title,"Your year in AI is here",,active
 wrapped.announcement.description,dashboard,*,Wrapped,announcement.description,"Look back on {{year}} with AI. Save your badge and share your poster or interactive recap.",,active
 wrapped.announcement.action,dashboard,*,Wrapped,announcement.action,"See my recap",,active
+settings.model_groups.title,ui,SettingsPage,ModelGroupsCard,title,Models you merged into one row,,active
+settings.model_groups.subtitle,ui,SettingsPage,ModelGroupsCard,subtitle,"The same model goes by different names in different tools — a vendor prefix, a dated suffix. Merge them here: one row on the dashboard, unfolding to each spelling. Applied on this device only.",,active
+settings.model_groups.empty,ui,SettingsPage,ModelGroupsCard,empty,No group yet. Add one for the spellings of a model that the dashboard lists apart.,,active
+settings.model_groups.members_count,ui,SettingsPage,ModelGroupsCard,members_count,{{count}} other spellings,,active
+settings.model_groups.remove,ui,SettingsPage,ModelGroupsCard,remove,Remove the group for {{model}},,active
+settings.model_groups.remove_member,ui,SettingsPage,ModelGroupsCard,remove_member,Take {{model}} out of the group,,active
+settings.model_groups.form.title,ui,SettingsPage,ModelGroupsCard,title,Add a group,,active
+settings.model_groups.form.name,ui,SettingsPage,ModelGroupsCard,name,Name to show,,active
+settings.model_groups.form.name_placeholder,ui,SettingsPage,ModelGroupsCard,name_placeholder,"As the model is usually written, e.g. claude-sonnet-4",,active
+settings.model_groups.form.members,ui,SettingsPage,ModelGroupsCard,members,Other spellings of the same model,,active
+settings.model_groups.form.members_placeholder,ui,SettingsPage,ModelGroupsCard,members_placeholder,"One per line, or separated by commas",,active
+settings.model_groups.form.hint,ui,SettingsPage,ModelGroupsCard,hint,"Names match without regard to case, exactly as usage shows them. The dashboard folds them into one row that unfolds to each spelling's tokens and cost.",,active
+settings.model_groups.form.submit,ui,SettingsPage,ModelGroupsCard,submit,Merge into one row,,active
+settings.model_groups.file_error,ui,SettingsPage,ModelGroupsCard,file_error,"The saved model groups file is not valid, so nothing is merged. The next save replaces it.",,active
+settings.model_groups.file_error_group,ui,SettingsPage,ModelGroupsCard,file_error_group,"Group {{n}} of the saved model groups file is not valid, so nothing is merged. The next save replaces the file.",,active
+settings.model_groups.error.name,ui,SettingsPage,ModelGroupsCard,name,Enter the name to show.,,active
+settings.model_groups.error.members,ui,SettingsPage,ModelGroupsCard,members,Enter at least one other spelling of the model.,,active
+settings.model_groups.error.used,ui,SettingsPage,ModelGroupsCard,used,That name is already in a group.,,active
+settings.model_groups.error.used_member,ui,SettingsPage,ModelGroupsCard,used_member,{{model}} is already in a group.,,active
+settings.model_groups.error.server_duplicate,ui,SettingsPage,ModelGroupsCard,server_duplicate,{{model}} is already in a group. Take it out there first.,,active
+settings.model_groups.error.save,ui,SettingsPage,ModelGroupsCard,save,The groups could not be saved. Try again.,,active
+usage.overview.merged_group_badge,ui,DashboardPage,UsageOverview,merged_group_badge,merged · {{count}},,active
+usage.overview.merged_group_hint,ui,DashboardPage,UsageOverview,merged_group_hint,"Several spellings of one model, merged by you. Click to see each spelling.",,active

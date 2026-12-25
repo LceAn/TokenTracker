@@ -69,7 +69,7 @@ When the official cloud became a paid subscription, users who wanted cloud sync 
 
 - **Date ranges.** Day, week, month, year (the last 12 months), total (from the first record on) and custom. Custom offers Today, Last 7 days, This month, This year and more, and takes a time of day as well. Spans over 92 days are read by the week, and spans over two years by the month.
 - **The analysis table.** The data details on the Usage page have an Analysis table, by tool and by model, with the cache hit rate and an estimated speed, and a CSV to look at.
-- **Model prices.** Settings → Model prices is a searchable pricing reference across 2,200+ models. For a model it does not know, price it as another one, enter its four rates yourself, or set a multiplier — on this device only.
+- **Model prices.** Settings → Model prices is a searchable pricing reference across 2,200+ models. For a model it does not know, price it as another one, enter its four rates yourself, or set a multiplier — on this device only. When tools spell one model differently (a vendor prefix, a dated suffix, another name), merge the spellings into one row below: the dashboard shows a single row that unfolds, on a click, to each spelling with its own usage and tool.
 - **The Limits page.** Each connected provider is a card; providers that are not connected are hidden by default. The layout is chosen on the page — a grid, compact, or ordered by what runs out first — and the cards are dragged into order. The folders of Codex, Qoder and Qoder CN accounts on this device can be added too, each named and refreshed on its own.
 - **The Sessions page.** Its table by model carries each model's speed.
 

@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { SectionCard } from "./Controls.jsx";
 import { PricingRulesCard } from "./PricingRulesCard.jsx";
+import { ModelGroupsCard } from "./ModelGroupsCard.jsx";
 
 // The built-in price table, and above it the prices the user sets. The table
 // is a reference: what the app charges usage with, taken from the same LiteLLM
@@ -59,6 +60,7 @@ export function ModelPricesPage({ active = true } = {}) {
   return (
     <div className="space-y-4">
       <PricingRulesCard active={active} />
+      <ModelGroupsCard active={active} />
       <SectionCard
         title={copy("settings.prices.title")}
         subtitle={copy("settings.prices.subtitle", { count: models.length })}

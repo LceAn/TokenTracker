@@ -278,6 +278,109 @@ function emptyTotals() {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Groups the user made (model-groups.json, /functions/tokentracker-model-groups)
+// ---------------------------------------------------------------------------
+
+/**
+ * The groups as the dashboard reads them: a list of `{ name, members }` where
+ * lowercase spellings are unique across the list. Anything else about the
+ * groups — a spelling in two groups, an empty member, a group of one — is
+ * dropped rather than guessed at, the same way the server treats a file that
+ * does not hold up.
+ */
+export function normalizeModelGroups(groups: any): { name: string; members: string[] }[] {
+  if (!Array.isArray(groups)) return [];
+  const owner = new Map<string, number>();
+  const kept: { name: string; members: string[] }[] = [];
+  for (const group of groups) {
+    const name = typeof group?.name === "string" ? group.name.trim().toLowerCase() : "";
+    if (!name) continue;
+    const members: string[] = [];
+    for (const member of Array.isArray(group?.members) ? group.members : []) {
+      const spelling = typeof member === "string" ? member.trim().toLowerCase() : "";
+      if (!spelling) continue;
+      members.push(spelling);
+    }
+    if (!members.length) continue;
+    const spellings = [name, ...members.filter((m, i) => m !== name && members.indexOf(m) === i)];
+    if (spellings.some((spelling) => owner.has(spelling))) continue;
+    owner.set(name, kept.length);
+    for (const spelling of spellings) owner.set(spelling, kept.length);
+    kept.push({ name, members: spellings.filter((spelling) => spelling !== name) });
+  }
+  return kept;
+}
+
+/** One spelling of a model name: trimmed and lower-cased; null when blank. */
+export function modelNameKey(value: any): string | null {
+  if (typeof value !== "string") return null;
+  const key = value.trim().toLowerCase();
+  return key ? key : null;
+}
+
+/**
+ * Folds model rows whose names belong to the same group into one row. Each row
+ * needs a `name`; the first row of a group (or its canonical name where there
+ * is one) names the result. What a group does to a row's numbers is left to the
+ * caller's `merge(first, added)` — it returns nothing, changing `first` in
+ * place. `first.groupName` is the canonical spelling of the group, set on the
+ * merged row before the merge runs.
+ *
+ * Rows outside any group pass through untouched, in their order; a group's
+ * row takes the place of the first row of that group.
+ */
+export function foldGroupedRows<T extends { name: any; id?: any }>(
+  rows: T[],
+  groups: { name: string; members: string[] }[] | null | undefined,
+  merge: (first: T, added: T, group: { name: string; members: string[]; firstRow?: T; wasFirst?: boolean }) => void,
+): (T & { groupName?: string; merged?: boolean; members?: ModelGroupMember[] })[] {
+  const normalized = normalizeModelGroups(groups);
+  if (!normalized.length || !Array.isArray(rows) || !rows.length) return rows || [];
+  // Which group a spelling belongs to; a spelling that is a group's canonical
+  // name belongs there, not to a group that merely lists it as a member.
+  const spellingGroup = new Map<string, { name: string; members: string[] }>();
+  for (const group of normalized) {
+    for (const spelling of [group.name, ...group.members]) spellingGroup.set(spelling, group);
+  }
+  const out: (T & { groupName?: string; merged?: boolean; members?: ModelGroupMember[] })[] = [];
+  const firstOf = new Map<string, (T & { groupName?: string; merged?: boolean; members?: ModelGroupMember[] })[]>();
+  for (const row of rows) {
+    const key = modelNameKey(row?.name);
+    const group = key ? spellingGroup.get(key) : undefined;
+    if (!group) {
+      out.push(row);
+      continue;
+    }
+    const seen = firstOf.get(group.name);
+    if (!seen) {
+      // The first row of a group keeps its own name until a second row folds
+      // into it: a group with one spelling reported here is no group yet.
+      const placed = { ...row, groupName: group.name, members: [] };
+      firstOf.set(group.name, [placed]);
+      out.push(placed);
+    } else {
+      const first = seen[0];
+      // The first time a second row joins, the group's canonical name takes
+      // over. The row as it was is handed to the merge once, as `firstRow`,
+      // so the caller can list it as the first member.
+      let wasFirst = false;
+      let firstRow: T | undefined;
+      if (first.members!.length === 0) {
+        const own = { ...first } as any;
+        first.name = group.name;
+        first.id = `group:${group.name}`;
+        first.merged = true;
+        first.members = [];
+        wasFirst = true;
+        firstRow = own;
+      }
+      merge(first as T, row, { ...group, firstRow, wasFirst });
+    }
+  }
+  return out;
+}
+
 // Merge API sources whose canonical name collides after alias resolution
 // (e.g. a stale "deepseek" plus the current "dsh"), summing totals and
 // combining per-model rows keyed by model id.
@@ -318,14 +421,99 @@ function mergeSourcesByAlias(sources: any[]) {
   }));
 }
 
+// One spelling of a model inside a group of rows: what it used, what it cost
+// and its token-type splits, as the expanded part of a merged row shows them.
+export interface ModelGroupMember {
+  id: string;
+  name: string;
+  usage: number;
+  requests: number;
+  cost: number | null;
+  tokens: { input: number; output: number; cached: number; cacheCreate: number; reasoning: number };
+  tokensTotal: number;
+  source?: string;
+  groupName?: string;
+}
+
+// Fold the spellings one group holds, within one tool, into one row: tokens
+// and cost add up, the splits add up key by key, and the speed tiers merge.
+// A folded row carries `members` — what went in, one entry per spelling the
+// tool reported — and the group's canonical name as `groupName`.
+function foldGroupedModels(models: any[], groups: { name: string; members: string[] }[]) {
+  if (!groups.length) return models;
+  const folded = foldGroupedRows(models, groups, (first: any, added: any, group: any) => {
+    // When a second row joins, the first row's own numbers go into the list
+    // first (the group copy is passed with the row as it was: `firstRow`).
+    if (group.wasFirst && group.firstRow) first.members = [memberOf(group.firstRow)];
+    first.usage = Math.max(0, Number(first.usage) || 0) + Math.max(0, Number(added.usage) || 0);
+    first.requests = Math.max(0, Number(first.requests) || 0) + Math.max(0, Number(added.requests) || 0);
+    if (first.cost != null || added.cost != null) first.cost = (Number(first.cost) || 0) + (Number(added.cost) || 0);
+    for (const splitKey of MODEL_TOKEN_SPLIT_KEYS) {
+      first.tokens[splitKey] = Math.max(0, Number(first.tokens?.[splitKey]) || 0)
+        + Math.max(0, Number(added.tokens?.[splitKey]) || 0);
+    }
+    first.tiers = mergeSpeedTiers(first.tiers ?? null, added.tiers ?? null);
+    if (!first.costSource) first.costSource = added.costSource;
+    else if (added.costSource && first.costSource !== added.costSource) first.costSource = "mixed";
+    if (added.costSource === "allocated" || added.hasAllocatedCost) first.hasAllocatedCost = true;
+    if (isUnpricedModel(added) && added.usage > 0) first.unpriced = true;
+    first.members = [...first.members, memberOf(added)];
+  });
+  // A group with one spelling reported by this tool keeps its own name and id
+  // and is not marked as merged: the group only shows when there is something
+  // to unfold. The marks the fold added are taken off again either way, so a
+  // row keeps exactly the shape it had before groups existed.
+  const out: any[] = [];
+  for (const row of folded as any[]) {
+    const { groupName, members, merged: _merged, unpriced: _unpriced, ...rest } = row;
+    if (!groupName) {
+      out.push(rest);
+      continue;
+    }
+    if (members.length < 2) {
+      // One spelling of the group is reported by this tool. The row keeps its
+      // spelling and the group's name rides along, for the ranking to fold it
+      // with the group's rows from the other tools.
+      out.push({ ...rest, groupName });
+      continue;
+    }
+    out.push({ ...rest, groupName, merged: true, members });
+  }
+  return out;
+}
+
+function memberOf(model: any): ModelGroupMember {
+  const tokens = {
+    input: Math.max(0, Number(model?.tokens?.input) || 0),
+    output: Math.max(0, Number(model?.tokens?.output) || 0),
+    cached: Math.max(0, Number(model?.tokens?.cached) || 0),
+    cacheCreate: Math.max(0, Number(model?.tokens?.cacheCreate) || 0),
+    reasoning: Math.max(0, Number(model?.tokens?.reasoning) || 0),
+  };
+  return {
+    id: String(model?.id ?? model?.name ?? ""),
+    name: String(model?.name ?? ""),
+    usage: Math.max(0, Number(model?.usage) || 0),
+    requests: Math.max(0, Number(model?.requests) || 0),
+    cost: model?.cost == null ? null : Number(model.cost) || 0,
+    tokens,
+    tokensTotal: modelTokenSplitsTotal(tokens),
+  };
+}
+
 /**
  * Normalize the API model breakdown into provider-oriented fleet rows: one
  * entry per source with totals, cache stats and its per-model ranking. Each
  * model row carries the token-type splits (`tokens`) that feed the expandable
  * detail rows in the All-models and per-provider lists.
+ *
+ * `groups` are the models the user merged (model-groups.json): spellings in
+ * one group fold into a single row named after the group's canonical name,
+ * carrying `members` so the row can be unfolded, and `groupName`.
  */
-export function buildFleetData(modelBreakdown: any, { copyFn }: AnyRecord = {}) {
+export function buildFleetData(modelBreakdown: any, { copyFn, groups }: AnyRecord = {}) {
   const safeCopy = typeof copyFn === "function" ? copyFn : (key: string) => key;
+  const normalizedGroups = normalizeModelGroups(groups);
   const sources: any[] = mergeSourcesByAlias(
     Array.isArray(modelBreakdown?.sources) ? modelBreakdown.sources : [],
   );
@@ -368,7 +556,7 @@ export function buildFleetData(modelBreakdown: any, { copyFn }: AnyRecord = {}) 
         : safeCopy("shared.placeholder.short");
       const totalPercentRaw = grandTotal > 0 ? (entry.totalTokens / grandTotal) * 100 : 0;
       const totalPercent = Number.isFinite(totalPercentRaw) ? totalPercentRaw.toFixed(2) : "0.00";
-      const models = entry.models
+      const rawModels = entry.models
         .map((model: any) => {
           const modelTokens = resolveDisplayTokens(model?.totals);
           const modelRequests = Math.max(0, toFiniteNumber(model?.totals?.conversation_count) ?? 0);
@@ -410,6 +598,12 @@ export function buildFleetData(modelBreakdown: any, { copyFn }: AnyRecord = {}) 
           };
         })
         .filter(Boolean);
+      const models = foldGroupedModels(rawModels, normalizedGroups).map((row: any) => {
+        // Share within the tool is worked out again after folding: the group
+        // row is bigger than the spelling it stood in for.
+        const share = entry.totalTokens > 0 ? Math.round((row.usage / entry.totalTokens) * 1000) / 10 : 0;
+        return { ...row, share };
+      });
       // Input-side cache hit rate = cache reads / all input-side tokens
       // (non-cached input + cache reads + cache writes). cached_input_tokens are
       // reads, cache_creation_input_tokens are writes. null when the source does
@@ -441,14 +635,23 @@ export function buildFleetData(modelBreakdown: any, { copyFn }: AnyRecord = {}) 
  * Flatten the provider-oriented fleet data into one personal model ranking.
  * The same model name can be emitted by several tools, so names are matched
  * case-insensitively and their token/cost totals are combined before ranking.
+ *
+ * Rows the user merged in a group (see buildFleetData's `groups`) already
+ * carry `groupName`: every tool's row of that group becomes one ranking row,
+ * named after the group, and `members` lists what went in — each tool's row
+ * of each spelling the group holds (one row when a spelling has no row of its
+ * own), which is what the row's chevron unfolds.
  */
 export function buildAllModels(fleetData: any) {
   const providers: any[] = Array.isArray(fleetData) ? fleetData : [];
   const byModel = new Map();
+  const groupsByKey = new Map<string, { name: string; hasRows: boolean }>();
+  const groupMembers = new Map<string, any[]>();
   const modelRows = [];
 
   for (const provider of providers) {
     const models: any[] = Array.isArray(provider?.models) ? provider.models : [];
+    const perProviderGroup = new Map<string, Set<string>>();
     for (const model of models) {
       const usage = toFiniteNumber(model?.usage);
       // Request-only rows (issue 948) carry no usage but do carry a request count.
@@ -463,7 +666,30 @@ export function buildAllModels(fleetData: any) {
           ? model.id.trim()
           : null;
       if (!name) continue;
-      modelRows.push({ model, name, usage: usageValue, requests });
+      modelRows.push({ model, name, usage: usageValue, requests, provider });
+      const groupName = typeof model?.groupName === "string" ? model.groupName : null;
+      if (groupName) {
+        const group = groupsByKey.get(groupName) || { name: groupName, hasRows: false };
+        // A group row means more than one spelling of it was reported here.
+        group.hasRows ||= model?.merged === true;
+        groupsByKey.set(groupName, group);
+        const members = groupMembers.get(groupName) || [];
+        // One entry per tool and spelling: grouped rows give what the tool
+        // folded; a lone row of a group gives itself.
+        const folded: ModelGroupMember[] = Array.isArray(model.members) && model.members.length
+          ? model.members
+          : [{ id: String(model?.id ?? name), name, usage: usageValue, requests,
+               cost: model?.cost == null ? null : Number(model.cost) || 0,
+               tokens: model?.tokens || {}, tokensTotal: modelTokenSplitsTotal(model?.tokens) }];
+        const seen = perProviderGroup.get(groupName) || new Set<string>();
+        for (const member of folded) {
+          if (seen.has(member.id)) continue;
+          seen.add(member.id);
+          members.push({ ...member, source: provider?.source || provider?.label || "" });
+        }
+        perProviderGroup.set(groupName, seen);
+        groupMembers.set(groupName, members);
+      }
     }
   }
 
@@ -472,12 +698,17 @@ export function buildAllModels(fleetData: any) {
   );
 
   for (const { model, name, usage, requests } of modelRows) {
+    const groupName = typeof model?.groupName === "string" ? model.groupName : null;
     const identity = resolveAggregateModelIdentity(name, bareNames);
     if (!identity) continue;
-    const { key } = identity;
+    // A grouped row's identity is its group's canonical name (lower-cased, as
+    // every aggregated key is), whether or not the canonical spelling itself
+    // was reported; the name it is shown under is the group's own spelling.
+    const key = groupName || identity.key;
+    const displayName = groupName || identity.name;
     const current = byModel.get(key) || {
       id: key,
-      name: identity.name,
+      name: displayName,
       usage: 0,
       requests: 0,
       cost: 0,
@@ -517,7 +748,9 @@ export function buildAllModels(fleetData: any) {
       current.hasCost = true;
     }
     // Preserve the spelling from the source that contributes the most.
-    if (bareNames.has(key)) {
+    if (groupName) {
+      current.name = groupName;
+    } else if (bareNames.has(key)) {
       current.name = bareNames.get(key);
     } else if (usage >= current.nameWeight) {
       current.name = name;
@@ -530,22 +763,30 @@ export function buildAllModels(fleetData: any) {
     .reduce((sum, model) => sum + model.usage, 0);
 
   return Array.from(byModel.values())
-    .map((model) => ({
-      id: model.id,
-      name: model.name,
-      usage: model.usage,
-      requests: model.requests,
-      cost: model.hasCost ? model.cost : null,
-      unpriced: model.unpriced === true,
-      tokens: { ...model.tokens },
-      tiers: model.tiers,
-      pricing: model.pricing,
-      ...(model.hasAllocatedCost ? { hasAllocatedCost: true } : {}),
-      ...(model.costSources.size ? { costSource: model.costSources.size === 1 ? [...model.costSources][0] : "mixed" } : {}),
-      share: totalUsage > 0
-        ? Math.round((model.usage / totalUsage) * 1000) / 10
-        : 0,
-    }))
+    .map((model) => {
+      const members = groupMembers.get(model.id);
+      // Only a group with something to unfold is marked: more than one row
+      // came in (several spellings in one tool, or the same spelling in
+      // several tools). A group that folded nothing is an ordinary row.
+      const grouped = Boolean(groupsByKey.get(model.id)?.hasRows && members && members.length > 1);
+      return {
+        id: model.id,
+        name: model.name,
+        usage: model.usage,
+        requests: model.requests,
+        cost: model.hasCost ? model.cost : null,
+        unpriced: model.unpriced === true,
+        tokens: { ...model.tokens },
+        tiers: model.tiers,
+        pricing: model.pricing,
+        ...(model.hasAllocatedCost ? { hasAllocatedCost: true } : {}),
+        ...(model.costSources.size ? { costSource: model.costSources.size === 1 ? [...model.costSources][0] : "mixed" } : {}),
+        ...(grouped ? { merged: true, members } : {}),
+        share: totalUsage > 0
+          ? Math.round((model.usage / totalUsage) * 1000) / 10
+          : 0,
+      };
+    })
     .sort((a, b) => {
       if (b.usage !== a.usage) return b.usage - a.usage;
       return String(a.name).localeCompare(String(b.name));
@@ -568,11 +809,18 @@ export function modelSpeeds(models: any[], samples: any[]) {
   return new Map([...sums].map(([id, sum]) => [id, 1000 * sum.tokens / sum.ms]));
 }
 
-export function buildTopModels(modelBreakdown: any, { limit = 3, copyFn }: AnyRecord = {}) {
+export function buildTopModels(modelBreakdown: any, { limit = 3, copyFn, groups }: AnyRecord = {}) {
   const safeCopy = typeof copyFn === "function" ? copyFn : (key: string) => key;
   const sources: any[] = Array.isArray(modelBreakdown?.sources) ? modelBreakdown.sources : [];
   if (!sources.length) return [];
 
+  // The user's groups fold the spellings of one model into one entry here as
+  // they do in the fleet rows: the hero's top three ranks the groups too.
+  const normalizedGroups = normalizeModelGroups(groups);
+  const groupOf = new Map<string, string>();
+  for (const group of normalizedGroups) {
+    for (const spelling of [group.name, ...group.members]) groupOf.set(spelling, group.name);
+  }
   const totalsByKey = new Map();
   const nameByKey = new Map();
   const nameWeight = new Map();
@@ -588,17 +836,27 @@ export function buildTopModels(modelBreakdown: any, { limit = 3, copyFn }: AnyRe
       if (!Number.isFinite(tokens) || tokens <= 0) continue;
       totalTokensAll += tokens;
       const name = resolveModelName(model, safeCopy("shared.placeholder.short"));
-      modelRows.push({ name, tokens });
+      modelRows.push({ name, tokens, group: groupOf.get(String(name).trim().toLowerCase()) || null });
     }
   }
 
   const bareNames = buildBareModelNameIndex(
     modelRows.map((row) => ({ name: row.name, weight: row.tokens })),
   );
-  for (const { name, tokens } of modelRows) {
+  for (const { name, tokens, group } of modelRows) {
+      if (group) {
+        const key = `group:${group}`;
+        totalsByKey.set(key, (totalsByKey.get(key) || 0) + tokens);
+        nameByKey.set(key, group);
+        continue;
+      }
       const identity = resolveAggregateModelIdentity(name, bareNames);
       if (!identity) continue;
+      // A spelling that is in no group but looks like one's name (a bare name
+      // another model's vendor-prefixed spelling folded onto) stays out of
+      // that group's row: the group's own canonical name is its row.
       const { key } = identity;
+      if (nameByKey.get(key) && groupOf.has(key)) continue;
       totalsByKey.set(key, (totalsByKey.get(key) || 0) + tokens);
       if (bareNames.has(key)) {
         nameByKey.set(key, bareNames.get(key));

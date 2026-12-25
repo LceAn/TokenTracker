@@ -4934,6 +4934,62 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       return true;
     }
 
+    // --- models the user merged into one row ---
+    // A list of groups in model-groups.json, beside config.json: a canonical
+    // name and the other spellings of the same model that fold into it. GET is
+    // open like the pricing rules so the settings page can list them; POST
+    // replaces the whole list and needs local-auth. They hold on this device
+    // only: the cloud account views and the leaderboard list what the tables
+    // report.
+    if (p === "/functions/tokentracker-model-groups") {
+      const { writeFileAtomic, chmod600IfPossible } = require("./fs");
+      const modelGroups = require("./model-groups");
+      const groupsPath = path.join(trackerDataDir, modelGroups.FILE_NAME);
+      const describe = () => {
+        const { groups, error, index } = modelGroups.readModelGroupsFile(groupsPath);
+        return { ok: true, groups, error, errorIndex: index };
+      };
+      const method = String(req.method || "GET").toUpperCase();
+      if (method === "GET") {
+        json(res, describe());
+        return true;
+      }
+      if (method === "POST" || method === "PUT") {
+        if (!isAuthorizedLocalMutation(req)) {
+          json(res, { ok: false, error: "Unauthorized" }, 401);
+          return true;
+        }
+        let body = {};
+        try {
+          body = JSON.parse((await readBodyLimited(req, 512 * 1024)).toString("utf8"));
+        } catch {
+          json(res, { ok: false, error: "invalid JSON" }, 400);
+          return true;
+        }
+        const validated = modelGroups.normalizeGroups(body?.groups);
+        if (!validated.ok) {
+          const { code, index, field, model } = validated;
+          json(res, { ok: false, error: code, index: index ?? null, field: field ?? null, model: model ?? null }, 400);
+          return true;
+        }
+        try {
+          await withConfigLock(async () => {
+            await writeFileAtomic(groupsPath,
+              modelGroups.serializeModelGroupsFile(modelGroups.readModelGroupsDocument(groupsPath), validated.groups),
+              { mode: 0o600 });
+            await chmod600IfPossible(groupsPath);
+          });
+        } catch (error) {
+          json(res, { ok: false, error: error?.message || "failed to save the model groups" }, 500);
+          return true;
+        }
+        json(res, describe());
+        return true;
+      }
+      json(res, { error: "Method Not Allowed" }, 405);
+      return true;
+    }
+
     // --- account on the instance being switched to ---
     // The switch wizard can open an account on the instance the user is moving
     // to, with the email and name of the account they are leaving. The page

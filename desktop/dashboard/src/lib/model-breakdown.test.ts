@@ -8,6 +8,7 @@ import {
   modelSpeedTierMultiplier,
   modelSpeedTierStandard,
   modelTokenSplitsTotal,
+  normalizeModelGroups,
 } from "./model-breakdown";
 
 describe("buildFleetData", () => {
@@ -620,5 +621,136 @@ describe("request-only providers (issue 948)", () => {
       ],
     });
     expect(top).toEqual([]);
+  });
+});
+
+describe("model groups (the user merged several spellings of one model)", () => {
+  // The group is named in the spelling the tools report ("claude-sonnet-4"),
+  // so a tool that reported only that spelling still resolves the way it did:
+  // its metadata (pricing, cost source) is the one the merged row has.
+  const breakdown = {
+    sources: [
+      {
+        source: "claude",
+        totals: { billable_total_tokens: 1000, total_cost_usd: "10", cached_input_tokens: 400 },
+        models: [
+          {
+            model: "claude-sonnet-4-20250514",
+            model_id: "claude-sonnet-4-20250514",
+            cost_source: "estimated",
+            totals: { billable_total_tokens: 600, total_cost_usd: "6", input_tokens: 300, output_tokens: 200, cached_input_tokens: 100, conversation_count: 3 },
+          },
+          {
+            model: "claude-opus-4",
+            model_id: "claude-opus-4",
+            totals: { billable_total_tokens: 400, total_cost_usd: "4", input_tokens: 200, output_tokens: 200, conversation_count: 2 },
+          },
+        ],
+      },
+      {
+        source: "codex",
+        totals: { billable_total_tokens: 800, total_cost_usd: "8" },
+        models: [
+          {
+            model: "anthropic/claude-sonnet-4-20250514",
+            model_id: "anthropic/claude-sonnet-4-20250514",
+            totals: { billable_total_tokens: 500, total_cost_usd: "5", input_tokens: 300, output_tokens: 200, conversation_count: 2 },
+          },
+          {
+            model: "claude-sonnet-4",
+            model_id: "claude-sonnet-4",
+            totals: { billable_total_tokens: 300, total_cost_usd: "3", input_tokens: 100, output_tokens: 200, conversation_count: 1 },
+          },
+        ],
+      },
+    ],
+  };
+  const groups = [{ name: "claude-sonnet-4", members: ["claude-sonnet-4-20250514", "anthropic/claude-sonnet-4-20250514"] }];
+
+  it("folds a group's spellings into one row per tool", () => {
+    const fleet = buildFleetData(breakdown, { groups });
+    const claude = fleet.find((f: any) => f.source === "claude")!;
+    const codex = fleet.find((f: any) => f.source === "codex")!;
+    // claude reported one spelling of the group: its own row stays as it was.
+    expect(claude.models.map((m: any) => m.name)).toEqual(["claude-sonnet-4-20250514", "claude-opus-4"]);
+    expect(claude.models[0]).toMatchObject({ id: "claude-sonnet-4-20250514", groupName: "claude-sonnet-4", usage: 600, cost: 6 });
+    expect(claude.models[0].merged).toBeUndefined();
+    expect(claude.models[0].members).toBeUndefined();
+    // codex reported two spellings: folded into one row, named after the group.
+    expect(codex.models.map((m: any) => m.name)).toEqual(["claude-sonnet-4"]);
+    expect(codex.models[0]).toMatchObject({ id: "group:claude-sonnet-4", merged: true, usage: 800, cost: 8, share: 100 });
+    expect(codex.models[0].tokens).toEqual({ input: 400, output: 400, cached: 0, cacheCreate: 0, reasoning: 0 });
+    expect(codex.models[0].members.map((m: any) => [m.name, m.usage])).toEqual([
+      ["anthropic/claude-sonnet-4-20250514", 500],
+      ["claude-sonnet-4", 300],
+    ]);
+  });
+
+  it("folds by spelling and not by the group's name in another case", () => {
+    // codex reported "anthropic/claude-sonnet-4-20250514" and "claude-sonnet-4".
+    // The group's name is "Claude Sonnet 4" (no spelling reports it), and its
+    // one member is the first of those; "claude-sonnet-4" is no member of this
+    // group, so it stays a row of its own.
+    const groups2 = [{ name: "Claude Sonnet 4", members: ["anthropic/claude-sonnet-4-20250514"] }];
+    const fleet = buildFleetData(breakdown, { groups: groups2 });
+    const codex = fleet.find((f: any) => f.source === "codex")!;
+    expect(codex.models.map((m: any) => m.name)).toEqual(["anthropic/claude-sonnet-4-20250514", "claude-sonnet-4"]);
+    expect(codex.models[0]).toMatchObject({ id: "anthropic/claude-sonnet-4-20250514", groupName: "claude sonnet 4", usage: 500 });
+    expect(codex.models[0].merged).toBeUndefined();
+    expect(codex.models[1]).toMatchObject({ name: "claude-sonnet-4", usage: 300 });
+    expect(codex.models[1].merged).toBeUndefined();
+  });
+
+  it("leaves a group with nothing to fold out of the fleet rows", () => {
+    const fleet = buildFleetData(breakdown, { groups: [{ name: "gpt-5", members: ["openai/gpt-5"] }] });
+    expect(fleet[0].models[0]).not.toHaveProperty("merged");
+    expect(fleet[0].models[0]).not.toHaveProperty("groupName");
+    expect(fleet[0].models[0]).not.toHaveProperty("members");
+  });
+
+  it("buildAllModels makes one ranking row of the group across tools, with every tool's and spelling's row as members", () => {
+    const fleet = buildFleetData(breakdown, { groups });
+    const all = buildAllModels(fleet) as any[];
+    expect(all.map((m: any) => m.name)).toEqual(["claude-sonnet-4", "claude-opus-4"]);
+    const top: any = all[0];
+    expect(top).toMatchObject({ id: "claude-sonnet-4", usage: 1400, requests: 6, cost: 14, merged: true, share: 77.8 });
+    expect(top.members.map((m: any) => `${m.source}:${m.name}:${m.usage}`)).toEqual([
+      "claude:claude-sonnet-4-20250514:600",
+      "codex:anthropic/claude-sonnet-4-20250514:500",
+      "codex:claude-sonnet-4:300",
+    ]);
+    expect(all[1].merged).toBeUndefined();
+    expect(all[1].members).toBeUndefined();
+    expect(all[1].name).toBe("claude-opus-4");
+  });
+
+  it("buildTopModels folds the group as well, and without groups nothing changes", () => {
+    const top = buildTopModels(breakdown, { groups, limit: 5 });
+    expect(top.map((m: any) => [m.name, m.tokens, m.percent])).toEqual([
+      ["claude-sonnet-4", 1400, "77.8"],
+      ["claude-opus-4", 400, "22.2"],
+    ]);
+    // Without the group the codex bare name "claude-sonnet-4" takes its
+    // prefixed spelling (anthropic/claude-sonnet-4-20250514) along, as before,
+    // and keeps the spelling with the most tokens.
+    const plain = buildTopModels(breakdown, { limit: 5 });
+    expect(plain.map((m: any) => [m.name, m.tokens])).toEqual([
+      ["claude-sonnet-4-20250514", 1100],
+      ["claude-opus-4", 400],
+      ["claude-sonnet-4", 300],
+    ]);
+    const plainFleet = buildFleetData(breakdown);
+    expect(plainFleet[0].models[0]).not.toHaveProperty("merged");
+    expect(plainFleet[0].models[0]).not.toHaveProperty("members");
+    expect(plainFleet[0].models[0]).not.toHaveProperty("groupName");
+  });
+
+  it("normalizeModelGroups drops what does not hold up and folds case", () => {
+    expect(normalizeModelGroups([
+      { name: " A ", members: ["x", "X", "b"] },
+      { name: "b", members: ["y"] },
+      { name: "c", members: [] },
+      { name: "", members: ["z"] },
+    ])).toEqual([{ name: "a", members: ["x", "b"] }]);
   });
 });
