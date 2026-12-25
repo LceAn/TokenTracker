@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { copy } from "../../../../lib/copy";
 import { UsageOverview } from "../UsageOverview.jsx";
@@ -17,7 +18,64 @@ vi.mock("../../../../hooks/useTheme.js", () => ({
   useTheme: () => ({ resolvedTheme: "light" }),
 }));
 
+vi.mock("../../../../contexts/InsforgeAuthContext.jsx", () => ({
+  useInsforgeAuth: () => ({ enabled: true, signedIn: true, user: { id: "user-1" } }),
+}));
+
 describe("UsageOverview", () => {
+  it("links to the annual film beside share and refresh without changing their actions", async () => {
+    const user = userEvent.setup();
+    const onOpenShare = vi.fn();
+    const onRefresh = vi.fn();
+    const href = "/wrapped?from=dashboard";
+    render(
+      <MemoryRouter>
+        <UsageOverview periods={[]} wrappedHref={href} onOpenShare={onOpenShare} onRefresh={onRefresh} />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole("link", { name: copy("wrapped.open") });
+    // This fork: the recap is the app's own page.
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("title", copy("wrapped.open"));
+    expect(link).toHaveAttribute("draggable", "false");
+    expect(link).toHaveTextContent(copy("wrapped.open"));
+    expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: copy("share.button.aria") }));
+    await user.click(screen.getByRole("button", { name: copy("usage.button.refresh") }));
+    expect(onOpenShare).toHaveBeenCalledTimes(1);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the toolbar annual review button after clicking it once and keeps it hidden on remount", async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    const onOpenShare = vi.fn();
+    const { unmount } = render(
+      <MemoryRouter>
+        <UsageOverview periods={[]} wrappedHref="/wrapped?from=dashboard" onOpenShare={onOpenShare} />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole("link", { name: copy("wrapped.open") });
+    // Prevent jsdom navigation warning while letting our click handler run.
+    link.addEventListener("click", (event) => event.preventDefault());
+    await user.click(link);
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 10));
+    });
+    expect(screen.queryByRole("link", { name: copy("wrapped.open") })).toBeNull();
+    await user.click(screen.getByRole("button", { name: copy("share.button.aria") }));
+    expect(onOpenShare).toHaveBeenCalledTimes(1);
+    unmount();
+
+    render(
+      <MemoryRouter>
+        <UsageOverview periods={[]} wrappedHref="/wrapped?from=dashboard" onOpenShare={onOpenShare} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole("link", { name: copy("wrapped.open") })).toBeNull();
+    localStorage.clear();
+  });
+
   it("places the Cloud notice inside the usage card above the main number", () => {
     render(<UsageOverview periods={[]} summaryLabel="Total tokens" summaryValue="42"
       cloudNotice={<div role="status">{copy("cloud.notice.expired.title")}</div>} />);

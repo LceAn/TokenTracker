@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from "react";
 import { ImageDown } from "lucide-react";
 import { Link } from "react-router-dom";
+import { WrappedLink } from "../components/WrappedLink.jsx";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { useAccountDeviceBadges, useAchievements, useCloudSyncPreference } from "../hooks/use-achievements.js";
 import { useBadgeNotices } from "../hooks/use-badge-notices.js";
 import { useBadgeProfile } from "../hooks/use-badge-profile.js";
 import { cloudBadgesSettled, resolveCloudBadgeIdentity, useCloudBadges } from "../hooks/use-cloud-badges.js";
+import { useWrappedSource, useWrappedReport } from "../hooks/use-wrapped-report";
 import { copy } from "../lib/copy";
 import { ISSUES_URL } from "../lib/config";
 import { isLocalDashboardHost } from "../lib/host-mode.mjs";
 import { isMockEnabled } from "../lib/mock-data";
 import { AchievementsSection } from "../ui/achievements/AchievementsSection.jsx";
+import { AnnualAwards } from "../ui/achievements/AnnualAwards.jsx";
 import { BADGE_CATALOG } from "../ui/achievements/badge-catalog.js";
 import { GoalReached, GoalRow } from "../ui/achievements/BadgeGoal.jsx";
 import { everyBadgeAtTop, nextGoal } from "../ui/achievements/badge-goal.js";
@@ -48,6 +51,14 @@ function GridSkeleton() {
 export default function AchievementsPage() {
   const auth = useInsforgeAuth();
   const local = useAchievements();
+  // The annual badges (upstream v1.5.60): one a year, from the year in review.
+  // This device's own where a local server answers, as the wall's are; on the
+  // site and wherever the account is in use, the account's — asked for here.
+  const wrappedSource = useWrappedSource();
+  const annual = useWrappedReport(wrappedSource, {
+    mode: "collection", enabled: wrappedSource.scope === "account",
+  });
+  const annualCollection = wrappedSource.scope === "local" ? local : annual;
   const cloud = useCloudBadges();
   const mockEnabled = isMockEnabled();
   const { signedIn, userId } = resolveCloudBadgeIdentity({
@@ -244,6 +255,22 @@ export default function AchievementsPage() {
                 </div>
               )}
             </div>
+          )}
+
+          {wrappedSource.scope === "account" && annual.status === "error" ? (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-oai-gray-200 bg-oai-gray-50 px-4 py-3 text-sm text-oai-gray-600 dark:border-oai-gray-800 dark:bg-oai-gray-900/60 dark:text-oai-gray-300">
+              <p>{copy("wrapped.account_error")}</p>
+              <WrappedLink className="cursor-pointer underline" to="/wrapped?from=achievements">
+                {copy("wrapped.open")}
+              </WrappedLink>
+            </div>
+          ) : (
+            <AnnualAwards
+              key={wrappedSource.owner}
+              scope={wrappedSource.scope}
+              awards={annualCollection.annualAwards}
+              catalog={annualCollection.annualCatalog}
+            />
           )}
 
           {loading ? (

@@ -19,6 +19,10 @@ import {
  * night_owl) from the local CLI endpoint. Status machine, never throws — the
  * achievements page renders the locked catalog on error.
  *
+ *   Along with them come the annual badges (upstream v1.5.60):
+ *   annualAwards  the ones this device earned, one a year
+ *   annualCatalog the designs they are chosen from. Both are empty where the
+ *               server is older, and the first where none was earned.
  *   enabled     false: nothing is asked, and the status is "disabled" — as
  *               where no local server answers, the deployed web dashboard
  *   refreshOn   the name of a window event after which the device's badges are
@@ -28,12 +32,12 @@ import {
  *               the account again for it.
  */
 export function useAchievements({ enabled = true, refreshOn = null } = {}) {
-  const [state, setState] = useState({ status: "loading", achievements: [], error: null });
+  const [state, setState] = useState({ status: "loading", achievements: [], annualAwards: [], annualCatalog: [], error: null });
   const timeZone = useMemo(() => getBrowserTimeZone(), []);
 
   useEffect(() => {
     if (!enabled) {
-      setState({ status: "disabled", achievements: [], error: null });
+      setState({ status: "disabled", achievements: [], annualAwards: [], annualCatalog: [], error: null });
       return undefined;
     }
     let cancelled = false;
@@ -43,14 +47,19 @@ export function useAchievements({ enabled = true, refreshOn = null } = {}) {
         .then((data) => {
           if (cancelled) return;
           const achievements = Array.isArray(data?.achievements) ? data.achievements : [];
+          // The annual badges come with them (upstream v1.5.60): the ones this
+          // device earned, and the catalogue they are chosen from.
+          const annualAwards = Array.isArray(data?.annual_awards) ? data.annual_awards : [];
+          const annualCatalog = Array.isArray(data?.annual_catalog) ? data.annual_catalog : [];
           setState((prev) => (prev.status === "ready" && sameBadges(prev.achievements, achievements)
+            && sameBadges(prev.annualAwards, annualAwards) && sameBadges(prev.annualCatalog, annualCatalog)
             ? prev
-            : { status: "ready", achievements, error: null }));
+            : { status: "ready", achievements, annualAwards, annualCatalog, error: null }));
         })
         .catch((error) => {
           // A refresh that fails leaves what was computed last time on show.
           if (cancelled || again) return;
-          setState({ status: "error", achievements: [], error });
+          setState({ status: "error", achievements: [], annualAwards: [], annualCatalog: [], error });
         });
     };
     compute(false);

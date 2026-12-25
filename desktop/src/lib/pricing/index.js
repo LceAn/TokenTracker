@@ -57,6 +57,8 @@ function loadSeedSync() {
 
 const seedRaw = loadSeedSync();
 
+const MAX_POSITIVE_CACHE_ENTRIES = 4096;
+
 const state = {
   loaded: false,
   generation: 0,
@@ -66,8 +68,10 @@ const state = {
   litellmPerMillionMap: buildLitellmPerMillionMap(seedRaw), // USD/MTok
   source: Object.keys(seedRaw).length ? "seed-snapshot:sync" : null,
   // negativeCache prevents re-walking the LiteLLM map for models we've already
-  // determined are unknown. Cleared on every reload.
+  // determined are unknown; positiveCache avoids repeating normalizers, regexes,
+  // and 2.5k-key scans for known models on every queue row. Both clear on reload.
   negativeCache: new Set(),
+  positiveCache: new Map(),
   refreshPromise: null,
   refreshOptions: null,
   lastRefreshAttempt: 0,
@@ -107,6 +111,7 @@ async function ensurePricingLoaded(opts = {}) {
       state.loaded = true;
       state.revision += 1;
       state.negativeCache.clear();
+      state.positiveCache.clear();
       return state;
     } finally {
       state.loadingPromise = null;
@@ -139,6 +144,7 @@ function refreshPricing(opts = {}) {
       state.refreshFailed = false;
       state.revision += 1;
       state.negativeCache.clear();
+      state.positiveCache.clear();
       return true;
     } catch (_) { if (generation === state.generation) state.refreshFailed = true; return false; }
     finally { if (generation === state.generation) state.refreshPromise = null; }
@@ -168,6 +174,7 @@ function resetPricingForTests() {
   state.source = Object.keys(seedRaw).length ? "seed-snapshot:sync" : null;
   state.revision += 1;
   state.negativeCache.clear();
+  state.positiveCache.clear();
 }
 
 function getPricingRevision() {
@@ -261,22 +268,33 @@ function negativeCacheKey(lookupSource, model) {
 // settled. Price the recorded bucket, not today's date, across the GPT-6.2
 // launch promotion. Undated model displays use the currently effective
 // multiplier.
+//
+// The tables' answer for an id is remembered: a lookup that is a hit would
+// otherwise repeat the normalizers, the regexes and the walk of the LiteLLM
+// map for every queue row (upstream v1.5.67). The copy that goes out is the
+// caller's own, so nothing it writes into it reaches the cache.
 function builtInPrice(model, lookupSource, opts) {
-  const result = lookupPricing(model, {
-    curated: curatedOverrides,
-    litellm: state.litellmPerMillionMap,
-    source: lookupSource,
-  });
-  if (!result.hit) return result;
-  const value = result.value;
-  const at = typeof opts === "object" ? opts.at : undefined;
-  const parsed = at == null ? NaN : Date.parse(at);
-  const timestamp = Number.isFinite(parsed) ? parsed : Date.now();
-  if (value.ultrafast_promotion_ends_at &&
-      timestamp >= Date.parse(value.ultrafast_promotion_ends_at)) {
-    return { ...result, value: { ...value, ultrafast_multiplier: value.ultrafast_regular_multiplier } };
+  const cacheKey = negativeCacheKey(lookupSource, model);
+  let cached = state.positiveCache.get(cacheKey);
+  if (!cached) {
+    const result = lookupPricing(model, {
+      curated: curatedOverrides,
+      litellm: state.litellmPerMillionMap,
+      source: lookupSource,
+    });
+    if (!result.hit) return result;
+    cached = cachePositiveLookup(cacheKey, result);
   }
-  return result;
+  const value = { ...cached.value };
+  if (Number.isFinite(cached.promotionEndsAtMs)) {
+    const at = typeof opts === "object" && opts !== null ? opts.at : undefined;
+    const parsed = at == null ? NaN : Date.parse(at);
+    const timestamp = Number.isFinite(parsed) ? parsed : Date.now();
+    if (timestamp >= cached.promotionEndsAtMs) {
+      value.ultrafast_multiplier = value.ultrafast_regular_multiplier;
+    }
+  }
+  return { hit: true, source: cached.source, value };
 }
 
 // A saved rule's price for one model id, in the built-in lookup's shape with
@@ -319,14 +337,34 @@ function userPrice(model, lookupSource, opts) {
   return { hit: true, source: "user", value: rates };
 }
 
+function resolveLookupSource(opts) {
+  if (typeof opts === "string") return opts.toLowerCase();
+  if (opts && typeof opts.source === "string") return opts.source.toLowerCase();
+  return null;
+}
+
+function cachePositiveLookup(cacheKey, result) {
+  const promotionEndsAtMs = result.value?.ultrafast_promotion_ends_at
+    ? Date.parse(result.value.ultrafast_promotion_ends_at)
+    : NaN;
+  const entry = {
+    hit: true,
+    source: result.source,
+    value: result.value,
+    promotionEndsAtMs,
+  };
+  if (state.positiveCache.has(cacheKey)) {
+    state.positiveCache.delete(cacheKey);
+  } else if (state.positiveCache.size >= MAX_POSITIVE_CACHE_ENTRIES) {
+    state.positiveCache.delete(state.positiveCache.keys().next().value);
+  }
+  state.positiveCache.set(cacheKey, entry);
+  return entry;
+}
+
 function getModelPricing(model, opts = {}) {
   if (!model) return ZERO_PRICING;
-  let lookupSource = null;
-  if (typeof opts === "string") {
-    lookupSource = opts.toLowerCase();
-  } else if (typeof opts.source === "string") {
-    lookupSource = opts.source.toLowerCase();
-  }
+  const lookupSource = resolveLookupSource(opts);
   const cacheKey = negativeCacheKey(lookupSource, model);
   // A price the user set comes first, before an id the tables gave up on.
   const user = userPrice(model, lookupSource, opts);
@@ -390,11 +428,7 @@ function computeModelPricingInfo(model, opts, sourceKey) {
   if (LOCAL_INFERENCE_SOURCES.has(sourceKey) || PI_SUBSCRIPTION_SOURCES.has(sourceKey)) {
     return { status: "free", source: LOCAL_INFERENCE_SOURCES.has(sourceKey) ? "local_inference" : "subscription", ...ZERO_PRICING };
   }
-  const result = user || lookupPricing(model, {
-    curated: curatedOverrides,
-    litellm: state.litellmPerMillionMap,
-    source: sourceKey,
-  });
+  const result = user || builtInPrice(model, sourceKey, opts);
   const rates = getModelPricing(model, opts);
   return {
     status: !result.hit ? "unpriced" : [rates.input, rates.output, rates.cache_read, rates.cache_write]
@@ -498,7 +532,7 @@ function rowSubsetContext(row, reasoningIncludedInOutput) {
     model === "gpt-5.6" || model.includes("gpt-5.6-sol") || model.includes("gpt-6-astra") ||
     model.includes("gpt-6-sol") || model.includes("gpt-6.1-sol") ||
     model.includes("gpt-6.1-terra") || /gpt-6[.-]2-(?:astra|sol)/.test(model) ||
-    (/gpt-6[.-]3-(?:astra-healthcare|astra)(?:-?(?:low|medium|high|xhigh|max)(?:-fast)?|-fast)?$/.test(model) &&
+    (/gpt-6[.-]3-(?:astra-law|astra-healthcare|astra)(?:-?(?:low|medium|high|xhigh|max)(?:-fast)?|-fast)?$/.test(model) &&
       // Batch/Flex delivery SKUs are not Standard requests; never add the long premium.
       !/(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/i.test(model)) ||
     // GPT-6.1 Terra Healthcare long-context tier, including the dashed
@@ -507,7 +541,12 @@ function rowSubsetContext(row, reasoningIncludedInOutput) {
     /(?:^|[^a-z0-9])gpt-6[.-]1-terra-healthcare(?:(?:-?(?:low|medium|high|xhigh|max)(?:-fast)?)|-fast)?$/.test(model) ||
     // GPT-6 Luna Healthcare long-context tier. Base gpt-6-luna is pre-existing
     // and unchanged (no long-context premium applied).
-    /(?:^|[^a-z0-9])gpt-6-luna-healthcare(?:(?:-?(?:low|medium|high|xhigh|max)(?:-fast)?)|-fast)?$/.test(model);
+    /(?:^|[^a-z0-9])gpt-6-luna-healthcare(?:(?:-?(?:low|medium|high|xhigh|max)(?:-fast)?)|-fast)?$/.test(model) ||
+    // OpenAI Cyber long-context tier (>272K input: 2x input/cache, 1.5x output)
+    // for gpt-6.2-cyber and gpt-6-cyber, same alias set as the lookup matcher.
+    // gpt-5.6-cyber has no published long-context tier (max input 272K).
+    (/(?:^|[^a-z0-9])(?:gpt-6[.-]2-cyber|gpt-6-cyber)(?![0-9])(?:-(?:thinking|minimal|low|medium|high|xhigh|max))*$/.test(model) &&
+      !/(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/i.test(model));
   // Both premium families below read "observed subset" columns: how much of the
   // row's own token columns came from requests with a given property. They are
   // annotations, never addends — total_tokens stays the sum of the base columns

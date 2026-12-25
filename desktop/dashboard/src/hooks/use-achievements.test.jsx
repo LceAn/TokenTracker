@@ -123,7 +123,28 @@ describe("useAchievements", () => {
     const { result } = renderHook(() => useAchievements());
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect(result.current.achievements).toEqual([]);
+    expect(result.current.annualAwards).toEqual([]);
+    expect(result.current.annualCatalog).toEqual([]);
     expect(result.current.error.message).toBe("local server down");
+  });
+
+  // The annual badges come with the others since upstream v1.5.60.
+  it("hands back the annual badges the device earned, and the designs they are chosen from", async () => {
+    const catalog = [{ id: "device", title_en: "Device badge", emblem: { path: "device" } }];
+    const awards = [{ year: 2025, persona: { id: "device" } }];
+    getLocalAchievements.mockResolvedValue({ achievements: OWN, annual_awards: awards, annual_catalog: catalog });
+    const { result } = renderHook(() => useAchievements());
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.annualAwards).toBe(awards);
+    expect(result.current.annualCatalog).toBe(catalog);
+  });
+
+  it("from a server that says nothing of them, an older one, the annual badges are empty and nothing is said", async () => {
+    getLocalAchievements.mockResolvedValue({ achievements: OWN });
+    const { result } = renderHook(() => useAchievements());
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.annualAwards).toEqual([]);
+    expect(result.current.annualCatalog).toEqual([]);
   });
 });
 
@@ -169,7 +190,7 @@ describe("useAchievements, computing again", () => {
   it("while disabled, as where no local server answers, asks nothing and says so", async () => {
     const { result } = render({ enabled: false });
     await settle();
-    expect(result.current).toEqual({ status: "disabled", achievements: [], error: null });
+    expect(result.current).toEqual({ status: "disabled", achievements: [], annualAwards: [], annualCatalog: [], error: null });
     expect(getLocalAchievements).not.toHaveBeenCalled();
   });
 });

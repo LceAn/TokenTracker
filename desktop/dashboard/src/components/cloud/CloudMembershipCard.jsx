@@ -469,10 +469,17 @@ function CloudPaymentRecords({ payments }) {
 
 // What a guest sees of Cloud: the way in, and where the page has it, which
 // server to talk to.
-export function CloudSignInPrompt({ instanceControl = null, title }) {
+// The notice says why a session could not be restored (upstream v1.5.67,
+// #1293): the card a signed-out reader sees is where they look for it.
+export function CloudSignInPrompt({ instanceControl = null, title, notice = null }) {
   const { openLoginModal } = useLoginModal();
   return (
     <SectionCard title={title ?? copy("cloud.membership.title")}>
+      {notice ? (
+        <div role="status" className="mb-2 rounded-md border border-amber-300/60 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100">
+          <span className="break-all">{notice}</span>
+        </div>
+      ) : null}
       {instanceControl}
       <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
@@ -625,14 +632,26 @@ export function CloudMembershipAccount({ account, auth, loading, error, refresh,
   if (auth?.loading && !auth.signedIn) {
     return (
       <SectionCard title={heading || (showTitle ? copy("cloud.membership.title") : copy("settings.section.cloud"))}>
-        <p role="status" className="py-3 text-sm text-oai-gray-500">
-          {copy(auth.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
-        </p>
+        <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p role="status" className="text-sm text-oai-gray-500">
+              {copy(auth.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
+            </p>
+            {auth.reconnectError && (
+              <p className="mt-1 break-all text-xs text-oai-gray-400">{auth.reconnectError}</p>
+            )}
+          </div>
+          {auth.reconnecting && typeof auth.retryRestore === "function" && (
+            <Button variant="secondary" size="sm" glass={false} onClick={auth.retryRestore}>
+              {copy("auth.reconnect.retry")}
+            </Button>
+          )}
+        </div>
       </SectionCard>
     );
   }
   if (!auth?.signedIn) {
-    return <CloudSignInPrompt instanceControl={picker} title={cardTitle} />;
+    return <CloudSignInPrompt instanceControl={picker} title={cardTitle} notice={auth?.reconnectError} />;
   }
   return (
     <div className="space-y-4">

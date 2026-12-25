@@ -32,6 +32,8 @@ const LABELS = vi.hoisted(() => ({
   "achievements.sync.retry": "Try again",
   "achievements.share.action": "Make a share image",
   "achievements.share.disabled": "Earn a badge first",
+  "wrapped.account_error": "Your annual badges could not be read.",
+  "wrapped.open": "Year in review",
 }));
 
 const auth = vi.hoisted(() => ({
@@ -43,6 +45,10 @@ const auth = vi.hoisted(() => ({
 
 // The cloud sync switch of the Settings page, as each test sets it.
 const prefs = vi.hoisted(() => ({ cloudSyncOn: true }));
+
+// The annual badges (upstream v1.5.60): where the page looks for them, and
+// what the account's answer is, as each test sets it.
+const annual = vi.hoisted(() => ({ scope: "local", status: "loading", awards: [], catalog: [] }));
 
 vi.mock("../lib/api", () => ({
   getLocalAchievements: vi.fn(),
@@ -71,6 +77,21 @@ vi.mock("../ui/achievements/share/AchievementsShareDialog.jsx", () => ({
 }));
 vi.mock("../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : LABELS[key] || key),
+}));
+// The annual badges are stood in for too, so that which ones the page hands
+// over — this device's or the account's — is what is read.
+vi.mock("../hooks/use-wrapped-report", () => ({
+  useWrappedSource: () => ({
+    scope: annual.scope, owner: annual.scope, localHost: annual.scope === "local", auth: null,
+  }),
+  useWrappedReport: () => ({ status: annual.status, annualAwards: annual.awards, annualCatalog: annual.catalog }),
+}));
+vi.mock("../ui/achievements/AnnualAwards.jsx", () => ({
+  AnnualAwards: function AnnualStandIn({ scope, awards, catalog }) {
+    if (!awards.length) return null;
+    const earned = awards.map(function (award) { return award.year; }).join(",");
+    return <section data-testid="annual">{scope}|{earned}|{catalog.length}</section>;
+  },
 }));
 
 // A token InsForge would take: three parts, the middle a JSON payload.
@@ -154,6 +175,10 @@ beforeEach(() => {
   auth.user = null;
   auth.getAccessToken.mockResolvedValue(TOKEN);
   getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN });
+  annual.scope = "local";
+  annual.status = "loading";
+  annual.awards = [];
+  annual.catalog = [];
   quiet = [vi.spyOn(console, "error").mockImplementation(() => {}), vi.spyOn(console, "warn").mockImplementation(() => {})];
 });
 afterEach(() => {
@@ -685,5 +710,63 @@ describe("the share image (this fork)", () => {
     // In the app with no account on any instance there is no site to name: the
     // server would name the original project's, which holds nothing of this user's.
     expect((await screen.findByTestId("share-dialog")).textContent).toBe("|nosite|1");
+  });
+});
+
+// The annual badges (upstream v1.5.60): one a year, from the year in review,
+// shown over the wall. This device's own where a local server answers; the
+// account's on the site and wherever the account is in use.
+describe("the annual badges", () => {
+  const DESIGNS = [
+    { id: "device", title_en: "Device badge", emblem: { path: "device" } },
+    { id: "night", title_en: "Night badge", emblem: { path: "night" } },
+    { id: "flow", title_en: "Flow badge", emblem: { path: "flow" } },
+  ];
+  const section = () => document.querySelector("[data-testid='annual']");
+
+  it("are this device's own, from the same answer as the wall, where a local server answers", async () => {
+    const awards = [{ year: 2025, persona: { id: "device" } }, { year: 2024, persona: { id: "night" } }];
+    getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN, annual_awards: awards, annual_catalog: DESIGNS });
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    await act(async () => {});
+    expect(section().textContent).toBe("local|2025,2024|3");
+  });
+
+  // On the site and wherever the account is in use, the page looks to the
+  // account for them — and not to what this device computed, even where it
+  // computed some: the badges of one account are the same on all its devices.
+  it("are the account's wherever the account is in use, and not this device's own", async () => {
+    annual.scope = "account";
+    annual.status = "ready";
+    annual.awards = [{ year: 2025, persona: { id: "flow" } }];
+    annual.catalog = DESIGNS;
+    const own = [{ year: 2025, persona: { id: "device" } }, { year: 2024, persona: { id: "night" } }];
+    getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN, annual_awards: own, annual_catalog: DESIGNS });
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    await act(async () => {});
+    expect(section().textContent).toBe("account|2025|3");
+  });
+
+  it("are not spoken of where none was earned, and the wall is shown all the same", async () => {
+    getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN, annual_awards: [], annual_catalog: DESIGNS });
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    await act(async () => {});
+    expect(section()).toBeNull();
+    expect(screen.queryByText("Your annual badges could not be read.")).toBeNull();
+  });
+
+  it("when the account's cannot be read, say so with the way to the recap; this device's own are not put in their place, and the wall is shown all the same", async () => {
+    annual.scope = "account";
+    annual.status = "error";
+    getLocalAchievements.mockResolvedValue({ generated_at: "2026-12-01T00:00:00Z", achievements: OWN, annual_awards: [{ year: 2025, persona: { id: "device" } }], annual_catalog: DESIGNS });
+    renderPage();
+    await shown("Project Hopper", "Bronze");
+    await act(async () => {});
+    expect(section()).toBeNull();
+    expect(screen.getByText("Your annual badges could not be read.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Year in review" })).toHaveAttribute("href", "/wrapped?from=achievements");
   });
 });

@@ -86,6 +86,7 @@ export function LoginCard({
   tokenFromUrl = "",
   initialEmail = "",
   initialCode = "",
+  reauth = false,
 }) {
   useLocale();
   const {
@@ -181,10 +182,10 @@ export function LoginCard({
 
   // Handle successful login
   useEffect(() => {
-    if (signedIn && onSuccess) {
+    if (signedIn && onSuccess && !reauth) {
       onSuccess();
     }
-  }, [signedIn, onSuccess]);
+  }, [signedIn, onSuccess, reauth]);
 
   // Resolved at click time. A memo captured on first render stays at "/"
   // when the Linux/Windows OAuth bridge is installed a moment later, and the
@@ -263,6 +264,7 @@ export function LoginCard({
           return;
         }
         await refreshUser();
+        if (reauth && onSuccess) onSuccess();
         return;
       }
       const { error: err } = await signInWithPassword({ email: email.trim(), password });
@@ -271,10 +273,11 @@ export function LoginCard({
         return;
       }
       await refreshUser();
+      if (reauth && onSuccess) onSuccess();
     } finally {
       setBusy(false);
     }
-  }, [mode, email, password, name, signUp, signInWithPassword, refreshUser, showError]);
+  }, [mode, email, password, name, signUp, signInWithPassword, refreshUser, showError, reauth, onSuccess]);
 
   const handleResetRequest = useCallback(
     async (e) => {

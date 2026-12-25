@@ -13,6 +13,7 @@ import { cloudLoginNextPath } from "./lib/login-return-path.js";
 import { getBackendBaseUrl, getLeaderboardBaseUrl } from "./lib/config";
 import { isLocalDashboardHost } from "./lib/host-mode";
 import { isMockEnabled } from "./lib/mock-mode";
+import { wrappedSignup } from "./lib/wrapped-events";
 import { isScreenshotModeEnabled } from "./lib/screenshot-mode";
 import { useCloudUsageSync } from "./hooks/use-cloud-usage-sync";
 import { useDeviceBadgeSync } from "./hooks/use-device-badge-sync.js";
@@ -152,6 +153,9 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const insforge = useInsforgeAuth();
+  useEffect(() => {
+    if (insforge.signedIn) wrappedSignup(insforge.user);
+  }, [insforge.signedIn, insforge.user]);
   useCloudUsageSync();
   // The badges this device computes reach the account from the moment the app
   // is open, whether or not the achievements page is ever shown.
@@ -280,7 +284,7 @@ export default function App() {
 
   let gate = isLocalMode || mockEnabled || screenshotMode ? "dashboard" : "landing";
   if (normalizedPath === "/landing") gate = "landing";
-  if (normalizedPath === "/dashboard") gate = "dashboard";
+  if (normalizedPath === "/dashboard" || normalizedPath === "/wrapped") gate = "dashboard";
   if (isLeaderboardPath) gate = "dashboard";
   if (profileUserId) gate = "dashboard";
 
@@ -410,8 +414,7 @@ export default function App() {
     // confusion. Auth check happens inside DevicePage itself.
     content = <DevicePage />;
   } else if (normalizedPath === "/wrapped") {
-    // Year-end Wrapped page. Reads from /functions/tokentracker-wrapped
-    // (provided by the local CLI server) — no auth required.
+    // Private annual recap. Published snapshots have a separate anonymous reader.
     content = <WrappedPage />;
   } else if (gate === "landing") {
     content = <LandingPage signInUrl="/login" signUpUrl="/login" />;

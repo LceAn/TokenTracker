@@ -55,15 +55,42 @@ function AccountPages({ settings }) {
       {/* While the session is still being restored the account is not known
           yet: say so, instead of showing the signed-out page for a moment
           (upstream v1.5.56). */}
+      {/* While the session is being restored the account is not known
+          yet: say so, instead of showing the signed-out page for a moment
+          (upstream v1.5.56). Said too, from upstream v1.5.67 (#1293): why it
+          is taking another try, with the way to ask again. */}
       {view === ACCOUNT_VIEW && settings.loading ? (
         <SectionCard title={copy("settings.section.account")}>
-          <p role="status" className="py-3 text-sm text-oai-gray-500">
-            {copy(settings.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
-          </p>
+          <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p role="status" className="text-sm text-oai-gray-500">
+                {copy(settings.reconnecting ? "auth.reconnect.pending" : "auth.callback.processing")}
+              </p>
+              {settings.reconnectError ? (
+                <p className="mt-1 break-all text-xs text-oai-gray-400">{settings.reconnectError}</p>
+              ) : null}
+            </div>
+            {settings.reconnecting && typeof settings.retryRestore === "function" ? (
+              <Button variant="secondary" size="sm" glass={false} onClick={settings.retryRestore}>
+                {copy("auth.reconnect.retry")}
+              </Button>
+            ) : null}
+          </div>
         </SectionCard>
       ) : null}
       {view === ACCOUNT_VIEW && !settings.loading && settings.signedIn ? <AccountPage settings={settings} /> : null}
-      {view === ACCOUNT_VIEW && !settings.loading && !settings.signedIn && settings.enabled ? <SignedOutAccountSection /> : null}
+      {view === ACCOUNT_VIEW && !settings.loading && !settings.signedIn && settings.enabled ? (
+        <>
+          {/* A session the server would not give back is not a signed-out
+              reader: say what the server said, over the way to sign in. */}
+          {settings.reconnectError ? (
+            <div data-account-session-note role="status" className="rounded-md border border-amber-300/60 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100">
+              <span className="break-all">{settings.reconnectError}</span>
+            </div>
+          ) : null}
+          <SignedOutAccountSection />
+        </>
+      ) : null}
       {view === ACCOUNT_VIEW && !settings.loading && !settings.enabled ? (
         <SectionCard title={copy("settings.section.account")}>
           <p className="py-3 text-sm leading-6 text-oai-gray-500 dark:text-oai-gray-400">

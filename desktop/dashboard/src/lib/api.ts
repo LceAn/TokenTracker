@@ -85,7 +85,7 @@ function cachedAccountJsonGet(url: URL, accessToken: string, request: () => Prom
   const generation = accountCacheGeneration;
   const now = Date.now();
   const cached = accountResponseCache.get(key);
-  const ttl = url.pathname.endsWith("tokentracker-account-summary")
+  const ttl = url.pathname.endsWith("tokentracker-account-summary") || url.searchParams.get("include_summary") === "1"
     ? ACCOUNT_SUMMARY_RESPONSE_TTL_MS : ACCOUNT_RESPONSE_TTL_MS;
   const tokenKey = `${url.origin}\0${accessToken}\0${anonEpoch}`;
   const authenticated = verifiedAccountTokens.has(tokenKey);
@@ -1132,6 +1132,7 @@ const ACCOUNT_PATHS = {
   heatmap: "tokentracker-account-heatmap",
   modelBreakdown: "tokentracker-account-model-breakdown",
   devices: "tokentracker-account-devices",
+  wrapped: "tokentracker-account-wrapped",
 } as const;
 
 async function fetchAccountFunction(
@@ -1196,6 +1197,14 @@ async function fetchAccountFunction(
   return result;
 }
 
+export async function fetchCloudUsageWrapped({ year, tzOffsetMinutes, accessToken }: AnyRecord) {
+  return fetchAccountFunction(
+    ACCOUNT_PATHS.wrapped,
+    { year, ...buildTimeZoneParams({ tzOffsetMinutes }) },
+    accessToken,
+  );
+}
+
 export async function fetchCloudUsageSummary({
   from,
   to,
@@ -1225,13 +1234,14 @@ export async function fetchCloudUsageDaily({
   device,
   timeZone,
   tzOffsetMinutes,
+  includeSummary = false,
   accessToken,
 }: AnyRecord = {}) {
   const tzParams = buildTimeZoneParams({ timeZone, tzOffsetMinutes });
   const filterParams = buildFilterParams({ source, model, device });
   return fetchAccountFunction(
     ACCOUNT_PATHS.daily,
-    { from, to, ...filterParams, ...tzParams },
+    { from, to, ...filterParams, ...tzParams, ...(includeSummary ? { include_summary: "1" } : {}) },
     accessToken,
   );
 }

@@ -5,7 +5,11 @@ import { motion, useReducedMotion } from "motion/react";
 import { Bell, BellOff, CalendarClock, RefreshCw, UserRoundPlus, Settings as SettingsIcon } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import { useUsageLimits } from "../hooks/use-usage-limits";
-import { hiddenProviderIds, useLimitsDisplayPrefs } from "../hooks/use-limits-display-prefs.js";
+import {
+  hiddenProviderIds,
+  isNativeLimitsPrefsHydrated,
+  useLimitsDisplayPrefs,
+} from "../hooks/use-limits-display-prefs.js";
 import { copy, getCopyLocale } from "../lib/copy";
 import { LimitsPageSkeleton } from "../components/LimitsPageSkeleton.jsx";
 // This fork: the board of connected providers in place of the panel's column.
@@ -198,7 +202,7 @@ export function LimitsPage() {
           && (previous.size !== providerIds.size
             || [...providerIds].some((id) => !previous.has(id)));
       subscriptionProviderIdsRef.current = providerIds;
-      if (changed) void refresh();
+      if (changed && isNativeLimitsPrefsHydrated()) void refresh();
     } catch (_e) {
       if (requestId !== subscriptionRefreshRef.current) return;
       // Keep the rows already on screen: wiping them would make a transient
@@ -215,6 +219,7 @@ export function LimitsPage() {
     if (previousShowSubscriptions.current === prefs.showSubscriptions) return;
     previousShowSubscriptions.current = prefs.showSubscriptions;
     if (!isLocalDashboardHost() && !isMockEnabled()) return;
+    if (!isNativeLimitsPrefsHydrated()) return;
     void refresh();
   }, [prefs.showSubscriptions, refresh]);
 

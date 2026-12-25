@@ -1003,9 +1003,7 @@ async function cmdSync(argv, context = {}) {
             cursorApiCheckpointAdvanced = true;
           }
         } catch (err) {
-          if (!opts.auto) {
-            process.stderr.write(`Cursor sync: ${err.message}\n`);
-          }
+          warnProviderParseFailure("Cursor", err, opts, { force: true });
         }
       }
     }
@@ -2018,7 +2016,7 @@ async function cmdSync(argv, context = {}) {
             bucketsQueued: result.bucketsQueued || 0,
           };
         } catch (err) {
-          warnProviderParseFailure("Qoder", err, opts);
+          warnProviderParseFailure("Qoder", err, opts, { force: true });
         }
       }
     }
@@ -2063,7 +2061,7 @@ async function cmdSync(argv, context = {}) {
           };
         }
       } catch (err) {
-        warnProviderParseFailure("Qoder (new)", err, opts);
+        warnProviderParseFailure("Qoder (new)", err, opts, { force: true });
       }
     }
 
@@ -2116,7 +2114,7 @@ async function cmdSync(argv, context = {}) {
             bucketsQueued: result.bucketsQueued || 0,
           };
         } catch (err) {
-          warnProviderParseFailure("Qoder CN", err, opts);
+          warnProviderParseFailure("Qoder CN", err, opts, { force: true });
         }
       }
     }
@@ -2165,7 +2163,7 @@ async function cmdSync(argv, context = {}) {
           }
         }
       } catch (err) {
-        warnProviderParseFailure("Qoder CN (new)", err, opts);
+        warnProviderParseFailure("Qoder CN (new)", err, opts, { force: true });
       }
     }
 
