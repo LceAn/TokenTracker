@@ -1479,11 +1479,17 @@ export function DashboardPage({
   );
 
   // The spellings the user merged into one row (Settings → Model prices →
-  // Models you merged). Read once on the local server; the cloud account
-  // views and the leaderboard keep what the tables report.
-  const { loaded: modelGroupState } = useModelGroups();
+  // Models you merged). Signed in, the list is the account's (kept on the
+  // instance, shared by every device); on a local host it is also the local
+  // server's file. The cloud (account) rows read the account's list; the
+  // local rows read this device's — which is the same list once saved while
+  // signed in. The leaderboard keeps what the tables report.
+  const { loaded: modelGroupState, signedIn: modelGroupsOnAccount } = useModelGroups();
   // A new array every render would re-run the memos below on every render.
-  const modelGroups = useMemo(() => modelGroupState?.groups || null, [modelGroupState]);
+  const modelGroups = useMemo(
+    () => (accountView && !modelGroupsOnAccount ? null : modelGroupState?.groups || null),
+    [accountView, modelGroupsOnAccount, modelGroupState],
+  );
   const fleetData = useMemo(
     () => buildFleetData(modelBreakdown, { copyFn: copy, groups: modelGroups }),
     [modelBreakdown, modelGroups],

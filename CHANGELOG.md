@@ -12,6 +12,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 这一版有什么
 
+#### 改进
+
+- **合并模型可以直接从已记录的模型里勾选，也能跟着账号走。** 原来「合并成一个模型的几种写法」只能手打名称和写法。现在默认从你用量里记录过的模型（过去一年，按用量从多到少，可以搜索）里勾选，再选其中一个作为显示的名称，其余的折进这一行；不认识的名字仍然可以在下面展开手填。登录后这份合并列表存在实例的账号里（`tokentracker_model_groups` 表，由新的 `tokentracker-model-groups` 函数按账号读写），换一台电脑、用网页版都一样；本地仪表盘也还保留一份（`model-groups.json`），登录时两边一起写。没登录时只存在这台设备。设置里的「合并模型」卡片会标出当前是「随账号同步」还是「仅本设备」；网页版没登录时显示登录提示。
+
 #### 修复
 
 - **年度回顾最后一页的按钮改成了本分支的在线版和仓库。** 年度回顾（Wrapped）的最后一页有两个链接：「前往 TokenTracker 官网」和「在 GitHub 查看源码」，原来都还指向上游——官网是上游的 tokentracker.cc，源码是上游的 xiufengsun/TokenTracker，点进去是另一个项目和另一份代码。现在两个链接分别指向本分支的在线版（token.lcean.com）和仓库（github.com/LceAn/TokenTracker），最后一页上官网按钮的文字也换成了 `token.lcean.com`。同一处的其它地方一并改了：左上角点开「了解 TokenTracker」弹窗里的两个链接、分享菜单里复制的文案（里面带的两个地址）、存下来的海报和年度徽章图片左下角的签名（`token.lcean.com`），以及分享出去的回顾页上「生成我的年度回顾」的去向。网页版要随下一版发布一起换线上；桌面程序也一样，要等下一版装上才生效。
@@ -19,6 +23,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ---
 
 ### Changes in this release
+
+#### Improved
+
+- **Merged models are picked from the models your usage has recorded, and the list can follow your account.** The "Models you merged" card used to take only a typed name and spellings. It now offers the models your usage has recorded over the past year (most used first, searchable) to tick, then asks which of them is the name shown and folds the rest into it; a name the usage has not seen can still be typed in through the hand-entry form. Signed in, the list is kept with the account on the instance (the `tokentracker_model_groups` table, read and written per account by the new `tokentracker-model-groups` function), so it follows you to another computer and to the hosted site; a local dashboard also keeps a copy (`model-groups.json`), and while signed in a save goes to both. Signed out, it stays on this device. The card marks whether the list is "Synced with your account" or "This device only", and the hosted page invites a signed-out visitor to sign in.
 
 #### Fixed
 

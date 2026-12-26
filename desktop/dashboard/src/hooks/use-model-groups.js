@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
+import { fetchCloudModelGroups, hasModelGroupsFunction, saveCloudModelGroups } from "../lib/api";
 import { isLocalDashboardHost } from "../lib/host-mode";
 import { postWithAuthRefresh } from "../lib/local-api-post";
 
@@ -16,9 +18,9 @@ function normalizeGroup(group) {
   return { name, members };
 }
 
-// What the server answers: the groups and why the file was ignored if it was.
-// Null for anything else: a public deploy has no local server, and an older
-// one does not know the route.
+// What the server answers: the groups and why a saved file was ignored if it
+// was. Null for anything else: a server that does not know the route, or an
+// account that is not signed in to the cloud.
 function normalizeLoaded(data) {
   if (!data || typeof data !== "object" || data.ok !== true || !Array.isArray(data.groups)) return null;
   return {
@@ -28,62 +30,226 @@ function normalizeLoaded(data) {
   };
 }
 
+// One save sent to a place. The local server answers HTTP 4xx/5xx with the
+// reason in the body; the cloud function does the same for a refused list
+// (status 400) and fetchInsforgeFunction throws those, with the reason kept on
+// the error.
+async function writeLocal(groups) {
+  const res = await postWithAuthRefresh(MODEL_GROUPS_PATH, { groups });
+  return { res, data: await res.json().catch(() => null) };
+}
+
+async function writeCloud(groups, token) {
+  try {
+    const data = await saveCloudModelGroups(groups, token);
+    if (data && data.ok === true) return { res: { ok: true, status: 200 }, data };
+    return { res: { ok: false, status: 400 }, data: data || null };
+  } catch (error) {
+    const status = Number(error?.status) || 0;
+    if (status === 401 || status === 403) return { res: { ok: false, status }, data: { ok: false, error: "unauthorized" } };
+    return {
+      res: { ok: false, status },
+      data: {
+        ok: false,
+        error: typeof error?.reason === "string" ? error.reason : "",
+        model: typeof error?.model === "string" ? error.model : null,
+      },
+    };
+  }
+}
+
+const reasonOf = (data) => ({
+  code: data && typeof data.error === "string" ? data.error : "",
+  model: data && typeof data.model === "string" ? data.model : null,
+});
+
 /**
- * The models the user merged into one row, kept by the local server in a file
- * beside config.json (model-groups.json).
+ * The models the user merged into one row, kept with the account so the same
+ * rows show on every device and on the hosted site:
  *
- * Only runs on a local dashboard host — a public deploy has no local server to
- * talk to, so nothing is asked for and `loaded` stays null. `replace` sends
- * the whole list, which replaces the saved one; a save that is refused comes
- * back as `error`, holding the server's code.
+ *  - Signed in: the list is the account's, read and replaced through
+ *    tokentracker-model-groups on the instance with the user's access token.
+ *    This is the list applied to the dashboard's cloud (account) rows and the
+ *    one the hosted settings page edits.
+ *  - On a local dashboard host the list is also kept beside config.json, in
+ *    model-groups.json, by the local server (same route name) — the local
+ *    dashboard rows read it. Signed in, a save goes to both places; signed
+ *    out, to the local one only. A list that only exists locally (kept by a
+ *    build before the cloud list) is sent to the account by the next save.
+ *  - A hosted page signed out has no list to show: `loading` is false and
+ *    `loaded` is null.
+ *
+ * `loaded` is null as well on an instance whose build does not carry the
+ * function yet, and where the local route is unknown.
+ *
+ * `where` says what the page is editing: "account" when the list is the
+ * account's, "local" when it is this device's only, null when there is none.
  */
-export function useModelGroups({ active = true } = {}) {
+export function useModelGroups({ active = true, enabled = true, onSaved } = {}) {
+  const auth = useInsforgeAuth();
+  const signedIn = Boolean(auth?.signedIn);
+  const authLoading = Boolean(auth?.loading);
   const [loaded, setLoaded] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [storage, setStorage] = useState(null); // "cloud" | "local" | "both" | null
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
+  const localHost = isLocalDashboardHost();
+  const cloudReady = signedIn && !authLoading;
+  const [cloudAvailable, setCloudAvailable] = useState(false);
+  // Set when the cloud read succeeded: the list IS the account's, whether or not
+  // the probe found the function.
+  const [cloudKnown, setCloudKnown] = useState(false);
+  const userId = auth?.user?.id || null;
+
+  // Whether the instance in use carries tokentracker-model-groups: asked once
+  // while signed in, with the user's token (the function refuses a request
+  // without one before it could say it is there). Not asked when this is
+  // already known.
+  useEffect(() => {
+    if (!active || !enabled || !cloudReady || cloudKnown) {
+      if (!cloudReady) {
+        setCloudAvailable(false);
+        setCloudKnown(false);
+      }
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      const token = await auth.getAccessToken().catch(() => null);
+      if (cancelled || !token) return;
+      const has = await hasModelGroupsFunction(token).catch(() => null);
+      if (!cancelled) setCloudAvailable(has === true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [active, enabled, cloudReady, cloudKnown, auth, userId]);
 
   useEffect(() => {
-    if (!active) return undefined;
-    if (!isLocalDashboardHost()) {
+    if (!active || !enabled) {
+      setLoading(false);
+      return undefined;
+    }
+    if (authLoading) {
+      setLoading(true);
+      return undefined;
+    }
+    if (!localHost && !signedIn) {
+      // A hosted page with nobody signed in has no list to show.
+      setLoaded(null);
+      setStorage(null);
       setLoading(false);
       return undefined;
     }
     let cancelled = false;
-    fetch(MODEL_GROUPS_PATH, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    })
-      .then(async (res) => (res.ok ? normalizeLoaded(await res.json().catch(() => null)) : null))
-      .then((next) => {
-        if (cancelled) return;
-        setLoaded(next);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
+    setLoading(true);
+    setError(null);
+    (async () => {
+      let local = null;
+      if (localHost) {
+        local = await fetch(MODEL_GROUPS_PATH, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        })
+          .then(async (res) => (res.ok ? normalizeLoaded(await res.json().catch(() => null)) : null))
+          .catch(() => null);
+      }
+      let cloud = null;
+      if (signedIn) {
+        const token = await auth.getAccessToken().catch(() => null);
+        if (token) {
+          const has = await hasModelGroupsFunction(token).catch(() => null);
+          if (!cancelled) setCloudAvailable(has === true);
+          if (has === true) {
+            cloud = await fetchCloudModelGroups(token)
+              .then((data) => normalizeLoaded(data))
+              .catch(() => null);
+          }
+        }
+      }
+      if (cancelled) return;
+      if (cloud && local) {
+        setLoaded(cloud);
+        setStorage("both");
+        setCloudKnown(true);
+      } else if (cloud) {
+        setLoaded(cloud);
+        setStorage("cloud");
+        setCloudKnown(true);
+      } else if (local) {
+        setLoaded(local);
+        setStorage("local");
+      } else {
+        setLoaded(null);
+        setStorage(null);
+      }
+      setLoading(false);
+    })();
     return () => {
       cancelled = true;
     };
-  }, [active]);
+  }, [active, enabled, localHost, signedIn, authLoading, auth, userId]);
 
   const replace = useCallback(async (groups) => {
     setBusy(true);
     setError(null);
     setSaved(false);
     try {
-      const res = await postWithAuthRefresh(MODEL_GROUPS_PATH, { groups });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data || data.ok !== true) {
-        setError({ code: data && typeof data.error === "string" ? data.error : "", model: data && typeof data.model === "string" ? data.model : null });
+      const toCloud = storage === "cloud" || storage === "both";
+      const toLocal = storage === "both" || storage === "local";
+      if (!toCloud && !toLocal) {
+        setError({ code: "", model: null });
         return false;
       }
-      const next = normalizeLoaded(data);
+      let token = null;
+      if (toCloud) {
+        token = await auth.getAccessToken().catch(() => null);
+        if (!token) {
+          setError({ code: "unauthorized", model: null });
+          return false;
+        }
+      }
+      // The account's copy is written first: it is the one every device reads.
+      // Both places are asked, and if either refuses the save is reported as
+      // not done — the list stays as it was. Where one of them took it, the
+      // page is reloaded from the account so it shows what is really stored.
+      let primary = null;
+      if (toCloud) {
+        primary = await writeCloud(groups, token);
+        if (!primary.res.ok || !primary.data || primary.data.ok !== true) {
+          setError(reasonOf(primary.data));
+          return false;
+        }
+      }
+      let local = null;
+      if (toLocal) {
+        local = await writeLocal(groups);
+        if (!primary) primary = local;
+      }
+      const localOk = local ? (local.res.ok && local.data && local.data.ok === true) : true;
+      if (!localOk) {
+        // Where the account did not take it either, say why it refused (the
+        // local server's own answer); where the account has the list now, show
+        // what the account holds, so what is applied here is what every device
+        // shows.
+        if (toCloud) {
+          setError({ code: "", model: null });
+          if (token) {
+            const fresh = await fetchCloudModelGroups(token).then((data) => normalizeLoaded(data)).catch(() => null);
+            if (fresh) setLoaded(fresh);
+          }
+        } else {
+          setError(reasonOf(local.data));
+        }
+        return false;
+      }
+      const next = normalizeLoaded(primary.data);
       if (next) setLoaded(next);
       setSaved(true);
+      onSaved?.(groups);
       return true;
     } catch {
       setError({ code: "", model: null });
@@ -91,7 +257,7 @@ export function useModelGroups({ active = true } = {}) {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [storage, auth, onSaved]);
 
   const add = useCallback(async (group) => replace([...(loaded?.groups || []), group]), [replace, loaded]);
   const remove = useCallback(
@@ -112,5 +278,24 @@ export function useModelGroups({ active = true } = {}) {
     [replace, loaded],
   );
 
-  return { loading, loaded, busy, error, saved, add, remove, removeMember };
+  const where = useMemo(() => {
+    if (storage === "cloud" || storage === "both") return "account";
+    if (storage === "local") return "local";
+    return null;
+  }, [storage]);
+
+  return {
+    loading,
+    loaded,
+    busy,
+    error,
+    saved,
+    where,
+    // The list is the account's (kept on the instance and shared by every
+    // device): signed in, with the cloud list reachable from here.
+    signedIn: cloudReady && (cloudAvailable || cloudKnown),
+    add,
+    remove,
+    removeMember,
+  };
 }

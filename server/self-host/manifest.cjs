@@ -41,6 +41,9 @@ const privateFunctions = [
   // profile card — which upstream reads from a snapshot and the bundle's
   // read from the board.
   "tokentracker-badge-svg","tokentracker-embed-svg",
+  // Last for the same reason: the spellings of one model the user merged
+  // into one row, kept per account so every device shows the same rows.
+  "tokentracker-model-groups",
 ];
 // The browser calls these directly, with no server of its own in between: the
 // device sign-in's two, the board and its profile pages, read by anyone, the
@@ -143,6 +146,9 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // profile, with the board's read of a user carrying the title. Appended
     // like the six before it.
     {id:"21-self-host-badge-profile",sql:readOwn("badge-profile.sql")},
+    // The spellings of one model a user merged into one row, kept per
+    // account. Appended like the seven before it.
+    {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
   ];
 }
 // The twelve achievements the official cloud works out. Upstream defines and

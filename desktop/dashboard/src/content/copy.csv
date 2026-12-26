@@ -3260,7 +3260,7 @@ wrapped.announcement.title,dashboard,*,Wrapped,announcement.title,"Your year in 
 wrapped.announcement.description,dashboard,*,Wrapped,announcement.description,"Look back on {{year}} with AI. Save your badge and share your poster or interactive recap.",,active
 wrapped.announcement.action,dashboard,*,Wrapped,announcement.action,"See my recap",,active
 settings.model_groups.title,ui,SettingsPage,ModelGroupsCard,title,Models you merged into one row,,active
-settings.model_groups.subtitle,ui,SettingsPage,ModelGroupsCard,subtitle,"The same model goes by different names in different tools — a vendor prefix, a dated suffix. Merge them here: one row on the dashboard, unfolding to each spelling. Applied on this device only.",,active
+settings.model_groups.subtitle,ui,SettingsPage,ModelGroupsCard,subtitle,"The same model goes by different names in different tools — a vendor prefix, a dated suffix. Merge them here: one row on the dashboard, unfolding to each spelling. Signed in, the list follows your account to every device and the hosted site.",,active
 settings.model_groups.empty,ui,SettingsPage,ModelGroupsCard,empty,No group yet. Add one for the spellings of a model that the dashboard lists apart.,,active
 settings.model_groups.members_count,ui,SettingsPage,ModelGroupsCard,members_count,{{count}} other spellings,,active
 settings.model_groups.remove,ui,SettingsPage,ModelGroupsCard,remove,Remove the group for {{model}},,active
@@ -3282,3 +3282,22 @@ settings.model_groups.error.server_duplicate,ui,SettingsPage,ModelGroupsCard,ser
 settings.model_groups.error.save,ui,SettingsPage,ModelGroupsCard,save,The groups could not be saved. Try again.,,active
 usage.overview.merged_group_badge,ui,DashboardPage,UsageOverview,merged_group_badge,merged · {{count}},,active
 usage.overview.merged_group_hint,ui,DashboardPage,UsageOverview,merged_group_hint,"Several spellings of one model, merged by you. Click to see each spelling.",,active
+settings.model_groups.sign_in_hint,ui,SettingsPage,ModelGroupsCard,sign_in_hint,Sign in to keep your merged models with your account. Merges saved on this device alone are still applied locally.,,active
+settings.model_groups.sync.account,ui,SettingsPage,ModelGroupsCard,account,Synced with your account,,active
+settings.model_groups.sync.local,ui,SettingsPage,ModelGroupsCard,local,This device only — sign in to sync,,active
+settings.model_groups.pick.title,ui,SettingsPage,ModelGroupsCard,title,Pick the models that are the same model,,active
+settings.model_groups.pick.search,ui,SettingsPage,ModelGroupsCard,search,Search recorded models,,active
+settings.model_groups.pick.tokens,ui,SettingsPage,ModelGroupsCard,tokens,{{value}} tokens,,active
+settings.model_groups.pick.loading,ui,SettingsPage,ModelGroupsCard,loading,Reading the models your usage has recorded…,,active
+settings.model_groups.pick.none,ui,SettingsPage,ModelGroupsCard,none,No model recorded yet. Nothing to pick from — add a group by hand below.,,active
+settings.model_groups.pick.no_match,ui,SettingsPage,ModelGroupsCard,no_match,No recorded model matches.,,active
+settings.model_groups.pick.choose_main,ui,SettingsPage,ModelGroupsCard,choose_main,Which one is the name shown?,,active
+settings.model_groups.pick.choose_hint,ui,SettingsPage,ModelGroupsCard,choose_hint,The other picked models fold into it and are shown when the row is unfolded.,,active
+settings.model_groups.pick.main_badge,ui,SettingsPage,ModelGroupsCard,main_badge,shown,,active
+settings.model_groups.pick.hint,ui,SettingsPage,ModelGroupsCard,hint,"These are the model names your usage has recorded, most used first. Names match without regard to case, exactly as usage shows them.",,active
+settings.model_groups.pick.submit,ui,SettingsPage,ModelGroupsCard,submit,Merge {{count}} into one row,,active
+settings.model_groups.manual.toggle,ui,SettingsPage,ModelGroupsCard,toggle,Type a name and spellings by hand,,active
+settings.model_groups.manual.hide,ui,SettingsPage,ModelGroupsCard,hide,Hide the hand-entry form,,active
+settings.model_groups.error.pick,ui,SettingsPage,ModelGroupsCard,pick,Pick at least two models to merge.,,active
+settings.model_groups.error.choose,ui,SettingsPage,ModelGroupsCard,choose,Choose which of the picked models is the name shown.,,active
+settings.model_groups.error.sign_in,ui,SettingsPage,ModelGroupsCard,sign_in,Your session expired. Sign in again to save.,,active

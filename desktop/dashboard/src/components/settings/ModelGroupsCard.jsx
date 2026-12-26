@@ -1,35 +1,61 @@
-import React, { useId, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
 import { copy } from "../../lib/copy";
+import { formatTokenCount } from "../../lib/token-format";
 import { Button } from "../../ui/components/Button.jsx";
 import { SectionCard, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { useModelGroups } from "../../hooks/use-model-groups.js";
+import { useRecordedModels } from "../../hooks/use-recorded-models.js";
 
 // The models the user merged into one row: a canonical name and the other
 // spellings of the same model (a vendor prefix, a dated suffix, another
 // tool's name for it). The dashboard lists one row for the group; clicking it
-// unfolds the spellings. Every save sends the whole list, which replaces the
-// saved one.
+// unfolds the spellings.
+//
+// A group is added the usual way: tick the models that are the same model
+// among the ones the usage has recorded, then pick which of them is the name
+// shown. A spelling no usage has recorded yet (a model about to arrive, or a
+// name the tools have not used) can still be typed in by hand. Every save
+// sends the whole list, which replaces the saved one.
 
 const ID_INPUT = { type: "text", autoComplete: "off", spellCheck: false, maxLength: 200 };
 
+const KEY = "settings.model_groups";
+
+function splitMembers(text) {
+  return text.split(/[\n,]+/).map((m) => m.trim()).filter(Boolean);
+}
+
+// A spelling that is in a group already: nothing the page can put in another.
+function holds(list, value) {
+  const key = value.toLowerCase();
+  return list.some((item) => item.toLowerCase() === key);
+}
+
+function takenKeys(groups) {
+  return new Set(groups.flatMap((group) => [group.name.toLowerCase(), ...group.members.map((m) => m.toLowerCase())]));
+}
+
 // What is wrong with the group the form is about to send, in words, or null
 // when it can go. The server checks the same things; this spares the round trip.
-function formError(name, membersText, groups) {
-  const nameTrimmed = name.trim();
-  if (!nameTrimmed) return copy("settings.model_groups.error.name");
-  const members = membersText.split(/[\n,]+/).map((m) => m.trim()).filter(Boolean);
-  if (!members.length) return copy("settings.model_groups.error.members");
-  const key = nameTrimmed.toLowerCase();
-  const isName = (value) => value.toLowerCase() === key;
-  // The name itself listed as a spelling is not another spelling: a group of
-  // one would only rename the row.
-  if (members.every(isName)) return copy("settings.model_groups.error.members");
-  const taken = new Set(groups.flatMap((group) => [group.name.toLowerCase(), ...group.members.map((m) => m.toLowerCase())]));
-  if (taken.has(key)) return copy("settings.model_groups.error.used");
-  for (const member of members) {
-    if (isName(member)) continue;
-    if (taken.has(member.toLowerCase())) return copy("settings.model_groups.error.used_member", { model: member });
+function formError(name, members, groups, { manual = false } = {}) {
+  if (manual) {
+    const nameTrimmed = name.trim();
+    if (!nameTrimmed) return copy("settings.model_groups.error.name");
+    if (!members.length) return copy("settings.model_groups.error.members");
+    const key = nameTrimmed.toLowerCase();
+    if (members.every((member) => member.toLowerCase() === key)) return copy("settings.model_groups.error.members");
+    const taken = takenKeys(groups);
+    if (taken.has(key)) return copy("settings.model_groups.error.used");
+    for (const member of members) {
+      if (member.toLowerCase() === key) continue;
+      if (taken.has(member.toLowerCase())) return copy("settings.model_groups.error.used_member", { model: member });
+    }
+    return null;
   }
+  if (!members.length) return copy("settings.model_groups.error.pick");
+  if (!name) return copy("settings.model_groups.error.choose");
   return null;
 }
 
@@ -40,48 +66,139 @@ function serverErrorMessage(error) {
   if (error.code === "duplicate_model") return copy("settings.model_groups.error.server_duplicate", { model: error.model || "" });
   if (error.code === "member") return copy("settings.model_groups.error.members");
   if (error.code === "name") return copy("settings.model_groups.error.name");
+  if (error.code === "unauthorized") return copy("settings.model_groups.error.sign_in");
   return copy("settings.model_groups.error.save");
 }
 
+// How a choice of picked models is turned into a group: the name is the one
+// picked as shown, the rest are the group's other spellings. The name is not
+// its own member. A spelling a group already holds is not picked again (the
+// picker leaves it out), so nothing here has to check that.
+function groupFromPicked(picked, mainName) {
+  const name = mainName || "";
+  const members = picked.filter((value) => value.toLowerCase() !== name.toLowerCase());
+  return { name, members };
+}
+
 export function ModelGroupsCard({ active = true }) {
-  const { loading, loaded, busy, error, saved, add, remove, removeMember } = useModelGroups({ active });
-  const [name, setName] = useState("");
+  const { loading, loaded, busy, error, saved, where, signedIn, add, remove, removeMember } = useModelGroups({ active });
+  const recorded = useRecordedModels({ active, enabled: Boolean(loaded) });
+  const { openLoginModal } = useLoginModal();
+  const [manual, setManual] = useState(false);
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState([]);
+  const [mainName, setMainName] = useState("");
+  const [nameText, setNameText] = useState("");
   const [membersText, setMembersText] = useState("");
   const [rejected, setRejected] = useState(null);
+  const searchId = useId();
+  const mainId = useId();
   const nameId = useId();
   const membersId = useId();
 
-  // Nothing to show: not the local server, or one that does not know the route.
-  if (loading || !loaded) return null;
+  const groups = loaded?.groups || [];
+  const taken = useMemo(() => takenKeys(groups), [groups]);
+  // The recorded models the picker offers: those no group holds yet, those
+  // ticked always among them, filtered by the search.
+  const offered = useMemo(() => {
+    const all = recorded.models || [];
+    const needle = query.trim().toLowerCase();
+    const pickedKeys = new Set(picked.map((value) => value.toLowerCase()));
+    return all.filter((model) => {
+      const key = model.name.toLowerCase();
+      if (taken.has(key) && !pickedKeys.has(key)) return false;
+      return !needle || key.includes(needle);
+    });
+  }, [recorded.models, taken, picked, query]);
 
-  const groups = loaded.groups;
+  // Nothing to show: signed out on a site with no local server, or an
+  // instance whose build does not carry the function yet.
+  if (loading) return null;
+  if (!loaded) {
+    if (where === null && !signedIn) {
+      return (
+        <SectionCard title={copy("settings.model_groups.title")} subtitle={copy("settings.model_groups.subtitle")}>
+          <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">
+              {copy("settings.model_groups.sign_in_hint")}
+            </p>
+            <Button variant="primary" size="sm" glass={false} type="button" onClick={() => openLoginModal()}>
+              {copy("settings.account.signIn")}
+            </Button>
+          </div>
+        </SectionCard>
+      );
+    }
+    return null;
+  }
+
   const fileError = !loaded.fileError ? null
     : Number.isInteger(loaded.fileErrorIndex)
       ? copy("settings.model_groups.file_error_group", { n: loaded.fileErrorIndex + 1 })
       : copy("settings.model_groups.file_error");
   const problem = rejected || serverErrorMessage(error);
+  const whereNote = where === "account" ? copy("settings.model_groups.sync.account") : where === "local" ? copy("settings.model_groups.sync.local") : null;
 
-  async function submit(event) {
+  function togglePicked(value) {
+    setRejected(null);
+    setPicked((current) => {
+      const key = value.toLowerCase();
+      const has = current.some((item) => item.toLowerCase() === key);
+      if (has) {
+        const next = current.filter((item) => item.toLowerCase() !== key);
+        if (mainName.toLowerCase() === key) setMainName("");
+        return next;
+      }
+      return [...current, value];
+    });
+  }
+
+  async function submitPicked(event) {
     event.preventDefault();
-    const wrong = formError(name, membersText, groups);
+    const wrong = formError(mainName, picked, groups);
     if (wrong) {
       setRejected(wrong);
       return;
     }
-    const members = membersText.split(/[\n,]+/).map((m) => m.trim()).filter(Boolean);
-    const nameKey = name.trim().toLowerCase();
+    const group = groupFromPicked(picked, mainName);
+    if (await add(group)) {
+      setPicked([]);
+      setMainName("");
+    }
+  }
+
+  async function submitManual(event) {
+    event.preventDefault();
+    const members = splitMembers(membersText);
+    const wrong = formError(nameText, members, groups, { manual: true });
+    if (wrong) {
+      setRejected(wrong);
+      return;
+    }
+    const nameKey = nameText.trim().toLowerCase();
     // The name again among the spellings is dropped: it is not a member.
     const kept = members.filter((m) => m.toLowerCase() !== nameKey);
-    if (await add({ name: name.trim(), members: kept })) {
-      setName("");
+    if (await add({ name: nameText.trim(), members: kept })) {
+      setNameText("");
       setMembersText("");
     }
   }
+
+  const recordedModels = recorded.models || [];
+  const hasRecorded = recordedModels.length > 0;
+  const hasPicked = picked.length > 0;
+  const othersPicked = picked.length >= 1 ? picked.length - 1 : 0;
+  const pickSubmitLabel = copy("settings.model_groups.pick.submit", { count: othersPicked });
 
   return (
     <SectionCard
       title={copy("settings.model_groups.title")}
       subtitle={copy("settings.model_groups.subtitle")}
+      action={whereNote ? (
+        <span className="rounded-full border border-oai-gray-200 px-2 py-0.5 text-[11px] text-oai-gray-500 dark:border-oai-gray-700 dark:text-oai-gray-400">
+          {whereNote}
+        </span>
+      ) : null}
     >
       {fileError && (
         <p role="status" className="py-3 text-sm text-amber-700 dark:text-amber-400">{fileError}</p>
@@ -134,47 +251,154 @@ export function ModelGroupsCard({ active = true }) {
         </ul>
       )}
 
-      <form onSubmit={(event) => void submit(event)} className="space-y-3 pb-3">
-        <fieldset disabled={busy} className="space-y-3">
-          <legend className="sr-only">{copy("settings.model_groups.form.title")}</legend>
-          <label htmlFor={nameId} className="block min-w-0 space-y-1 text-xs text-oai-gray-600 dark:text-oai-gray-300">
-            <span>{copy("settings.model_groups.form.name")}</span>
-            <input
-              {...ID_INPUT}
-              id={nameId}
-              className={`${SETTINGS_INPUT_CLASS} h-10`}
-              value={name}
-              placeholder={copy("settings.model_groups.form.name_placeholder")}
-              onChange={(event) => { setRejected(null); setName(event.target.value); }}
-            />
-          </label>
-          <label htmlFor={membersId} className="block min-w-0 space-y-1 text-xs text-oai-gray-600 dark:text-oai-gray-300">
-            <span>{copy("settings.model_groups.form.members")}</span>
-            <textarea
-              id={membersId}
-              rows={3}
-              className={`${SETTINGS_INPUT_CLASS} min-h-[4.5rem] py-2 font-mono text-xs`}
-              value={membersText}
-              placeholder={copy("settings.model_groups.form.members_placeholder")}
-              onChange={(event) => { setRejected(null); setMembersText(event.target.value); }}
-            />
-          </label>
-          <p className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
-            {copy("settings.model_groups.form.hint")}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm" type="submit">{copy("settings.model_groups.form.submit")}</Button>
-            {saved && (
-              <span role="status" className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
-                {copy("limits.customCredits.saved")}
-              </span>
-            )}
-            {problem && (
-              <p role="alert" className="text-xs text-red-600 dark:text-red-400">{problem}</p>
-            )}
-          </div>
+      <form onSubmit={(event) => void submitPicked(event)} className="space-y-3 py-3">
+        <fieldset disabled={busy || !hasRecorded} className="space-y-3">
+          <legend className="text-xs font-medium text-oai-gray-600 dark:text-oai-gray-300">
+            {copy("settings.model_groups.pick.title")}
+          </legend>
+          {!hasRecorded ? (
+            <p className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+              {recorded.loading ? copy("settings.model_groups.pick.loading") : copy("settings.model_groups.pick.none")}
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <Search className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400" aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={copy("settings.model_groups.pick.search")}
+                  aria-label={copy("settings.model_groups.pick.search")}
+                  className="w-full rounded-lg border border-oai-gray-200 bg-white px-3 py-1.5 text-xs text-oai-gray-800 placeholder:text-oai-gray-400 focus:border-oai-gray-400 focus:outline-none dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:text-oai-gray-200"
+                />
+              </div>
+              <ul className="max-h-56 divide-y divide-oai-gray-100 overflow-y-auto rounded-lg border border-oai-gray-200 dark:divide-oai-gray-800 dark:border-oai-gray-800">
+                {offered.length === 0 ? (
+                  <li className="px-3 py-2 text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                    {copy("settings.model_groups.pick.no_match")}
+                  </li>
+                ) : offered.map((model) => {
+                  const isPicked = holds(picked, model.name);
+                  const row = (
+                    <li key={model.name}>
+                      <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-xs hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/60">
+                        <input
+                          type="checkbox"
+                          checked={isPicked}
+                          onChange={() => togglePicked(model.name)}
+                          className="h-3.5 w-3.5 shrink-0 accent-oai-brand-500"
+                        />
+                        <span className="min-w-0 flex-1 break-all font-mono text-[11px] text-oai-black dark:text-white">{model.name}</span>
+                        <span className="shrink-0 tabular-nums text-[11px] text-oai-gray-500 dark:text-oai-gray-400">
+                          {copy("settings.model_groups.pick.tokens", { value: formatTokenCount(model.tokens) })}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                  return row;
+                })}
+              </ul>
+              {hasPicked ? (
+                <fieldset className="space-y-1.5">
+                  <legend className="text-xs text-oai-gray-600 dark:text-oai-gray-300">
+                    {copy("settings.model_groups.pick.choose_main")}
+                  </legend>
+                  <div className="space-y-1">
+                    {picked.map((value) => {
+                      const checked = mainName.toLowerCase() === value.toLowerCase();
+                      const tone = checked ? "border-oai-brand-500 bg-oai-brand-50/50 dark:bg-oai-brand-950/30" : "border-oai-gray-200 dark:border-oai-gray-700";
+                      return (
+                        <label
+                          key={value}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-1.5 text-xs ${tone}`}
+                        >
+                          <input
+                            type="radio"
+                            name={mainId}
+                            checked={checked}
+                            onChange={() => { setRejected(null); setMainName(value); }}
+                            className="h-3.5 w-3.5 shrink-0 accent-oai-brand-500"
+                          />
+                          <span className="min-w-0 flex-1 break-all font-mono text-[11px] text-oai-black dark:text-white">{value}</span>
+                          {checked ? (
+                            <span className="shrink-0 text-[11px] text-oai-brand-600 dark:text-oai-brand-400">
+                              {copy("settings.model_groups.pick.main_badge")}
+                            </span>
+                          ) : null}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-oai-gray-500 dark:text-oai-gray-400">
+                    {copy("settings.model_groups.pick.choose_hint")}
+                  </p>
+                </fieldset>
+              ) : null}
+              <p className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+                {copy("settings.model_groups.pick.hint")}
+              </p>
+              <Button size="sm" type="submit">{pickSubmitLabel}</Button>
+            </>
+          )}
         </fieldset>
       </form>
+
+      <div className="py-2">
+        <button
+          type="button"
+          aria-expanded={manual}
+          onClick={() => { setRejected(null); setManual((value) => !value); }}
+          className="cursor-pointer text-xs font-medium text-oai-gray-600 underline-offset-2 hover:underline dark:text-oai-gray-300"
+        >
+          {manual ? copy("settings.model_groups.manual.hide") : copy("settings.model_groups.manual.toggle")}
+        </button>
+      </div>
+
+      {manual && (
+        <form onSubmit={(event) => void submitManual(event)} className="space-y-3 pb-3">
+          <fieldset disabled={busy} className="space-y-3">
+            <legend className="sr-only">{copy("settings.model_groups.form.title")}</legend>
+            <label htmlFor={nameId} className="block min-w-0 space-y-1 text-xs text-oai-gray-600 dark:text-oai-gray-300">
+              <span>{copy("settings.model_groups.form.name")}</span>
+              <input
+                {...ID_INPUT}
+                id={nameId}
+                className={`${SETTINGS_INPUT_CLASS} h-10`}
+                value={nameText}
+                placeholder={copy("settings.model_groups.form.name_placeholder")}
+                onChange={(event) => { setRejected(null); setNameText(event.target.value); }}
+              />
+            </label>
+            <label htmlFor={membersId} className="block min-w-0 space-y-1 text-xs text-oai-gray-600 dark:text-oai-gray-300">
+              <span>{copy("settings.model_groups.form.members")}</span>
+              <textarea
+                id={membersId}
+                rows={3}
+                className={`${SETTINGS_INPUT_CLASS} min-h-[4.5rem] py-2 font-mono text-xs`}
+                value={membersText}
+                placeholder={copy("settings.model_groups.form.members_placeholder")}
+                onChange={(event) => { setRejected(null); setMembersText(event.target.value); }}
+              />
+            </label>
+            <p className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+              {copy("settings.model_groups.form.hint")}
+            </p>
+            <Button size="sm" type="submit">{copy("settings.model_groups.form.submit")}</Button>
+          </fieldset>
+        </form>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 pb-3">
+        {saved && (
+          <span role="status" className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
+            {copy("limits.customCredits.saved")}
+          </span>
+        )}
+        {problem && (
+          <p role="alert" className="text-xs text-red-600 dark:text-red-400">{problem}</p>
+        )}
+      </div>
     </SectionCard>
   );
 }

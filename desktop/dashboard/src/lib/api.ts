@@ -422,8 +422,11 @@ async function fetchInsforgeFunction(slug: string, options: {
     err.status = res.status;
     // What the server said it failed on, when it said so in JSON. A 404 is
     // read by these words: the gateway's for a function that is not there, a
-    // function's own for what it was asked for.
-    err.reason = await failureReason(res);
+    // function's own for what it was asked for. The model named on a refused
+    // save (`duplicate_model`) is kept too. The body is read once, as text.
+    const said = await failureFields(res);
+    err.reason = said.reason;
+    err.model = said.model;
     throw err;
   }
   let data: AnyRecord;
@@ -442,17 +445,53 @@ async function fetchInsforgeFunction(slug: string, options: {
   return data;
 }
 
-async function failureReason(res: Response): Promise<string | null> {
+// The models the signed-in user merged into one row, kept with the account on
+// the instance (tokentracker-model-groups, the table tokentracker_model_groups).
+// The list is read and replaced whole; the function checks it with the same
+// rules the settings page does and answers why a save was refused — status
+// 400 with `{ ok: false, error, index?, field?, model? }` — so this returns
+// whatever the function answered rather than throwing on a refusal.
+export const MODEL_GROUPS_SLUG = "tokentracker-model-groups";
+export async function fetchCloudModelGroups(accessToken: string): Promise<AnyRecord> {
+  if (!accessToken || !isValidJwtShape(accessToken)) {
+    const err: any = new Error("Model groups requires a signed-in user");
+    err.status = 401;
+    throw err;
+  }
+  return fetchInsforgeFunction(MODEL_GROUPS_SLUG, { method: "GET", accessToken, cache: "no-store" });
+}
+export async function saveCloudModelGroups(groups: unknown, accessToken: string): Promise<AnyRecord> {
+  if (!accessToken || !isValidJwtShape(accessToken)) {
+    const err: any = new Error("Model groups requires a signed-in user");
+    err.status = 401;
+    throw err;
+  }
+  return fetchInsforgeFunction(MODEL_GROUPS_SLUG, { method: "POST", accessToken, body: { groups } });
+}
+
+// What a failed response said, from one read of its body: the reason in its
+// words (`error`, `message`, or `msg`) and the model a refused save named
+// (`model`). Null fields when nothing usable was said.
+async function failureFields(res: Response): Promise<{ reason: string | null; model: string | null }> {
+  let body: AnyRecord | null = null;
   try {
-    const body = await res.json();
-    for (const field of ["error", "message", "msg"]) {
-      const value = body?.[field];
-      if (typeof value === "string" && value.trim()) return value.slice(0, 200);
-    }
+    const text = await res.text();
+    body = text ? JSON.parse(text) : null;
   } catch {
     // Not JSON, or no body: nothing was said.
+    body = null;
   }
-  return null;
+  let reason: string | null = null;
+  for (const field of ["error", "message", "msg"]) {
+    const value = body?.[field];
+    if (typeof value === "string" && value.trim()) {
+      reason = value.slice(0, 200);
+      break;
+    }
+  }
+  const modelValue = body?.model;
+  const model = typeof modelValue === "string" && modelValue.trim() ? modelValue.trim().slice(0, 200) : null;
+  return { reason, model };
 }
 
 export async function getLeaderboard({
@@ -519,6 +558,24 @@ export async function probeInstanceFunction(slug: string, params?: AnyRecord): P
     if (has === null) askedFunctions.delete(key);
   });
   return answer;
+}
+
+// Whether the instance in use has tokentracker-model-groups. That function
+// wants a signed-in caller, so it is asked with the user's token: a 401 from
+// an instance that has it is the function's own answer (it is there), a 404
+// from the gateway saying no such function is the other way. Not remembered,
+// so that a signed-out page asks again once someone signs in.
+export async function hasModelGroupsFunction(accessToken: string): Promise<boolean | null> {
+  if (!accessToken || !isValidJwtShape(accessToken)) return null;
+  try {
+    const data = await fetchInsforgeFunction(MODEL_GROUPS_SLUG, { method: "GET", accessToken, cache: "no-store" });
+    return data && typeof data === "object" ? true : null;
+  } catch (error) {
+    if (isFunctionMissingError(error)) return false;
+    const failed = error as { status?: unknown };
+    if (failed?.status === 401 || failed?.status === 403) return true;
+    return null;
+  }
 }
 
 export async function getPublicVisibility({ accessToken }: AnyRecord = {}) {

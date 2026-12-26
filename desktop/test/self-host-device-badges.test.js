@@ -333,7 +333,7 @@ test("the badges function is built with the bundle, after the three, and private
   try {
     const built=await buildFunctions(directory);
     assert.deepEqual(built.functions[18],{slug:"tokentracker-device-badges",file:"tokentracker-device-badges.js",public:false});
-    assert.equal(built.functions.length,22);
+    assert.equal(built.functions.length,23);
     assert.equal(built.functions.filter(func=>func.public).length,7);
     // The eighteen that came before keep their order.
     assert.deepEqual(built.functions.slice(0,18).map(func=>func.slug),manifest.privateFunctions.slice(0,18));

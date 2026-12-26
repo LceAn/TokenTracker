@@ -181,7 +181,7 @@ test("installer refuses incomplete platform roles, existing unregistered applica
 });
 
 test("installation and function manifests exclude production data repairs and merchant secrets",async()=>{
-  assert.equal(instance.manifest.functions.length,22);
+  assert.equal(instance.manifest.functions.length,23);
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-device-flow-authorize"));
   // The official cloud binding is private: it speaks only to a signed-in user.
   assert.ok(instance.manifest.functions.some(f=>f.slug==="tokentracker-official-link"&&!f.public));
