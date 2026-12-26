@@ -10,6 +10,21 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 修复
+
+- **年度回顾最后一页的按钮改成了本分支的在线版和仓库。** 年度回顾（Wrapped）的最后一页有两个链接：「前往 TokenTracker 官网」和「在 GitHub 查看源码」，原来都还指向上游——官网是上游的 tokentracker.cc，源码是上游的 xiufengsun/TokenTracker，点进去是另一个项目和另一份代码。现在两个链接分别指向本分支的在线版（token.lcean.com）和仓库（github.com/LceAn/TokenTracker），最后一页上官网按钮的文字也换成了 `token.lcean.com`。同一处的其它地方一并改了：左上角点开「了解 TokenTracker」弹窗里的两个链接、分享菜单里复制的文案（里面带的两个地址）、存下来的海报和年度徽章图片左下角的签名（`token.lcean.com`），以及分享出去的回顾页上「生成我的年度回顾」的去向。网页版要随下一版发布一起换线上；桌面程序也一样，要等下一版装上才生效。
+
+---
+
+### Changes in this release
+
+#### Fixed
+
+- **The buttons on the Wrapped film's last page now lead to the fork's site and repository.** The last page of the annual review (Wrapped) carries two links, "Visit token.lcean.com" and "Source on GitHub"; they still pointed upstream — the original project's tokentracker.cc for the site and xiufengsun/TokenTracker for the source, which is another project and another codebase. They now lead to this fork's hosted site (token.lcean.com) and repository (github.com/LceAn/TokenTracker), and the site button's label on that page reads `token.lcean.com`. Everything else that shares those two addresses came along: the links in the About dialog opened from the top-left brand, the caption copied from the share menu, the signature on the saved poster and badge images (`token.lcean.com`), and where the "Create my recap" button on a shared recap page goes. The hosted web page takes it when the next version ships, and the desktop apps when they update to it.
+
+
 ## [2.2.7] — 2026-12-26 · 上游 v1.5.67
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.7

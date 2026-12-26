@@ -116,3 +116,24 @@ test("the GNOME extension's home page is the fork", () => {
   const metadata = read("TokenTrackerLinux/gnome-extension/tokentracker@tokentracker.cc/metadata.json");
   assert.equal(JSON.parse(metadata).url, FORK);
 });
+
+test("the Wrapped film's end-card links, about dialog and poster lead to the fork", () => {
+  const film = read("src/lib/wrapped/film.js");
+  assertLinks(film, "src/lib/wrapped/film.js", { must: [FORK, 'const homepage = "https://token.lcean.com/"'] });
+  assert.ok(!film.includes("tokentracker.cc"), "the film still names the original site: tokentracker.cc");
+  const poster = read("src/lib/wrapped/poster.js");
+  assert.ok(poster.includes('"token.lcean.com"'), "the poster signature should carry the fork's site");
+  assert.ok(!poster.includes("tokentracker.cc"), "the poster still prints the original site");
+  const html = require("../src/lib/wrapped-html").renderWrappedHtml(
+    require("../src/lib/wrapped-aggregator").aggregateWrapped([
+      { source: "claude", model: "claude-opus-4-6", hour_start: "2026-03-10T02:00:00.000Z",
+        input_tokens: 100000, cached_input_tokens: 900000, cache_creation_input_tokens: 50000,
+        output_tokens: 20000, reasoning_output_tokens: 5000, total_tokens: 1075000, conversation_count: 4 },
+    ], { year: 2026 }),
+    { lang: "zh" },
+  );
+  assert.ok(html.includes(`"https://token.lcean.com/"`), "the rendered Wrapped page should link to the fork's site");
+  assert.ok(html.includes(FORK), "the rendered Wrapped page should link to the fork's repository");
+  assert.ok(!html.includes("tokentracker.cc"), "the rendered Wrapped page still points at the original site");
+  assert.ok(!html.includes(UPSTREAM), "the rendered Wrapped page still points at the original repository");
+});

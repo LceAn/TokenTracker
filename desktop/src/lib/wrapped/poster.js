@@ -94,7 +94,7 @@ function posterSheet({ data, lang, handle, bolt }, award) {
     ctx.textAlign = name.length || board?.rank ? "right" : "center";
     ctx.fillStyle = ivory;
     ctx.font = `24px ${mono}`;
-    ctx.fillText("www.tokentracker.cc", signatureX, 1431);
+    ctx.fillText("token.lcean.com", signatureX, 1431);
     ctx.fillStyle = soft;
     fit(tr("award.brand"), 345, 21, sans);
     ctx.fillText(tr("award.brand"), signatureX, 1466, 345);

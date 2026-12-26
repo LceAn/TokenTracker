@@ -357,13 +357,15 @@ function buildScene() {
           <button id="award-link" hidden>${tr("link.menu")}</button>
           <button id="clean">${tr("share.clean")}</button>
         </div>
-        <aside class="invitation about-links">${productLinks("tokentracker.cc")}</aside>`;
+        <aside class="invitation about-links">${productLinks(host)}</aside>`;
     }
   }
 }
 
-const homepage = "https://www.tokentracker.cc/";
-const repository = "https://github.com/xiufengsun/TokenTracker";
+// This fork's own hosted site and repository (not upstream's).
+const homepage = "https://token.lcean.com/";
+const host = new URL(homepage).host;
+const repository = "https://github.com/LceAn/TokenTracker";
 function productLinks(homeLabel=tr("about.start")) {
   const link=(url,label,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="${title}">
     ${label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`;
@@ -726,6 +728,7 @@ function render() {
     getMedal();
     $("#award-png").onclick=saveAward;
     const awardLink=$("#award-link");
+    $(".invitation").innerHTML=productLinks(host);
     if (awardLink) {
       awardLink.hidden=shared || !window.wrappedLinks;
       awardLink.onclick=()=>openLinkModal?.(false, awardLink);
