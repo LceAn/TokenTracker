@@ -8,11 +8,11 @@
 
 ### 现在的版本
 
-2.2.7，发布于 2026-12-25，基于上游 v1.5.67。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.2.8，发布于 2026-12-26，基于上游 v1.5.72。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.2.8
+### 下一个版本：2.2.9
 
-2.2.7 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.8 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@
 | 网站的昼夜切换，首页的白天样子 | 首页跟着主题走：浅色是一页白天的样子，深色和原来一样。首页的页头和「功能对比」「主题」「关于」每页的页头都有一枚切换按钮（浅色时是月亮，深色时是太阳），和侧栏底部那个开关是同一个设置 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 浏览器里不再弹出「更新了什么」 | 网页每重新构建一次，下一次打开就弹出更新内容——现在只在程序里更新之后才弹；浏览器里不弹，更新内容仍在「关于」页和网站的「关于」页里 | 小 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 同步上游 v1.5.59 到 v1.5.67 | 只取新增的，和本分支已经有的做法不重复：年度回顾做成完整的一页、一批新模型的计价、Command Code 的月度额度、上游的修复和性能改动。上游的「更新内容」弹窗和本分支已有的东西没带进来，细节见[更新日志](CHANGELOG.md) | 大 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
+| 同步上游 v1.5.68 到 v1.5.72 | 只取新增的，和本分支已经有的做法不重复：质量每美元卡片（QPD）、统一的日期选择器、用量趋势重新画过、OpenKodo 和 Antigravity CLI 的限额、豆包的桌面端用量跟踪、新模型的计价、Windows 外观策略等，以及上游的修复。上游收紧液态玻璃的那一版没带进来，细节见[更新日志](CHANGELOG.md) | 大 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 同一个模型的多种写法可以合并成一行 | 各软件的模型名带着自己的前缀或后缀（比如 `anthropic/claude-…` 和 `claude-…`、带日期后缀的版本），仪表盘现在把它们分开列，看着像好几个模型。在设置里勾选用量里记录过的模型（也可以手填），再选其中一个作为显示的名称，其余折进这一行；点一下展开，里面是每个写法各自的用量和费用。登录后这份列表存在账号里，换设备、用网页版都一样；没登录时仍只存在这台设备 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 年度回顾最后一页的链接指回本分支 | 年度回顾（Wrapped）最后一页的「前往 TokenTracker 官网」和「在 GitHub 查看源码」原来还是上游的 tokentracker.cc 和 xiufengsun/TokenTracker。现在指向本分支的在线版（token.lcean.com）和仓库（LceAn/TokenTracker），按钮文字、关于弹窗、分享文案、海报和徽章的签名一并改了 | 小 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
@@ -57,11 +58,11 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.2.7, released on 2026-12-25, on upstream v1.5.67. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.2.8, released on 2026-12-26, on upstream v1.5.72. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.2.8
+### Next version: 2.2.9
 
-The version after 2.2.7: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.8: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
@@ -69,6 +70,7 @@ The version after 2.2.7: the one piece left for later — signing in with a GitH
 | The site's light/dark switch, and a home page for the day | The home page follows the theme: light is a look for the day, dark is as it was. A switch sits in the home page's header and in the header of every public page (Compare, Themes, About) — a moon on a light page, a sun on a dark one — and is the same setting as the switch at the bottom of the sidebar | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | No more What's new in a browser | Each rebuild of the site made the sheet open on the next visit; it now opens inside the apps only, after an update. In a browser it never opens by itself, and the notes stay under About and on the site's About page | S | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | Synced upstream v1.5.59 to v1.5.67 | Only what is new and not what the fork already does another way: the annual review as a full page, pricing for a batch of new models, Command Code's monthly window, upstream's fixes and performance work. Upstream's What's new dialog and what the fork already has were not taken; see the [changelog](CHANGELOG.md) | L | Done, waiting for release | [Changelog](CHANGELOG.md) |
+| Synced upstream v1.5.68 to v1.5.72 | Only what is new and not what the fork already does another way: the quality-per-dollar (QPD) card, one date picker across the dashboard, the redesigned Usage Trend, OpenKodo and Antigravity CLI limits, Doubao desktop usage tracking, pricing for new models, the Windows appearance policy and upstream's fixes. Upstream's Liquid Glass restraint release was not taken; see the [changelog](CHANGELOG.md) | L | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | One model under several names can be merged into one row | Each tool spells a model its own way, with its own prefix or suffix (for example `anthropic/claude-…` and `claude-…`, or a dated build), and the dashboard lists them apart, as if they were different models. In Settings you tick the models the usage has recorded (or type them by hand), pick one of them as the name shown, and the rest fold into it; clicking the merged row unfolds each spelling with its own usage and cost. Signed in, the list is kept with your account, so it follows you to every device and the hosted site; signed out it stays on this device | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | The Wrapped film's last page links to the fork | The last page of the annual review (Wrapped) still sent "Visit TokenTracker" and "Source on GitHub" to upstream's tokentracker.cc and xiufengsun/TokenTracker. They now lead to this fork's site (token.lcean.com) and repository (LceAn/TokenTracker), and so do the button label, the About dialog, the caption and the poster and badge signature | S | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |

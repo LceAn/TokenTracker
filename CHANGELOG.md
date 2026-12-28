@@ -10,7 +10,15 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.8] — 2026-12-26 · 上游 v1.5.72
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.8
+
 ### 这一版有什么
+
+#### 新增
+
+- **同步了上游 v1.5.68 到 v1.5.72：只取新增的，和本分支已经有的不重复。** 上游这五个版本里新加的东西，和本分支已有的做法相撞时没有照搬。带进来的有：**质量每美元卡片（QPD）**——用量分析里按「每美元换来的产出」排列的看板，随上游的 1.5.71 加进来；**统一了仪表盘的日期选择器**——用量趋势的日期范围、订阅的开始时间、会话的自定义起止日期都换成同一个日历选择器（`DatePicker`/`DateField`，带时间可选）；**用量趋势重新画过**——曲线更圆滑，顶栏与日期选择合并；**限额页新增 OpenKodo 额度行**（`openkodo-limits`，本地读取 `openkodo`）；**Antigravity CLI 限额**、**豆包桌面端用量跟踪**与对豆包 cookie 的校验（`doubao-parser`、`doubao-status`、`doubao-usage-audit`）；**新的计价**——iFlytek MaaS Spark-X2.6 系列（`0089_spark_x2_6_report_rates.sql`）与对应的 edge patch；**Windows 外观策略**（`DashboardAppearancePolicy`：经典模式下关闭 Acrylic、隐藏的宠物 WebView2 释放等）、**Windows 关闭到托盘可选**、**Windows 经典/宠物 chrome 的修复**；**账户设备列表在瞬时请求失败时保留**；**Codex 归档会话的后台扫描**；**macOS 屏幕关闭时仍继续后台同步**；**仪表盘每五分钟刷新一次可见的账号用量**；**登录网络错误提示、自建站打开自己的仪表盘**；**豆包 keychain 只弹一次询问**；**成就详情在排行榜徽章提示里**（`BadgeTooltip`）；**把选中的周期写进 URL 查询参数**（`?period=`）；**Kimi/Codex 半写记录计数修复**；**CLI 提示新版本**；**i18n 语言选择器显示原生语言名（autonym）**；**Qoder 在 Windows 上的缓存锁文件身份**；**`@sentry/react`、`@base-ui/react` 1.10.0 等依赖升级**；**Coin/配色的对比度、对齐、小屏布局打磨**。没有带进来的：上游对 README、CONTRIBUTING、ROADMAP、CHANGELOG 的改动与新增的多语言 README；上游把 liquid-glass kit 收紧（restrain Liquid Glass）的那一版——本分支保留自己的玻璃控件（`GlassControls` 及其 vendor kit、`glass-controls.css`、玻璃按钮的 primary/secondary 着色、云服务的玻璃开关、分享弹窗的下载动画），只让 `Control` 也接受上游的 `quiet` 属性（等同于本分支的 `onIntent`）；上游在根目录新增的 `dashboard/`、`docs/` 文件按本分支布局移到 `desktop/` 下。
 
 #### 改进
 
@@ -23,6 +31,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ---
 
 ### Changes in this release
+
+#### Added
+
+- **Synced upstream v1.5.68 to v1.5.72: only what is new, and nothing that clashes with what the fork already does its own way.** Taken: the **quality-per-dollar (QPD) card** — the cost-efficiency view of the usage analysis that came with upstream 1.5.71; **one date picker for the dashboard** — the Usage Trend range, a subscription's start date and the Sessions custom range all now use the same calendar field (`DatePicker`/`DateField`, with an optional time); the **redesigned Usage Trend** with rounder curves and the date range in its toolbar; the **OpenKodo credit windows** on the Limits page (`openkodo-limits`, read locally); **Antigravity CLI limits**; **Doubao desktop usage tracking** and cookie validation (`doubao-parser`, `doubao-status`, `doubao-usage-audit`); **new pricing** — the iFlytek MaaS Spark-X2.6 series (`0089_spark_x2_6_report_rates.sql`) and its edge patches; the **Windows appearance policy** (`DashboardAppearancePolicy`: Acrylic off in classic mode, hidden pet WebView2 released) and optional close-to-tray; **keeping the account's device list across a transient fetch failure**; **background scanning of archived Codex sessions**; **macOS background sync while the display is off**; **refreshing visible account-wide usage every five minutes**; **sign-in network errors and self-hosted sites opening their own dashboard**; **one Doubao keychain prompt until answered**; **achievement details in the leaderboard badge tooltip** (`BadgeTooltip`); **the selected period kept in the URL query** (`?period=`); **Kimi/Codex half-written record counting fixes**; **the CLI noting a newer version**; **the language selector showing native language names (autonyms)**; **Qoder cache locks preserving exact Windows file identities**; **dependency bumps** (`@sentry/react`, `@base-ui/react` 1.10.0, and more); and **contrast, alignment and small-screen polish**. Left out: upstream's changes to README, CONTRIBUTING, ROADMAP and CHANGELOG and its extra translated READMEs; upstream's Liquid Glass restraint release — the fork keeps its own glass controls (`GlassControls` and the vendor kit, `glass-controls.css`, the primary/secondary tint on glass buttons, the cloud billing switch and the ShareModal download action), with `Control` also accepting upstream's `quiet` as the deferred-on-hover variant of `onIntent`; and upstream's new top-level `dashboard/` and `docs/` files, placed under `desktop/` as this fork's layout has them.
 
 #### Improved
 
