@@ -76,7 +76,9 @@ public sealed class DashboardAppearancePolicyTests
         var cssWithDwm = DashboardAppearancePolicy.BuildChromeCss(resolved, backdropEnabled: true);
         var script = DashboardAppearancePolicy.BuildChromeScript(resolved, backdropEnabled: true);
 
-        Assert.Contains("backdrop-filter:blur(28px) saturate(135%)!important", cssWithoutDwm);
+        // The fork: the blur and the saturate follow the look the page wears, through
+        // the variables on its root; 28px / 135% remain the standing fallback in var().
+        Assert.Contains("backdrop-filter:blur(var(--tt-window-blur,28px)) saturate(var(--tt-window-sat,135%))!important", cssWithoutDwm);
         Assert.Contains("body.tt-native-glass-shell::before{backdrop-filter:none!important", cssWithDwm);
         Assert.Contains("document.body.classList.add('tt-native-glass-shell')", script);
         Assert.Contains("classList.remove('tt-native-classic-shell')", script);
