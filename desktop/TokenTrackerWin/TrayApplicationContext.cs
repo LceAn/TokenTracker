@@ -21,6 +21,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ServerManager _server = new();
     private readonly WidgetWebViewEnvironment _widgetWebViewEnvironment = new();
     private readonly UsagePoller _poller;
+    private readonly NativeBooleanPreference _quitOnClose = new("QuitOnClose");
     private DashboardWindow? _dashboard;
     private PetWindow? _petWindow;
     private QuotaWidgetWindow? _quotaWindow;
@@ -463,14 +464,16 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private void ApplyThemePreference(string preference)
     {
         var normalized = NativeTheme.NormalizePreference(preference);
-        _quotaWindow?.ApplyTheme(NativeTheme.ResolveIsLight(normalized));
-        var nextPalette = TrayMenuRenderer.PaletteFor(NativeTheme.ResolveIsLight(normalized));
+        var isLight = NativeTheme.ResolveIsLight(normalized);
+        _quotaWindow?.ApplyTheme(isLight);
+        var nextPalette = TrayMenuRenderer.PaletteFor(isLight);
         if (_themePreference == normalized && _menuPalette == nextPalette) return;
 
         _themePreference = normalized;
         _menuPalette = nextPalette;
         NativeTheme.StorePreference(normalized);
         ApplyThemeToMenu();
+        _dashboard?.ApplyAppearance();
     }
 
     private async void RefreshThemeFromDashboard()
@@ -722,6 +725,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         if (_dashboard is not null) return;
         var dashboard = new DashboardWindow(_server);
+        dashboard.ClosePolicy.QuitOnClose = _quitOnClose.Enabled;
+        dashboard.QuitRequested += Quit;
         _dashboard = dashboard;
         // Re-render the cost when the dashboard reports a currency change (and once
         // it has loaded, so we pick up the user's chosen currency right away), and cache
@@ -755,9 +760,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
         switch (key)
         {
             case "visible":
-                EnsurePet();
                 if (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase))
                 {
+                    EnsurePet();
                     _petWindow!.ShowPet();
                     _petWindow.StoreVisible(true);
                     _poller.IncludeRichStats = true;
@@ -766,8 +771,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 }
                 else
                 {
-                    _petWindow!.HidePet();
-                    _petWindow.StoreVisible(false);
+                    _petWindow?.HidePet();
+                    PetWindow.PersistVisible(false);
                     _poller.IncludeRichStats = false;
                     UpdateLimitsPolling();
                 }
@@ -853,6 +858,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
             // the tray menu.
             launchSilently = SilentStart.Enabled,
             launchSilentlySupported = true,
+            quitOnClose = _dashboard.ClosePolicy.QuitOnClose,
+            quitOnCloseSupported = true,
             updateStatus,
             // The state of the update in the tray's own words, for the What's
             // new page: whether to offer fetching the package or restarting
@@ -886,6 +893,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         {
             case "appearance" when value is string appearance:
                 NativeTheme.StoreAppearance(appearance);
+                _dashboard?.ApplyAppearance();
                 _menu.Invalidate();
                 _petMenu.Invalidate();
                 break;
@@ -942,6 +950,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 // but only reflect state that actually persisted to disk.
                 if (SilentStart.Set(silent))
                     _silentItem.Checked = silent;
+                break;
+            case "quitOnClose" when value is bool quitOnClose:
+                if (_dashboard is not null && _quitOnClose.Set(quitOnClose))
+                    _dashboard.ClosePolicy.QuitOnClose = quitOnClose;
                 break;
             case TokenUnits.SettingKey when value is string unitSystem:
                 // Display-only preference: persist it, then re-render the tray summary

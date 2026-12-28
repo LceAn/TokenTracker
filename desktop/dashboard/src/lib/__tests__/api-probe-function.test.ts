@@ -15,6 +15,7 @@ import { probeInstanceFunction } from "../api";
 const answer = (status: number, body: unknown) => async () => ({
   ok: status < 400,
   status,
+  text: async () => JSON.stringify(body),
   json: async () => body,
 });
 // What the two badge functions answer: an SVG and nothing else.
@@ -22,6 +23,7 @@ const image = (status: number) => async () => ({
   ok: status < 400,
   status,
   headers: { get: () => "image/svg+xml; charset=utf-8" },
+  text: async () => { throw new SyntaxError("Unexpected token <"); },
   json: async () => { throw new SyntaxError("Unexpected token <"); },
 });
 

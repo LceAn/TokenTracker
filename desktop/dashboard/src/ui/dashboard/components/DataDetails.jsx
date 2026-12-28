@@ -41,7 +41,7 @@ function ProjectRow({ entry, maxTokens, copy, formatTokens, formatTokensTooltip,
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline min-w-0">
           {owner ? (
-            <span className="oai-text-caption text-oai-gray-400 dark:text-oai-gray-500 truncate flex-shrink-[2]">
+            <span className="oai-text-caption text-oai-gray-500 dark:text-oai-gray-400 truncate flex-shrink-[2]">
               {owner}/
             </span>
           ) : null}
@@ -56,11 +56,11 @@ function ProjectRow({ entry, maxTokens, copy, formatTokens, formatTokensTooltip,
                 key={s.source}
                 provider={s.source}
                 size={12}
-                className="text-oai-gray-400 dark:text-oai-gray-500"
+                className="text-oai-gray-500 dark:text-oai-gray-400"
               />
             ))}
             {overflowCount > 0 && (
-              <span className="oai-text-caption text-oai-gray-400 dark:text-oai-gray-500">
+              <span className="oai-text-caption text-oai-gray-500 dark:text-oai-gray-400">
                 {copy("dashboard.projects.sources_more", { n: overflowCount })}
               </span>
             )}
@@ -271,22 +271,24 @@ export function DataDetails({
             <table className="w-full border-collapse">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-oai-gray-200 dark:border-oai-gray-700">
-                  {columns.map((column) => (
+                  {columns.map((column, index) => (
                     <th
                       key={column.key}
                       aria-sort={columnAriaSort?.(column.key) || "none"}
-                      className="text-left p-0 bg-white dark:bg-oai-gray-900"
+                      className="p-0 bg-white dark:bg-oai-gray-900"
                     >
                       <button
                         type="button"
                         onClick={() => toggleSort(column.key)}
-                        className="flex w-full items-center justify-start px-2.5 sm:px-4 py-2 text-left oai-text-caption font-semibold text-oai-gray-600 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white transition-colors"
+                        className={`flex w-full items-center ${index === 0 ? "justify-start text-left" : "justify-end text-right"} px-2.5 sm:px-4 py-2 oai-text-caption font-semibold text-oai-gray-600 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white transition-colors`}
                       >
                         <span className="inline-flex items-center gap-1">
                           <span>{column.label}</span>
-                          <span className="text-oai-gray-400 dark:text-oai-gray-400">
-                            {columnSortIcon?.(column.key) || ""}
-                          </span>
+                          {columnSortIcon?.(column.key) ? (
+                            <span className="text-oai-gray-500 dark:text-oai-gray-400">
+                              {columnSortIcon(column.key)}
+                            </span>
+                          ) : null}
                         </span>
                       </button>
                     </th>
@@ -300,28 +302,28 @@ export function DataDetails({
                       row?.[dateKey] || row?.day || row?.hour || row?.month || "",
                     )}
                     className={`border-b border-oai-gray-100 dark:border-oai-gray-800 last:border-b-0 hover:bg-oai-gray-50/50 dark:hover:bg-oai-gray-800/50 transition-colors ${
-                      row.missing ? "text-oai-gray-400 dark:text-oai-gray-400" : row.future ? "text-oai-gray-300 dark:text-oai-gray-600" : "text-oai-black dark:text-oai-white"
+                      row.missing ? "text-oai-gray-500 dark:text-oai-gray-400" : row.future ? "text-oai-gray-300 dark:text-oai-gray-600" : "text-oai-black dark:text-oai-white"
                     }`}
                   >
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-500 dark:text-oai-gray-300 whitespace-nowrap">
+                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-500 dark:text-oai-gray-300 whitespace-nowrap tabular-nums">
                       {renderDate(row)}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm font-medium text-oai-black dark:text-oai-white tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm font-medium text-oai-black dark:text-oai-white tabular-nums">
                       {renderDetailCell(row, "total_tokens")}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
                       {renderDetailCell(row, "input_tokens")}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
                       {renderDetailCell(row, "output_tokens")}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
                       {renderDetailCell(row, "cached_input_tokens")}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
                       {renderDetailCell(row, "reasoning_output_tokens")}
                     </td>
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
                       {renderDetailCell(row, "conversation_count")}
                     </td>
                   </tr>

@@ -1,4 +1,4 @@
-import { Control, GlassActions, TabList, Tab } from "../../components/GlassControls.jsx";
+import { Control, TabList, Tab } from "../../components/GlassControls.jsx";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { WrappedLink } from "../../../components/WrappedLink.jsx";
 import { useWrappedSource } from "../../../hooks/use-wrapped-report";
@@ -57,7 +57,6 @@ import {
 import { ContextBreakdownPanel } from "./ContextBreakdownPanel.jsx";
 
 const ALL_PROVIDERS_KEY = "__all__";
-const FULL_SHARE_LABEL = `${(100).toFixed(2)}%`;
 
 function formatPositiveTokens(formatter, value) {
   const n = Number(value);
@@ -148,6 +147,38 @@ function formatProviderPercent(provider) {
   return value.toFixed(2);
 }
 
+// One decimal is enough to compare cards. Tiny shares keep the precise form,
+// which the aria label and the bar's tooltip always use.
+function formatCardPercent(provider) {
+  const value = getProviderPercentValue(provider);
+  return value >= 0.1 ? value.toFixed(1) : formatProviderPercent(provider);
+}
+
+// Fewest empty cells in the last row wins, and wider rows break a tie.
+function providerCardColumns(count) {
+  let best = 5;
+  let bestGap = Infinity;
+  for (const columns of [5, 4, 3]) {
+    const gap = (columns - (count % columns)) % columns;
+    if (gap < bestGap) {
+      best = columns;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
+
+function ProviderCardTotals({ usage, usd }) {
+  const { currency, rate } = useCurrency();
+  const { formatTokens } = useTokenFormat();
+  const parts = [formatPositiveTokens(formatTokens, usage), formatCost(usd, currency, rate)].filter(Boolean);
+  return (
+    <div className="mt-0.5 truncate text-[11px] text-oai-gray-500 dark:text-oai-gray-400 tabular-nums">
+      {parts.join(" · ")}
+    </div>
+  );
+}
+
 // A request-only provider (issue 948) has conversation activity but no token
 // totals: it stays out of the card grid and surfaces in the notice row below.
 function isRequestOnlyProvider(provider) {
@@ -224,7 +255,7 @@ function ProviderDistributionSkeleton() {
       className="space-y-6"
     >
       <div className="h-1.5 w-full rounded-full bg-oai-gray-100 dark:bg-oai-gray-800 animate-pulse motion-reduce:animate-none" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
         {[0, 1, 2, 3].map((index) => (
           <div
             key={index}
@@ -625,37 +656,17 @@ export function UsageOverview({
                 <span className="hidden sm:inline">{copy("wrapped.open")}</span>
               </Control>
             )}
-            <GlassActions
-              label={copy("nav.usage")}
-              actions={[
-                onOpenShare && {
-                  key: "share", label: copy("share.button.aria"), onClick: onOpenShare,
-                  className: "max-sm:!px-0",
-                  content: <><SquareArrowOutUpRight aria-hidden /><span className="tt-share-label hidden sm:inline">{copy("share.button.label")}</span></>,
-                },
-                onRefresh && {
-                  key: "refresh", label: copy("usage.button.refresh"), onClick: onRefresh,
-                  className: "!px-0", disabled: loading, content: <RefreshIcon loading={loading} />,
-                },
-              ]}
-            >
-              {onOpenShare ? (
-                <button
-                  type="button"
-                  onClick={onOpenShare}
-                  aria-label={copy("share.button.aria")}
-                  className="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-brand hover:text-oai-brand transition-colors duration-200"
-                >
-                  <SquareArrowOutUpRight className="h-3.5 w-3.5" strokeWidth={2} />
-                  {copy("share.button.label")}
-                </button>
-              ) : null}
-              {onRefresh && (
-                <Button variant="secondary" size="sm" disabled={loading} onClick={onRefresh} aria-label={copy("usage.button.refresh")} className="w-8 p-0">
-                  <RefreshIcon loading={loading} />
-                </Button>
-              )}
-            </GlassActions>
+            {onOpenShare ? (
+              <Button variant="secondary" size="sm" onClick={onOpenShare} aria-label={copy("share.button.aria")} className="gap-1.5 !text-xs">
+                <SquareArrowOutUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+                <span className="tt-share-label">{copy("share.button.label")}</span>
+              </Button>
+            ) : null}
+            {onRefresh && (
+              <Button variant="secondary" size="sm" disabled={loading} onClick={onRefresh} aria-label={copy("usage.button.refresh")} className="w-8 p-0">
+                <RefreshIcon loading={loading} />
+              </Button>
+            )}
           </div>
         </div>
 
@@ -702,7 +713,7 @@ export function UsageOverview({
             </div>
           )}
           {rangeLabel ? (
-            <div className="mt-3 flex flex-col items-center gap-1 text-[11px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
+            <div className="mt-3 flex flex-col items-center gap-1 text-[11px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
               <span className="tabular-nums">{rangeLabel}</span>
               {rangeExtras?.hint ? (
                 <span data-testid="usage-range-hint">{rangeExtras.hint}</span>
@@ -737,7 +748,7 @@ export function UsageOverview({
                     )
                     .join("，"),
                 })}
-                className="h-1.5 w-full bg-oai-gray-100 dark:bg-oai-gray-800 rounded-full overflow-hidden flex"
+                className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-oai-gray-100 dark:bg-oai-gray-800"
               >
                 {providers.map((provider, idx) => {
                   const color = getProviderColor(provider.label, idx);
@@ -762,9 +773,12 @@ export function UsageOverview({
                 child so the notice stays under the grid when a card expands.
                 Do not put the notice in space-y-6 directly — that gap is 24px. */}
             <div>
-            {/* Provider Cards — responsive grid keeps cells equal-width so the
-                last row never stretches when the count doesn't divide evenly. */}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
+            {/* Provider Cards: equal-width cells, in the column count that leaves
+                the fewest gaps in the last row. Narrow cards still wrap earlier. */}
+            <div
+              className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(max(132px,calc((100%_-_(var(--card-cols)_-_1)*12px)/var(--card-cols))),1fr))]"
+              style={{ "--card-cols": providerCardColumns(providers.length + 1) }}
+            >
               <button
                 type="button"
                 aria-expanded={activeProvider === ALL_PROVIDERS_KEY}
@@ -792,11 +806,9 @@ export function UsageOverview({
                   </span>
                 </div>
                 <div className="text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
-                  {FULL_SHARE_LABEL}
-                </div>
-                <div className="mt-0.5 text-[11px] text-oai-gray-400 dark:text-oai-gray-400 tabular-nums">
                   {copy("usage.overview.model_count", { count: allModels.length })}
                 </div>
+                <ProviderCardTotals usage={allUsage} usd={allCost} />
               </button>
               {providers.map((provider, idx) => {
                 const color = getProviderColor(provider.label, idx);
@@ -825,14 +837,14 @@ export function UsageOverview({
                   >
                     <div className="flex items-center gap-1.5 mb-1 min-w-0">
                       <ProviderIcon provider={provider.label} size={15} color={color} className="text-oai-gray-700 dark:text-oai-gray-300 shrink-0" />
-                      <span className="text-sm font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
+                      <span className="text-xs sm:text-sm font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
                     </div>
-                    <div className="text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
-                      {percentLabel}%
+                    <div className="flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
+                      <span>{formatCardPercent(provider)}%</span>
+                      {/* Key to the distribution bar: several icons are monochrome. */}
+                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                     </div>
-                    <div className="mt-0.5 text-[11px] text-oai-gray-400 dark:text-oai-gray-400 tabular-nums">
-                      {copy("usage.overview.model_count", { count: provider.models.length })}
-                    </div>
+                    <ProviderCardTotals usage={provider.usage} usd={provider.usd} />
                   </button>
                 );
               })}
@@ -930,7 +942,7 @@ function ModelTokenSplits({ tokens }) {
         const value = Math.max(0, Number(tokens?.[def.key]) || 0);
         return (
           <span key={def.key} className="inline-flex items-baseline gap-1 text-[11px] tabular-nums">
-            <span className="text-oai-gray-400 dark:text-oai-gray-500">{copy(def.labelKey)}</span>
+            <span className="text-oai-gray-500 dark:text-oai-gray-400">{copy(def.labelKey)}</span>
             <span
               title={formatTokensTooltip(value)}
               className="text-oai-gray-600 dark:text-oai-gray-300"
@@ -1049,7 +1061,7 @@ function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint
             <ChevronDown
               size={14}
               aria-hidden
-              className={`shrink-0 text-oai-gray-400 transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-oai-gray-500 ${
+              className={`shrink-0 text-oai-gray-500 transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-oai-gray-400 ${
                 isExpanded ? "rotate-180" : ""
               }`}
             />
@@ -1230,7 +1242,7 @@ function AllModelsSection({ models }) {
 
 function DevinPricingNotice() {
   return (
-    <p className="mb-3 text-[10px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
+    <p className="mb-3 text-[10px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
       <span className="font-medium text-oai-gray-500 dark:text-oai-gray-400">
         {copy("usage.overview.devin_notice_title")}.
       </span>{" "}
@@ -1241,7 +1253,7 @@ function DevinPricingNotice() {
 
 function KiroEstimateNotice() {
   return (
-    <p className="mb-3 text-[10px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
+    <p className="mb-3 text-[10px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
       <span className="font-medium text-oai-gray-500 dark:text-oai-gray-400">
         {copy("usage.overview.kiro_notice_title")}.
       </span>{" "}
@@ -1264,7 +1276,7 @@ function RequestOnlyNotice({ providers }) {
     )
     .join(copy("usage.overview.request_only_separator"));
   return (
-    <p className="mt-3 inline-flex max-w-full items-center gap-1.5 text-[10px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
+    <p className="mt-3 inline-flex max-w-full items-center gap-1.5 text-[10px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
       <Info size={12} strokeWidth={2} className="shrink-0 -translate-y-[2px] opacity-80" aria-hidden="true" />
       <span>{copy("usage.overview.request_only_note", { items })}</span>
     </p>
@@ -1296,7 +1308,7 @@ function ProviderExpandedSection({ provider, color, providerHeading, contextSour
                           {contextSource && breakdownLoading && (
                             <Loader2
                               size={12}
-                              className="text-oai-gray-400 dark:text-oai-gray-500 animate-spin shrink-0"
+                              className="text-oai-gray-500 dark:text-oai-gray-400 animate-spin shrink-0"
                               aria-label={copy("dashboard.context_breakdown.loading_aria")}
                             />
                           )}
@@ -1323,7 +1335,7 @@ function ProviderExpandedSection({ provider, color, providerHeading, contextSour
                             SQLite generation metadata when available, falling back to
                             a ~4-char/token estimate for raw transcripts. */}
                         {isAntigravity && (
-                          <p className="mb-3 text-[10px] leading-snug text-oai-gray-400 dark:text-oai-gray-500">
+                          <p className="mb-3 text-[10px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
                             <span className="font-medium text-oai-gray-500 dark:text-oai-gray-400">
                               {copy("usage.overview.antigravity_notice_title")}.
                             </span>{" "}

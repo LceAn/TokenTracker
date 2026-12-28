@@ -242,6 +242,8 @@ async function cmdServe(argv) {
   // missing one is probed, now, while nothing waits on it.
   prewarmWslProbeCache({ trackerDir });
 
+  void require("../lib/update-notice").printUpdateNotice({ trackerDir });
+
   // A large Windows runtime copy can take tens of seconds. Health probes and
   // the dashboard must already work while maintenance is in progress.
   try {

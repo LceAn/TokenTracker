@@ -744,18 +744,36 @@ export function ProfileFailure({ error }) {
 export function LeaderboardProfileModal({ isOpen, onClose, userId, period, accessToken }) {
   const { currency, rate } = useCurrency();
   const state = useLeaderboardProfileData({ userId, period, accessToken, enabled: isOpen });
+  // Hover opens a badge tooltip while focus stays on another control (the
+  // close button). The dialog sees Escape first; while a badge tooltip is
+  // open, Escape closes the tooltip and keeps the dialog for the next press.
+  const closeTooltipOnEscape = (event) => {
+    if (event.key !== "Escape") return;
+    const open = document.querySelector("[data-badge-tooltip][data-popup-open]");
+    if (!open) return;
+    event.preventDefault();
+    open.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    event.stopPropagation();
+  };
 
   return (
     <Dialog.Root
       open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose?.();
+      onOpenChange={(open, eventDetails) => {
+        if (!open) {
+          if (eventDetails?.reason === "escape-key" && document.querySelector("[data-badge-tooltip][data-popup-open]")) {
+            eventDetails.cancel();
+            return;
+          }
+          onClose?.();
+        }
       }}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="cost-modal-backdrop" />
         <Dialog.Viewport className="fixed inset-0 z-[101] flex items-center justify-center p-4">
           <Dialog.Popup
+            onKeyDown={closeTooltipOnEscape}
             className={cn(
               "cost-modal-popup",
               "relative w-full max-w-[540px] max-h-[calc(100vh-2rem)] flex flex-col",

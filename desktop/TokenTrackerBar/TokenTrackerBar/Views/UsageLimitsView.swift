@@ -103,12 +103,8 @@ struct UsageLimitsView: View {
                         }
                     } else {
                         ForEach(Array(visibleGroups.enumerated()), id: \.offset) { index, group in
-                            if index > 0 {
-                                Divider()
-                                    .opacity(0.4)
-                                    .padding(.vertical, 2)
-                            }
                             group
+                                .padding(.top, index > 0 ? 6 : 0)
                         }
                     }
                 }
@@ -211,6 +207,10 @@ struct UsageLimitsView: View {
             if let commandCode = limits.commandCode, commandCode.configured, commandCode.error == nil {
                 return toolSection(id: id, title: planTitle("Command Code", commandCode.planLabel), assetName: "CommandCodeLogo", toolName: "Command Code", specs: commandCodeSpecs(commandCode), updatedAtISO: commandCode.cachedAt, isStale: commandCode.stale ?? false)
             }
+        case "openkodo":
+            if let openkodo = limits.openkodo, openkodo.configured, openkodo.error == nil {
+                return toolSection(id: id, title: planTitle("OpenKodo", openkodo.planLabel), assetName: nil, toolName: "OpenKodo", specs: openkodoSpecs(openkodo), updatedAtISO: openkodo.cachedAt, isStale: openkodo.stale ?? false)
+            }
         case "qoder":
             if let qoder = limits.qoder, qoder.configured, qoder.error == nil {
                 return toolSection(id: id, title: planTitle("Qoder", qoder.planLabel), assetName: "QoderLogo", toolName: "Qoder", specs: qoderSpecs(qoder), updatedAtISO: qoder.cachedAt, isStale: qoder.stale ?? false)
@@ -286,8 +286,7 @@ struct UsageLimitsView: View {
                         .frame(width: 14, height: 14)
                 }
                 Text(LimitsSettingsStore.displayNames[id] ?? id)
-                    .font(.system(.caption, design: .default))
-                    .modifier(FontWeightModifier(weight: .medium))
+                    .font(.system(size: 12, weight: .semibold))
                 subscriptionBadge(subscription)
                 Spacer()
             }
@@ -368,8 +367,7 @@ struct UsageLimitsView: View {
                         .frame(width: 14, height: 14)
                 }
                 Text(title)
-                    .font(.system(.caption, design: .default))
-                    .modifier(FontWeightModifier(weight: .medium))
+                    .font(.system(size: 12, weight: .semibold))
                 if let sub = subscription {
                     subscriptionBadge(sub)
                 }
@@ -385,7 +383,7 @@ struct UsageLimitsView: View {
                     // The per-product split is detail: it shows only while this
                     // provider is clicked open; otherwise the bar is the whole pool.
                     let showSegments = explainingProvider == id && !spec.segments.isEmpty
-                    limitRow(label: spec.label, pct: spec.pct, reset: spec.resetText, toolName: toolName, windowSeconds: spec.windowSeconds, resetDate: spec.resetDate, segments: spec.segments, showSegments: showSegments, creditsDetail: spec.creditsDetail)
+                    limitRow(label: spec.label, pct: spec.pct, reset: spec.resetText, toolName: toolName, windowSeconds: spec.windowSeconds, resetDate: spec.resetDate, segments: spec.segments, showSegments: showSegments, creditsDetail: spec.creditsDetail, expires: spec.expires)
                     if showSegments {
                         segmentLegend(
                             spec.segments,
@@ -468,9 +466,11 @@ struct UsageLimitsView: View {
 
     // MARK: - Window specs (one source of truth for rows + the explain popover)
 
-    private func makeSpec(_ label: String, _ pct: Double, windowSeconds: Double? = nil, iso: String?, segments: [LimitSegment] = [], productPool: Bool = false) -> LimitWindowSpec {
+    /// Expiry wording is used for rolling credit windows whose label is the
+    /// moment the oldest unit ages out (OpenKodo); other windows reset.
+    private func makeSpec(_ label: String, _ pct: Double, windowSeconds: Double? = nil, iso: String?, segments: [LimitSegment] = [], productPool: Bool = false, expires: Bool = false) -> LimitWindowSpec {
         let date = resetDate(iso: iso)
-        return LimitWindowSpec(label: label, pct: pct, windowSeconds: windowSeconds, resetDate: date, resetText: date.map(relativeString), segments: segments, productPool: productPool)
+        return LimitWindowSpec(label: label, pct: pct, windowSeconds: windowSeconds, resetDate: date, resetText: date.map(relativeString), segments: segments, productPool: productPool, expires: expires)
     }
 
     private func makeSpec(_ label: String, _ pct: Double, windowSeconds: Double? = nil, epoch: Int?) -> LimitWindowSpec {
@@ -643,6 +643,29 @@ struct UsageLimitsView: View {
         return s
     }
 
+    private func openkodoSpecs(_ o: OpenKodoLimits) -> [LimitWindowSpec] {
+        var s: [LimitWindowSpec] = []
+        // Rolling 5h / 7d credit windows: a real expiry instant but no period
+        // start, so the rows read "Expires" and carry no pace mark. The monthly
+        // plan pool has a period_end and keeps reset wording.
+        if let w = o.primaryWindow {
+            var spec = makeSpec("5h", w.usedPercent, iso: w.resetAt, expires: true)
+            spec.creditsDetail = w.creditsDetail
+            s.append(spec)
+        }
+        if let w = o.secondaryWindow {
+            var spec = makeSpec("Weekly", w.usedPercent, iso: w.resetAt, expires: true)
+            spec.creditsDetail = w.creditsDetail
+            s.append(spec)
+        }
+        if let w = o.tertiaryWindow {
+            var spec = makeSpec("Monthly", w.usedPercent, iso: w.resetAt)
+            spec.creditsDetail = w.creditsDetail
+            s.append(spec)
+        }
+        return s
+    }
+
     private func workbuddySpecs(_ w: WorkbuddyLimits) -> [LimitWindowSpec] {
         var specs: [LimitWindowSpec] = []
         // Empty 0/0 windows (no active plan / no resource credit) have no
@@ -675,6 +698,11 @@ struct UsageLimitsView: View {
         }
         if let window = d.tertiaryWindow, window.limitCredits != 0 {
             specs.append(makeSpec("Monthly", window.usedPercent, iso: window.resetAt))
+        }
+        if let window = d.creditWindow, window.limitCredits != 0 {
+            var spec = makeSpec(Strings.doubaoCreditsLabel, window.usedPercent, iso: window.resetAt)
+            spec.creditsDetail = window.creditsDetail
+            specs.append(spec)
         }
         return specs
     }
@@ -787,7 +815,8 @@ struct UsageLimitsView: View {
         resetDate: Date? = nil,
         segments: [LimitSegment] = [],
         showSegments: Bool = false,
-        creditsDetail: String? = nil
+        creditsDetail: String? = nil,
+        expires: Bool = false
     ) -> some View {
         let rawClamped = min(max(pct, 0), 100)
         let usedFraction = rawClamped / 100.0
@@ -821,7 +850,8 @@ struct UsageLimitsView: View {
             label: label,
             percent: Int(displayValue.rounded()),
             reset: reset,
-            modeSuffix: remainingMode ? Strings.limitSuffixRemaining : Strings.limitSuffixUsed
+            modeSuffix: remainingMode ? Strings.limitSuffixRemaining : Strings.limitSuffixUsed,
+            expires: expires
         )
 
         return HStack(spacing: Self.rowColumnSpacing) {
@@ -837,8 +867,8 @@ struct UsageLimitsView: View {
             .animation(reduceMotion ? .none : .easeOut(duration: 0.5), value: displayValue)
 
             Text(displayPercentLabel(displayValue))
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .foregroundStyle(percentStyle(usedFraction: usedFraction, fill: fillColor))
                 .lineLimit(1)
                 .frame(width: Self.percentColumnWidth, alignment: .trailing)
 
@@ -846,7 +876,7 @@ struct UsageLimitsView: View {
                 Text(reset)
                     .font(.system(.caption2, design: .default))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     // Never wrap: the column grows to the widest reset label,
                     // so a long "已过期" stays on one line instead of raising
@@ -856,11 +886,21 @@ struct UsageLimitsView: View {
                         Color.clear.preference(key: LimitResetWidthKey.self, value: proxy.size.width)
                     })
                     .frame(width: resetColumnWidth > 0 ? effectiveResetColumnWidth : nil, alignment: .trailing)
+            } else if resetColumnWidth > 0 {
+                // A window without a reset time still holds the column, so its
+                // bar ends where every other bar does.
+                Color.clear.frame(width: effectiveResetColumnWidth, height: 1)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([accessibilityLabel, creditsDetail].compactMap { $0 }.joined(separator: ", "))
         .help(creditsDetail ?? "")
+    }
+
+    /// Unused windows recede, nearly spent ones take the bar's warning colour.
+    private func percentStyle(usedFraction: Double, fill: Color) -> Color {
+        if usedFraction >= 0.7 { return fill }
+        return usedFraction == 0 ? .secondary : .primary
     }
 
     /// Dot + name + share for each slice of a segmented bar, aligned under the
@@ -1559,6 +1599,9 @@ private struct LimitWindowSpec: Identifiable {
     /// used/remaining; the stack is drawn only while the mode is used.
     var productPool: Bool = false
     var creditsDetail: String? = nil
+    /// Rolling credit window whose resetAt is the expiry of the oldest unit
+    /// (OpenKodo); the row and popover say "Expires" instead of "Resets".
+    var expires: Bool = false
 }
 
 /// One slice of a pooled window, e.g. a Grok product's points of the weekly cap.
@@ -1675,7 +1718,7 @@ private struct LimitsExplainContent: View {
         // Exact local reset instant (#248) — the row itself only shows a compact
         // relative countdown, so the popover carries the precise time.
         if let resetDate = spec.resetDate {
-            text += " · " + Strings.limitResetsAt(resetDate)
+            text += " · " + (spec.expires ? Strings.limitExpiresAt(resetDate) : Strings.limitResetsAt(resetDate))
         }
         if let detail = spec.creditsDetail { text += "\n" + detail }
         return text

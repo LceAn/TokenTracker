@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useAccountView } from "../contexts/AccountViewContext.jsx";
 import { useActivityHeatmap } from "../hooks/use-activity-heatmap";
+import { yearTrendRows } from "../lib/trend-stats";
 import { useDashboardCardOrder } from "../hooks/use-dashboard-card-order.js";
 import { useProjectUsageSummary } from "../hooks/use-project-usage-summary";
 import { useTrendData } from "../hooks/use-trend-data";
@@ -39,6 +40,8 @@ import {
 import {
   DEFAULT_OVERVIEW_PERIOD,
   OVERVIEW_PERIODS,
+  applyOverviewRangeToSearchParams,
+  parseOverviewRangeFromSearch,
   readOverviewPeriod,
   resolveDashboardOpeningPeriods,
 } from "../lib/overview-period-pref.js";
@@ -51,6 +54,7 @@ import { formatSummaryCost } from "../lib/summary-cost";
 import { shouldShowInstallCard } from "../lib/install-status";
 import { getMockNow, isMockEnabled } from "../lib/mock-data";
 import { publishUsageLimitsPreloadState } from "../lib/dashboard-preload.js";
+import { startAccountUsageAutoRefresh } from "../lib/account-usage-auto-refresh";
 import { startLocalUsageAutoRefresh } from "../lib/local-usage-auto-refresh";
 import { buildDailyBreakdownRange, selectDailyBreakdownRows } from "../lib/daily-breakdown";
 import { buildFleetData, buildTopModels, resolveDisplayTokens } from "../lib/model-breakdown";
@@ -396,13 +400,20 @@ export function DashboardPage({
   const mockNow = useMemo(() => getMockNow(), []);
   const cacheKey = publicMode ? null : auth?.userId || auth?.email || "default";
   const location = useLocation();
+  const [, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
+  const [urlRange] = useState(() => (publicMode ? null : parseOverviewRangeFromSearch(location.search)));
   const [trendReturn] = useState(() => navigationType === "POP" && trendReturnEntry?.key === location.key ? trendReturnEntry : null);
-  const [initialPeriods] = useState(() => resolveDashboardOpeningPeriods({ publicMode, trendReturn }));
+  const [initialPeriods] = useState(() => resolveDashboardOpeningPeriods({ publicMode, trendReturn, search: location.search }));
+  const initialCustomRange = urlRange?.period === "custom"
+    ? urlRange
+    : !urlRange && trendReturn?.period === "custom"
+      ? trendReturn
+      : null;
   const [selectedPeriod, setSelectedPeriod] = useState(initialPeriods.selectedPeriod);
-  const [customFrom, setCustomFrom] = useState(trendReturn?.from ?? null);
-  const [customTo, setCustomTo] = useState(trendReturn?.to ?? null);
-  const [customTimes, setCustomTimes] = useState(trendReturn?.times ?? null);
+  const [customFrom, setCustomFrom] = useState(initialCustomRange?.from ?? null);
+  const [customTo, setCustomTo] = useState(initialCustomRange?.to ?? null);
+  const [customTimes, setCustomTimes] = useState(initialCustomRange?.times ?? null);
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   // This fork: the Year tab is the last twelve months. To everything
   // downstream it is a custom range — daily rows, merged into weeks — so no
@@ -804,6 +815,8 @@ export function DashboardPage({
     profile: selectedProfile,
   });
 
+  const trendYearRows = useMemo(() => yearTrendRows(heatmap, heatmapDaily), [heatmap, heatmapDaily]);
+
   useLimitsDisplayPrefs();
   const {
     data: usageLimits,
@@ -1047,6 +1060,11 @@ export function DashboardPage({
   }, [signedIn, mockEnabled, heatmap?.active_days, heatmap?.weeks, heatmapDaily]);
 
   const [prevPeriod, setPrevPeriod] = useState(initialPeriods.prevPeriod);
+  const syncPeriodSearchParams = useCallback((nextRange) => {
+    if (publicMode || screenshotMode) return;
+    setSearchParams((prev) => applyOverviewRangeToSearchParams(prev, nextRange), { replace: true });
+  }, [publicMode, screenshotMode, setSearchParams]);
+
   const handlePeriodChange = useCallback((p) => {
     if (accountView && !publicMode) recordCloudPromptIntent(auth?.userId, "history");
     if (p === "custom") {
@@ -1056,13 +1074,17 @@ export function DashboardPage({
         if (customFrom && customTo) return "custom";
         return cur;
       });
+      if (customFrom && customTo) {
+        syncPeriodSearchParams({ period: "custom", from: customFrom, to: customTo, times: customTimes });
+      }
       setCustomRangeOpen(true);
     } else {
       setSelectedPeriod(p);
       setPrevPeriod(p);
       setCustomRangeOpen(false);
+      syncPeriodSearchParams({ period: p });
     }
-  }, [customFrom, customTo, accountView, publicMode, auth?.userId]);
+  }, [customFrom, customTo, customTimes, accountView, publicMode, auth?.userId, syncPeriodSearchParams]);
 
   const handleCustomRangeApply = useCallback((fromDate, toDate, times = null) => {
     if (accountView && !publicMode) recordCloudPromptIntent(auth?.userId, "history");
@@ -1071,15 +1093,19 @@ export function DashboardPage({
     setCustomTo(toDate);
     setSelectedPeriod("custom");
     setCustomRangeOpen(false);
-  }, [accountView, publicMode, auth?.userId]);
+    if (fromDate && toDate) {
+      syncPeriodSearchParams({ period: "custom", from: fromDate, to: toDate, times });
+    }
+  }, [accountView, publicMode, auth?.userId, syncPeriodSearchParams]);
 
   const handleCustomRangeOpenChange = useCallback((open) => {
     setCustomRangeOpen(open);
     // If popover closed without applying and no custom dates exist, revert
     if (!open && selectedPeriod === "custom" && (!customFrom || !customTo)) {
       setSelectedPeriod(prevPeriod);
+      syncPeriodSearchParams({ period: prevPeriod });
     }
-  }, [selectedPeriod, customFrom, customTo, prevPeriod]);
+  }, [selectedPeriod, customFrom, customTo, prevPeriod, syncPeriodSearchParams]);
 
   // This fork: a quick pick in the Custom popover. One that is what a tab
   // shows goes to that tab; the others are a custom range that keeps the
@@ -1180,9 +1206,9 @@ export function DashboardPage({
         refreshHeatmap(),
         refreshTrend(),
         refreshModelBreakdown(),
-        refreshProjectUsage(),
         refreshDailyBreakdown(),
-        ...(!accountView ? [refreshAccountDevices()] : []),
+        refreshAccountDevices(),
+        ...(!accountView ? [refreshProjectUsage()] : []),
       ]);
     });
   }, [
@@ -1201,11 +1227,15 @@ export function DashboardPage({
   const refreshAll = useCallback(async () => {
     return runSingleFlight(refreshAllFlightRef, refreshContextKey, async () => {
       await refreshDashboardAggregates({
-        refreshUsageStats,
+        // Projects are private to this device: keep the manual refresh, but
+        // don't read local projects when polling for other devices' usage.
+        refreshUsageStats: accountView
+          ? () => Promise.all([refreshUsageStats(), refreshProjectUsage()])
+          : refreshUsageStats,
         refreshUsageLimits,
       });
     });
-  }, [refreshContextKey, refreshUsageLimits, refreshUsageStats]);
+  }, [accountView, refreshContextKey, refreshProjectUsage, refreshUsageLimits, refreshUsageStats]);
   useEffect(() => {
     refreshAfterMergeRef.current = refreshAll;
   }, [refreshAll]);
@@ -1269,6 +1299,18 @@ export function DashboardPage({
     });
     return () => autoRefresh.stop();
   }, [isLocalMode, mockEnabled, accountView]);
+
+  // Local hosts can render without credentials; only poll an actual account.
+  const accountRefreshEnabled = Boolean(
+    accountAccessToken && authTokenReady && !accountViewResolving && !mockEnabled && !screenshotMode,
+  );
+  useEffect(() => {
+    if (!accountRefreshEnabled) return undefined;
+    return startAccountUsageAutoRefresh(
+      () => refreshUsageStatsRef.current(),
+      (error) => console.warn("[DashboardPage] Automatic account refresh failed:", error),
+    );
+  }, [accountRefreshEnabled, refreshContextKey]);
 
   const handleUsageRefresh = useCallback(async () => {
     setManualSyncLoading(true);
@@ -1701,6 +1743,7 @@ export function DashboardPage({
       trendFromForDisplay={trendFromForDisplay}
       trendToForDisplay={trendToForDisplay}
       trendZoomConfig={trendZoomConfig}
+      trendYearRows={trendYearRows}
       onSessionDrilldown={canDrillIntoSessions ? rememberTrendLocation : null}
       usageFrom={from}
       usageTo={to}

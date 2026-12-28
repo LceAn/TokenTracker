@@ -12,6 +12,7 @@ import { UpdatesProvider } from "./contexts/UpdatesContext.jsx";
 import { cloudLoginNextPath } from "./lib/login-return-path.js";
 import { getBackendBaseUrl, getLeaderboardBaseUrl } from "./lib/config";
 import { isLocalDashboardHost } from "./lib/host-mode";
+import { getInsforgeConnectionHost } from "./lib/insforge-config";
 import { isMockEnabled } from "./lib/mock-mode";
 import { wrappedSignup } from "./lib/wrapped-events";
 import { isScreenshotModeEnabled } from "./lib/screenshot-mode";
@@ -282,7 +283,10 @@ export default function App() {
     };
   }, [cloudAuthSignedIn, insforge]);
 
-  let gate = isLocalMode || mockEnabled || screenshotMode ? "dashboard" : "landing";
+  // The landing page presents the official service. A self-hosted web
+  // dashboard opens on its own data, or on sign-in, instead.
+  const selfHosted = Boolean(getInsforgeConnectionHost());
+  let gate = isLocalMode || mockEnabled || screenshotMode || selfHosted ? "dashboard" : "landing";
   if (normalizedPath === "/landing") gate = "landing";
   if (normalizedPath === "/dashboard" || normalizedPath === "/wrapped") gate = "dashboard";
   if (isLeaderboardPath) gate = "dashboard";
@@ -387,6 +391,8 @@ export default function App() {
     !isThemesPath &&
     !isAboutPath &&
     !profileUserId &&
+    // DevicePage signs visitors in itself and keeps the approval code.
+    normalizedPath !== "/device" &&
     normalizedPath !== "/login" &&
     normalizedPath !== "/reset-password" &&
     normalizedPath !== "/landing" &&

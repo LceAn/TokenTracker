@@ -83,6 +83,7 @@ function TintedGlassSelect({ kit, label, options, value, onValueChange, disabled
  *   value on the button, in the same muted way as the lines in the list
  * @param {string} [props.className] - extra classes for the trigger button
  * @param {string} [props.popupClassName] - extra classes for the popup
+ * @param {string} [props.positionerClassName] - stacking level of the open list
  * @param {"start"|"center"|"end"} [props.align]
  * @param {boolean} [props.matchTriggerWidth] - size the popup to the trigger
  */
@@ -97,6 +98,7 @@ export function Select({
   valueDescription = null,
   className = "",
   popupClassName = "",
+  positionerClassName = "z-50",
   align = "start",
   matchTriggerWidth = false,
   compactWidth,
@@ -118,10 +120,7 @@ export function Select({
         if (selected && !disabled && !selected.disabled) onValueChange?.(selected.value);
       },
     };
-    if (kit.GlassSelectRoot) {
-      return <TintedGlassSelect kit={kit} {...selectProps} />;
-    }
-    return <kit.GlassSelect {...selectProps} />;
+    return <TintedGlassSelect kit={kit} {...selectProps} />;
   }
   const items = options.map((opt) => ({ value: opt.value, label: opt.label }));
 
@@ -165,7 +164,7 @@ export function Select({
           align={align}
           side="bottom"
           sideOffset={4}
-          className="z-50"
+          className={positionerClassName}
         >
           <BaseSelect.Popup
             className={cn(

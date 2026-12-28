@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactElement, ReactNode
 export function Control(props: ButtonHTMLAttributes<HTMLButtonElement> & {
   material?: "clear" | "tinted";
   onIntent?: boolean;
+  quiet?: boolean;
   tile?: boolean;
 }): ReactElement;
 

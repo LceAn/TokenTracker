@@ -252,7 +252,7 @@ function PetStage({ pet, state, onStateChange, botColor, onBotColorChange }) {
               aria-pressed={state === previewState.id}
               className={cn(
                 "flex min-h-10 flex-col items-center justify-center gap-1 rounded-lg px-1.5 text-xs transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oai-brand-500",
-                kit && (state === previewState.id ? "bg-white dark:bg-neutral-700" : "hover:bg-white/70 dark:hover:bg-neutral-700/70"),
+                kit && (state === previewState.id ? "bg-black/[0.06] dark:bg-white/10" : "hover:bg-black/[0.04] dark:hover:bg-white/5"),
                 state === previewState.id
                   ? "font-semibold text-oai-black dark:text-white"
                   : "font-medium text-oai-gray-500 hover:text-oai-black dark:text-oai-gray-400 dark:hover:text-white",
@@ -457,14 +457,14 @@ export function PetPage() {
   return (
     <div className="flex flex-1 flex-col font-oai text-oai-black antialiased dark:text-oai-white">
       <main className="flex-1 pb-14 pt-8 sm:pt-10">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <FadeIn y={12}>
-            <header className="mb-8">
+            <div className="mb-8">
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{copy("pet.page.title")}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-oai-gray-500 dark:text-oai-gray-400">
                 {copy("pet.page.subtitle")}
               </p>
-            </header>
+            </div>
           </FadeIn>
 
           <FadeIn y={12} delay={0.04}>

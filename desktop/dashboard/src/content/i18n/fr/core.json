@@ -259,6 +259,8 @@
   "qpd.card.col_qpd": "Coût/PR",
   "qpd.card.qpd_tooltip": "Coût moyen en tokens par résultat accepté (dépense totale ÷ résultats acceptés)",
   "qpd.card.totals": "{{accepted}}/{{outcomes}} PR fusionnées · Coût {{cost}}",
+  "qpd.card.unmeasured": "Non compté : {{cost}} ({{tokens}} tokens) sans résultat enregistré",
+  "qpd.card.unmatched": "Non compté : {{accepted}}/{{outcomes}} PR sans utilisation correspondante",
   "qpd.card.et": "Effectifs : {{tokens}} ({{rate}})",
   "qpd.card.et_tooltip": "Tokens effectifs : part des tokens ayant produit du travail accepté plutôt que des reprises",
   "qpd.card.sparse_notice": "Astuce : un jeu de résultats trop clairsemé peut fausser les ratios. Pour des mesures précises, choisissez une période plus courte.",
@@ -1430,5 +1432,9 @@
   "achievements.share.retry": "Réessayer",
   "achievements.share.download": "Télécharger l'image",
   "achievements.share.copy": "Copier l'image",
-  "achievements.share.note_plain": "L'image ne porte que les badges : ni nom, ni adresse."
+  "achievements.share.note_plain": "L'image ne porte que les badges : ni nom, ni adresse.",
+  "limits.group.not_connected": "Non connectés · {{count}}",
+  "settings.menubar.quitOnClose": "Quitter à la fermeture du tableau de bord",
+  "settings.menubar.quitOnCloseHint": "Quitter TokenTracker au lieu de le laisser dans la zone de notification. Le serveur intégré s’arrête également.",
+  "limits.label.doubao_credits": "Crédits"
 }

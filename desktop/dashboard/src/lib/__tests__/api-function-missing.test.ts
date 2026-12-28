@@ -20,6 +20,7 @@ function answer(status: number, body: unknown, json = true) {
   vi.stubGlobal("fetch", vi.fn(async () => ({
     ok: status < 400,
     status,
+    text: async () => text,
     json: async () => {
       if (!json) throw new SyntaxError("Unexpected token < in JSON");
       return JSON.parse(text);

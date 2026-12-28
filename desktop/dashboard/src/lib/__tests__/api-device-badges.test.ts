@@ -25,6 +25,7 @@ function answer(status: number, body: unknown) {
   const fetchMock = vi.fn(async () => ({
     ok: status < 400,
     status,
+    text: async () => text,
     json: async () => JSON.parse(text),
   }));
   vi.stubGlobal("fetch", fetchMock);

@@ -14,6 +14,7 @@ vi.mock("../../lib/native-bridge.js", () => ({ isNativeApp: () => false, isNativ
 vi.mock("../../lib/cloud-billing", () => ({ cloudBillingRequest: mocks.request }));
 vi.mock("../../lib/insforge-config", () => ({
   getInsforgeInstanceFingerprint: () => "hosted-instance",
+  getInsforgeConnectionHost: () => null,
   isOfficialInsforgeInstance: () => false,
   INSFORGE_INSTANCE_CHANGED_EVENT: "tt.insforgeInstanceChanged",
 }));

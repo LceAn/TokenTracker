@@ -18,15 +18,18 @@ function useGlassOptics() {
 
 // GlassLayer is the kit's public primitive for a custom host. Keep the real
 // element, its handlers and its ref (including Base UI render props) intact.
-export function Control({ as: Host = "button", material, onIntent = false, tile = false, children, ...props }) {
+export function Control({ as: Host = "button", material, onIntent = false, quiet = false, tile = false, children, ...props }) {
   const kit = useGlass();
   const optics = useGlassOptics();
   // Only allocate a lens for a repeated list action when it has focus or hover.
+  // `quiet` is upstream's name for the same behavior (row actions stay flat
+  // until hover or focus).
+  const deferred = onIntent || quiet;
   const [engaged, setEngaged] = useState(false);
-  const active = kit && (!onIntent || engaged);
+  const active = kit && (!deferred || engaged);
   const neutral = Boolean(active && !tile && material === undefined);
   const resolvedMaterial = material ?? (kit ? "tinted" : undefined);
-  const intent = onIntent && kit ? {
+  const intent = deferred && kit ? {
     onPointerEnter: (event) => { props.onPointerEnter?.(event); setEngaged(true); },
     onPointerLeave: (event) => { props.onPointerLeave?.(event); setEngaged(false); },
     onFocus: (event) => { props.onFocus?.(event); setEngaged(true); },

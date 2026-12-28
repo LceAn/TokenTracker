@@ -637,6 +637,8 @@
   "qpd.card.col_qpd": "PR単価",
   "qpd.card.qpd_tooltip": "PRを1つマージするのに費やした平均トークン費用 (総費用 ÷ マージされたPR数)",
   "qpd.card.totals": "マージ済: {{accepted}}/{{outcomes}} PR · 総消費額 {{cost}}",
+  "qpd.card.unmeasured": "集計対象外: {{cost}}（{{tokens}} トークン）· 成果の記録なし",
+  "qpd.card.unmatched": "集計対象外: {{accepted}}/{{outcomes}} PR · 対応する使用量なし",
   "qpd.card.et": "有効トークン: {{tokens}} (採択率 {{rate}})",
   "qpd.card.et_tooltip": "有効トークン (Effective Tokens) — 最終的に採用・マージされたコードに使用されたトークンの割合",
   "qpd.card.sparse_notice": "ヒント：データ量が少ない場合、費用対効果の数値が偏る可能性があります。期間を狭めてお試しください。",
@@ -1474,5 +1476,9 @@
   "achievements.share.retry": "もう一度",
   "achievements.share.download": "画像を保存",
   "achievements.share.copy": "画像をコピー",
-  "achievements.share.note_plain": "画像にはバッジだけが入ります。名前もサイトのアドレスも入りません。"
+  "achievements.share.note_plain": "画像にはバッジだけが入ります。名前もサイトのアドレスも入りません。",
+  "limits.label.doubao_credits": "クレジット",
+  "limits.group.not_connected": "未接続 · {{count}}",
+  "settings.menubar.quitOnClose": "ダッシュボードを閉じたときに終了",
+  "settings.menubar.quitOnCloseHint": "システムトレイに常駐せず、TokenTracker を終了します。内蔵サーバーも停止します。"
 }
