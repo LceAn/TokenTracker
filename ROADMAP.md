@@ -8,11 +8,11 @@
 
 ### 现在的版本
 
-2.2.8，发布于 2026-12-26，基于上游 v1.5.72。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.2.9，发布于 2026-12-29，基于上游 v1.5.72。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.2.9
+### 下一个版本：2.2.10
 
-2.2.8 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.9 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@
 | 本分支自己加的内容的法语文案 | 上游 v1.5.44 带来了法语；2.2.5 起「功能对比」这一页和侧边栏样式有了法文，2.2.6 起主题页、网站的 `/themes` 页、重新排过的 `/features`、限额页的新看板、首页的日期范围和成就的分享图也有了（日文、韩文、德文是一起补的）；但本分支自己加的其它页面和文案（设置里的其它子页、更新内容等）还没有，这些地方显示英文 | 中 | 计划中 | — |
 | 用 GitHub、Google 或微软账号登录 | 在线版和自部署实例除了邮箱，还能用 GitHub、Google、微软账号注册、登录和绑定。面板和桌面程序这边的按钮是现成的，登记应用的脚本（`configure-signin.cjs`）和部署指南的一节也有了；还差实例的管理员在各平台登记应用。带真实应用的完整登录还没有在任何实例上从头走过一遍，所以还不能标完成 | 中 | 进行中 | [部署指南](server/README.md) |
 | Gemini 桌面应用的用量 | 调查中：Gemini 的桌面应用（Windows 和 Mac）在本地不保存 token 数，精确的用量拿不到；现在看它的数据目录里有没有可以用来估算的对话缓存。能做的话是估算，由用户自己选择开不开 | 中 | 进行中 | — |
+| 社区版 V1 侧边栏换了一种排法，和 V2 一眼就分得开 | 原来两套社区版样式只有更新按钮不同（V1 是带版本号的小胶囊，V2 是绿色圆钮），其余一模一样，没有更新时完全看不出区别。现在两套是上下对调的两面：V2 仍是品牌在左上、Star 在旁边、有新版本时下面一颗绿色圆钮，底部是账号、收起和主题；V1 换成账号和收起在顶部、页面在中间、品牌在底部收尾，旁边是 Star、一枚带版本号（收起后只剩箭头）的更新胶囊和主题切换。两种样式里账号、成就、设置都从账号的菜单里打开，手机上的抽屉也各按各的排法 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 
 #### 等外部条件
 
@@ -58,11 +59,11 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.2.8, released on 2026-12-26, on upstream v1.5.72. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.2.9, released on 2026-12-29, on upstream v1.5.72. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.2.9
+### Next version: 2.2.10
 
-The version after 2.2.8: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.9: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
@@ -81,6 +82,7 @@ The version after 2.2.8: the one piece left for later — signing in with a GitH
 | French text for what the fork added | Upstream v1.5.44 brought French; from 2.2.5 on the comparison page and the sidebar layouts are in French, and from 2.2.6 on so are the Theme page, the site's `/themes` page, the arranged `/features`, the Limits page's new board, the Dashboard's date ranges and the share image (Japanese, Korean and German were added at the same time); but the other pages and text the fork added on its own (the other Settings sub-pages, the release notes and so on) have no French yet and show English there | M | Planned | — |
 | Signing in with GitHub, Google or Microsoft | Besides email, the hosted instance and self-hosted servers take a GitHub, Google or Microsoft account to sign up, sign in and link. The buttons in the dashboard and the desktop app are there, and so are the script that registers the applications (`configure-signin.cjs`) and a section of the deployment guide; what is left is for the administrator of an instance to register an application with each provider. A complete sign-in with a real application has not yet been gone through from the start on any instance, so it cannot be marked done | M | In progress | [Deployment guide](server/README.en.md) |
 | Usage of the Gemini desktop app | Under investigation: the Gemini desktop app (Windows and Mac) keeps no token counts on the machine, so the exact usage cannot be had; what is being looked at now is whether its data folder holds a conversation cache to estimate from. What can be had is an estimate, switched on by the user and not by default | M | In progress | — |
+| Community V1 sidebar turned the other way up, so it no longer looks like V2 | The two community layouts differed only in the update button — V1 a small pill naming the version, V2 a green round button — and the rest was the same, so with no update to install there was no telling which one was chosen. They are mirror images now. Community V2 is as it was: the brand at the top left with the Star beside it and, while there is an update, a green round button under them, and the account, the collapse control and the theme switch on one row at the bottom. Community V1 is the other way up: the account and the collapse control open the sidebar (the account still opens its menu: profile, achievements, settings), the pages follow, and the brand closes it — under the brand, the Star, an update shown as a pill naming its version, and the theme switch; collapsed, the icon alone with the arrow. The phone's drawer follows the order of its layout too | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 
 #### Waiting on something else
 

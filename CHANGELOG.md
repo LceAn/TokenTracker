@@ -10,6 +10,24 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.9] — 2026-12-29 · 上游 v1.5.72
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.9
+
+### 这一版有什么
+
+#### 改进
+
+- **社区版 V1 侧边栏换了一种排法，和 V2 一眼就分得开。** 两套社区版样式原来只差更新按钮：V1 是带版本号的小胶囊，V2 是绿色圆钮；其余一模一样，没有更新时完全看不出选的是哪一套。现在两套是上下对调的两面。社区版 V2 不变：品牌在左上，Star 在旁边，有新版本时下面一颗绿色圆钮；底部一行是账号、收起和主题。社区版 V1 反过来：账号和收起按钮在顶部（账号点开仍是原来的菜单：个人主页、成就、设置），页面在中间，品牌在底部收尾；品牌下面一行是 Star、一枚带版本号的更新胶囊和主题切换，收起侧边栏后只剩图标和箭头。手机上的抽屉也按各自的排法画。默认仍是社区版 V2，设置 → 外观 → 侧边栏里随时切换，两套的功能一样。
+
+---
+
+### Changes in this release
+
+#### Improved
+
+- **Community V1 sidebar turned the other way up, so it no longer looks like V2.** The two community layouts differed only in the update button — V1 a small pill naming the version, V2 a green round button — and the rest was the same, so with no update to install there was no telling which one was chosen. They are mirror images now. Community V2 is as it was: the brand at the top left with the Star beside it and, while there is an update, a green round button under them, and the account, the collapse control and the theme switch on one row at the bottom. Community V1 is the other way up: the account and the collapse control open the sidebar (the account still opens its menu: profile, achievements, settings), the pages follow, and the brand closes it — under the brand, the Star, an update shown as a pill naming its version, and the theme switch; collapsed, the icon alone with the arrow. The phone's drawer follows the order of its layout too. Community V2 is still the default, and Settings → Appearance → Sidebar switches at any time; both do the same things.
+
 ## [2.2.8] — 2026-12-26 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.8
