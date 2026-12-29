@@ -323,10 +323,11 @@ function UpdatesPill() {
   );
 }
 
-// The pill the community edition drew until 2.2.4, kept for its earlier
-// layout (Community V1): an arrow with the version of the waiting release
-// beside it, and the arrow alone where the sidebar is collapsed. It waits for
-// the same thing and opens the same sheet as the round button.
+// The update button of the earlier community layout (Community V1): an arrow
+// with the version of the waiting release beside it, and the arrow alone
+// where the sidebar is collapsed. It stands with the theme switch in the row
+// under the brand, and waits for the same thing and opens the same sheet as
+// the round button.
 function UpdateVersionPill({ collapsed = false, glassChrome = false }) {
   const { update, openUpdates, enabled } = useUpdates();
   if (!update || enabled === false) return null;

@@ -331,31 +331,156 @@ describe("the choice between the layouts", () => {
     updatesMock.openUpdates.mockReset();
   });
 
-  // The earlier community layout, as drawn from 2.2.2 to 2.2.4: the same
-  // sidebar, except that an update is a pill naming its version under the
-  // brand, and the arrow alone in the bottom row once the sidebar is collapsed.
-  it("draws the earlier community layout when that is chosen, an update being a pill that names its version", async () => {
-    const quiet = renderSidebar({ layout: "community-v1" });
-    expect(within(quiet.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
-    expect(quiet.sidebar.querySelector(".tt-sidebar-brand-actions")).toBeNull();
-    // The account's pages are in the account's menu there too.
-    expect(within(quiet.nav).queryByRole("link", { name: "Settings" })).toBeNull();
-    act(() => quiet.unmount());
+  // Community V1 is Community V2 the other way up: the account opens the
+  // sidebar with the collapse control beside it, the pages follow, and the
+  // brand closes it, with the star, an update naming its version and the
+  // theme switch beside it.
+  it("draws Community V1 the other way up: the account and the collapse control at the top, the brand and its buttons at the bottom", () => {
+    const { sidebar, nav, account } = renderSidebar({ layout: "community-v1" });
 
+    const header = sidebar.querySelector(".tt-sidebar-header");
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    const brand = within(sidebar).getByRole("link", { name: BRAND });
+    const collapse = within(sidebar).getByRole("button", { name: "Collapse sidebar" });
+    const theme = within(sidebar).getByRole("button", { name: THEME });
+    const star = within(sidebar).getByRole("link", { name: STAR });
+
+    // The account and the collapse control share the first row, the account
+    // first; the brand stands in the bottom row, the star and the theme beside it.
+    expect(header).toContainElement(account());
+    expect(header).toContainElement(collapse);
+    expect(precedes(account(), collapse)).toBe(true);
+    expect(bottom).toContainElement(brand);
+    expect(bottom).toContainElement(star);
+    expect(bottom).toContainElement(theme);
+    expect(precedes(brand, star)).toBe(true);
+    expect(precedes(star, theme)).toBe(true);
+    expect(within(header).queryByRole("link", { name: BRAND })).toBeNull();
+    expect(within(header).queryByRole("button", { name: THEME })).toBeNull();
+    expect(within(bottom).queryByRole("button", { name: "Collapse sidebar" })).toBeNull();
+    expect(bottom).not.toContainElement(account());
+    // Down the sidebar: the account, the pages, the brand.
+    expect([precedes(account(), nav), precedes(nav, brand)]).toEqual([true, true]);
+    // The brand keeps the icon and the edition mark, the star its pill.
+    expect(brand).toHaveTextContent("Token Tracker");
+    expect(brand).toHaveTextContent("Community edition");
+    expect(star.querySelector(".tt-sidebar-pill")).not.toBeNull();
+    // The star is the pill with its word here, not the corner's bare icon.
+    expect(star.querySelector("span.tt-sidebar-pill")).not.toHaveClass("w-8");
+    // The account's pages are in the account's menu here too.
+    expect(within(nav).queryByRole("link", { name: "Settings" })).toBeNull();
+    // The collapse control is the bare glyph of the top row, not the pill the
+    // current layout puts beside the theme switch.
+    expect(collapse.querySelector(".tt-sidebar-toggle-face")).not.toBeNull();
+    expect(collapse.querySelector(".tt-sidebar-pill")).toBeNull();
+    expect(sidebar.querySelector(".tt-sidebar-theme").querySelector(".tt-sidebar-pill")).not.toBeNull();
+    // Nothing more is drawn under the brand without an update: the brand and
+    // the star on one row, the theme switch alone in the group after them.
+    const actions = sidebar.querySelector(".tt-sidebar-brand-actions");
+    expect(actions.children).toHaveLength(2);
+    expect(actions.children[0]).toContainElement(star);
+    expect(actions.children[1]).toContainElement(theme);
+    expect(within(bottom).queryByRole("button", { name: AVAILABLE })).toBeNull();
+  });
+
+  it("names the version of an update in Community V1, in the brand's row at the bottom, and the arrow alone once collapsed", async () => {
+    const user = userEvent.setup();
     updatesMock.update = { tag: "v2.1.0" };
-    const { sidebar } = renderSidebar({ layout: "community-v1" });
-    const update = within(sidebar).getByRole("button", { name: AVAILABLE });
+    const { sidebar, account } = renderSidebar({ layout: "community-v1" });
+
+    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
+    const update = within(bottom).getByRole("button", { name: AVAILABLE });
     expect(update).toHaveTextContent("v2.1.0");
     expect(update.closest(".tt-sidebar-brand-actions")).not.toBeNull();
     expect(sidebar.querySelector(".tt-sidebar-updates-face")).toBeNull();
-    expect(within(sidebar.querySelector(".tt-sidebar-utilities")).queryByRole("button", { name: AVAILABLE })).toBeNull();
-
-    await act(async () => userEvent.setup().click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
-
-    // Collapsed, the pill is the arrow alone, and it stands at the bottom.
-    const bottom = sidebar.querySelector(".tt-sidebar-utilities");
-    expect(within(bottom).getByRole("button", { name: AVAILABLE })).not.toHaveTextContent("v2.1.0");
+    const actions = update.closest(".tt-sidebar-brand-actions");
+    expect(precedes(within(actions).getByRole("link", { name: STAR }), update)).toBe(true);
+    expect(precedes(update, within(actions).getByRole("button", { name: THEME }))).toBe(true);
+    // The brand, the star, then the update beside the theme switch in the
+    // row's other group.
+    expect(actions.children).toHaveLength(2);
+    expect(actions.children[1]).toContainElement(update);
+    expect(actions.children[1]).toContainElement(within(actions).getByRole("button", { name: THEME }));
     expect(within(sidebar.querySelector(".tt-sidebar-header")).queryByRole("button", { name: AVAILABLE })).toBeNull();
+    // The account still opens the sidebar.
+    expect(sidebar.querySelector(".tt-sidebar-header")).toContainElement(account());
+
+    await act(async () => user.click(within(sidebar).getByRole("button", { name: "Collapse sidebar" })));
+
+    // Collapsed, the brand is the icon alone, the star goes up beside it, and
+    // the bottom row keeps the update, as the arrow alone, beside the theme.
+    const brand = within(sidebar).getByRole("link", { name: BRAND });
+    expect(brand).not.toHaveTextContent("Community edition");
+    expect(brand.querySelector("img")).toHaveAttribute("src", "/app-icon.png");
+    const collapsedBottom = sidebar.querySelector(".tt-sidebar-utilities");
+    const collapsedUpdate = within(collapsedBottom).getByRole("button", { name: AVAILABLE });
+    expect(collapsedUpdate).not.toHaveTextContent("v2.1.0");
+    // The star's pill in the brand's row is gone; the star stands beside the
+    // brand's icon instead.
+    expect(collapsedBottom.querySelector(".tt-sidebar-brand-actions .tt-sidebar-star")).toBeNull();
+    expect(within(collapsedBottom).getByRole("button", { name: THEME })).toBeInTheDocument();
+    expect(collapsedBottom).not.toContainElement(account());
+    // The star stands beside the brand's icon, at the bottom.
+    const star = within(collapsedBottom).getByRole("link", { name: STAR });
+    expect(precedes(brand, star)).toBe(true);
+    expect(precedes(star, collapsedUpdate)).toBe(true);
+    // And the collapse control is back at the top, beside the account.
+    const header = sidebar.querySelector(".tt-sidebar-header");
+    expect(within(header).getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
+    expect(header).toContainElement(account());
+  });
+
+  it("draws no update button in Community V1 while update checks are off, whatever release is stored", () => {
+    updatesMock.update = { tag: "v2.1.0" };
+    updatesMock.enabled = false;
+    const { sidebar } = renderSidebar({ layout: "community-v1" });
+    expect(sidebar.querySelector(".tt-sidebar-updates-pill")).toBeNull();
+    expect(within(sidebar).queryByRole("button", { name: AVAILABLE })).toBeNull();
+    // The theme switch is still there, at the bottom.
+    expect(within(sidebar.querySelector(".tt-sidebar-utilities")).getByRole("button", { name: THEME })).toBeInTheDocument();
+  });
+
+  it("opens the account's menu from the top in Community V1, as it does from the bottom in Community V2", async () => {
+    const user = userEvent.setup();
+    const { sidebar, account } = renderSidebar({ layout: "community-v1" });
+    expect(sidebar.querySelector(".tt-sidebar-header")).toContainElement(account());
+
+    await act(async () => user.click(account()));
+    const menu = screen.getByRole("menu", { name: "Account page" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent.trim())).toEqual(IN_MENU);
+    expect(account()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("draws the drawer in Community V1 with the close button beside the account at the top, and the brand, the star, an update and the theme at the bottom", async () => {
+    const user = userEvent.setup();
+    updatesMock.update = { tag: "v2.1.0" };
+    renderSidebar({ layout: "community-v1" });
+    await act(async () => user.click(screen.getByRole("button", { name: "Open navigation menu" })));
+
+    const drawer = screen.getByRole("dialog", { name: "Main navigation" });
+    const header = drawer.querySelector(".tt-sidebar-header");
+    const bottom = drawer.querySelector(".tt-sidebar-utilities");
+    const account = within(header).getByRole("button", { name: "Account control" });
+    const close = within(header).getByRole("button", { name: "Close navigation menu" });
+    expect(document.activeElement).toBe(close);
+    expect(precedes(account, close)).toBe(true);
+    // The drawer's close button is the one the original layout draws, and the
+    // collapse control is not there at all.
+    expect(close).toHaveClass("tt-sidebar-toggle");
+    expect(close.querySelector(".tt-sidebar-toggle-face")).toBeNull();
+    expect(bottom.querySelector(".tt-sidebar-toggle")).toBeNull();
+
+    const brand = within(bottom).getByRole("link", { name: BRAND });
+    const star = within(bottom).getByRole("link", { name: STAR });
+    const update = within(bottom).getByRole("button", { name: AVAILABLE });
+    const theme = within(bottom).getByRole("button", { name: THEME });
+    expect(update).toHaveTextContent("v2.1.0");
+    expect([precedes(brand, star), precedes(star, update), precedes(update, theme)]).toEqual([true, true, true]);
+    expect(within(header).queryByRole("link", { name: BRAND })).toBeNull();
+    expect(within(header).queryByRole("button", { name: AVAILABLE })).toBeNull();
+
+    await act(async () => user.click(close));
+    expect(screen.queryByRole("dialog", { name: "Main navigation" })).not.toBeInTheDocument();
   });
 
   it("shows the layout upstream draws when that is chosen: no brand, the account at the top, every page in the list", () => {
@@ -469,5 +594,30 @@ describe("what the community layout shares with the original", () => {
     const [original, community] = screen.getAllByRole("dialog", { name: "Main navigation" });
     expect(community.querySelector(".tt-sidebar-toggle").outerHTML).toBe(original.querySelector(".tt-sidebar-toggle").outerHTML);
     expect(community.querySelector("nav").outerHTML).toBe(listWithoutAccountPages(original.querySelector("nav")));
+  });
+
+  it.each([
+    ["the current one", "community"],
+    ["the earlier one", "community-v1"],
+  ])("lists the pages, keeps the collapse control's name and state, and draws the drawer's close button as the original does, in %s", async (_name, layout) => {
+    const user = userEvent.setup();
+    const original = renderSidebar({ layout: "official" });
+    const community = renderSidebar({ layout });
+    expect(within(community.nav).getAllByRole("link").length).toBeGreaterThan(5);
+    expect(community.nav.outerHTML).toBe(listWithoutAccountPages(original.nav));
+    expect(nameAndState(community.sidebar)).toEqual(nameAndState(original.sidebar));
+
+    await act(async () => user.click(within(community.sidebar).getByRole("button", { name: "Collapse sidebar" })));
+    await act(async () => user.click(within(original.sidebar).getByRole("button", { name: "Collapse sidebar" })));
+    expect(nameAndState(community.sidebar)).toEqual(["Expand sidebar", "false", "app-sidebar"]);
+    expect(community.nav.outerHTML).toBe(listWithoutAccountPages(original.nav));
+
+    const menus = screen.getAllByRole("button", { name: "Open navigation menu" });
+    await act(async () => user.click(menus[0]));
+    await act(async () => user.click(menus[1]));
+    const dialogs = screen.getAllByRole("dialog", { name: "Main navigation" });
+    const [originalDrawer, communityDrawer] = dialogs;
+    expect(communityDrawer.querySelector(".tt-sidebar-toggle").outerHTML).toBe(originalDrawer.querySelector(".tt-sidebar-toggle").outerHTML);
+    expect(communityDrawer.querySelector("nav").outerHTML).toBe(listWithoutAccountPages(originalDrawer.querySelector("nav")));
   });
 });

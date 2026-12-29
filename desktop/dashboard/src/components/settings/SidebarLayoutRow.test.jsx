@@ -116,17 +116,19 @@ describe("the sidebar layout setting", () => {
     expect(within(second.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
   });
 
-  // The earlier community layout keeps the brand and the account's menu; only
-  // the update differs, and that has its own tests.
-  it("offers the earlier community layout, which keeps the brand and the account's menu", async () => {
+  // The earlier community layout is the community one the other way up: the
+  // account opens it, and the brand closes it.
+  it("offers the earlier community layout, which puts the account at the top and the brand at the bottom", async () => {
     const user = userEvent.setup();
     const view = renderRowBesideSidebar();
 
     await act(async () => user.click(screen.getByRole("button", { name: "Community V1" })));
 
     expect(screen.getByRole("button", { name: "Community V1" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(view.sidebar).getByRole("link", { name: BRAND })).toBeInTheDocument();
-    expect(within(view.sidebar).getByRole("button", { name: "Account control" })).toBeInTheDocument();
+    const brand = within(view.sidebar).getByRole("link", { name: BRAND });
+    const account = within(view.sidebar).getByRole("button", { name: "Account control" });
+    expect(view.sidebar.querySelector(".tt-sidebar-header")).toContainElement(account);
+    expect(view.sidebar.querySelector(".tt-sidebar-utilities")).toContainElement(brand);
     expect(window.localStorage.getItem(CHOICE)).toBe("community-v1");
 
     view.unmount();

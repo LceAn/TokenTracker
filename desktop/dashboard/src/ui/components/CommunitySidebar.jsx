@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
-import { COMMUNITY_V1_LAYOUT, isCommunityLayout, OFFICIAL_LAYOUT, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { COMMUNITY_V1_LAYOUT, isCommunityLayout, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { withoutAccountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
@@ -31,21 +31,29 @@ import {
 // which opens the menu here, and goes to the settings page there — and
 // differ only in where each stands:
 //
-//   community: the brand at the top left with the project's star beside it,
-//     and an update to install, while there is one, as a round button under
-//     them; the pages, then the account, the collapse control and the theme
-//     switch on one row at the bottom. The account's own pages — the profile,
-//     the achievements, the settings — are in the menu its control opens
-//     (SidebarAccountMenu.jsx), not in the list.
-//   community V1: the same, as it was drawn from 2.2.2 to 2.2.4, except that
-//     an update shows as a pill naming its version under the brand, and as
-//     the arrow alone in the bottom row where the sidebar is collapsed.
-//   upstream's: account at the top, pages, then theme, update and star below.
+//   community V2 (the default): the brand at the top left with the project's
+//     star beside it, and an update to install, while there is one, as a round
+//     button under them; the pages, then the account, the collapse control
+//     and the theme switch on one row at the bottom. The account's own pages
+//     — the profile, the achievements, the settings — are in the menu its
+//     control opens (SidebarAccountMenu.jsx), not in the list.
+//   community V1: the same parts in the other order, turned upside down. The
+//     account and the collapse control share the first row, the pages follow
+//     under them, and the brand closes the sidebar at the bottom, with the
+//     star, an update naming its version and the theme switch beside it. A
+//     reader who likes the brand in reach of the pointer, and the account
+//     where the original project puts it, chooses this one.
+//   upstream's (Original): account at the top, pages, then theme, update and
+//     star below; no brand, and every page, the account's included, in the
+//     list.
 //
-// The update button has a row of its own here, and only while there is an
+// In V2 the update button has a row of its own, and only while there is an
 // update to install: the brand's row is full with the brand and the star, and
 // the bottom row holds the account, which a fourth control there leaves too
-// little of the sidebar for its name.
+// little of the sidebar for its name. In V1 it joins the bottom row as a
+// pill naming the release, and the star stays in the brand's row while the
+// sidebar is collapsed, where the bottom row has room for the brand's icon
+// and the theme switch only.
 //
 // Settings, Appearance, Sidebar chooses between them. The drawer's close
 // button is repeated below as upstream draws it, so that file need not change
@@ -101,6 +109,33 @@ function CollapsePill({ collapsed, onToggleCollapsed, glassChrome = false }) {
   );
 }
 
+// The collapse control as the earlier community layout draws it, in the top
+// row beside the account: a bare glyph, a square highlight on hover and
+// focus, as upstream draws its header button — not the pill the current
+// layout puts beside the theme switch at the bottom.
+function HeaderCollapseButton({ collapsed, onToggleCollapsed }) {
+  const label = collapsed ? copy("nav.expand") : copy("nav.collapse");
+  return (
+    <button
+      type="button"
+      onClick={onToggleCollapsed}
+      aria-label={label}
+      title={label}
+      aria-expanded={!collapsed}
+      aria-controls="app-sidebar"
+      className="tt-sidebar-toggle group flex shrink-0 items-center justify-center text-oai-gray-500 hover:text-oai-gray-900 dark:text-oai-gray-400 dark:hover:text-oai-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+    >
+      <span className="tt-sidebar-toggle-face flex h-7 w-7 items-center justify-center rounded-lg transition-colors group-hover:bg-black/[0.06] group-active:bg-black/10 dark:group-hover:bg-white/10 dark:group-active:bg-white/[0.14]">
+        {collapsed ? (
+          <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        ) : (
+          <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        )}
+      </span>
+    </button>
+  );
+}
+
 // The star where the brand's row has room for it: the icon alone, with neither
 // the word nor the count.
 function CornerStar({ glassChrome = false }) {
@@ -144,10 +179,99 @@ export function CommunitySidebarBody({
   const { update, enabled: updatesEnabled } = useUpdates();
   const updateWaiting = Boolean(update) && updatesEnabled !== false;
   const listed = useNavGroups();
-  // The account's pages stand in the menu of the account at the bottom.
+  // The account's pages stand in the account's own menu, at the bottom in
+  // V2 and at the top in V1, and not in the list.
   const navGroups = useMemo(() => {
     return withoutAccountMenuPages(listed);
   }, [listed]);
+
+  // Nav: the pages, as upstream's layout lists them. The same in both
+  // community layouts.
+  const nav = (
+    <nav
+      aria-label={copy("nav.nav_label")}
+      className="tt-sidebar-nav flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
+    >
+      <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
+        {navGroups.map((group, groupIdx) => (
+          <div key={group.id} className="flex flex-col">
+            <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
+            <div className="flex flex-col gap-0.5">
+              {group.items
+                // Widgets is a macOS-only feature (system widget gallery); hide it in
+                // the Windows and Linux apps.
+                .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
+                .map((item) => (
+                  <NavItem
+                    key={item.id}
+                    item={item}
+                    collapsed={collapsed}
+                    active={isActive(pathname, location?.search, item)}
+                    onClick={onItemClick}
+                  />
+                ))}
+            </div>
+          </div>
+        ))}
+      </NavigationTabs>
+    </nav>
+  );
+
+  if (earlier) {
+    // Community V1: the other way up. The account opens the sidebar, with the
+    // collapse control beside it (the drawer's close button instead); the
+    // pages follow; the brand closes it, with the star, an update naming its
+    // version and the theme switch beside it. Collapsed, the brand is the icon
+    // alone and the star goes up beside it, the update stays in the bottom
+    // row with the theme, and the collapse control goes back to the top.
+    return (
+      <>
+        <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "items-center gap-1")}>
+          <div className={cn("min-w-0", !collapsed && "flex-1")}>
+            <SidebarAccountMenu collapsed={collapsed} onNavigate={onItemClick} />
+          </div>
+          {showCloseButton ? (
+            <CloseButton buttonRef={closeButtonRef} onClose={onClose} />
+          ) : (
+            <HeaderCollapseButton collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} />
+          )}
+        </div>
+
+        {nav}
+
+        <div
+          className={cn(
+            "tt-sidebar-utilities tt-sidebar-utilities-brand flex shrink-0 flex-col px-2 py-2",
+            collapsed ? "items-center gap-1" : "gap-2",
+          )}
+        >
+          <div className={cn("tt-sidebar-brand-row flex w-full items-center", collapsed ? "flex-col" : "gap-1")}>
+            <SidebarBrand
+              collapsed={collapsed}
+              glassChrome={glassChrome}
+              className={!collapsed ? "flex-1" : undefined}
+            />
+            {collapsed && <CornerStar glassChrome={glassChrome} />}
+          </div>
+          {(!collapsed || showCloseButton) && (
+            <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
+              {!collapsed && <StarPill glassChrome={glassChrome} />}
+              <div className="tt-sidebar-brand-utilities flex items-center gap-1.5">
+                <UpdateVersionPill glassChrome={glassChrome} />
+                <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+              </div>
+            </div>
+          )}
+          {collapsed && !showCloseButton && (
+            <div className="tt-sidebar-brand-actions flex w-full items-center justify-center gap-1.5">
+              <UpdateVersionPill collapsed glassChrome={glassChrome} />
+              <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -169,54 +293,15 @@ export function CommunitySidebarBody({
             <CornerStar glassChrome={glassChrome} />
           )}
         </div>
-        {earlier ? (
-          // As drawn until 2.2.4: the versioned pill under the brand while
-          // the sidebar is open; the drawer has the star beside it; collapsed,
-          // the pill is in the bottom row instead.
-          (showCloseButton || (!collapsed && updateWaiting)) && (
-            <div className="tt-sidebar-brand-actions flex w-full items-center gap-1.5">
-              {showCloseButton && <StarPill glassChrome={glassChrome} />}
-              <UpdateVersionPill glassChrome={glassChrome} />
-            </div>
-          )
-        ) : (
-          (showCloseButton || updateWaiting) && (
-            <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
-              {showCloseButton && <StarPill glassChrome={glassChrome} />}
-              <UpdatesPill />
-            </div>
-          )
+        {(showCloseButton || updateWaiting) && (
+          <div className={cn("tt-sidebar-brand-actions flex w-full items-center gap-1.5", collapsed && "justify-center")}>
+            {showCloseButton && <StarPill glassChrome={glassChrome} />}
+            <UpdatesPill />
+          </div>
         )}
       </div>
 
-      {/* Nav: the pages, as upstream's layout lists them. */}
-      <nav
-        aria-label={copy("nav.nav_label")}
-        className="tt-sidebar-nav flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
-      >
-        <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
-          {navGroups.map((group, groupIdx) => (
-            <div key={group.id} className="flex flex-col">
-              <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
-              <div className="flex flex-col gap-0.5">
-                {group.items
-                  // Widgets is a macOS-only feature (system widget gallery); hide it in
-                  // the Windows and Linux apps.
-                  .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
-                  .map((item) => (
-                    <NavItem
-                      key={item.id}
-                      item={item}
-                      collapsed={collapsed}
-                      active={isActive(pathname, location?.search, item)}
-                      onClick={onItemClick}
-                    />
-                  ))}
-              </div>
-            </div>
-          ))}
-        </NavigationTabs>
-      </nav>
+      {nav}
 
       {/* Bottom: the account, the collapse control and the theme on one row, so
           the top stays the brand's; an update to install joins the row as a
@@ -234,9 +319,6 @@ export function CommunitySidebarBody({
           <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
         <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-        {/* In the earlier layout an update joins this row as its arrow alone
-            while the sidebar is collapsed. */}
-        {earlier && collapsed && !showCloseButton && <UpdateVersionPill collapsed glassChrome={glassChrome} />}
       </div>
     </>
   );

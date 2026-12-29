@@ -1072,7 +1072,7 @@
   "settings.appearance.sidebar.label": "사이드바 표시",
   "settings.appearance.sidebar.hint": "넓은 창에서 표시됩니다. 끄면 페이지가 넓어지며, 왼쪽 아래 버튼으로 다시 켤 수 있습니다.",
   "settings.appearance.sidebar_layout.label": "사이드바 레이아웃",
-  "settings.appearance.sidebar_layout.hint": "커뮤니티 에디션 V2는 앱 아이콘과 커뮤니티 에디션 표시를 왼쪽 상단에 두고 그 옆에 Star 버튼을, 업데이트가 있으면 그 아래에 초록색 둥근 업데이트 버튼을 둡니다. 커뮤니티 에디션 V1은 그 이전의 배치로, 업데이트가 버전 번호가 적힌 작은 알약으로 표시됩니다. 두 가지 모두 아래쪽 한 줄에 계정, 사이드바 접기, 테마 전환이 있고, 계정, 업적, 설정은 계정 메뉴에서 엽니다. 원본은 원 프로젝트의 레이아웃입니다. 계정이 위에 있고 모든 페이지가 목록에 있으며, 테마, 업데이트, Star 버튼이 아래에 있습니다. 모두 기능은 같고 언제든지 바꿀 수 있습니다.",
+  "settings.appearance.sidebar_layout.hint": "커뮤니티 에디션 V2는 앱 아이콘과 커뮤니티 에디션 표시를 왼쪽 상단에 두고 그 옆에 Star 버튼을, 업데이트가 있으면 그 아래에 초록색 둥근 업데이트 버튼을 둡니다. 아래쪽 한 줄에는 계정, 사이드바 접기, 테마 전환이 있습니다. 커뮤니티 에디션 V1은 그 반대로, 위쪽에 계정과 접기 버튼을 두고 아래쪽에 브랜드를 두며 그 옆에 Star 버튼, 버전 번호가 적힌 업데이트 알약, 테마 전환을 둡니다. 두 가지 모두 계정, 업적, 설정은 계정 메뉴에서 열고, 언제든지 바꿀 수 있습니다. 원본은 원 프로젝트의 레이아웃입니다. 계정이 위에 있고 모든 페이지가 목록에 있으며, 테마, 업데이트, Star 버튼이 아래에 있습니다.",
   "settings.appearance.sidebar_layout.community": "커뮤니티 에디션 V2",
   "settings.appearance.sidebar_layout.communityV1": "커뮤니티 에디션 V1",
   "settings.appearance.sidebar_layout.official": "원본",

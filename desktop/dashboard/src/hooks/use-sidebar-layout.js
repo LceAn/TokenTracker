@@ -2,16 +2,19 @@ import { useEffect, useState } from "react";
 
 // Which arrangement of the sidebar this machine shows. The community edition
 // lays it out its own way and starts on that; the arrangement it had before
-// (2.2.2 to 2.2.4) and the layout the original project draws stay a choice
-// away, for readers who prefer either. One is chosen under Settings,
-// Appearance, Sidebar. Like the sidebar's other choices it is per machine,
-// lives in storage, and reaches every open window: the `storage` event never
-// fires in the window that made a change, so a window event tells this window
-// and the storage event the others.
+// (2.2.2 to 2.2.4, the other way up) and the layout the original project
+// draws stay a choice away, for readers who prefer either. One is chosen
+// under Settings, Appearance, Sidebar. Like the sidebar's other choices it is
+// per machine, lives in storage, and reaches every open window: the `storage`
+// event never fires in the window that made a change, so a window event tells
+// this window and the storage event the others.
 //
-// The two community layouts differ in one thing: how an update shows. In the
-// current one it is a round green button under the brand, and in the earlier
-// one a pill that names the version.
+// The two community layouts are arranged as mirror images of each other. V2
+// has the brand, the star and, while there is an update, a round green button
+// at the top, with the account, the collapse control and the theme switch at
+// the bottom. V1 has the account and the collapse control at the top, and the
+// brand, the star, an update naming its version and the theme switch at the
+// bottom. Both keep the account's own pages in the account's menu.
 export const COMMUNITY_LAYOUT = "community";
 export const COMMUNITY_V1_LAYOUT = "community-v1";
 export const OFFICIAL_LAYOUT = "official";
