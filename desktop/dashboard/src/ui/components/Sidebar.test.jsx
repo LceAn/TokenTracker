@@ -132,6 +132,40 @@ describe("AppLayout sidebar controls", () => {
     ]);
   });
 
+  // The fork's hosted instance (token-api.lcean.com) is not an official
+  // backend, so the connection-host check upstream uses to hide the
+  // leaderboard on self-hosted servers must not take it off the list.
+  it("lists the leaderboard on the fork's hosted instance too", async () => {
+    window.__TOKENTRACKER_RUNTIME_CONFIG__ = {
+      baseUrl: "https://token-api.lcean.com",
+      anonKey: "anon_0123456789abcdef0123456789abcdef01234567",
+    };
+    const { getNavGroups } = await import("./Sidebar.jsx");
+    const { getInsforgeConnectionHost } = await import("../../lib/insforge-config");
+    expect(getInsforgeConnectionHost()).toBe("token-api.lcean.com");
+
+    desktopMatches = true;
+    window.localStorage.setItem(ORIGINAL_LAYOUT, "official");
+    renderLayout();
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(linkNames(nav)).toContain("Leaderboard");
+    expect(getNavGroups().flatMap((group) => group.items.map((item) => item.id))).toContain("leaderboard");
+    delete window.__TOKENTRACKER_RUNTIME_CONFIG__;
+  });
+
+  it("keeps the leaderboard on a self-hosted server, whose page says when it cannot serve it", () => {
+    window.__TOKENTRACKER_RUNTIME_CONFIG__ = {
+      baseUrl: "https://selfhost.example",
+      anonKey: "anon_0123456789abcdef0123456789abcdef01234567",
+    };
+    desktopMatches = true;
+    window.localStorage.setItem(ORIGINAL_LAYOUT, "official");
+    renderLayout();
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(linkNames(nav)).toContain("Leaderboard");
+    delete window.__TOKENTRACKER_RUNTIME_CONFIG__;
+  });
+
   // What a person chose under Settings → Appearance → Sidebar.
   const CHOICE_KEY = "tt.sidebarNav.v1";
   const linkNames = (scope) => within(scope).getAllByRole("link").map((link) => link.textContent.trim());

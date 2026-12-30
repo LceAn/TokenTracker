@@ -40,17 +40,17 @@ import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { isNativeApp, isNativeEmbed, isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
-import { getInsforgeConnectionHost } from "../../lib/insforge-config";
-import { isLocalDashboardHost } from "../../lib/host-mode";
 
 const STORAGE_KEY = "tt.sidebarCollapsed";
 
 export function getNavGroups() {
   // copy() must be called at render time so locale switches apply.
   // Validator regex picks up these literal calls.
-  // A self-hosted backend has no public leaderboard or cloud achievements
-  // (docs/self-hosting.md); badges earned on this device still work locally.
-  const selfHosted = Boolean(getInsforgeConnectionHost());
+  // The leaderboard is listed on every instance, self-hosted ones included:
+  // upstream hides it there because its own self-hosting has no leaderboard
+  // functions, but this fork's hosted instance (token-api.lcean.com) is not
+  // an official backend and has the leaderboard. A server that lacks the
+  // functions answers the page with its own "unavailable" message.
   return [
     {
       id: "general",
@@ -59,7 +59,7 @@ export function getNavGroups() {
         { id: "usage", to: "/dashboard", icon: BarChart3, label: copy("nav.usage") },
         { id: "sessions", to: "/sessions", icon: History, label: copy("nav.sessions") },
         { id: "limits", to: "/limits", icon: Gauge, label: copy("nav.limits") },
-        ...(selfHosted ? [] : [{ id: "leaderboard", to: "/leaderboard", icon: Trophy, label: copy("nav.leaderboard") }]),
+        { id: "leaderboard", to: "/leaderboard", icon: Trophy, label: copy("nav.leaderboard") },
         { id: "skills", to: "/skills", icon: Puzzle, label: copy("nav.skills") },
       ],
     },
