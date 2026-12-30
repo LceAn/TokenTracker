@@ -233,6 +233,64 @@ describe("SidebarAccountMenu by keyboard", () => {
   });
 });
 
+// Where the menu opens depends on the room around the account, not on a fixed
+// side: the account stands at the top in Community V1 and at the bottom in
+// the other layouts. These below the existing keyboard tests are about the
+// direction the menu is given.
+describe("SidebarAccountMenu placement", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // Give the account control a position in a window this tall, and the menu a height.
+  function layOutAccount({ top, bottom, height = 900, menuHeight = 120 }) {
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(height);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function measured() {
+      if (this.classList && this.classList.contains("tt-sidebar-account")) {
+        return { top, bottom, left: 0, right: 180, width: 180, height: bottom - top, x: 0, y: top };
+      }
+      return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 };
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function measured() {
+      return this.getAttribute("role") === "menu" ? menuHeight : 0;
+    });
+  }
+
+  it("opens downward when the account is at the top and there is room below it, as in Community V1", async () => {
+    const user = userEvent.setup();
+    layOutAccount({ top: 12, bottom: 44 });
+    const { open } = mount();
+
+    const menu = await open(user);
+
+    expect(menu).toHaveClass("top-full");
+    expect(menu).not.toHaveClass("bottom-full");
+  });
+
+  it("opens upward when the account is at the bottom and there is room above it, as in Community V2", async () => {
+    const user = userEvent.setup();
+    layOutAccount({ top: 840, bottom: 872 });
+    const { open } = mount();
+
+    const menu = await open(user);
+
+    expect(menu).toHaveClass("bottom-full");
+    expect(menu).not.toHaveClass("top-full");
+  });
+
+  it("opens upward when only the space above the account can hold the menu, wherever the account stands", async () => {
+    const user = userEvent.setup();
+    // The account is near the top, but the window is short: below it is 60px, above it 120px.
+    layOutAccount({ top: 120, bottom: 152, height: 220, menuHeight: 120 });
+    const { open } = mount();
+
+    const menu = await open(user);
+
+    expect(menu).toHaveClass("bottom-full");
+    expect(menu).not.toHaveClass("top-full");
+  });
+});
+
 describe("SidebarAccountMenu without an account", () => {
   it("signed out: the way in is the first entry, and the profile is not there before it", async () => {
     const user = userEvent.setup();

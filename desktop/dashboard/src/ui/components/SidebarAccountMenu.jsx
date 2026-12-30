@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { LogIn } from "lucide-react";
 import { copy } from "../../lib/copy";
@@ -32,7 +32,13 @@ export function SidebarAccountMenu({ collapsed = false, onNavigate }) {
   const { resolvedLocale } = useLocale();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  const menuRef = useRef(null);
   const focusFirst = useRef(false);
+  // Which way the menu opens: downward under the account where there is room
+  // below it (community V1 puts the account at the top), upward where there
+  // is not (community V2 and the original layout put it at the bottom).
+  // Measured when it opens, so the menu is never drawn outside the window.
+  const [opensDown, setOpensDown] = useState(false);
   // How the control was last worked at: from the keys, a menu opens with the
   // reader in it; from a pointer, it opens beside where the pointer is.
   const fromKeyboard = useRef(false);
@@ -58,6 +64,34 @@ export function SidebarAccountMenu({ collapsed = false, onNavigate }) {
     // Opened from the keyboard, the first entry is where the reader is.
     focusFirst.current = next && fromKeyboard.current;
   };
+
+  // The menu is placed after every render it is open for: the account sits at
+  // the top in community V1 and at the bottom in the other layouts, and the
+  // window can be resized while the menu is open. Room below the account
+  // decides the direction; the measurement is the menu's own height.
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const place = () => {
+      const wrap = wrapRef.current;
+      const menu = menuRef.current;
+      if (!wrap || !menu) return;
+      const rect = wrap.getBoundingClientRect();
+      const height = menu.offsetHeight || 0;
+      const gap = 8; // the mb-2 / mt-2 of the menu, in pixels
+      const below = window.innerHeight - rect.bottom - gap;
+      const above = rect.top - gap;
+      // Downward when what is below holds the menu, or when below is the
+      // roomier side; upward when only above fits.
+      const roomBelow = { fits: below >= height, room: below };
+      const roomAbove = { fits: above >= height, room: above };
+      let down = roomBelow.fits;
+      if (!roomBelow.fits) down = roomAbove.fits ? false : roomBelow.room >= roomAbove.room;
+      setOpensDown((was) => (was === down ? was : down));
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open, signedIn, displayName, entries]);
 
   useEffect(() => {
     if (!open) return;
@@ -133,13 +167,17 @@ export function SidebarAccountMenu({ collapsed = false, onNavigate }) {
       />
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={copy("nav.account")}
-          className="absolute bottom-full left-0 z-50 mb-2 min-w-[176px] rounded-lg border border-oai-gray-200 bg-white py-1 shadow-lg dark:border-oai-gray-800 dark:bg-oai-gray-900"
+          className={cn(
+            "absolute left-0 z-50 min-w-[176px] rounded-lg border border-oai-gray-200 bg-white py-1 shadow-lg dark:border-oai-gray-800 dark:bg-oai-gray-900",
+            opensDown ? "top-full mt-2" : "bottom-full mb-2",
+          )}
         >
-          {signedIn && displayName ? (
+          {signedIn && displayName && (
             <div className="truncate px-3 pb-1 pt-0.5 text-[11px] text-oai-gray-500 dark:text-oai-gray-400">{displayName}</div>
-          ) : null}
+          )}
           {enabled && !signedIn ? (
             <button
               type="button"

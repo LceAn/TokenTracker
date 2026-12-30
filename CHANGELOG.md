@@ -19,6 +19,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### 修复
 
 - **桌面端的侧边栏里又有「排行榜」了。** 2.2.8 同步上游 v1.5.72 时，上游把「排行榜」入口改成只在官方后端显示——自部署的服务器没有公开排行榜。本分支的托管实例（token-api.lcean.com）不是官方后端，于是桌面端把它当成自部署服务器，侧边栏里少了「排行榜」这一项，两套社区版样式和原版样式都是如此。现在所有实例都显示「排行榜」；服务器没有排行榜函数的，打开页面会看到「排行榜暂时不可用」。网页版下次构建后也是这一版。
+- **社区版 V1 的账号菜单不再弹到窗口外面。** V1 把账号移到了侧边栏顶部，但账号点开的菜单（个人主页、成就、设置）还是按原来的位置从账号上方展开，于是跑到了窗口上边之外，点不到。现在菜单会先量一下账号上下各有多少空间：下面够了就向下展开，下面不够才向上，和账号在侧边栏的哪一头无关。
 
 ---
 
@@ -27,6 +28,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 #### Fixed
 
 - **The desktop sidebar lists the leaderboard again.** In the v1.5.72 sync (2.2.8), upstream made the Leaderboard entry show only on the official backend — a self-hosted server has no public leaderboard. This fork's hosted instance (token-api.lcean.com) is not an official backend, so the desktop app took it for a self-hosted server and lost the Leaderboard entry, in both community layouts and the original one. The leaderboard is listed on every instance now; a server without the leaderboard functions shows "Leaderboard is temporarily unavailable" on the page. The hosted web page takes this with its next build.
+- **The account menu in Community V1 no longer opens outside the window.** V1 moved the account to the top of the sidebar, but the menu it opens (profile, achievements, settings) still unfolded upward from the account as it did at the bottom, so it landed above the top of the window where nothing could be clicked. The menu now measures the room above and below the account when it opens: downward when there is room below, upward only when there is not, wherever the account stands in the sidebar.
 
 ## [2.2.9] — 2026-12-29 · 上游 v1.5.72
 
