@@ -14,6 +14,7 @@ import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
 import { isNativeEmbed, setNativeSetting } from "../../lib/native-bridge";
 import { isTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
+import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { unlockOf } from "../theme/unlock.js";
 import { LOOK_STORAGE_KEY, lookCss, lookOf, mergeLook, parseLookValue, wornTheme } from "../../lib/theme/look";
 import { themeCss } from "../../lib/theme/tokens";
@@ -101,7 +102,13 @@ export function ThemeSchemaProvider({ children }) {
   const [dark, setDark] = useState(readDark);
   const css = useMemo(() => (theme ? themeCss(theme) : ""), [theme]);
   const look = useMemo(() => keptLook ?? lookOf(theme), [keptLook, theme]);
-  const lookStyle = useMemo(() => lookCss(look), [look]);
+  const material = useMaterialDesktop();
+  // Only alter the rendered look. The file, export and retained settings
+  // still describe the user's original theme.
+  const rendered = useMemo(() => material
+    ? mergeLook(look, { glass: { surfaces: false, transparency: 0, blur: 0 }, backdrop: { kind: "none" } })
+    : look, [material, look]);
+  const lookStyle = useMemo(() => lookCss(rendered), [rendered]);
 
   // The dark half of a theme is read by the root's own class, the one the
   // appearance sets; it is watched rather than passed down, so the provider
@@ -123,15 +130,15 @@ export function ThemeSchemaProvider({ children }) {
   // the backdrop; before the first paint, so the page never shows one and then the other.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.dataset.ttSurfaces = look.glass.surfaces ? "on" : "off";
-    return () => { delete root.dataset.ttSurfaces; };
-  }, [look.glass.surfaces]);
-
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.ttBackdrop = look.backdrop.kind;
-    return () => { delete root.dataset.ttBackdrop; };
-  }, [look.backdrop.kind]);
+    root.dataset.ttStyle = material ? "material" : "standard";
+    root.dataset.ttSurfaces = rendered.glass.surfaces ? "on" : "off";
+    root.dataset.ttBackdrop = rendered.backdrop.kind;
+    return () => {
+      delete root.dataset.ttStyle;
+      delete root.dataset.ttSurfaces;
+      delete root.dataset.ttBackdrop;
+    };
+  }, [material, rendered.glass.surfaces, rendered.backdrop.kind]);
 
   useEffect(() => {
     const onStorage = (event) => {
@@ -199,7 +206,7 @@ export function ThemeSchemaProvider({ children }) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <Backdrop kind={look.backdrop.kind} image={look.backdrop.image} />
+      <Backdrop kind={rendered.backdrop.kind} image={rendered.backdrop.image} />
       {children}
       {css ? <style id={THEME_STYLE_ID} data-tt-theme={theme ? theme.id : undefined}>{css}</style> : null}
       <style id={LOOK_STYLE_ID}>{lookStyle}</style>

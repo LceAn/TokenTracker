@@ -1,0 +1,272 @@
+/* The two miniature layouts are visible in both styles. Use real theme
+   colours, including the current mode, so the preview follows the palette. */
+.tt-style-choice {
+  --preview-ink: rgb(var(--tt-rgb-oai-brand-700, 4 120 87));
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem;
+  text-align: start;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-500, 115 115 115) / 0.28);
+  border-radius: var(--radius-xl);
+}
+.dark .tt-style-choice { --preview-ink: rgb(var(--tt-rgb-oai-brand-300, 110 231 183)); }
+.tt-style-choice:hover { border-color: var(--preview-ink); }
+.tt-style-choice[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  border-color: var(--preview-ink);
+  box-shadow: inset 0 0 0 1px var(--preview-ink);
+}
+.tt-style-choice:focus-visible {
+  outline: 2px solid var(--preview-ink);
+  outline-offset: 3px;
+}
+.tt-style-check {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--tt-rgb-oai-gray-500, 115 115 115) / 0.5);
+}
+.tt-style-choice[aria-pressed="true"] .tt-style-check {
+  background: var(--preview-ink);
+  color: var(--oai-white);
+  border-color: transparent;
+}
+.tt-style-window {
+  display: flex;
+  height: 3.75rem;
+  border-radius: 9px;
+  overflow: hidden;
+  color: var(--preview-ink);
+  background: color-mix(in srgb, currentColor 11%, var(--oai-white));
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.16);
+}
+.tt-style-rail {
+  width: 33%;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 4px;
+}
+.tt-style-rail i {
+  height: 6px;
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0.26;
+}
+.tt-style-rail i:first-child { opacity: 1; }
+.tt-style-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin: 5px 5px 5px 0;
+}
+.tt-style-body i {
+  border-radius: 5px;
+  background: var(--oai-white);
+}
+.tt-style-body i:first-child {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+}
+.tt-style-body i:first-child::before {
+  content: "";
+  width: 36%;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+[data-style-preview="standard"] .tt-style-body {
+  border-radius: 6px;
+  padding: 4px;
+  background: rgb(255 255 255 / 0.35);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+[data-style-preview="material"] .tt-style-rail { width: 20%; }
+[data-style-preview="material"] .tt-style-body i:first-child {
+  background: color-mix(in srgb, currentColor 24%, var(--oai-white));
+}
+@container settings-card (max-width: 620px) {
+  .tt-style-choice { grid-template-columns: 1fr auto; gap: 0.5rem; padding: 0.625rem; }
+  .tt-style-window { grid-column: 1 / -1; }
+  .tt-style-check { align-self: start; }
+}
+@container settings-card (max-width: 280px) {
+  .tt-style-options { grid-template-columns: 1fr; }
+}
+
+/* Tonal surfaces: the elevated sheet, the recessed canvas and the selected
+   container are opaque. No backdrop filters or individual card shaders. */
+html[data-tt-style="material"] {
+  --md-base: rgb(var(--tt-rgb-white, 255 255 255));
+  --md-ink: rgb(var(--tt-rgb-oai-gray-900, 23 23 23));
+  --md-accent: rgb(var(--tt-rgb-oai-brand-700, 4 120 87));
+  --md-canvas: color-mix(in srgb, var(--brand-primary) 4%, var(--md-base));
+  --md-card: color-mix(in srgb, var(--brand-primary) 8%, var(--md-base));
+  --md-tonal: color-mix(in srgb, var(--brand-primary) 14%, var(--md-base));
+  --md-selected: color-mix(in srgb, var(--brand-primary) 23%, var(--md-base));
+  --md-line: color-mix(in srgb, var(--md-ink) 14%, transparent);
+  --md-radius: calc(20px * var(--tt-radius, 1));
+}
+html.dark[data-tt-style="material"] {
+  --md-base: rgb(var(--tt-rgb-oai-gray-950, 18 20 19));
+  --md-ink: rgb(var(--tt-rgb-oai-gray-50, 250 250 250));
+  --md-accent: rgb(var(--tt-rgb-oai-brand-300, 110 231 183));
+  --md-card: color-mix(in srgb, var(--md-ink) 6%, var(--md-canvas));
+  --md-tonal: color-mix(in srgb, var(--brand-primary) 12%, var(--md-card));
+  --md-selected: color-mix(in srgb, var(--brand-primary) 28%, var(--md-card));
+}
+
+[data-tt-style="material"] [data-tt-shell],
+[data-tt-style="material"] [data-tt-surface="page"] {
+  background: var(--md-canvas);
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav {
+  padding-inline: 6px;
+  scrollbar-width: thin;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0;
+  background: transparent;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  border-radius: var(--radius-lg);
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span:first-child {
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a svg {
+  width: 19px;
+  height: 19px;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span.truncate { max-width: 100%; }
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a:hover > span:first-child { background: var(--md-tonal); }
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a[aria-current="page"] > span:first-child {
+  background: var(--md-selected);
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a[aria-current="page"] {
+  color: var(--md-accent);
+  font-weight: 700;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-toggle:focus-visible,
+[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a:focus-visible {
+  outline: 2px solid var(--md-accent);
+  outline-offset: -2px;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-utilities:not(.tt-sidebar-utilities-brand) {
+  gap: 2px;
+  flex-shrink: 0;
+}
+[data-tt-style="material"] #app-sidebar .tt-sidebar-header { gap: 2px; flex-shrink: 0; }
+@media (max-height: 790px) {
+  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav a { gap: 0; padding-block: 1px; }
+  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span:first-child { height: 26px; }
+  [data-tt-style="material"] #app-sidebar .tt-sidebar-brand-row { flex-direction: row; justify-content: center; }
+  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav { padding-bottom: 0; }
+  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav [aria-hidden]:not(svg) { margin-block: 5px; }
+}
+
+[data-tt-style="material"] #app-main-content :is([data-tt-card], .tt-leaderboard-list, .tt-empty-state, [data-tt-ranked-tool]) {
+  background-color: var(--md-card);
+  border-color: transparent;
+  border-radius: var(--md-radius);
+  box-shadow: none;
+}
+[data-tt-style="material"] #app-main-content [data-usage-overview] {
+  background-color: var(--md-tonal);
+}
+[data-tt-style="material"] #app-main-content .tt-heatmap-label {
+  background-color: var(--md-card);
+  --tw-ring-color: var(--md-card);
+}
+[data-tt-style="material"] #app-main-content [data-usage-overview] .tt-usage-total {
+  --oai-black: var(--md-ink);
+  color: var(--md-ink);
+}
+[data-tt-style="material"] .tt-tool-toggle {
+  background-color: var(--md-canvas);
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+}
+[data-tt-style="material"] .tt-tool-toggle:hover,
+[data-tt-style="material"] #app-main-content [data-tt-ranked-tool]:hover {
+  background-color: var(--md-base);
+}
+[data-tt-style="material"] .tt-tool-toggle[aria-expanded="true"],
+[data-tt-style="material"] #app-main-content [data-tt-ranked-tool][aria-pressed="true"] {
+  background-color: var(--md-selected);
+  box-shadow: inset 0 0 0 2px var(--md-accent);
+}
+[data-tt-style="material"] #app-main-content :is([data-tt-segments], .tt-period-actions > button) {
+  background-color: var(--md-canvas);
+  border: 1px solid var(--md-line);
+  border-radius: 999px;
+}
+[data-tt-style="material"] [data-tt-segments] > span[aria-hidden] {
+  border-radius: 999px;
+  background-color: var(--md-selected);
+  box-shadow: none;
+}
+[data-tt-style="material"] :is([data-tt-segments], .tt-period-tabs) [role="tab"] {
+  border-radius: 999px;
+  white-space: nowrap;
+}
+[data-tt-style="material"] [data-tt-segments] [aria-selected="true"] {
+  color: var(--md-ink);
+  font-weight: 600;
+}
+[data-tt-style="material"] [data-tt-card] [role="tablist"]:not([data-tt-segments]) {
+  border-radius: 999px;
+  border-color: var(--md-line);
+}
+[data-tt-style="material"] [data-tt-card] [role="tablist"]:not([data-tt-segments]) [aria-selected="true"],
+[data-tt-style="material"] .tt-settings-sections nav [aria-current="page"],
+[data-tt-style="material"] #mobile-navigation-drawer nav [aria-current="page"] {
+  background: var(--md-selected);
+  color: var(--md-ink);
+  font-weight: 600;
+  border-radius: 999px;
+}
+[data-tt-style="material"] .tt-settings-sections nav button { border-radius: 999px; }
+[data-tt-style="material"] .tt-settings-sections nav button:hover { background-color: var(--md-tonal); }
+[data-tt-style="material"] #app-main-content .tt-settings-card h2 {
+  color: var(--md-accent);
+  font-weight: 600;
+}
+[data-tt-style="material"] .tt-settings-row { border-color: var(--md-line); }
+[data-tt-style="material"] .tt-toggle-track { height: 23px; width: 40px; }
+[data-tt-style="material"] .tt-toggle-thumb { width: 19px; height: 19px; }
+[data-tt-style="material"] [role="switch"][aria-checked="false"] .tt-toggle-thumb { transform: translateX(3px) scale(0.75); }
+[data-tt-style="material"] .tt-sidebar-account [role="menu"],
+[data-tt-style="material"] #app-sidebar [role="menu"] {
+  background: var(--md-card);
+  border-radius: var(--radius-xl);
+  border-color: var(--md-line);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.16);
+}
+[data-tt-style="material"] .tt-daily-details tr > :is(th, td:first-child),
+[data-tt-style="material"] .tt-leaderboard-table tr > :is(th, td) {
+  background: var(--md-card);
+}
+[data-tt-style="material"] #app-main-content :is(.tt-daily-details, .tt-leaderboard-table) thead th,
+[data-tt-style="material"] #app-main-content :is(.tt-daily-details, .tt-leaderboard-table) tbody tr:hover td {
+  background: var(--md-tonal);
+}
+[data-tt-style="material"] #app-main-content .tt-leaderboard-table [data-current-user] td,
+[data-tt-style="material"] #app-main-content .tt-daily-details th[aria-sort]:not([aria-sort="none"]) {
+  background: var(--md-selected);
+}
+[data-tt-style="material"] .tt-leaderboard-table tbody tr + tr > td { border-top: 1px solid var(--md-line); }

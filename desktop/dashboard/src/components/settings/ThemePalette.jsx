@@ -23,6 +23,7 @@ import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
 import { showToast } from "../../ui/components/Toast.jsx";
 import { Control } from "../../ui/components/GlassControls.jsx";
 import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
+import { setMaterialDesktop, useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { askedLabel, unlockText, unlockOf } from "../../ui/theme/unlock.js";
@@ -368,8 +369,41 @@ function BackdropRow() {
   );
 }
 
-/** The glass and the corners the page wears, with the default look or with a theme. */
-function LookSettings() {
+function StyleChoice({ material, label, hint, selected }) {
+  return (
+    <button
+      type="button"
+      className="tt-style-choice"
+      aria-label={label}
+      aria-pressed={selected}
+      data-style-preview={material ? "material" : "standard"}
+      onClick={() => setMaterialDesktop(material)}
+    >
+      <span aria-hidden className="tt-style-window">
+        <span className="tt-style-rail"><i /><i /><i /></span>
+        <span className="tt-style-body"><i /><i /><i /></span>
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{label}</span>
+        <span className="mt-1 block text-xs leading-5 text-oai-gray-600 dark:text-oai-gray-300">{hint}</span>
+      </span>
+      <span className="tt-style-check" aria-hidden>{selected && <Check size={13} strokeWidth={3} />}</span>
+    </button>
+  );
+}
+
+function InterfaceStyle({ material }) {
+  return (
+    <SectionCard title={copy("settings.theme.style.title")} subtitle={copy("settings.theme.style.hint")}>
+      <div className="tt-style-options grid grid-cols-2 gap-3 pb-3" role="group" aria-label={copy("settings.theme.style.title")}>
+        <StyleChoice material={false} selected={!material} label={copy("settings.theme.style.standard")} hint={copy("settings.theme.style.standard_hint")} />
+        <StyleChoice material selected={material} label={copy("settings.theme.style.material")} hint={copy("settings.theme.style.material_hint")} />
+      </div>
+    </SectionCard>
+  );
+}
+
+function GlassSettings() {
   const { look, setLook } = useThemeSchema();
   const glass = look.glass;
   return (
@@ -396,6 +430,17 @@ function LookSettings() {
         control={<Slider label={copy("settings.theme.look.liquid")} min={0} max={200} value={Math.round(liquidOf(look) * 100)} text={percent(liquidOf(look))} onChange={(next) => setLook(withLiquid(look, next / 100))} />}
       />
       <BackdropRow />
+    </>
+  );
+}
+
+function LookSettings({ material }) {
+  const { look, setLook } = useThemeSchema();
+  return (
+    <>
+      {material ? (
+        <p className="py-3 text-xs leading-5 text-oai-gray-600 dark:text-oai-gray-300">{copy("settings.theme.style.paused")}</p>
+      ) : <GlassSettings />}
       <SettingsRow
         label={copy("settings.theme.look.radius")}
         hint={copy("settings.theme.look.radius_hint")}
@@ -493,20 +538,22 @@ function ThemeFiles() {
 
 /** The Theme page. */
 export function ThemePalette() {
+  const material = useMaterialDesktop();
   const current = useThemeSchema().theme;
   const hint = current
     ? copy("settings.theme.wearing", { name: themeName(current.id, current.name || current.id) })
     : copy("settings.theme.default_hint");
   return (
     <div className="space-y-4">
+      <InterfaceStyle material={material} />
       <SectionCard title={copy("settings.theme.built_in")} subtitle={hint}>
         <ThemeCards />
       </SectionCard>
       <SectionCard title={copy("settings.theme.custom_title")} subtitle={copy("settings.theme.custom_hint")}>
         <CustomTheme />
       </SectionCard>
-      <SectionCard title={copy("settings.theme.look_title")} subtitle={copy("settings.theme.look_hint")}>
-        <LookSettings />
+      <SectionCard title={copy("settings.theme.look_title")} subtitle={material ? undefined : copy("settings.theme.look_hint")}>
+        <LookSettings material={material} />
       </SectionCard>
       <SectionCard title={copy("settings.theme.io_title")}>
         <ThemeFiles />

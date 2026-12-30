@@ -43,6 +43,18 @@ afterEach(() => {
 });
 
 describe("appearance preference", () => {
+  it("suspends the glass engine in Material without changing the stored native preference", async () => {
+    localStorage.setItem(APPEARANCE_KEY, "glass");
+    localStorage.setItem("tt.interfaceStyle.v1", "material");
+    mount();
+    await act(async () => { await import("./glass-kit.js"); });
+    await expectAppearance("classic");
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
+    localStorage.removeItem("tt.interfaceStyle.v1");
+    act(() => window.dispatchEvent(new StorageEvent("storage", { key: "tt.interfaceStyle.v1" })));
+    await expectAppearance("glass");
+  });
+
   it("starts with glass, removes it immediately and respects classic on reload", async () => {
     const view = mount();
     await expectAppearance("glass");

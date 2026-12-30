@@ -12,6 +12,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ### 这一版有什么
 
+#### 新增
+
+- 在「设置 → 外观 → 主题」选择「Material 桌面」，侧栏会变成图标下带短标签的窄导航，卡片改用实色。可搭配任意配色，切回「标准」即可恢复原来的玻璃设置。
+
 #### 改进
 
 - 用量页的「全部」单独占一行，点开看跨工具的模型排行。下方的工具卡片按窗口宽度排布，完整的 Token 总数按可用宽度缩放。横向滚动每日明细，日期留在左边，当前排序列也有标记。
@@ -24,6 +28,10 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 ---
 
 ### Changes in this release
+
+#### Added
+
+- Choose Material desktop in Settings → Appearance → Theme for a narrow navigation rail with labels below the icons and solid cards. Pair it with any palette. Switch back to Standard to restore your glass settings.
 
 #### Improved
 

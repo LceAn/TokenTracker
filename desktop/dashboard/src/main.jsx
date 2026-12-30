@@ -22,6 +22,7 @@ import "./styles.css";
 import "./glass-controls.css";
 // This fork: glass over the rest of the interface, and the backdrop it shows.
 import "./ui/foundation/surface-glass.css";
+import "./ui/foundation/material-desktop.css";
 
 initSentry();
 initAnalytics();

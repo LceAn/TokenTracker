@@ -54,6 +54,30 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ThemePalette (this fork)", () => {
+  it("persists the Material desktop independently and restores glass and the backdrop", async () => {
+    const user = userEvent.setup();
+    const view = mount();
+    await user.click(card(copy("settings.theme.name.sea-salt")));
+    await user.click(card(copy("settings.theme.look.backdrop_aurora")));
+    const savedLook = localStorage.getItem(LOOK_STORAGE_KEY);
+    await user.click(card("Material desktop"));
+    expect(card("Material desktop")).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.dataset.ttSurfaces).toBe("off");
+    expect(document.querySelector("[data-tt-aurora]")).toBeNull();
+    expect(localStorage.getItem(LOOK_STORAGE_KEY)).toBe(savedLook);
+    expect(worn().id).toBe("sea-salt");
+    view.unmount();
+    mount();
+    expect(document.documentElement.dataset.ttStyle).toBe("material");
+    await user.click(card("Standard"));
+    expect(document.documentElement.dataset.ttSurfaces).toBe("on");
+    expect(document.querySelector("[data-tt-aurora]")).toBeTruthy();
+    await user.click(card("Material desktop"));
+    await user.click(card(copy("settings.theme.default_name")));
+    expect(card("Material desktop")).toHaveAttribute("aria-pressed", "true");
+    expect(worn()).toBeNull();
+  });
+
   it("offers the default look and the themes that come with the app, the default marked as worn", () => {
     mount();
 

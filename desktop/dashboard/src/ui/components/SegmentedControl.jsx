@@ -88,6 +88,7 @@ export function SegmentedControl({
   return (
     <TabList
       value={value}
+      data-tt-segments=""
       ref={trackRef}
       role="tablist"
       aria-label={ariaLabel}

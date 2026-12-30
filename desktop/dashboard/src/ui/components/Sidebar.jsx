@@ -36,6 +36,7 @@ import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderC
 import { LayoutSidebarBody, TopBarBrand } from "./CommunitySidebar.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
+import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
@@ -185,7 +186,18 @@ function NavGroupLabel({ label, collapsed, first }) {
   );
 }
 
-function NavItem({ item, collapsed, active, onClick }) {
+function railLabel(item) {
+  switch (item.id) {
+    case "widgets": return copy("nav.rail.widgets");
+    case "ip-check": return copy("nav.rail.ip_check");
+    case "service-status": return copy("nav.rail.status");
+    case "leaderboard": return copy("nav.rail.rank");
+    case "achievements": return copy("nav.rail.awards");
+    default: return item.label;
+  }
+}
+
+function NavItem({ item, collapsed, active, onClick, rail = false }) {
   const Icon = item.icon;
   return (
     <NavigationTab
@@ -193,8 +205,8 @@ function NavItem({ item, collapsed, active, onClick }) {
       active={active}
       to={item.to}
       onClick={onClick}
-      title={collapsed ? item.label : undefined}
-      aria-label={collapsed ? item.label : undefined}
+      title={collapsed || rail ? item.label : undefined}
+      aria-label={collapsed || rail ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] no-underline transition-colors",
@@ -207,7 +219,7 @@ function NavItem({ item, collapsed, active, onClick }) {
       <span className="flex h-5 w-5 shrink-0 items-center justify-center">
         <Icon className="h-[15px] w-[15px]" aria-hidden />
       </span>
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="truncate">{rail ? railLabel(item) : item.label}</span>}
     </NavigationTab>
   );
 }
@@ -496,6 +508,7 @@ function HeaderButton({ buttonRef, Icon, label, className, ...props }) {
  */
 function SidebarBody({
   collapsed,
+  rail = false,
   onToggleCollapsed,
   onItemClick,
   showCloseButton = false,
@@ -511,11 +524,11 @@ function SidebarBody({
   return (
     <>
       {/* Keep navigation sizing beside the identity instead of mixing it with utility links. */}
-      <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed ? "flex-col items-center" : "items-center gap-1")}>
-        <div className={cn("min-w-0", !collapsed && "flex-1")}>
+      <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed || rail ? "flex-col items-center" : "items-center gap-1")}>
+        <div className={cn("min-w-0", !collapsed && !rail && "flex-1")}>
           <InsforgeUserHeaderControls
             variant="sidebar"
-            collapsed={collapsed}
+            collapsed={collapsed || rail}
             onAfterAction={onItemClick}
           />
         </div>
@@ -546,7 +559,7 @@ function SidebarBody({
         <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
           {navGroups.map((group, groupIdx) => (
             <div key={group.id} className="flex flex-col">
-              <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
+              <NavGroupLabel label={group.label} collapsed={collapsed || rail} first={groupIdx === 0} />
               <div className="flex flex-col gap-0.5">
                 {group.items
                   // Widgets is a macOS-only feature (system widget gallery); hide it in
@@ -555,6 +568,7 @@ function SidebarBody({
                   .map((item) => (
                     <NavItem
                       key={item.id}
+                      rail={rail}
                       item={item}
                       collapsed={collapsed}
                       active={isActive(pathname, location?.search, item)}
@@ -572,10 +586,10 @@ function SidebarBody({
       <div
         className={cn(
           "tt-sidebar-utilities flex items-center px-2 py-2",
-          collapsed ? "flex-col justify-center gap-2" : "justify-between gap-2",
+          collapsed || rail ? "flex-col justify-center gap-2" : "justify-between gap-2",
         )}
       >
-        <div className={cn("flex items-center", collapsed ? "flex-col gap-2" : "gap-2")}>
+        <div className={cn("flex items-center", collapsed || rail ? "flex-col gap-2" : "gap-2")}>
           <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
           <UpdatesPill />
         </div>
@@ -590,6 +604,7 @@ function SidebarBody({
  * already bounded by AppLayout's fixed-viewport flex container).
  */
 function Sidebar({ collapsed, onToggleCollapsed }) {
+  const rail = useMaterialDesktop();
   const nativeGlass = useMemo(() => {
     if (typeof window === "undefined") return false;
     return isNativeEmbed() || isNativeApp();
@@ -603,10 +618,10 @@ function Sidebar({ collapsed, onToggleCollapsed }) {
       aria-label={copy("nav.aside_label")}
       className={cn(
         "hidden lg:flex flex-col shrink-0 h-full min-h-0 transition-[width] duration-200",
-        collapsed ? "w-[72px]" : "w-[220px]",
+        collapsed ? "w-[72px]" : rail ? "w-[96px]" : "w-[220px]",
       )}
     >
-      <LayoutSidebarBody collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={nativeGlass} />
+      <LayoutSidebarBody rail={rail} collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={!rail && nativeGlass} />
     </aside>
   );
 }
@@ -785,7 +800,8 @@ export function AppLayout({ children }) {
     return isNativeEmbed() || isNativeApp();
   }, []);
   const appearanceControls = useAppearance();
-  const isWindowsClassic = isNativeWindowsApp() && appearanceControls?.appearance === "classic";
+  const material = useMaterialDesktop();
+  const isWindowsClassic = isNativeWindowsApp() && (material || appearanceControls?.appearance === "classic");
 
   return (
     <div

@@ -162,7 +162,8 @@ function CornerStar({ glassChrome = false }) {
  * upstream's SidebarBody takes, so the two can stand in for each other.
  */
 export function CommunitySidebarBody({
-  collapsed,
+  collapsed: iconsOnly,
+  rail = false,
   onToggleCollapsed,
   onItemClick,
   showCloseButton = false,
@@ -171,6 +172,8 @@ export function CommunitySidebarBody({
   glassChrome = false,
   earlier = false,
 }) {
+  // A rail uses the compact utility layout even with labels visible.
+  const collapsed = rail || iconsOnly;
   const location = useLocation();
   const pathname = location?.pathname || "/";
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -205,7 +208,8 @@ export function CommunitySidebarBody({
                   <NavItem
                     key={item.id}
                     item={item}
-                    collapsed={collapsed}
+                    rail={rail}
+                    collapsed={iconsOnly}
                     active={isActive(pathname, location?.search, item)}
                     onClick={onItemClick}
                   />
@@ -233,7 +237,7 @@ export function CommunitySidebarBody({
           {showCloseButton ? (
             <CloseButton buttonRef={closeButtonRef} onClose={onClose} />
           ) : (
-            <HeaderCollapseButton collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} />
+            <HeaderCollapseButton collapsed={iconsOnly} onToggleCollapsed={onToggleCollapsed} />
           )}
         </div>
 
@@ -316,7 +320,7 @@ export function CommunitySidebarBody({
           <SidebarAccountMenu collapsed={collapsed} onNavigate={onItemClick} />
         </div>
         {showCloseButton ? null : (
-          <CollapsePill collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
+          <CollapsePill collapsed={iconsOnly} onToggleCollapsed={onToggleCollapsed} glassChrome={glassChrome} />
         )}
         <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
       </div>

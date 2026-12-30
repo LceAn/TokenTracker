@@ -18,6 +18,7 @@ const LABELS = {
   "nav.leaderboard": "Leaderboard",
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
+  "nav.rail.ip_check": "IP",
   "nav.pet": "Desktop pet",
   "nav.skills": "Skills",
   "nav.ip_check": "IP check",
@@ -155,6 +156,18 @@ function listWithoutAccountPages(nav) {
 }
 
 describe("the sidebar's community layout", () => {
+  it.each(["community", "community-v1", "official"])("keeps full link names on the %s Material rail and collapses the labels", async (layout) => {
+    const user = userEvent.setup();
+    const { sidebar, nav } = renderSidebar({ layout, stored: { "tt.interfaceStyle.v1": "material" } });
+    const ip = () => within(nav).getByRole("link", { name: "IP check" });
+    expect(ip()).toHaveTextContent(/^IP$/);
+    expect(ip()).toHaveAttribute("title", "IP check");
+    await user.click(within(sidebar).getByRole("button", { name: "Collapse sidebar" }));
+    expect(ip()).toHaveTextContent(/^$/);
+    await user.click(within(sidebar).getByRole("button", { name: "Expand sidebar" }));
+    expect(ip()).toHaveTextContent(/^IP$/);
+  });
+
   beforeEach(() => {
     updatesMock.update = null;
     updatesMock.enabled = true;

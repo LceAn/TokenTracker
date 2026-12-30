@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { isNativeEmbed, isNativeWindowsApp, onNativeSettings, requestNativeSettings, setNativeSetting } from "../../lib/native-bridge.js";
 import { retryGlassSurface, useGlassRenderer } from "./glass-health.js";
+import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 
 export const APPEARANCE_KEY = "tokentracker-appearance";
 const AppearanceContext = createContext(null);
@@ -66,6 +67,10 @@ function afterEditing(activate) {
 
 export function AppearanceProvider({ children }) {
   const [appearance, apply] = useState(readAppearance);
+  // Suspend glass locally; never send an unsupported appearance to the host
+  // or erase the user's choice when switching between interface styles.
+  const material = useMaterialDesktop();
+  const useLiquid = !material && appearance === "glass";
   const [kit, setKit] = useState(null);
   const surfaceReady = useGlassRenderer("surface");
   const native = isNativeEmbed() || isNativeWindowsApp();
@@ -109,7 +114,7 @@ export function AppearanceProvider({ children }) {
   }, [native]);
 
   useEffect(() => {
-    if (waitingForHost || appearance !== "glass" || kit || typeof ResizeObserver === "undefined" ||
+    if (waitingForHost || !useLiquid || kit || typeof ResizeObserver === "undefined" ||
       typeof IntersectionObserver === "undefined" || typeof window.matchMedia !== "function") return;
     let current = true;
     let cancelActivation;
@@ -125,9 +130,9 @@ export function AppearanceProvider({ children }) {
       () => { /* keep the original controls */ },
     );
     return () => { current = false; cancelActivation?.(); };
-  }, [appearance, kit, waitingForHost]);
+  }, [useLiquid, kit, waitingForHost]);
 
-  const activeKit = appearance === "glass" && surfaceReady ? kit : null;
+  const activeKit = useLiquid && surfaceReady ? kit : null;
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.appearance = activeKit ? "glass" : "classic";

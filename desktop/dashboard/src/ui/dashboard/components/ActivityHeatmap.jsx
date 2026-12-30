@@ -522,7 +522,7 @@ export function ActivityHeatmap({
             }}
           >
             {/* Covers a month label scrolling under the weekday column. */}
-            <span className="sticky left-0 z-10 bg-white dark:bg-oai-gray-900" />
+            <span className="tt-heatmap-label sticky left-0 z-10 bg-white dark:bg-oai-gray-900" />
             {monthMarkers.map((m) => (
               <span key={`${m.label}-${m.index}`} style={{ gridColumnStart: m.index + 2 }} className="whitespace-nowrap">
                 {m.label}
@@ -540,7 +540,7 @@ export function ActivityHeatmap({
           >
             {/* Day labels */}
             <div
-              className="grid text-[10px] text-oai-gray-500 dark:text-oai-gray-400 sticky left-0 bg-white dark:bg-oai-gray-900 pr-2 ring-1 ring-white dark:ring-oai-gray-900"
+              className="tt-heatmap-label grid text-[10px] text-oai-gray-500 dark:text-oai-gray-400 sticky left-0 bg-white dark:bg-oai-gray-900 pr-2 ring-1 ring-white dark:ring-oai-gray-900"
               style={{ gridTemplateRows: `repeat(7, ${cellSize}px)`, rowGap: colGap }}
             >
               {dayLabels.map((l) => (
