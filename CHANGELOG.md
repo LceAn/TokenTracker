@@ -10,6 +10,24 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.10] — 2026-12-30 · 上游 v1.5.72
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.10
+
+### 这一版有什么
+
+#### 修复
+
+- **桌面端的侧边栏里又有「排行榜」了。** 2.2.8 同步上游 v1.5.72 时，上游把「排行榜」入口改成只在官方后端显示——自部署的服务器没有公开排行榜。本分支的托管实例（token-api.lcean.com）不是官方后端，于是桌面端把它当成自部署服务器，侧边栏里少了「排行榜」这一项，两套社区版样式和原版样式都是如此。现在所有实例都显示「排行榜」；服务器没有排行榜函数的，打开页面会看到「排行榜暂时不可用」。网页版下次构建后也是这一版。
+
+---
+
+### Changes in this release
+
+#### Fixed
+
+- **The desktop sidebar lists the leaderboard again.** In the v1.5.72 sync (2.2.8), upstream made the Leaderboard entry show only on the official backend — a self-hosted server has no public leaderboard. This fork's hosted instance (token-api.lcean.com) is not an official backend, so the desktop app took it for a self-hosted server and lost the Leaderboard entry, in both community layouts and the original one. The leaderboard is listed on every instance now; a server without the leaderboard functions shows "Leaderboard is temporarily unavailable" on the page. The hosted web page takes this with its next build.
+
 ## [2.2.9] — 2026-12-29 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.9

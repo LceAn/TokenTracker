@@ -8,11 +8,11 @@
 
 ### 现在的版本
 
-2.2.9，发布于 2026-12-29，基于上游 v1.5.72。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
+2.2.10，发布于 2026-12-30，基于上游 v1.5.72。这一版的内容在 [CHANGELOG.md](CHANGELOG.md)。
 
-### 下一个版本：2.2.10
+### 下一个版本：2.2.11
 
-2.2.9 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
+2.2.10 之后的版本：把前面留到后面的一处补上——用 GitHub、Google、微软账号登录——以及表里其它的项目。标「已完成，等发布」的项目已经在代码里，要等这一版发布后才会出现在装好的程序里。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
@@ -59,11 +59,11 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-2.2.9, released on 2026-12-29, on upstream v1.5.72. What is in it is in [CHANGELOG.md](CHANGELOG.md).
+2.2.10, released on 2026-12-30, on upstream v1.5.72. What is in it is in [CHANGELOG.md](CHANGELOG.md).
 
-### Next version: 2.2.10
+### Next version: 2.2.11
 
-The version after 2.2.9: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
+The version after 2.2.10: the one piece left for later — signing in with a GitHub, Google or Microsoft account — and the other items in the table. Anything marked Done, waiting for release is already in the code and reaches installed apps when this version ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
