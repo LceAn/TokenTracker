@@ -1,7 +1,7 @@
 import { useGlass } from "../ui/foundation/AppearanceProvider.jsx";
 import { Control } from "../ui/components/GlassControls.jsx";
 import React, { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronDown, ChevronRight, Copy, Info, RefreshCw, Search, X as XIcon } from "lucide-react";
+import { Calendar, ChevronDown, ChevronRight, Copy, Info, MessagesSquare, RefreshCw, Search, X as XIcon } from "lucide-react";
 import { Input, Select } from "../ui/components";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { DateRangeField } from "../ui/components/DatePicker.jsx";
@@ -915,7 +915,7 @@ export function SessionsPage() {
           </div>
 
           {!isLoading && data ? (
-            <section className="mb-6 flex items-start gap-3 rounded-lg border border-oai-gray-200 px-4 py-3 dark:border-oai-gray-800">
+            <section data-tt-card="" className="mb-6 flex items-start gap-3 rounded-xl border border-oai-gray-200 bg-white p-4 dark:border-oai-gray-800 dark:bg-oai-gray-900">
               <dl className="sessions-kpis grid min-w-0 flex-1 grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-x-0">
                 <div><dt className="text-xs text-oai-gray-500 dark:text-oai-gray-400">{copy("sessions.summary.count")}</dt><dd className="mt-1 text-lg font-medium tabular-nums">{formatCompactNumber(summary.count)}</dd></div>
                 <div>
@@ -989,8 +989,11 @@ export function SessionsPage() {
           ) : isLoading ? (
             <SessionsSkeleton />
           ) : filtered.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-oai-gray-200 py-16 text-center dark:border-oai-gray-800">
-              <p className="text-sm font-medium text-oai-black dark:text-white">
+            <div className="tt-empty-state rounded-xl border border-dashed border-oai-gray-200 px-6 py-12 text-center dark:border-oai-gray-800">
+              <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-oai-brand-500/10 text-oai-brand-700 dark:text-oai-brand-300" aria-hidden>
+                {anyFilter ? <Search size={22} /> : <MessagesSquare size={22} />}
+              </div>
+              <p className="text-base font-semibold text-oai-black dark:text-white">
                 {anyFilter ? copy("sessions.empty.filtered_title") : copy("sessions.empty.title")}
               </p>
               <p className="mt-1 text-sm text-oai-gray-500 dark:text-oai-gray-400">

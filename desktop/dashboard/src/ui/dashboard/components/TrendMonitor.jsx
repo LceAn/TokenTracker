@@ -716,6 +716,7 @@ export function TrendMonitor({
   return (
     <div
       ref={containerRef}
+      data-tt-card={embedded ? undefined : ""}
       data-trend-chart={onSessionDrilldown ? "" : undefined}
       className={cn(
         "relative",

@@ -149,7 +149,7 @@ export function StatsPanel({
         )}
 
         {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-oai-gray-100 dark:border-oai-gray-800 flex items-center justify-between text-xs text-oai-gray-500 dark:text-oai-gray-400">
+        <div className="mt-4 pt-3 border-t border-oai-gray-100 dark:border-oai-gray-800 flex flex-wrap gap-x-2 gap-y-1 items-center justify-between text-xs text-oai-gray-500 dark:text-oai-gray-400">
           <div className="flex items-center gap-1.5">
             <span>{copy("identity_card.rank_label")}</span>
             <span className="text-oai-gray-500 dark:text-oai-gray-300 tabular-nums">{startDateValue}</span>

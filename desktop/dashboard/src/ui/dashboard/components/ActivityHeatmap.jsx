@@ -433,6 +433,7 @@ export function ActivityHeatmap({
   return (
     <div
       ref={mainContainerRef}
+      data-tt-card={embedded ? undefined : ""}
       className={
         embedded
           ? "relative"

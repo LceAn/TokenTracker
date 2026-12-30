@@ -18,7 +18,7 @@ import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useS
 import { CSS } from "@dnd-kit/utilities";
 import { Dialog } from "@base-ui/react/dialog";
 import { Popover } from "@base-ui/react/popover";
-import { Check, LayoutGrid, MoveVertical, X } from "lucide-react";
+import { Check, Gauge, LayoutGrid, MoveVertical, X } from "lucide-react";
 import { Control } from "../../ui/components/GlassControls.jsx";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { cn } from "../../lib/cn";
@@ -292,8 +292,11 @@ export function LimitsBoard({
 
   function renderEmpty() {
     return (
-      <div className="rounded-xl border border-dashed border-oai-gray-300 px-6 py-10 text-center dark:border-oai-gray-700">
-        <p className="text-sm font-medium text-oai-black dark:text-oai-white">{copy("limits.board.empty_title")}</p>
+      <div className="tt-empty-state rounded-xl border border-dashed border-oai-gray-300 px-6 py-10 text-center dark:border-oai-gray-700">
+        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-oai-brand-500/10 text-oai-brand-700 dark:text-oai-brand-300" aria-hidden>
+          <Gauge size={22} />
+        </div>
+        <p className="text-base font-semibold text-oai-black dark:text-oai-white">{copy("limits.board.empty_title")}</p>
         <p className="mt-1 text-sm text-oai-gray-500 dark:text-oai-gray-400">{copy("limits.board.empty_body")}</p>
         {layout.hideUnconnected && !showUnconnected ? (
           <Control

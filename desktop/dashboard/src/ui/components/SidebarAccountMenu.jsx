@@ -11,7 +11,7 @@ import { accountMenuPages } from "../../lib/sidebar-account-menu.js";
 import { getNavGroups, isActive } from "./Sidebar.jsx";
 
 // An entry of the menu, drawn as the theme's menu draws its own.
-const ENTRY = "flex w-full items-center gap-2.5 px-3 py-1.5 text-[13px] transition-colors focus-visible:outline-none";
+const ENTRY = "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oai-brand-500";
 const ENTRY_OPEN = "bg-oai-gray-100 text-oai-black dark:bg-oai-gray-800 dark:text-white";
 const ENTRY_REST = "text-oai-gray-600 hover:bg-oai-gray-50 hover:text-oai-black dark:text-oai-gray-400 dark:hover:bg-oai-gray-800/60 dark:hover:text-white";
 
@@ -169,9 +169,10 @@ export function SidebarAccountMenu({ collapsed = false, onNavigate }) {
         <div
           ref={menuRef}
           role="menu"
+          data-tt-surface="float"
           aria-label={copy("nav.account")}
           className={cn(
-            "absolute left-0 z-50 min-w-[176px] rounded-lg border border-oai-gray-200 bg-white py-1 shadow-lg dark:border-oai-gray-800 dark:bg-oai-gray-900",
+            "absolute left-0 z-50 w-44 max-h-[60vh] overflow-y-auto rounded-xl border border-oai-gray-200 bg-white p-1.5 shadow-lg dark:border-oai-gray-800 dark:bg-oai-gray-900",
             opensDown ? "top-full mt-2" : "bottom-full mb-2",
           )}
         >

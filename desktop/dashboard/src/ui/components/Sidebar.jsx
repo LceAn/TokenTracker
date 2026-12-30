@@ -434,6 +434,7 @@ function ThemePill({ theme, resolvedTheme, onSetTheme, glassChrome = false }) {
       {open && (
         <div
           role="menu"
+          data-tt-surface="float"
           className="absolute bottom-full left-0 mb-2 z-50 min-w-[140px] py-1 rounded-lg border border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 shadow-lg"
         >
           {themeOptions.map(({ value, label, Icon }) => {

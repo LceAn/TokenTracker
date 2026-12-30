@@ -213,6 +213,11 @@ html[data-appearance="glass"] .tt-glass-navigation [role="tab"]:focus-visible {
 html[data-appearance="glass"] :is(#app-sidebar, #mobile-navigation-drawer) {
   overflow: clip;
 }
+/* The navigation's canvas still clips inside its own scroller. Allow the
+   wider account and appearance menus to cross the collapsed rail. */
+html[data-appearance="glass"] #app-sidebar:has([role="menu"]) {
+  overflow: visible;
+}
 .tt-sidebar-nav {
   overflow-x: hidden;
   overscroll-behavior-x: none;

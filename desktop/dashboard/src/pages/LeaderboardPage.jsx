@@ -832,7 +832,7 @@ export function LeaderboardPage({
         onDragEnd={handleDragEnd}
       >
       <LeaderboardTableScroll>
-        <table className="min-w-max w-full text-left text-sm">
+        <table className="tt-leaderboard-table min-w-max w-full text-left text-sm">
           <thead className="border-b border-oai-gray-200 dark:border-oai-gray-800">
             <tr>
               <th className={cn(LB_STICKY_TH_RANK, "text-[11px] font-semibold uppercase tracking-wider text-oai-gray-500 dark:text-oai-gray-400")}>
@@ -916,6 +916,7 @@ export function LeaderboardPage({
                 return (
                   <tr
                     key={`row-${entry?.rank}-${name}${isPinned ? "-pin" : ""}`}
+                    data-current-user=""
                     {...rowInteractiveProps}
                     className={cn(
                       "bg-oai-gray-50 dark:bg-oai-gray-900 transition-colors",
@@ -1210,7 +1211,7 @@ export function LeaderboardPage({
             editing={editingColumns} onEdit={setEditingColumns}
             metric={metric} onMetric={setMetric} loading={currentListState.loading} available={Boolean(listData)} />
 
-          <div className="sm:rounded-xl sm:border sm:border-oai-gray-200 sm:dark:border-oai-gray-800 sm:overflow-hidden border-none bg-transparent">
+          <div className="tt-leaderboard-list sm:rounded-xl sm:border sm:border-oai-gray-200 sm:dark:border-oai-gray-800 sm:overflow-hidden border-none bg-transparent">
             {currentListState.error && hasEntries ? (
               <div className="border-b border-oai-gray-200 dark:border-oai-gray-800 px-6 py-3">
                 <p className="text-sm text-red-500 dark:text-red-400">{currentListState.error}</p>

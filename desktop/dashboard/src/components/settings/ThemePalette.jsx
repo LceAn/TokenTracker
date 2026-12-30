@@ -12,7 +12,7 @@
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own.
 import React, { useMemo, useRef, useState } from "react";
-import { Lock, Pipette } from "lucide-react";
+import { Check, Lock, Pipette } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { MAX_IMAGE, parseTheme, serializeTheme } from "../../lib/theme/schema";
@@ -77,7 +77,7 @@ function ShutLine({ text }) {
 
 // A line under the cards, while any of them is shut: what the grey means.
 function ShutNote() {
-  return <p className="text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.theme.unlock.note")}</p>;
+  return <p className="mt-3 pb-2 pt-3 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.theme.unlock.note")}</p>;
 }
 
 // A card is a plain button, not a glass control: a control is made a pill of
@@ -97,15 +97,22 @@ function ThemeCard({ id, name, author, preview, selected, onPick, shut, shutLabe
         if (!shut) onPick();
       }}
       className={cn(
-        "flex min-w-0 flex-col gap-2.5 rounded-xl border bg-oai-white p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 dark:bg-oai-gray-900",
+        "relative flex min-w-0 flex-col gap-2 rounded-xl border bg-oai-white p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-oai-brand-500 dark:bg-oai-gray-900",
         selected
           ? "border-oai-brand-500 ring-1 ring-oai-brand-500"
           : "border-oai-gray-200 hover:border-oai-gray-300 dark:border-oai-gray-800 dark:hover:border-oai-gray-700",
-        shut ? "cursor-not-allowed opacity-60 hover:border-oai-gray-200 dark:hover:border-oai-gray-800" : null,
+        shut ? "cursor-not-allowed hover:border-oai-gray-200 dark:hover:border-oai-gray-800" : null,
       )}
     >
-      <ThemePreview colours={preview} />
-      <span className="truncate text-xs font-medium text-oai-black dark:text-oai-white">{name}</span>
+      <span className={shut ? "opacity-60 grayscale" : undefined}>
+        <ThemePreview colours={preview} />
+      </span>
+      {selected && (
+        <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-oai-brand-700 text-white shadow-sm ring-2 ring-white dark:ring-oai-gray-800" aria-hidden>
+          <Check size={13} strokeWidth={3} />
+        </span>
+      )}
+      <span className="break-words text-xs font-medium text-oai-black dark:text-oai-white">{name}</span>
       {shut ? <ShutLine text={shutLabel} /> : null}
     </button>
   );
@@ -155,7 +162,7 @@ function ThemeCards() {
   }
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="tt-theme-grid grid grid-cols-2 gap-3">
         {cards.map((card) => (
           <ThemeCard
             key={card.id || "default"}

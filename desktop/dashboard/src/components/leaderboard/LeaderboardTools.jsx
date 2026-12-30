@@ -56,6 +56,8 @@ function RankedTool({ tool, active, metric, best, onSelect }) {
   const description = copy("leaderboard.tools.stats", { users, tokens: formatTokensTooltip(tool.tokens) });
   return (
     <button type="button" aria-pressed={active}
+      data-tt-ranked-tool=""
+      style={{ "--tool-color": `var(--community-${tool.source}, var(--brand-primary))` }}
       aria-label={copy("leaderboard.tools.filter", { tool: tool.label })}
       aria-description={description} title={tool.label + " · " + description}
       onClick={() => onSelect(tool.source)}

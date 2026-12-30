@@ -1490,7 +1490,7 @@ export function SkillsPage() {
     </div>
   );
   const emptyNode = (key, action = null) => (
-    <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-oai-gray-200 px-4 py-10 text-center text-sm text-oai-gray-500 dark:border-oai-gray-800 dark:text-oai-gray-400">
+    <div className="tt-empty-state flex flex-col items-center gap-4 rounded-xl border border-dashed border-oai-gray-200 px-4 py-10 text-center text-sm text-oai-gray-500 dark:border-oai-gray-800 dark:text-oai-gray-400">
       <p>{copy(key)}</p>
       {action}
     </div>
@@ -1527,9 +1527,9 @@ export function SkillsPage() {
         onUpdateAll={handleUpdateAll}
       />
     ) : (
-      <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-oai-gray-200 px-4 py-10 text-center dark:border-oai-gray-800">
+      <div className="tt-empty-state flex flex-col items-center gap-4 rounded-xl border border-dashed border-oai-gray-200 px-4 py-10 text-center dark:border-oai-gray-800">
         {targets.length > 0 ? (
-          <div className="relative h-11 w-80 overflow-hidden" aria-hidden>
+          <div className="relative h-11 w-80 max-w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_25%,black_75%,transparent)]" aria-hidden>
             {/* Blurred icons — masked to mid-edge transition zones (skips center) */}
             <div
               className="pointer-events-none absolute inset-0"
@@ -1569,14 +1569,6 @@ export function SkillsPage() {
                 ))}
               </div>
             </div>
-            {/* Background color fade — left edge */}
-            <div
-              className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-oai-white to-transparent dark:from-oai-gray-900"
-            />
-            {/* Background color fade — right edge */}
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-oai-white to-transparent dark:from-oai-gray-900"
-            />
           </div>
         ) : null}
         <p className="text-sm text-oai-gray-500 dark:text-oai-gray-400">

@@ -10,6 +10,30 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 改进
+
+- 用量页的「全部」单独占一行，点开看跨工具的模型排行。下方的工具卡片按窗口宽度排布，完整的 Token 总数按可用宽度缩放。横向滚动每日明细，日期留在左边，当前排序列也有标记。
+- 液态玻璃下，侧栏选中项、卡片和菜单更容易分辨。设置页用勾标出当前主题，收窄时重新排列选项。排行榜高亮自己的行，横向滚动时固定列保持实色。会话、限额和 Skills 的空白页也换了样式。
+
+#### 修复
+
+- 折叠侧栏后，账号菜单原来会被侧栏边缘截断。现在能看全菜单，也能用键盘看清焦点所在的选项。
+
+---
+
+### Changes in this release
+
+#### Improved
+
+- In Usage, open the All row to compare models across tools. Tool cards reflow below it, and long token totals scale to fit. The daily table keeps dates visible while you scroll sideways and marks the sorted column.
+- Liquid Glass gives the sidebar, cards and menus clearer contrast. Settings marks the current theme with a check and adapts to narrow windows. The leaderboard highlights your row and keeps pinned columns opaque. Sessions, Limits and Skills have updated empty states.
+
+#### Fixed
+
+- Collapsing the sidebar no longer cuts off the account menu. Keyboard focus is visible on its entries.
+
 ## [2.2.10] — 2026-12-30 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.10

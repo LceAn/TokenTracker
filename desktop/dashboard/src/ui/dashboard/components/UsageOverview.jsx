@@ -33,7 +33,6 @@ function AllToolsIcon({ size = 15, className = "" }) {
 import { Popover } from "@base-ui/react/popover";
 import { Card, Button, Counter } from "../../components";
 import { Select } from "../../components/Select.jsx";
-import { useTheme } from "../../../hooks/useTheme.js";
 import { useCurrency } from "../../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { copy, getCopyLocale } from "../../../lib/copy";
@@ -154,18 +153,11 @@ function formatCardPercent(provider) {
   return value >= 0.1 ? value.toFixed(1) : formatProviderPercent(provider);
 }
 
-// Fewest empty cells in the last row wins, and wider rows break a tie.
+// Balance the final two rows without making more rows. For example, four
+// tools in a three-column space read better as 2+2 than as 3+1.
 function providerCardColumns(count) {
-  let best = 5;
-  let bestGap = Infinity;
-  for (const columns of [5, 4, 3]) {
-    const gap = (columns - (count % columns)) % columns;
-    if (gap < bestGap) {
-      best = columns;
-      bestGap = gap;
-    }
-  }
-  return best;
+  const fit = (capacity) => Math.ceil(count / Math.ceil(count / capacity));
+  return { "--cols-2": fit(2), "--cols-3": fit(3), "--cols-4": fit(4), "--cols-5": fit(5) };
 }
 
 function ProviderCardTotals({ usage, usd }) {
@@ -173,7 +165,7 @@ function ProviderCardTotals({ usage, usd }) {
   const { formatTokens } = useTokenFormat();
   const parts = [formatPositiveTokens(formatTokens, usage), formatCost(usd, currency, rate)].filter(Boolean);
   return (
-    <div className="mt-0.5 truncate text-[11px] text-oai-gray-500 dark:text-oai-gray-400 tabular-nums">
+    <div className="mt-0.5 min-w-0 truncate text-xs text-oai-gray-600 dark:text-oai-gray-300 tabular-nums" title={parts.join(" · ")}>
       {parts.join(" · ")}
     </div>
   );
@@ -252,10 +244,11 @@ function ProviderDistributionSkeleton() {
     <div
       data-testid="usage-provider-skeleton"
       aria-hidden="true"
-      className="space-y-6"
+      className="tt-tool-layout space-y-3"
     >
       <div className="h-1.5 w-full rounded-full bg-oai-gray-100 dark:bg-oai-gray-800 animate-pulse motion-reduce:animate-none" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
+      <div className="h-11 rounded-lg bg-oai-gray-100 dark:bg-oai-gray-800 animate-pulse motion-reduce:animate-none" />
+      <div className="tt-tool-grid grid gap-3" style={providerCardColumns(4)}>
         {[0, 1, 2, 3].map((index) => (
           <div
             key={index}
@@ -354,7 +347,10 @@ export function UsageOverview({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  const showAnimatedSummary = summaryCounterValue != null && !isCompactSummary;
+  // A full count can be much wider than the animated digits' fixed slots.
+  const summaryLength = Array.from(String(summaryValue ?? "")).length;
+  const showAnimatedSummary = summaryCounterValue != null && !isCompactSummary && summaryLength <= 9;
+  const reduceMotion = useReducedMotion();
   // Keep the selected period chip in view when the tab strip scrolls
   // horizontally on narrow screens. Done at the next frame, when the page's
   // layout is there for the paint: asked for from the effect instead, the
@@ -374,12 +370,8 @@ export function UsageOverview({
   }, [activePeriod]);
   // Nothing is expanded by default; every card toggles open/closed.
   const [expandedProvider, setExpandedProvider] = useState(null);
-  const { resolvedTheme } = useTheme();
   const { currency, rate } = useCurrency();
   const { formatTokens } = useTokenFormat();
-  const isDark = resolvedTheme === "dark";
-  const gradientFrom = isDark ? "rgba(10,10,10,0.98)" : "rgba(255,255,255,0.96)";
-  const gradientTo = isDark ? "rgba(10,10,10,0)" : "rgba(255,255,255,0)";
 
   const showSummarySkeleton = summaryLoading && !hasSummary;
   // Only offered when a provider was split into profiles: one option is "All".
@@ -471,9 +463,7 @@ export function UsageOverview({
       gap={1}
       textColor="var(--oai-black, #111827)"
       fontWeight={700}
-      gradientHeight={isDark ? 0 : 8}
-      gradientFrom={gradientFrom}
-      gradientTo={gradientTo}
+      gradientHeight={0}
       counterStyle={{ paddingLeft: 0, paddingRight: 0, gap: 0 }}
       digitStyle={{ width: "0.88ch" }}
     />
@@ -486,6 +476,7 @@ export function UsageOverview({
   // card grid — the grid's visual language is token share — and surface in a
   // slim notice row below it instead.
   const providers = fleetData.filter((f) => f.models?.length > 0 && !isRequestOnlyProvider(f));
+  const hasTokenProviders = providers.length > 0;
   const requestOnlyProviders = fleetData.filter(
     (f) => f.models?.length > 0 && isRequestOnlyProvider(f),
   );
@@ -514,7 +505,7 @@ export function UsageOverview({
         : null;
 
   return (
-    <Card className={className}>
+    <Card className={className} data-usage-overview="">
       <div aria-busy={loading || showSummarySkeleton || showProviderSkeleton}>
         {announceLoading ? (
           <span className="sr-only" role="status">
@@ -673,9 +664,12 @@ export function UsageOverview({
         {cloudNotice}
 
         {/* Main Stats */}
-        <div className="text-center mb-8">
-          <div className="text-xs text-oai-gray-500 dark:text-oai-gray-300 uppercase tracking-wider mb-3">{summaryLabel}</div>
-          <div className="relative text-5xl sm:text-6xl md:text-7xl font-bold text-oai-black dark:text-oai-white tracking-tight tabular-nums">
+        <div className="tt-usage-summary text-center mb-6">
+          <div className="text-xs font-medium text-oai-gray-600 dark:text-oai-gray-300 uppercase tracking-wider mb-2">{summaryLabel}</div>
+          <div
+            className="tt-usage-total relative text-5xl sm:text-6xl md:text-7xl font-bold text-oai-black dark:text-oai-white tracking-tight tabular-nums"
+            style={{ "--digits": Math.max(1, summaryLength) }}
+          >
             <div className={showSummarySkeleton ? "invisible" : undefined}>
               {onToggleSummaryFormat ? (
                 <button
@@ -695,34 +689,36 @@ export function UsageOverview({
               <SummaryValueSkeleton />
             </div>
           </div>
-          {summaryCostValue && (
-            <div className="flex items-center justify-center gap-2 mt-4">
-              {onCostInfo ? (
-                <button
-                  type="button"
-                  onClick={onCostInfo}
-                  className="inline-flex items-center gap-1.5 text-xl font-bold text-oai-brand hover:text-oai-brand-dark dark:hover:text-oai-brand-light transition-colors cursor-pointer"
-                  aria-label={copy("usage.overview.cost_breakdown_aria")}
-                >
-                  {summaryCostValue}
-                  <Info size={16} strokeWidth={2} className="opacity-80" />
-                </button>
-              ) : (
-                <span className="text-xl font-bold text-oai-brand">{summaryCostValue}</span>
-              )}
-            </div>
-          )}
-          {rangeLabel ? (
-            <div className="mt-3 flex flex-col items-center gap-1 text-[11px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
-              <span className="tabular-nums">{rangeLabel}</span>
-              {rangeExtras?.hint ? (
-                <span data-testid="usage-range-hint">{rangeExtras.hint}</span>
-              ) : null}
-              {showCrossMonthHint ? (
-                <span>{copy("usage.overview.week_cross_month_hint")}</span>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            {summaryCostValue && (
+              <div className="flex items-center justify-center gap-2">
+                {onCostInfo ? (
+                  <button
+                    type="button"
+                    onClick={onCostInfo}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-oai-brand-500/10 px-3 py-1 text-base font-semibold text-oai-brand-700 dark:text-oai-brand-300 hover:bg-oai-brand-500/20 transition-colors cursor-pointer"
+                    aria-label={copy("usage.overview.cost_breakdown_aria")}
+                  >
+                    {summaryCostValue}
+                    <Info size={16} strokeWidth={2} className="opacity-80" />
+                  </button>
+                ) : (
+                  <span className="text-xl font-bold text-oai-brand">{summaryCostValue}</span>
+                )}
+              </div>
+            )}
+            {rangeLabel ? (
+              <div className="flex flex-col items-center gap-1 text-xs leading-snug text-oai-gray-600 dark:text-oai-gray-300">
+                <span className="inline-flex items-center gap-1.5 tabular-nums"><CalendarDays size={14} aria-hidden />{rangeLabel}</span>
+                {rangeExtras?.hint ? (
+                  <span data-testid="usage-range-hint">{rangeExtras.hint}</span>
+                ) : null}
+                {showCrossMonthHint ? (
+                  <span>{copy("usage.overview.week_cross_month_hint")}</span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {/* Provider Distribution */}
@@ -732,10 +728,10 @@ export function UsageOverview({
         {/* The All card (and the All-models detail behind it) must stay reachable
             even when no provider has tokens — a Qoder-only user would otherwise
             lose the request-only model rows entirely (issue 948 review). */}
-        {(providers.length > 0 || requestOnlyProviders.length > 0) && (
-          <div className="space-y-6">
+        {(hasTokenProviders || requestOnlyProviders.length > 0) && (
+          <div className="space-y-3">
             {/* Distribution Bar */}
-            {providers.length > 0 && (
+            {hasTokenProviders && (
               <div
                 role="img"
                 aria-label={copy("usage.overview.distribution_aria", {
@@ -757,9 +753,9 @@ export function UsageOverview({
                   return (
                     <motion.div
                       key={provider.label}
-                      initial={{ width: 0 }}
+                      initial={reduceMotion ? false : { width: 0 }}
                       animate={{ width: `${getProviderPercentValue(provider)}%` }}
-                      transition={{ duration: 0.5, delay: 0.45 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                      transition={reduceMotion ? { duration: 0 } : { duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                       className="h-full"
                       style={{ backgroundColor: color }}
                       title={`${displayLabel}: ${percentLabel}%`}
@@ -769,86 +765,77 @@ export function UsageOverview({
               </div>
             )}
 
-            {/* Wrap the card grid and the request-only notice as one space-y-6
-                child so the notice stays under the grid when a card expands.
-                Do not put the notice in space-y-6 directly — that gap is 24px. */}
+            {/* Keep the request-only notice under the grid when a card expands. */}
             <div>
-            {/* Provider Cards: equal-width cells, in the column count that leaves
-                the fewest gaps in the last row. Narrow cards still wrap earlier. */}
-            <div
-              className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(max(132px,calc((100%_-_(var(--card-cols)_-_1)*12px)/var(--card-cols))),1fr))]"
-              style={{ "--card-cols": providerCardColumns(providers.length + 1) }}
-            >
-              <button
-                type="button"
-                aria-expanded={activeProvider === ALL_PROVIDERS_KEY}
-                aria-controls="provider-details-all"
-                aria-label={copy("usage.overview.all_tools_card_aria", {
-                  tokens: formatPositiveTokens(formatTokens, allUsage) || String(0),
-                  cost: formatCost(allCost, currency, rate) || `${getCurrencySymbol(currency)}0`,
-                  count: allModels.length,
-                })}
-                onClick={() =>
-                  setExpandedProvider(
-                    activeProvider === ALL_PROVIDERS_KEY ? null : ALL_PROVIDERS_KEY,
-                  )
-                }
-                className={`min-w-0 text-left p-3 rounded-lg border transition-colors duration-200 ${
-                  activeProvider === ALL_PROVIDERS_KEY
-                    ? "border-oai-gray-300 dark:border-oai-gray-600 bg-oai-gray-50 dark:bg-oai-gray-800"
-                    : "border-oai-gray-200 dark:border-oai-gray-700 hover:border-oai-gray-300 dark:hover:border-oai-gray-600"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 mb-1 min-w-0">
-                  <AllToolsIcon size={15} className="shrink-0 text-oai-brand dark:text-oai-white" />
-                  <span className="text-sm font-medium text-oai-black dark:text-oai-white truncate">
-                    {copy("usage.overview.all_tools")}
-                  </span>
-                </div>
-                <div className="text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
-                  {copy("usage.overview.model_count", { count: allModels.length })}
-                </div>
-                <ProviderCardTotals usage={allUsage} usd={allCost} />
-              </button>
-              {providers.map((provider, idx) => {
-                const color = getProviderColor(provider.label, idx);
-                const isExpanded = activeProvider === provider.label;
-                const displayLabel = formatProviderDisplayName(provider.label);
-                const percentLabel = formatProviderPercent(provider);
+              <div className="tt-tool-layout grid min-w-0 gap-3">
+                <button
+                  type="button"
+                  aria-expanded={activeProvider === ALL_PROVIDERS_KEY}
+                  aria-controls="provider-details-all"
+                  aria-label={copy("usage.overview.all_tools_card_aria", {
+                    tokens: formatPositiveTokens(formatTokens, allUsage) || String(0),
+                    cost: formatCost(allCost, currency, rate) || `${getCurrencySymbol(currency)}0`,
+                    count: allModels.length,
+                  })}
+                  onClick={() =>
+                    setExpandedProvider(
+                      activeProvider === ALL_PROVIDERS_KEY ? null : ALL_PROVIDERS_KEY,
+                    )
+                  }
+                  className="tt-tool-toggle group flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2.5 text-left"
+                >
+                  <AllToolsIcon size={17} className="shrink-0 text-oai-brand dark:text-oai-brand-300" />
+                  <div className="mr-auto flex flex-wrap items-center gap-x-2">
+                    <span className="text-sm font-semibold text-oai-black dark:text-oai-white">
+                      {copy("usage.overview.all_tools")}
+                    </span>
+                    <span className="text-xs text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                      {copy("usage.overview.model_count", { count: allModels.length })}
+                    </span>
+                  </div>
+                  <ProviderCardTotals usage={allUsage} usd={allCost} />
+                  <ChevronDown size={16} aria-hidden className="shrink-0 motion-safe:transition-transform group-aria-expanded:rotate-180" />
+                </button>
+                {hasTokenProviders && (
+                  <div className="tt-tool-grid grid min-w-0 gap-3" style={providerCardColumns(providers.length)}>
+                    {providers.map((provider, idx) => {
+                      const color = getProviderColor(provider.label, idx);
+                      const isExpanded = activeProvider === provider.label;
+                      const displayLabel = formatProviderDisplayName(provider.label);
+                      const percentLabel = formatProviderPercent(provider);
 
-                return (
-                  <button
-                    key={provider.label}
-                    aria-expanded={isExpanded}
-                    aria-controls={`provider-details-${provider.label}`}
-                    aria-label={copy("usage.overview.provider_card_aria", {
-                      provider: displayLabel,
-                      percent: percentLabel,
-                      tokens: formatPositiveTokens(formatTokens, provider.usage) || String(0),
-                      cost: formatCost(provider.usd, currency, rate) || `${getCurrencySymbol(currency)}0`,
-                      action: copy(isExpanded ? "usage.overview.collapse" : "usage.overview.expand"),
+                      return (
+                        <button
+                          key={provider.label}
+                          aria-expanded={isExpanded}
+                          aria-controls={`provider-details-${provider.label}`}
+                          aria-label={copy("usage.overview.provider_card_aria", {
+                            provider: displayLabel,
+                            percent: percentLabel,
+                            tokens: formatPositiveTokens(formatTokens, provider.usage) || String(0),
+                            cost: formatCost(provider.usd, currency, rate) || `${getCurrencySymbol(currency)}0`,
+                            action: copy(isExpanded ? "usage.overview.collapse" : "usage.overview.expand"),
+                          })}
+                          onClick={() => setExpandedProvider(isExpanded ? null : provider.label)}
+                          className="tt-tool-toggle min-w-0 text-left p-3 rounded-lg border"
+                          style={{ "--tool-color": color }}
+                        >
+                          <div className="flex items-center gap-1.5 mb-1 min-w-0">
+                            <ProviderIcon provider={provider.label} size={15} color={color} className="text-oai-gray-700 dark:text-oai-gray-300 shrink-0" />
+                            <span className="text-xs font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
+                            <span>{formatCardPercent(provider)}%</span>
+                            {/* Key to the distribution bar: several icons are monochrome. */}
+                            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                          </div>
+                          <ProviderCardTotals usage={provider.usage} usd={provider.usd} />
+                        </button>
+                      );
                     })}
-                    onClick={() => setExpandedProvider(isExpanded ? null : provider.label)}
-                    className={`min-w-0 text-left p-3 rounded-lg border transition-colors duration-200 ${
-                      isExpanded
-                        ? "border-oai-gray-300 dark:border-oai-gray-600 bg-oai-gray-50 dark:bg-oai-gray-800"
-                        : "border-oai-gray-200 dark:border-oai-gray-700 hover:border-oai-gray-300 dark:hover:border-oai-gray-600"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 mb-1 min-w-0">
-                      <ProviderIcon provider={provider.label} size={15} color={color} className="text-oai-gray-700 dark:text-oai-gray-300 shrink-0" />
-                      <span className="text-xs sm:text-sm font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
-                      <span>{formatCardPercent(provider)}%</span>
-                      {/* Key to the distribution bar: several icons are monochrome. */}
-                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                    </div>
-                    <ProviderCardTotals usage={provider.usage} usd={provider.usd} />
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                )}
+              </div>
               {requestOnlyProviders.length > 0 && (
                 <RequestOnlyNotice providers={requestOnlyProviders} />
               )}

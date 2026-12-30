@@ -268,14 +268,15 @@ export function DataDetails({
             )
           ) : (
           <div className="overflow-auto max-h-[384px] -mx-4 oai-scrollbar">
-            <table className="w-full border-collapse">
+            <table className="tt-daily-details w-full border-separate border-spacing-0 whitespace-nowrap">
               <thead className="sticky top-0 z-10">
-                <tr className="border-b border-oai-gray-200 dark:border-oai-gray-700">
+                <tr>
                   {columns.map((column, index) => (
                     <th
                       key={column.key}
+                      data-tt-surface="sticky"
                       aria-sort={columnAriaSort?.(column.key) || "none"}
-                      className="p-0 bg-white dark:bg-oai-gray-900"
+                      className="border-b border-oai-gray-200 p-0 bg-white dark:border-oai-gray-700 dark:bg-oai-gray-900"
                     >
                       <button
                         type="button"
@@ -301,7 +302,7 @@ export function DataDetails({
                     key={String(
                       row?.[dateKey] || row?.day || row?.hour || row?.month || "",
                     )}
-                    className={`border-b border-oai-gray-100 dark:border-oai-gray-800 last:border-b-0 hover:bg-oai-gray-50/50 dark:hover:bg-oai-gray-800/50 transition-colors ${
+                    className={`hover:bg-oai-gray-50/50 dark:hover:bg-oai-gray-800/50 transition-colors ${
                       row.missing ? "text-oai-gray-500 dark:text-oai-gray-400" : row.future ? "text-oai-gray-300 dark:text-oai-gray-600" : "text-oai-black dark:text-oai-white"
                     }`}
                   >

@@ -69,6 +69,66 @@ html.dark .tt-range::-moz-range-track {
 }
 
 /* ---- Surfaces ---- */
+/* Use the active theme rather than painting the default green into the UI.
+   Only floating layers need an extra blur pass. */
+html[data-tt-surfaces="on"] {
+  --tt-light: var(--tt-rgb-oai-brand-500, 16 185 129);
+  --tt-accent-ink: var(--tt-rgb-oai-brand-700, 4 120 87);
+  --tt-pane: var(--tt-rgb-white, 255 255 255);
+  --tt-line: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / 0.1);
+  --tt-rim: rgb(255 255 255 / 0.9);
+  --tt-depth: rgb(15 30 42 / 0.05);
+}
+html[data-tt-surfaces="on"].dark {
+  --tt-light: var(--tt-rgb-oai-brand-400, 52 211 153);
+  --tt-accent-ink: var(--tt-rgb-oai-brand-300, 110 231 183);
+  --tt-pane: var(--tt-rgb-oai-gray-800, 38 38 38);
+  --tt-line: rgb(255 255 255 / 0.12);
+  --tt-rim: rgb(255 255 255 / 0.06);
+  --tt-depth: rgb(0 0 0 / 0.22);
+}
+html[data-tt-surfaces="on"]:not([data-tt-backdrop="image"], [data-tt-backdrop="aurora"]) [data-tt-shell] {
+  background-image:
+    radial-gradient(ellipse 62% 85% at 10% 0%, rgb(var(--tt-light) / 0.12), transparent),
+    radial-gradient(ellipse 45% 70% at 100% 100%, rgb(var(--tt-light) / 0.07), transparent);
+}
+html[data-tt-surfaces="on"] :is(.tt-glass-navigation, .tt-glass-tabs) [role="tab"][aria-selected="true"],
+html[data-tt-surfaces="on"] .tt-sidebar-account [aria-current="page"] {
+  color: rgb(var(--tt-accent-ink));
+  font-weight: 600;
+}
+html[data-tt-surfaces="on"] .tt-glass-navigation [role="tab"][aria-selected="true"] > svg {
+  color: inherit;
+}
+html[data-tt-surfaces="on"] [data-tt-shell] [data-tt-card] {
+  border-color: var(--tt-line);
+  box-shadow: inset 0 1px var(--tt-rim), 0 2px 4px -2px var(--tt-depth), 0 8px 24px -8px var(--tt-depth);
+}
+html[data-tt-surfaces="on"] [data-tt-shell] [data-tt-card] tbody tr:hover {
+  background-color: rgb(var(--tt-light) / 0.075);
+}
+html[data-tt-surfaces="on"] [data-tt-card] th[aria-sort]:not([aria-sort="none"]) button {
+  color: rgb(var(--tt-accent-ink));
+  background: rgb(var(--tt-light) / 0.08);
+}
+html[data-tt-surfaces="on"] [data-tt-shell] .tt-daily-details tr > :is(th, td:first-child) {
+  /* A sticky header must hide the numbers that scroll behind it. */
+  background: rgb(var(--tt-pane));
+}
+@media (min-width: 768px) {
+  html[data-tt-surfaces="on"] .tt-settings-sections aside nav {
+    padding: 1rem 0.5rem;
+    border-radius: var(--radius-xl, 16px);
+    background: rgb(var(--tt-pane) / 0.55);
+    border: 1px solid var(--tt-line);
+    box-shadow: inset 0 1px var(--tt-rim);
+  }
+}
+html[data-tt-surfaces="on"] .tt-empty-state {
+  background: rgb(var(--tt-pane) / 0.55);
+  border-color: var(--tt-line);
+  box-shadow: inset 0 1px var(--tt-rim);
+}
 /* How much of each shows what is behind it: the sheet most, a card on it a
    little, what floats over the page in between. All from the look's transparency. */
 
@@ -77,6 +137,8 @@ html.dark .tt-range::-moz-range-track {
    material, or the backdrop below — and a frost of its own would take every
    fixed-positioned thing inside it for its own. */
 html[data-tt-surfaces="on"] [data-tt-surface="page"] {
+  border-color: var(--tt-line);
+  background-image: linear-gradient(135deg, rgb(var(--tt-light) / 0.045), transparent 50%, rgb(var(--tt-light) / 0.04));
   background-color: rgb(var(--tt-rgb-oai-white, 250 250 250) / calc(1 - var(--tt-glass-alpha, 0.35)));
 }
 html[data-tt-surfaces="on"].dark [data-tt-surface="page"] {
@@ -97,7 +159,7 @@ html[data-tt-surfaces="on"] [data-tt-shell] :is(.bg-white, .bg-oai-white, .bg-oa
   background-repeat: no-repeat;
 }
 html[data-tt-surfaces="on"].dark [data-tt-shell] :is(.bg-white, .bg-oai-white, .bg-oai-gray-50).dark\:bg-oai-gray-900:not([data-tt-surface]) {
-  background-color: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.5));
+  background-color: rgb(var(--tt-pane) / calc(1 - var(--tt-glass-alpha, 0.35) * 0.5));
   background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05) 16px, rgb(255 255 255 / 0.05) calc(100% - 16px), transparent);
 }
 
@@ -121,11 +183,72 @@ html[data-tt-surfaces="on"].dark :is(.bg-white, .bg-oai-white).dark\:bg-oai-gray
   background-image: none;
 }
 
-/* ---- Backdrop ---- */
+html[data-tt-surfaces="on"] [data-tt-shell] [data-usage-overview][data-tt-card].bg-white:not([data-tt-surface]) {
+  background-image: radial-gradient(ellipse 85% 290px at 50% 0%, rgb(var(--tt-light) / 0.1), transparent);
+  background-size: 100% 100%;
+}
+html[data-tt-surfaces="on"] :is(.tt-tool-toggle, [data-tt-ranked-tool]) {
+  background-image: linear-gradient(130deg, color-mix(in srgb, var(--tool-color) 7%, transparent), transparent);
+  border-color: color-mix(in srgb, var(--tool-color) 20%, var(--tt-line));
+}
+html[data-tt-surfaces="on"] [data-tt-ranked-tool] {
+  background-color: rgb(var(--tt-pane) / 0.68);
+  border-width: 1px;
+  box-shadow: inset 0 1px var(--tt-rim), 0 2px 5px var(--tt-depth);
+}
+html[data-tt-surfaces="on"] :is(.tt-tool-toggle, [data-tt-ranked-tool]):is(:hover, [aria-expanded="true"], [aria-pressed="true"]) {
+  border-color: var(--tool-color);
+}
+html[data-tt-surfaces="on"] [data-tt-ranked-tool][aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--tool-color);
+  background-color: color-mix(in srgb, var(--tool-color) 14%, rgb(var(--tt-pane)));
+}
+
+/* Keep a continuous row colour under the pinned rank and name. The body
+   uses solid colours so scrolled token columns never bleed through. */
+@media (min-width: 640px) {
+  html[data-tt-surfaces="on"] .tt-leaderboard-list {
+    background: rgb(var(--tt-pane) / 0.7);
+    border: 1px solid var(--tt-line);
+    box-shadow: 0 4px 18px var(--tt-depth);
+  }
+}
+html[data-tt-surfaces="on"] .tt-leaderboard-table tr {
+  --row-tint: 0%;
+}
+html[data-tt-surfaces="on"] .tt-leaderboard-table thead tr {
+  --row-tint: 6%;
+}
+html[data-tt-surfaces="on"] .tt-leaderboard-table tbody tr:is(:hover, :focus-within) {
+  --row-tint: 8%;
+}
+html[data-tt-surfaces="on"] .tt-leaderboard-table tr[data-current-user] {
+  --row-tint: 14%;
+}
+html[data-tt-surfaces="on"] [data-tt-shell] .tt-leaderboard-list .tt-leaderboard-table tr > :is(th, td):not([colspan]) {
+  background: rgb(var(--tt-pane));
+  background: color-mix(in srgb, rgb(var(--tt-light)) var(--row-tint), rgb(var(--tt-pane)));
+}
+html[data-tt-surfaces="on"] .tt-leaderboard-table tbody tr + tr > td {
+  border-top: 1px solid var(--tt-line);
+}
+
+html[data-tt-surfaces="on"] [data-tt-shell] [role="menu"][data-tt-surface="float"] {
+  background-color: rgb(var(--tt-pane) / max(0.87, 1 - var(--tt-glass-alpha, 0.35) * 0.3));
+  border-color: var(--tt-line);
+  box-shadow: inset 0 1px var(--tt-rim), 0 4px 10px var(--tt-depth), 0 12px 34px rgb(0 0 0 / 0.14);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-tt-surfaces="on"] [data-tt-shell] {
+    --tt-glass-alpha: 0;
+    --tt-glass-blur: 0px;
+  }
+}
 /* Glass shows what is behind it. In the desktop apps that is the desktop;
    on the web and on Linux, where the window is opaque, the look can put an
    aurora drawn in the theme's own colours, or a picture, behind the sheet.
    The shell is made transparent so the layer under it shows. */
+/* ---- Backdrop ---- */
 html[data-tt-backdrop="aurora"] [data-tt-shell],
 html[data-tt-backdrop="image"] [data-tt-shell] {
   background-color: transparent;

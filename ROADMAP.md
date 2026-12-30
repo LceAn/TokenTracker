@@ -16,6 +16,7 @@
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
+| 液态玻璃界面的层次和布局 | 用量页把「全部」和各工具分开，窗口收窄时卡片自动换行，横向滚动明细时日期留在左边。设置、排行榜和侧栏的选中项更清楚，侧栏折叠后账号菜单也能完整显示 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 网站的「关于」页，首页通向整个站 | 在线版首页的页头多了「关于」和「功能对比」，页脚是三栏站点导航。新的 `/about` 页写给访客看：这是什么、现在哪个版本、基于上游哪一版；这一版更新了什么（从随网页打包的更新日志里读，按读者的语言显示，分成新增、改进、修复，点开看全文）；和原版的差异（亮点、三种用法、对比表）；以前的版本 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 网站的昼夜切换，首页的白天样子 | 首页跟着主题走：浅色是一页白天的样子，深色和原来一样。首页的页头和「功能对比」「主题」「关于」每页的页头都有一枚切换按钮（浅色时是月亮，深色时是太阳），和侧栏底部那个开关是同一个设置 | 中 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
 | 浏览器里不再弹出「更新了什么」 | 网页每重新构建一次，下一次打开就弹出更新内容——现在只在程序里更新之后才弹；浏览器里不弹，更新内容仍在「关于」页和网站的「关于」页里 | 小 | 已完成，等发布 | [更新日志](CHANGELOG.md) |
@@ -67,6 +68,7 @@ The version after 2.2.10: the one piece left for later — signing in with a Git
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
+| Layout and contrast in Liquid Glass | Usage separates All from individual tools, fits cards to the available space and keeps dates visible as the table scrolls. Selections stand out in Settings, the leaderboard and the sidebar. The account menu opens in full even with the sidebar collapsed | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | The site's About page, and a home page that leads to the rest of the site | The home page of the hosted instance gains About and Compare in its header and a footer of the site in three columns. The new `/about` page is for a visitor: what this is, which version is out and on which upstream version; what the version brings (read from the release notes that ship with the web page, in the reader's language, under what was added, what got better and what was fixed, each unfolding to the whole of it); how it differs from the original (the highlights, the three ways, the comparison); and the versions before | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | The site's light/dark switch, and a home page for the day | The home page follows the theme: light is a look for the day, dark is as it was. A switch sits in the home page's header and in the header of every public page (Compare, Themes, About) — a moon on a light page, a sun on a dark one — and is the same setting as the switch at the bottom of the sidebar | M | Done, waiting for release | [Changelog](CHANGELOG.md) |
 | No more What's new in a browser | Each rebuild of the site made the sheet open on the next visit; it now opens inside the apps only, after an update. In a browser it never opens by itself, and the notes stay under About and on the site's About page | S | Done, waiting for release | [Changelog](CHANGELOG.md) |

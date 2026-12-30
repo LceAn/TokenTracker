@@ -58,24 +58,24 @@ export function ToggleSwitch({ checked, onChange, disabled, ariaLabel, ariaDescr
 
 export function SettingsRow({ label, hint, control }) {
   return (
-    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div className="tt-settings-row flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0 flex-1">
         <div className="text-sm text-oai-gray-900 dark:text-oai-gray-200">{label}</div>
         {hint ? (
           <div className="mt-0.5 text-xs text-oai-gray-500 dark:text-oai-gray-400">{hint}</div>
         ) : null}
       </div>
-      <div className="self-end sm:shrink-0 sm:self-auto">{control}</div>
+      <div className="min-w-0 max-w-full self-end sm:shrink-0 sm:self-auto">{control}</div>
     </div>
   );
 }
 
 export function SectionCard({ title, subtitle, action, children }) {
   return (
-    <Card className="rounded-lg">
-      <div className={cn("flex justify-between gap-4", subtitle ? "mb-3 items-start" : "mb-2 items-center")}>
+    <Card className="tt-settings-card">
+      <div className={cn("flex flex-wrap justify-between gap-3", subtitle ? "mb-4 items-start" : "mb-2 items-center")}>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-medium text-oai-gray-500 dark:text-oai-gray-300 uppercase tracking-wide">
+          <h2 className="text-base font-semibold text-oai-gray-900 dark:text-oai-gray-100">
             {title}
           </h2>
           {subtitle ? (
@@ -84,7 +84,7 @@ export function SectionCard({ title, subtitle, action, children }) {
             </p>
           ) : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        {action ? <div className="max-w-full">{action}</div> : null}
       </div>
       <div className="-mb-3 divide-y divide-oai-gray-200/60 dark:divide-oai-gray-800/60">
         {children}

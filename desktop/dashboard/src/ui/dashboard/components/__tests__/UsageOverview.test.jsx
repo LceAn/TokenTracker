@@ -267,7 +267,30 @@ describe("UsageOverview", () => {
     expect(onPeriodChange).toHaveBeenCalledWith("week");
   });
 
-  it("defaults to an all-tools model ranking and combines matching models", async () => {
+  it("keeps the all-models toggle separate and balances four tools in a narrow card", async () => {
+    const user = userEvent.setup();
+    const fleetData = ["CODEX", "CLAUDE", "GEMINI", "OPENCODE"].map((label) => ({
+      label,
+      usage: 25,
+      totalPercent: "25.00",
+      models: [{ id: label, name: label, usage: 25 }],
+    }));
+    render(<UsageOverview periods={[]} summaryValue="100" fleetData={fleetData} />);
+    const all = screen.getByRole("button", { name: /All tools:/i });
+    const tool = screen.getByRole("button", { name: /CODEX:/i });
+    const grid = tool.closest(".tt-tool-grid");
+    expect(grid).not.toContainElement(all);
+    expect(within(grid).getAllByRole("button")).toHaveLength(4);
+    expect(grid.style.getPropertyValue("--cols-3")).toBe("2");
+    expect(grid.style.getPropertyValue("--cols-5")).toBe("4");
+    await user.click(all);
+    expect(all).toHaveAttribute("aria-expanded", "true");
+    await user.click(tool);
+    expect(all).toHaveAttribute("aria-expanded", "false");
+    expect(tool).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("starts collapsed and combines matching models in the all-tools ranking", async () => {
     const user = userEvent.setup();
     const fleetData = [
       {
@@ -776,6 +799,17 @@ describe("UsageOverview", () => {
     });
 
     expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it("fits a long full count without fixed-width rolling digits and keeps the toggle usable", async () => {
+    const onToggle = vi.fn();
+    const total = "123,456,789,012,345";
+    render(<UsageOverview periods={[]} summaryValue={total} onToggleSummaryFormat={onToggle} />);
+    const toggle = screen.getByRole("button", { name: /toggle compact number format/i });
+    expect(toggle).toHaveTextContent(total);
+    expect(toggle.querySelector("[data-counter-root]")).toBeNull();
+    await userEvent.setup().click(toggle);
+    expect(onToggle).toHaveBeenCalledOnce();
   });
 
   it("renders the hero total as plain text when no toggle handler is provided", () => {
