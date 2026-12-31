@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "./Sidebar.jsx";
+import { dispatchResetRadarUpdated, RADAR_CACHE_STORAGE_KEY } from "../../lib/reset-radar-alerts.js";
 
 // The sidebar as the community edition arranges it, and the choice between
 // that and the layout upstream draws. The names are fixed here so the tests
@@ -18,8 +19,11 @@ const LABELS = {
   "nav.leaderboard": "Leaderboard",
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
+  "nav.rail.radar": "Radar",
+  "radar.sidebar.active_aria": "Active reset signal",
   "nav.rail.ip_check": "IP",
   "nav.pet": "Desktop pet",
+  "tools.nav.reset_radar": "Reset Radar",
   "nav.skills": "Skills",
   "nav.ip_check": "IP check",
   "nav.service_status": "Service status",
@@ -156,6 +160,30 @@ function listWithoutAccountPages(nav) {
 }
 
 describe("the sidebar's community layout", () => {
+  it.each(["community", "community-v1", "official"])("keeps live reset signals and saved navigation on the %s sidebar", (layout) => {
+    const stored = {
+      "tt.sidebarNav.v1": JSON.stringify({ groups: [{ id: "tools", items: ["pet", "ip-check"] }], hidden: ["skills"] }),
+      "tt.interfaceStyle.v1": "material",
+    };
+    const { nav } = renderSidebar({ layout, stored });
+    const link = within(nav).getByRole("link", { name: "Reset Radar" });
+    expect(link).toHaveAttribute("href", "/reset-radar");
+    expect(link).toHaveTextContent(/^Radar$/);
+    expect(within(nav).queryByRole("link", { name: "Skills" })).toBeNull();
+    act(() => dispatchResetRadarUpdated({ events: [{ stage: "rolling_out" }] }));
+    expect(link).toHaveAccessibleName("Reset Radar, Active reset signal");
+    act(() => window.dispatchEvent(new StorageEvent("storage", { key: RADAR_CACHE_STORAGE_KEY })));
+    expect(link).toHaveAccessibleName("Reset Radar");
+  });
+
+  it("hides the cached signal while the radar page is open", () => {
+    const { nav } = renderSidebar({
+      route: "/reset-radar",
+      stored: { [RADAR_CACHE_STORAGE_KEY]: JSON.stringify({ events: [{ stage: "confirmed" }] }) },
+    });
+    expect(within(nav).getByRole("link", { name: "Reset Radar" })).toHaveAttribute("aria-current", "page");
+  });
+
   it.each(["community", "community-v1", "official"])("keeps full link names on the %s Material rail and collapses the labels", async (layout) => {
     const user = userEvent.setup();
     const { sidebar, nav } = renderSidebar({ layout, stored: { "tt.interfaceStyle.v1": "material" } });

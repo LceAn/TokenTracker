@@ -10,6 +10,32 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+### 这一版有什么
+
+#### 新增
+
+- 在侧栏或快捷命令中打开「重置雷达」，查看 Codex、Claude 和 Antigravity 的额度重置信号。三种侧栏布局均保留原有排序和隐藏设置。
+
+#### 修复
+
+- Pi 的上下文压缩、分支摘要和额外用量记录计入统计。没有周额度的 Kimi 套餐现在显示月额度。
+- 切换自建服务账号时，优先使用当前账号的排行榜昵称。服务没有昵称接口时使用个人资料名称或邮箱前缀。
+- macOS 仪表盘在内容显示后结束加载，菜单栏和灵动岛加入渐进式玻璃效果。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- Open Reset Radar from the sidebar or command palette to check reset signals for Codex, Claude and Antigravity. All three sidebar layouts keep saved page order and visibility.
+
+#### Fixed
+
+- Pi usage includes context compaction, branch summaries and additional usage records. Kimi plans without a weekly quota show the monthly quota.
+- When switching accounts on a self-hosted instance, the new account's leaderboard name takes precedence. If the instance has no public name, the profile name or email prefix is shown.
+- On macOS the loading screen closes when dashboard content appears. The menu bar and Dynamic Island gain progressive glass effects.
+
 ## [2.2.12] — 2027-01-01 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.12

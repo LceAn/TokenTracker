@@ -19,6 +19,7 @@ at https://github.com/xiufengsun/TokenTracker.
 - [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
 - [Source and releases](https://github.com/LceAn/TokenTracker)
 - [Leaderboard](__TOKENTRACKER_SITE_ORIGIN__/leaderboard)
+- [Reset Radar](__TOKENTRACKER_SITE_ORIGIN__/reset-radar)
 - [What the community edition adds](__TOKENTRACKER_SITE_ORIGIN__/features) — the highlights, the comparison with the original project's cloud, and which way to run it is for whom
 - [Themes](__TOKENTRACKER_SITE_ORIGIN__/themes) — the themes that come with the app, how a theme is made, and where to offer one
 - [About the community edition](__TOKENTRACKER_SITE_ORIGIN__/about) — what it is and which upstream version it carries, what the current version brings, how it differs from the original project, and earlier versions

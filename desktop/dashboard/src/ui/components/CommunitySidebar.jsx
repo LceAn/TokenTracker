@@ -22,6 +22,7 @@ import {
   UpdatesPill,
   UpdateVersionPill,
   useNavGroups,
+  useRadarSignalCount,
   utilityPillClass,
 } from "./Sidebar.jsx";
 
@@ -182,6 +183,7 @@ export function CommunitySidebarBody({
   const { update, enabled: updatesEnabled } = useUpdates();
   const updateWaiting = Boolean(update) && updatesEnabled !== false;
   const listed = useNavGroups();
+  const radarSignalCount = useRadarSignalCount();
   // The account's pages stand in the account's own menu, at the bottom in
   // V2 and at the top in V1, and not in the list.
   const navGroups = useMemo(() => {
@@ -211,6 +213,7 @@ export function CommunitySidebarBody({
                     rail={rail}
                     collapsed={iconsOnly}
                     active={isActive(pathname, location?.search, item)}
+                    hasSignal={item.id === "reset-radar" && radarSignalCount > 0}
                     onClick={onItemClick}
                   />
                 ))}

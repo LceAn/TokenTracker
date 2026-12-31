@@ -2,7 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { termEnd } = require("./helpers/billing-period");
+const { addUtcMonths } = require("./helpers/add-utc-months");
 
 test("synthetic subscriptions clamp to the target UTC month and preserve event timestamps", () => {
   for (const [start, months, expected] of [
@@ -15,13 +15,13 @@ test("synthetic subscriptions clamp to the target UTC month and preserve event t
   ]) {
     const suffix = "T23:59:59.123Z";
     const event = new Date(start + suffix);
-    const end = termEnd(event, months);
+    const end = addUtcMonths(event, months);
     assert.equal(end.toISOString(), expected + suffix);
     assert.equal(event.toISOString(), start + suffix);
   }
 });
 
 test("successive test periods meet without a gap over a short February", () => {
-  const first = termEnd("2026-12-31T15:14:30.000Z");
-  assert.equal(termEnd(first.toISOString()).toISOString(), "2027-02-28T15:14:30.000Z");
+  const first = addUtcMonths("2026-12-31T15:14:30.000Z", 1);
+  assert.equal(addUtcMonths(first.toISOString(), 1).toISOString(), "2027-02-28T15:14:30.000Z");
 });

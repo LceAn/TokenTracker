@@ -18,6 +18,8 @@ const TEXT = {
   leaderboardNav: "Leaderboard nav",
   limits: "Limits page",
   limitsNav: "Limits nav",
+  radar: "Reset Radar page",
+  radarNav: "Reset Radar nav",
   login: "Login page",
   nativeCallback: "Native callback",
   profile: "Profile page",
@@ -118,6 +120,7 @@ vi.mock("./ui/components/Sidebar.jsx", async () => {
     AppLayout: ({ children }) => (
       <div>
         <nav>
+          <Link to="/reset-radar">{TEXT.radarNav}</Link>
           <Link to="/limits">{TEXT.limitsNav}</Link>
           <Link to="/leaderboard">{TEXT.leaderboardNav}</Link>
         </nav>
@@ -142,6 +145,10 @@ vi.mock("./pages/DashboardPage.jsx", () => ({
   ),
 }));
 
+vi.mock("./pages/ResetRadarPage.jsx", () => ({
+  ResetRadarPage: () => <main>{TEXT.radar}</main>,
+}));
+
 vi.mock("./pages/LimitsPage.jsx", () => ({
   LimitsPage: () => <main>{TEXT.limits}</main>,
 }));
@@ -161,6 +168,9 @@ vi.mock("./pages/LoginPage.jsx", () => ({ LoginPage: () => <main>{TEXT.login}</m
 vi.mock("./pages/DevicePage.jsx", () => ({ default: () => <main>{TEXT.device}</main> }));
 vi.mock("./pages/WrappedPage.jsx", () => ({ default: () => <main>{TEXT.wrapped}</main> }));
 vi.mock("./pages/SettingsPage.jsx", () => ({ SettingsPage: () => <main>{TEXT.settings}</main> }));
+// Local dashboard activation also prefetches Sessions. Keep that background
+// import independent of the real page's module graph, like the other routes.
+vi.mock("./pages/SessionsPage.jsx", () => ({ SessionsPage: () => null }));
 vi.mock("./pages/SkillsPage.jsx", () => ({ SkillsPage: () => <main>{TEXT.skills}</main> }));
 vi.mock("./pages/WidgetsPage.jsx", () => ({ WidgetsPage: () => <main>{TEXT.widgets}</main> }));
 
@@ -187,6 +197,13 @@ describe("App navigation while preload is pending", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.pushState({}, "", "/");
+  });
+
+  it("opens /reset-radar without waiting for dashboard and leaderboard preload", async () => {
+    const user = userEvent.setup();
+    await startPendingPreload(user);
+    await user.click(screen.getByRole("link", { name: TEXT.radarNav }));
+    expect(await screen.findByText(TEXT.radar)).toBeInTheDocument();
   });
 
   it("switches to /limits without waiting for pending preload promises", async () => {
