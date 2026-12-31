@@ -4479,6 +4479,13 @@ function findNearestCodexModel(hourStart, dominants) {
   return best ? best.model : null;
 }
 
+// Sync hands the history to many independent parsers. Most v2+ entries
+// already have the exact key that bucketKey(parseBucketKey(key)) would
+// produce. A conservative match avoids new pairs, substrings and re-hashing
+// reconstructed keys. Leave custom names, legacy keys and invalid input to
+// the normalizer below. No mutable history is cached across providers.
+const CANONICAL_USAGE_KEY = /^[a-z0-9_.@-]+\|[^\s|]+\|./;
+
 function normalizeHourlyState(raw) {
   const state = raw && typeof raw === "object" ? raw : {};
   const version = Number(state.version || 1);
@@ -4522,12 +4529,14 @@ function normalizeHourlyState(raw) {
     };
   }
 
-  for (const [key, value] of Object.entries(rawBuckets)) {
+  for (const key of Object.keys(rawBuckets)) {
+    if (CANONICAL_USAGE_KEY.test(key)) {
+      buckets[key] = rawBuckets[key];
+      continue;
+    }
     const parsed = parseBucketKey(key);
-    const hourStart = parsed.hourStart;
-    if (!hourStart) continue;
-    const normalizedKey = bucketKey(parsed.source, parsed.model, hourStart);
-    buckets[normalizedKey] = value;
+    if (!parsed.hourStart) continue;
+    buckets[bucketKey(parsed.source, parsed.model, parsed.hourStart)] = rawBuckets[key];
   }
 
   return {
@@ -4544,17 +4553,23 @@ function normalizeProjectState(raw) {
   const rawBuckets = state.buckets && typeof state.buckets === "object" ? state.buckets : {};
   const buckets = {};
   const rawProjects = state.projects && typeof state.projects === "object" ? state.projects : {};
-  const projects = {};
-
-  for (const [key, value] of Object.entries(rawBuckets)) {
+  for (const key of Object.keys(rawBuckets)) {
     if (!key) continue;
-    buckets[key] = value;
+    if (key === "__proto__") {
+      Object.defineProperty(buckets, key, {
+        value: rawBuckets[key], writable: true, enumerable: true, configurable: true,
+      });
+    } else {
+      buckets[key] = rawBuckets[key];
+    }
   }
 
-  for (const [key, value] of Object.entries(rawProjects)) {
-    if (!key || !value || typeof value !== "object") continue;
-    projects[key] = { ...value };
-  }
+  // A project label is data even when it is also a built-in property name.
+  const projects = Object.fromEntries(
+    Object.entries(rawProjects)
+      .filter(([key, value]) => key && value && typeof value === "object")
+      .map(([key, value]) => [key, { ...value }]),
+  );
 
   return {
     version: 2,

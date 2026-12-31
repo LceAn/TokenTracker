@@ -1,3 +1,4 @@
+const { termEnd } = require("./helpers/billing-period");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
@@ -258,7 +259,7 @@ async function localOrder(id) { return (await db.query("SELECT * FROM tokentrack
 async function account(owner) { const result = await api("account", undefined, owner); assert.equal(result.response.status, 200); return result.data; }
 function makeRemote(local, tax = 0) {
   const plan = plans.find(p => p.sku === local.sku);
-  const start = new Date(Date.now() - 1000); const end = new Date(start); end.setUTCMonth(end.getUTCMonth() + local.term_months);
+  const start = new Date(Date.now() - 1000); const end = termEnd(start, local.term_months);
   const total = local.amount_cents + tax;
   const snapshot = breakdown(local.amount_cents, tax);
   const remote = { id: shortId("ORD"), storeId, status: plan.mode === "recurring" ? "active" : "completed",
@@ -405,7 +406,7 @@ test("a signed older phase can recover delayed charges without applying the curr
   const owner = await user(); const created = await checkout(owner);
   const row = await localOrder(created.data.order.id); const remote = makeRemote(row);
   const firstEnd = new Date(Date.now() + 3600_000); const firstStart = new Date(firstEnd); firstStart.setUTCMonth(firstStart.getUTCMonth() - 1);
-  const secondEnd = new Date(firstEnd); secondEnd.setUTCMonth(secondEnd.getUTCMonth() + 1);
+  const secondEnd = termEnd(firstEnd);
   remote.payments[0].createdAt = firstStart.toISOString();
   remote.payments.push({ ...structuredClone(remote.payments[0]), id: shortId("PAY"), periodNumber: 2, createdAt: new Date().toISOString() });
   remote.currentPeriodNumber = 2; remote.currentPeriodStart = firstEnd.toISOString(); remote.currentPeriodEnd = secondEnd.toISOString();
@@ -427,7 +428,7 @@ test("a signed older phase can recover delayed charges without applying the curr
 function precisePilotPeriod() {
   const starts = new Date(); starts.setUTCHours(15, 14, 30, 0);
   if (starts > new Date()) starts.setUTCDate(starts.getUTCDate() - 1);
-  const ends = new Date(starts); ends.setUTCMonth(ends.getUTCMonth() + 1);
+  const ends = termEnd(starts);
   return { starts: starts.toISOString(), ends: ends.toISOString() };
 }
 
@@ -891,7 +892,7 @@ test("multiple genuine paid attempts retain every PAY, freeze the first canonica
   assert.equal((await webhook(notification(first))).response.status, 200);
   const canonical = await localOrder(row.id);
   const second = makeRemote(row); const start = new Date(second.currentPeriodStart); start.setUTCDate(start.getUTCDate() - 1);
-  const end = new Date(start); end.setUTCMonth(end.getUTCMonth() + 1);
+  const end = termEnd(start);
   second.currentPeriodStart = start.toISOString(); second.currentPeriodEnd = end.toISOString();
   providerOrders.set(row.id, [second, first]);
   assert.equal((await webhook(notification(second))).response.status, 200);
@@ -1066,7 +1067,7 @@ test("a payment in the 101st historical billing period reads past the first prec
   const ranges = [];
   for (let index = 0; index < 102; index++) {
     const starts = new Date(baseDate); starts.setUTCMonth(starts.getUTCMonth() + index);
-    const ends = new Date(starts); ends.setUTCMonth(ends.getUTCMonth() + 1);
+    const ends = termEnd(starts);
     ranges.push({ starts: starts.toISOString(), ends: ends.toISOString() });
     if (index < 101) await db.query("SELECT cloud_record_waffo_period($1,$2,$3,$4,$5,$6,$7)",
       [row.id, "sandbox", remote.id, row.provider_price_id, index + 1, ranges[index].starts, ranges[index].ends]);
@@ -1108,7 +1109,7 @@ test("a signed zero-authorization callback commits audit evidence without paid i
   const actual = structuredClone(authorization); actual.id = shortId("PAY"); actual.periodNumber = 1;
   actual.amount = money(499); actual.pspAmountDetails.amount = "4.99";
   remote.payments.push(actual);
-  const starts = new Date(Date.now() - 1000); const ends = new Date(starts); ends.setUTCMonth(ends.getUTCMonth() + 1);
+  const starts = new Date(Date.now() - 1000); const ends = termEnd(starts);
   remote.currentPeriodNumber = 1; remote.currentPeriodStart = starts.toISOString(); remote.currentPeriodEnd = ends.toISOString();
   remote.updatedAt = new Date(Date.now() + 1000).toISOString();
   assert.equal((await webhook(notification(remote, "subscription.payment_succeeded", { paymentId: actual.id, periodNumber: 1, chargedAmount: "4.99" }))).response.status, 200);
@@ -1199,7 +1200,7 @@ test("annual failed-renewal collection grace updates lifecycle without becoming 
   assert.equal((await webhook(notification(remote,"subscription.canceled"))).response.status,200);
   assert.equal((await account(owner)).subscriptions[0].status,"canceled");
   failed.status="succeeded";remote.status="active";remote.willRenew=true;
-  const recoveredEnd=new Date(originalEnd);recoveredEnd.setUTCMonth(recoveredEnd.getUTCMonth()+12);
+  const recoveredEnd = termEnd(originalEnd, 12);
   remote.currentPeriodEnd=recoveredEnd.toISOString();remote.updatedAt=new Date(Date.now()+2000).toISOString();
   const recovered=await webhook(notification(remote,"subscription.recovered"));assert.equal(recovered.response.status,200,recovered.data.error);
   const state=await account(owner);assert.equal(state.subscriptions[0].status,"active");assert.equal(state.payments.length,2);
@@ -1371,7 +1372,7 @@ test("simulated renewal success accepts either delivery order without requiring 
     const owner = await user(); const created = await checkout(owner);
     const row = await localOrder(created.data.order.id); const remote = makeRemote(row);
     assert.equal((await webhook(notification(remote))).response.status, 200);
-    const starts = remote.currentPeriodEnd; const ends = new Date(starts); ends.setUTCMonth(ends.getUTCMonth() + 1);
+    const starts = remote.currentPeriodEnd; const ends = termEnd(starts);
     const payment = { ...structuredClone(remote.payments[0]), id: shortId("PAY"), periodNumber: 2, createdAt: new Date().toISOString() };
     remote.payments.push(payment); remote.currentPeriodNumber = 2;
     remote.currentPeriodStart = starts; remote.currentPeriodEnd = ends.toISOString();
@@ -1406,7 +1407,7 @@ test("simulated failure consumes a period; recovery at P3 records two successful
   assert.equal((await webhook(overdue)).response.status, 200);
   const state = await account(owner); assert.equal(state.payments.length, 1); assert.equal(state.subscriptions[0].status, "past_due");
   assert.equal(state.membership.expires_at, paid.membership.expires_at);
-  const ends = new Date(previousEnd); ends.setUTCMonth(ends.getUTCMonth() + 1);
+  const ends = termEnd(previousEnd);
   remote.status = "active"; remote.willRenew = true; remote.currentPeriodNumber = 3;
   remote.currentPeriodEnd = ends.toISOString(); remote.updatedAt = new Date(Date.now() + 2000).toISOString();
   const success = { ...structuredClone(failed), id: shortId("PAY"), status: "succeeded", periodNumber: 3 };

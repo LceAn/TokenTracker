@@ -1,3 +1,4 @@
+const { termEnd } = require("./helpers/billing-period");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -31,8 +32,8 @@ async function pay(id, environment = "live", renewal = null) {
   const order = renewal ? { id: renewal.order_id } :
     (await db.query("SELECT cloud_create_order($1,$2,'paddle','cloud_usd_monthly',$3) AS r",
       [id, environment, randomUUID()])).rows[0].r;
-  const start = renewal ? new Date(renewal.ends_at) : new Date(Date.now() - 1000), end = new Date(start);
-  end.setUTCMonth(end.getUTCMonth() + 1);
+  const start = renewal ? new Date(renewal.ends_at) : new Date(Date.now() - 1000);
+  const end = termEnd(start);
   const event = { event_id: randomUUID(), kind: "payment", action_id: randomUUID(), order_id: order.id,
     occurred_at: new Date().toISOString(), currency: "USD", amount_cents: 599, base_amount_cents: 599,
     subscription_id: renewal?.subscription_id || randomUUID(), starts_at: start.toISOString(), ends_at: end.toISOString() };

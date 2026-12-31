@@ -154,7 +154,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 ### 路线图和更新日志
 
-发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 里；[ROADMAP.md](../ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
+发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](CHANGELOG.md) 里；[ROADMAP.md](ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
 
 - **开始做一项之前**，在 `ROADMAP.md`「下一个版本」的表里记一行，状态写「进行中」；做完改成「已完成，等发布」。中文和英文两半都要改，状态只用这三种词。
 - **合入 `main` 的每一条用户看得见的改动**，都在 `CHANGELOG.md` 的「未发布」一节里记一笔，放在「新增 / 改进 / 修复」对应的组下面，中文一半和英文一半各一条。仪表盘的更新内容页按这三组归纳，没有分组的小标题时它只能按字面猜。
@@ -373,7 +373,7 @@ The fourth let one slip through, and only the macOS tests on GitHub reported it:
 
 ### Roadmap and changelog
 
-The release notes are written once, in [CHANGELOG.md](../CHANGELOG.md) at the repository root; [ROADMAP.md](../ROADMAP.md) says what comes next. Both ship inside the app, and its What's new page and its About page read them.
+The release notes are written once, in [CHANGELOG.md](CHANGELOG.md) at the repository root; [ROADMAP.md](ROADMAP.md) says what comes next. Both ship inside the app, and its What's new page and its About page read them.
 
 - **Before starting an item**, add a row to the "Next version" table in `ROADMAP.md` with the state In progress; when it is done, change it to Done, waiting for release. Change both halves, and use only those three states.
 - **Every change a user can see that lands on `main`** gets a line under Unreleased in `CHANGELOG.md`, in the group it belongs to (Added, Improved or Fixed), one in the Chinese half and one in the English half. The dashboard's What's new page summarizes by these three groups; without the group headings it can only guess from the wording.
