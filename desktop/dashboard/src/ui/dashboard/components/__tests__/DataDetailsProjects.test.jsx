@@ -90,7 +90,7 @@ function renderProjects({ tokenFormatValue = null, ...props } = {}) {
   return result;
 }
 
-it("removes the daily table gap while preserving project spacing", () => {
+it("aligns the daily table and project spacing below the tab strip", () => {
   const result = render(
     <DataDetails
       projectEntries={[baseEntry]}
@@ -110,7 +110,7 @@ it("removes the daily table gap while preserving project spacing", () => {
   );
   const controls = screen.getByRole("tablist").parentElement;
 
-  expect(controls.className).toContain("mb-0");
+  expect(controls.className).toContain("mb-4");
   fireEvent.click(screen.getByRole("tab", { name: copy("dashboard.projects.title") }));
   expect(controls.className).toContain("mb-4");
 

@@ -1,0 +1,73 @@
+[data-model-rank-row][data-editable] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+[data-model-rank-row][data-editable] > :first-child {
+  min-width: 0;
+  margin-bottom: 0;
+}
+[data-model-rank-row][data-editable] > :nth-child(n+3) { grid-column: 1 / -1; }
+.tt-model-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--oai-gray-500);
+}
+.tt-model-actions button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.tt-model-actions button:hover:not(:disabled),
+.tt-model-actions button:focus-visible {
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+}
+.tt-model-actions button:disabled, .tt-model-editor button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.tt-model-editor {
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 9px;
+  margin-block: 6px 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-primary) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  font-size: 12px;
+}
+.tt-model-editor input { border-color: color-mix(in srgb, currentColor 24%, transparent); }
+.tt-model-editor > div:last-child button {
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-weight: 500;
+}
+.tt-model-editor > div:last-child button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.tt-model-editor > div:last-child button[type="submit"] {
+  background: color-mix(in srgb, var(--brand-primary) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+}
+.tt-model-rows { container: model-rows / inline-size; }
+@container model-rows (max-width: 575px) {
+  [data-model-rank-row][data-editable] > :first-child {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    margin-block: 3px;
+  }
+  [data-model-rank-row][data-editable] > :first-child > span:first-child {
+    grid-column: 1 / -1;
+  }
+  [data-model-rank-row][data-editable] > :first-child > span:not(:first-child) {
+    font-size: 12px;
+    grid-row: 2;
+  }
+  [data-model-rank-row][data-editable] > :first-child > span:nth-child(2) { grid-column: 1; }
+  [data-model-rank-row][data-editable] > :first-child > span:nth-child(3) { grid-column: 2; }
+}

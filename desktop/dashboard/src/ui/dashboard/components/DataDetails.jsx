@@ -1,5 +1,5 @@
 import { Control, TabList, Tab } from "../../components/GlassControls.jsx";
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Card, Select } from "../../components";
 import { toFiniteNumber } from "../../../lib/format";
 import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
@@ -85,6 +85,40 @@ function ProjectRow({ entry, maxTokens, copy, formatTokens, formatTokensTooltip,
   );
 }
 
+// Size the viewport to complete rows, including the platform scrollbar.
+// Measuring the ninth row also accommodates text scaling and localized dates.
+function DetailScroller({ label, children, page, period, sort }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const frame = ref.current;
+    const table = frame.querySelector("table");
+    const fit = () => {
+      const rows = table.tBodies[0].rows;
+      if (rows.length <= 9) {
+        frame.style.maxHeight = "";
+        return;
+      }
+      const height = rows[8].getBoundingClientRect().bottom - table.getBoundingClientRect().top;
+      const chrome = frame.offsetHeight - frame.clientHeight;
+      if (height) frame.style.maxHeight = `${Math.ceil(height) + chrome}px`;
+    };
+    fit();
+    if (!window.ResizeObserver) return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(table);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    ref.current.scrollTop = 0;
+  }, [page, period, sort]);
+  return (
+    <div ref={ref} role="region" aria-label={label} tabIndex={0} className="tt-detail-scroll oai-scrollbar tt-focus-ring">
+      {children}
+    </div>
+  );
+}
+
 export function DataDetails({
   // Project props
   projectEntries = [],
@@ -134,10 +168,10 @@ export function DataDetails({
     : copy("dashboard.daily.title");
 
   return (
-    <Card>
+    <Card bodyClassName="tt-data-details">
       {/* Tab Switcher + Controls */}
-      <div className={`flex items-center justify-between gap-3 ${activeTab === "projects" ? "mb-4" : "mb-0"}`}>
-        <TabList value={activeTab} role="tablist" aria-label="Data view" className="flex gap-1">
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${activeTab === "analysis" ? "" : "mb-4"}`}>
+        <TabList value={activeTab} role="tablist" aria-label="Data view" className="flex max-w-full gap-1">
           <Tab
             role="tab"
             aria-selected={activeTab === "daily"}
@@ -249,6 +283,8 @@ export function DataDetails({
         const renderDate = byRange ? renderDetailDate : (renderDailyBreakdownDate || renderDetailDate);
         const columnAriaSort = byRange ? ariaSortFor : dailyBreakdownAriaSortFor;
         const columnSortIcon = byRange ? sortIconFor : dailyBreakdownSortIconFor;
+        const sorted = columns.find(column => ["ascending", "descending"].includes(columnAriaSort?.(column.key)));
+        const sort = sorted && `${sorted.key}-${columnAriaSort(sorted.key)}`;
         const paged = byRange && DETAILS_PAGED_PERIODS.has(period);
         return (
         <div>
@@ -267,71 +303,48 @@ export function DataDetails({
               </div>
             )
           ) : (
-          <div className="overflow-auto max-h-[384px] -mx-4 oai-scrollbar">
-            <table className="tt-daily-details w-full border-separate border-spacing-0 whitespace-nowrap">
-              <thead className="sticky top-0 z-10">
-                <tr>
-                  {columns.map((column, index) => (
-                    <th
-                      key={column.key}
-                      data-tt-surface="sticky"
-                      aria-sort={columnAriaSort?.(column.key) || "none"}
-                      className="border-b border-oai-gray-200 p-0 bg-white dark:border-oai-gray-700 dark:bg-oai-gray-900"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(column.key)}
-                        className={`flex w-full items-center ${index === 0 ? "justify-start text-left" : "justify-end text-right"} px-2.5 sm:px-4 py-2 oai-text-caption font-semibold text-oai-gray-600 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white transition-colors`}
+            <DetailScroller label={listTitle} page={detailsPage} period={period} sort={sort}>
+              <table className="tt-daily-details w-full border-separate border-spacing-0 whitespace-nowrap" aria-label={listTitle}>
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    {columns.map((column, index) => (
+                      <th
+                        key={column.key}
+                        scope="col"
+                        data-tt-surface="sticky"
+                        aria-sort={columnAriaSort?.(column.key) || "none"}
+                        className="bg-white p-0 dark:bg-oai-gray-900"
                       >
-                        <span className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          title={index === 0 && byRange ? column.label : column.title}
+                          onClick={() => toggleSort(column.key)}
+                          className="tt-focus-ring oai-text-caption font-semibold text-oai-gray-600 dark:text-oai-gray-300"
+                        >
                           <span>{column.label}</span>
-                          {columnSortIcon?.(column.key) ? (
-                            <span className="text-oai-gray-500 dark:text-oai-gray-400">
-                              {columnSortIcon(column.key)}
-                            </span>
-                          ) : null}
-                        </span>
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={String(
-                      row?.[dateKey] || row?.day || row?.hour || row?.month || "",
-                    )}
-                    className={`hover:bg-oai-gray-50/50 dark:hover:bg-oai-gray-800/50 transition-colors ${
-                      row.missing ? "text-oai-gray-500 dark:text-oai-gray-400" : row.future ? "text-oai-gray-300 dark:text-oai-gray-600" : "text-oai-black dark:text-oai-white"
-                    }`}
-                  >
-                    <td className="px-2.5 sm:px-4 py-2 oai-text-body-sm text-oai-gray-500 dark:text-oai-gray-300 whitespace-nowrap tabular-nums">
-                      {renderDate(row)}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm font-medium text-oai-black dark:text-oai-white tabular-nums">
-                      {renderDetailCell(row, "total_tokens")}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
-                      {renderDetailCell(row, "input_tokens")}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
-                      {renderDetailCell(row, "output_tokens")}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
-                      {renderDetailCell(row, "cached_input_tokens")}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
-                      {renderDetailCell(row, "reasoning_output_tokens")}
-                    </td>
-                    <td className="px-2.5 sm:px-4 py-2 text-right oai-text-body-sm text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
-                      {renderDetailCell(row, "conversation_count")}
-                    </td>
+                          <span aria-hidden="true" className="tt-detail-sort">{columnSortIcon?.(column.key)}</span>
+                        </button>
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map(row => (
+                    <tr key={row[dateKey] || row.day || row.hour || row.month} data-muted={row.missing || row.future || undefined}>
+                      {columns.map((column, index) => (
+                        <td
+                          key={column.key}
+                          data-total={column.key === "total_tokens" || undefined}
+                          className="oai-text-body-sm tabular-nums text-oai-gray-600 dark:text-oai-gray-300"
+                        >
+                          {index === 0 ? renderDate(row) : renderDetailCell(row, column.key)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </DetailScroller>
           )}
 
           {/* Pagination — only the list that follows a long range has pages. */}

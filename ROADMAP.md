@@ -8,9 +8,9 @@
 
 ### 现在的版本
 
-当前版本为 2.2.11（2026-12-31），基于上游 v1.5.72。详见[更新日志](CHANGELOG.md)。
+当前版本为 2.2.12（2027-01-01），基于上游 v1.5.72。详见[更新日志](CHANGELOG.md)。
 
-### 下一个版本：2.2.12
+### 下一个版本：2.2.13
 
 接下来会继续跟进 Windows 更新体验、同步性能和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
 
@@ -51,9 +51,9 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-The current release is 2.2.11 (2026-12-31), based on upstream v1.5.72. See the [changelog](CHANGELOG.md).
+The current release is 2.2.12 (2027-01-01), based on upstream v1.5.72. See the [changelog](CHANGELOG.md).
 
-### Next version: 2.2.12
+### Next version: 2.2.13
 
 Work continues on Windows updates, sync performance and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
 

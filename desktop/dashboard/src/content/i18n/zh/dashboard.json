@@ -1311,5 +1311,20 @@
   "settings.model_groups.manual.hide": "收起手动填写",
   "settings.model_groups.error.pick": "至少勾选两个要合并的模型。",
   "settings.model_groups.error.choose": "选一个作为显示的名称。",
-  "settings.model_groups.error.sign_in": "登录已过期，请重新登录后再保存。"
+  "settings.model_groups.error.sign_in": "登录已过期，请重新登录后再保存。",
+  "heatmap.range.slots": "活跃时段",
+  "heatmap.range.months": "活跃月份",
+  "heatmap.range.future": "未到时间",
+  "heatmap.range.missing": "暂无记录",
+  "heatmap.range.rate": "活跃占比",
+  "heatmap.range.streak": "最长连续活跃",
+  "heatmap.range.cost": "费用",
+  "usage.models.rename": "重命名「{{name}}」",
+  "usage.models.merge": "将「{{name}}」合并到其他模型",
+  "usage.models.local": "仅修改本机显示名，原名为「{{name}}」。",
+  "usage.models.preview": "合并后，「{{name}}」在当前时段内跨工具共 {{total}} Token。全部历史记录将一起分组，可在「模型价格」中拆分。",
+  "usage.models.restore": "恢复原名",
+  "usage.models.duplicate": "该名称已被其他模型使用。如需合并，请使用合并按钮。",
+  "usage.models.save_error": "显示名称保存失败，请检查本机存储。",
+  "usage.models.unavailable": "需有其他可选模型，且模型分组可写入。"
 }

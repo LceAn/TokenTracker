@@ -10,6 +10,48 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.12] — 2027-01-01 · 上游 v1.5.72
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.12
+
+### 这一版有什么
+
+#### 新增
+
+- **暖砂背景。** 在「设置 → 外观 → 玻璃与背景」选择暖砂，浅色下是奶油白和橙金色，深色下是炭灰和铜色。首次使用默认启用暖砂，已保存的背景选择继续生效。
+- **用量页布局和卡片样式。** 在外观设置里可把时间范围移到页顶，也可以保留原版。工具和模型卡片可选标准、紧凑或列表样式。
+- **模型改名与合并。** 在用量页展开模型列表，即可给模型设置本机显示名，或把不同名称的模型合并统计。
+
+#### 改进
+
+- **热力图跟随时间范围。** 2D 日历与 3D 视图使用相同的时间范围。切换日期时，热力图和统计摘要一起更新。
+- **桌面玻璃效果。** 侧栏、底部工具区和卡片透出连续的背景。列表和表头的底色更厚，便于阅读。
+- **Windows 热更新。** 从兼容的社区版 2.2.11 通过 GitHub 渠道更新时，客户端会优先下载界面包。确认后刷新界面即可，托盘程序继续运行。手动安装请选择 `TokenTracker-Setup.exe`。
+
+#### 修复
+
+- 修正每日明细中表头、排序箭头与数据列的错位，改善窄窗口下的表格滚动。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- **Dunes backdrop.** Choose it in Settings → Appearance → Glass and backdrop. It pairs cream and amber in light mode with charcoal and copper in dark mode. New profiles start with Dunes. Saved backdrop choices remain in effect.
+- **Usage layout and card density.** Move the time range to the top of the page or keep the original layout. Choose standard, compact or list views for tool and model cards.
+- **Model names and groups.** Expand the model list in Usage to set a local display name or combine usage under a single model.
+
+#### Improved
+
+- **Heatmaps follow the date range.** The 2D calendar, 3D view and summary now update together when you change the date range.
+- **Desktop glass.** The wallpaper flows behind the sidebar, bottom controls and cards. Lists and table headings have a stronger tint for readability.
+- **Windows dashboard update.** Compatible community edition 2.2.11 installations updating through GitHub will prefer the dashboard package. Confirm to refresh the interface while the tray app keeps running. For a manual installation, use `TokenTracker-Setup.exe`.
+
+#### Fixed
+
+- Aligned the daily table headings, sort arrows and data columns and improved scrolling in narrow windows.
+
 ## [2.2.11] — 2026-12-31 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.11

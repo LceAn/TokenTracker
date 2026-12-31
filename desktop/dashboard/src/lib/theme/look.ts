@@ -22,7 +22,8 @@ export const LOOK_STORAGE_KEY = "tokentracker-theme-look.v1";
 export const DEFAULT_LOOK: ThemeLook = Object.freeze({
   glass: DEFAULT_GLASS,
   shape: DEFAULT_SHAPE,
-  backdrop: DEFAULT_BACKDROP,
+  // Explicitly saved looks and imported themes keep their original backdrop.
+  backdrop: Object.freeze({ ...DEFAULT_BACKDROP, kind: "dunes" as const }),
 });
 
 /** The look a theme brings, each field it leaves out at its default. */
@@ -108,6 +109,8 @@ export function lookVariables(look: ThemeLook): Record<string, string> {
     "--tt-glass-alpha": String(round(glass.transparency)),
     "--tt-glass-blur": `${round(glass.blur)}px`,
     "--tt-glass-sat": String(round(glass.saturation)),
+    "--tt-glass-rim": String(round(glass.rim)),
+    "--tt-glass-light": String(round(glass.light)),
     "--tt-radius": String(round(shape.radius)),
     // The window's tint: 0.72 in dark and 0.55 in light at the default, as the
     // Windows host painted them, and never quite clear: the sidebar's words sit

@@ -888,5 +888,20 @@
   "settings.model_groups.manual.hide": "직접 입력란 접기",
   "settings.model_groups.error.pick": "합칠 모델을 두 개 이상 선택하세요.",
   "settings.model_groups.error.choose": "표시할 이름을 하나 선택하세요.",
-  "settings.model_groups.error.sign_in": "세션이 만료되었습니다. 다시 로그인한 뒤 저장하세요."
+  "settings.model_groups.error.sign_in": "세션이 만료되었습니다. 다시 로그인한 뒤 저장하세요.",
+  "heatmap.range.slots": "활성 시간대",
+  "heatmap.range.months": "활성 개월",
+  "heatmap.range.future": "예정",
+  "heatmap.range.missing": "기록 없음",
+  "heatmap.range.rate": "활동 비율",
+  "heatmap.range.streak": "최장 연속 활동",
+  "heatmap.range.cost": "비용",
+  "usage.models.rename": "{{name}} 이름 변경",
+  "usage.models.merge": "{{name}}을(를) 다른 모델에 병합",
+  "usage.models.local": "이 기기의 표시 이름만 변경합니다. 원래 이름은 {{name}}입니다.",
+  "usage.models.preview": "이 기간 모든 도구에서 {{name}}의 합계는 {{total}} 토큰입니다. 전체 기록에 적용되며 모델 가격에서 해제할 수 있습니다.",
+  "usage.models.restore": "원래 이름 복원",
+  "usage.models.duplicate": "다른 모델에서 사용 중인 이름입니다. 합치려면 병합을 선택하세요.",
+  "usage.models.save_error": "이 기기에 표시 이름을 저장하지 못했습니다.",
+  "usage.models.unavailable": "다른 모델과 편집 가능한 모델 그룹이 필요합니다."
 }

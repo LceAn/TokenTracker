@@ -1378,8 +1378,9 @@
   "settings.theme.look.liquid": "Stärke des Flüssigglasses",
   "settings.theme.look.liquid_hint": "Wie stark die Kanten von Schaltflächen und Reitern das Licht brechen: Brechung, Randlicht und Farbsplit.",
   "settings.theme.look.backdrop": "Hintergrund",
-  "settings.theme.look.backdrop_hint": "Glas braucht etwas hinter sich: ein Polarlicht in den Farben des Themas oder ein eigenes Bild.",
+  "settings.theme.look.backdrop_hint": "Wähle Dünen, Polarlicht oder ein eigenes Bild. Du kannst den Hintergrund auch ausschalten.",
   "settings.theme.look.backdrop_none": "Keiner",
+  "settings.theme.look.backdrop_dunes": "Dünen",
   "settings.theme.look.backdrop_aurora": "Polarlicht",
   "settings.theme.look.backdrop_image": "Bild",
   "settings.theme.look.backdrop_pick": "Bild wählen",
@@ -1501,5 +1502,15 @@
   "limits.group.not_connected": "Nicht verbunden · {{count}}",
   "settings.menubar.quitOnClose": "Beim Schließen des Dashboards beenden",
   "settings.menubar.quitOnCloseHint": "TokenTracker beenden, statt es im Infobereich weiterlaufen zu lassen. Dadurch wird auch der integrierte Server beendet.",
-  "limits.label.doubao_credits": "Credits"
+  "limits.label.doubao_credits": "Credits",
+  "settings.usage.layout": "Nutzungslayout",
+  "settings.usage.classic": "Original",
+  "settings.usage.classic_hint": "Zeitraum in der Karte für den Gesamtverbrauch.",
+  "settings.usage.toolbar": "Obere Symbolleiste",
+  "settings.usage.toolbar_hint": "Zeitraum über beiden Spalten, Gesamtverbrauch links.",
+  "settings.usage.density": "Modellkarten",
+  "settings.usage.density_hint": "Für Werkzeugkarten und Modelldetails.",
+  "settings.usage.standard": "Standard",
+  "settings.usage.compact": "Kompakt",
+  "settings.usage.list": "Liste"
 }

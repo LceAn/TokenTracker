@@ -1380,8 +1380,9 @@
   "settings.theme.look.liquid": "液体の強さ",
   "settings.theme.look.liquid_hint": "ボタンやタブの縁が光をどれだけ曲げるか。屈折、縁の光、色のにじみです。",
   "settings.theme.look.backdrop": "背景",
-  "settings.theme.look.backdrop_hint": "ガラスの後ろには映えるものが必要です。テーマの色で描いたオーロラか、自分の画像です。",
+  "settings.theme.look.backdrop_hint": "砂丘、動くオーロラ、お好きな画像を選ぶか、背景をオフにできます。",
   "settings.theme.look.backdrop_none": "なし",
+  "settings.theme.look.backdrop_dunes": "砂丘",
   "settings.theme.look.backdrop_aurora": "オーロラ",
   "settings.theme.look.backdrop_image": "画像",
   "settings.theme.look.backdrop_pick": "画像を選ぶ",
@@ -1503,5 +1504,15 @@
   "limits.label.doubao_credits": "クレジット",
   "limits.group.not_connected": "未接続 · {{count}}",
   "settings.menubar.quitOnClose": "ダッシュボードを閉じたときに終了",
-  "settings.menubar.quitOnCloseHint": "システムトレイに常駐せず、TokenTracker を終了します。内蔵サーバーも停止します。"
+  "settings.menubar.quitOnCloseHint": "システムトレイに常駐せず、TokenTracker を終了します。内蔵サーバーも停止します。",
+  "settings.usage.layout": "使用状況のレイアウト",
+  "settings.usage.classic": "従来の表示",
+  "settings.usage.classic_hint": "合計トークンのカード内で期間を選択します。",
+  "settings.usage.toolbar": "上部ツールバー",
+  "settings.usage.toolbar_hint": "上部で期間を選び、左側に合計を表示します。",
+  "settings.usage.density": "モデルカード",
+  "settings.usage.density_hint": "ツールカードとモデルの詳細に適用します。",
+  "settings.usage.standard": "標準",
+  "settings.usage.compact": "コンパクト",
+  "settings.usage.list": "リスト"
 }

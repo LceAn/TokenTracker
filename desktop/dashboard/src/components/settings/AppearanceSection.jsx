@@ -5,6 +5,8 @@ import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { useOverviewPeriodPref } from "../../hooks/use-overview-period-pref.js";
+import { useModelDensity, useUsageLayout } from "../../hooks/use-usage-layout.js";
+import "../../ui/dashboard/usage-layout.css";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useSectionView } from "../../hooks/use-section-view.js";
@@ -144,6 +146,48 @@ const VIEW_OPTIONS = [
   { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
 ];
 
+function UsageAppearance() {
+  const [layout, setLayout] = useUsageLayout();
+  const [density, setDensity] = useModelDensity();
+  return (
+    <SectionCard title={copy("settings.usage.layout")}>
+      <div className="tt-layout-choices grid grid-cols-2 gap-3 pb-4">
+        {["classic", "toolbar"].map(mode => (
+          <button
+            key={mode}
+            type="button"
+            className="tt-layout-choice tt-focus-ring"
+            aria-pressed={layout === mode}
+            onClick={() => setLayout(mode)}
+          >
+            <span className="tt-layout-sketch" data-choice={mode} aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
+            <span className="block text-sm font-semibold">{copy(`settings.usage.${mode}`)}</span>
+            <span className="mt-1 block text-xs leading-relaxed text-oai-gray-600 dark:text-oai-gray-400">
+              {copy(`settings.usage.${mode}_hint`)}
+            </span>
+          </button>
+        ))}
+      </div>
+      <SettingsRow
+        label={copy("settings.usage.density")}
+        hint={copy("settings.usage.density_hint")}
+        control={
+          <SegmentedControl
+            ariaLabel={copy("settings.usage.density")}
+            options={["standard", "compact", "list"].map(value => ({
+              value, label: copy(`settings.usage.${value}`),
+            }))}
+            value={density}
+            onChange={setDensity}
+          />
+        }
+      />
+    </SectionCard>
+  );
+}
+
 export function AppearanceSection() {
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useLocale();
@@ -186,6 +230,7 @@ export function AppearanceSection() {
       {view === GLASS_VIEW && <GlassSettingsPage />}
       {view === THEME_VIEW && (
         <>
+          <UsageAppearance />
           <SectionCard title={copy("settings.appearance.display")}>
             <SettingsRow
               label={copy("settings.appearance.language.label")}

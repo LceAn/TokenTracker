@@ -888,5 +888,20 @@
   "settings.model_groups.manual.hide": "手入力欄を閉じる",
   "settings.model_groups.error.pick": "まとめるモデルを 2 つ以上選んでください。",
   "settings.model_groups.error.choose": "表示する名前を 1 つ選んでください。",
-  "settings.model_groups.error.sign_in": "セッションの有効期限が切れました。再度サインインしてから保存してください。"
+  "settings.model_groups.error.sign_in": "セッションの有効期限が切れました。再度サインインしてから保存してください。",
+  "heatmap.range.slots": "利用時間帯",
+  "heatmap.range.months": "利用月数",
+  "heatmap.range.future": "今後",
+  "heatmap.range.missing": "記録なし",
+  "heatmap.range.rate": "利用率",
+  "heatmap.range.streak": "最長連続記録",
+  "heatmap.range.cost": "費用",
+  "usage.models.rename": "「{{name}}」の名前を変更",
+  "usage.models.merge": "「{{name}}」を別のモデルに統合",
+  "usage.models.local": "この端末の表示名のみ変更します。元の名前は「{{name}}」です。",
+  "usage.models.preview": "統合後の「{{name}}」はこの期間に全ツール合計で {{total}} トークンです。全履歴が対象です。「モデル料金」で解除できます。",
+  "usage.models.restore": "元の名前に戻す",
+  "usage.models.duplicate": "別のモデルがこの名前を使用しています。統合するには統合ボタンを使ってください。",
+  "usage.models.save_error": "端末に表示名を保存できませんでした。",
+  "usage.models.unavailable": "別のモデルと書き込み可能なモデルグループが必要です。"
 }

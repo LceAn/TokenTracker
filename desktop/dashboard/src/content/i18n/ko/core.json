@@ -1380,8 +1380,9 @@
   "settings.theme.look.liquid": "액체 강도",
   "settings.theme.look.liquid_hint": "버튼과 탭의 가장자리가 빛을 얼마나 굽히는지: 굴절, 가장자리 빛, 색 분산입니다.",
   "settings.theme.look.backdrop": "배경",
-  "settings.theme.look.backdrop_hint": "유리 뒤에는 비칠 것이 필요합니다. 테마 색으로 그린 오로라나 직접 고른 그림입니다.",
+  "settings.theme.look.backdrop_hint": "모래 언덕, 움직이는 오로라, 내 사진을 선택하거나 배경을 끌 수 있습니다.",
   "settings.theme.look.backdrop_none": "없음",
+  "settings.theme.look.backdrop_dunes": "모래 언덕",
   "settings.theme.look.backdrop_aurora": "오로라",
   "settings.theme.look.backdrop_image": "그림",
   "settings.theme.look.backdrop_pick": "그림 고르기",
@@ -1503,5 +1504,15 @@
   "limits.label.doubao_credits": "크레딧",
   "limits.group.not_connected": "연결되지 않음 · {{count}}",
   "settings.menubar.quitOnClose": "대시보드를 닫으면 종료",
-  "settings.menubar.quitOnCloseHint": "시스템 트레이에 남겨 두지 않고 TokenTracker를 종료합니다. 내장 서버도 중지됩니다."
+  "settings.menubar.quitOnCloseHint": "시스템 트레이에 남겨 두지 않고 TokenTracker를 종료합니다. 내장 서버도 중지됩니다.",
+  "settings.usage.layout": "사용량 레이아웃",
+  "settings.usage.classic": "기존",
+  "settings.usage.classic_hint": "총 토큰 카드에서 기간을 선택합니다.",
+  "settings.usage.toolbar": "상단 도구 모음",
+  "settings.usage.toolbar_hint": "상단에서 기간을 선택하고 왼쪽에 총량을 표시합니다.",
+  "settings.usage.density": "모델 카드",
+  "settings.usage.density_hint": "도구 카드와 모델 세부 정보에 적용합니다.",
+  "settings.usage.standard": "기본",
+  "settings.usage.compact": "작게",
+  "settings.usage.list": "목록"
 }

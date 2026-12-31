@@ -904,5 +904,20 @@
   "settings.model_groups.manual.hide": "Handeingabe ausblenden",
   "settings.model_groups.error.pick": "Wählen Sie mindestens zwei Modelle zum Zusammenführen.",
   "settings.model_groups.error.choose": "Wählen Sie, welcher Name angezeigt werden soll.",
-  "settings.model_groups.error.sign_in": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um zu speichern."
+  "settings.model_groups.error.sign_in": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um zu speichern.",
+  "heatmap.range.slots": "Aktive Intervalle",
+  "heatmap.range.months": "Aktive Monate",
+  "heatmap.range.future": "Zukünftig",
+  "heatmap.range.missing": "Kein Eintrag",
+  "heatmap.range.rate": "Aktiver Anteil",
+  "heatmap.range.streak": "Längste Serie",
+  "heatmap.range.cost": "Kosten",
+  "usage.models.rename": "{{name}} umbenennen",
+  "usage.models.merge": "{{name}} mit anderem Modell zusammenführen",
+  "usage.models.local": "Nur der Anzeigename auf diesem Gerät ändert sich. Originalname „{{name}}“.",
+  "usage.models.preview": "{{name}} hat in diesem Zeitraum über alle Tools hinweg {{total}} Token. Die Gruppierung gilt für alle Zeiträume und lässt sich unter Modellpreise aufheben.",
+  "usage.models.restore": "Originalnamen wiederherstellen",
+  "usage.models.duplicate": "Dieser Name ist bereits vergeben. Zum Kombinieren bitte Zusammenführen wählen.",
+  "usage.models.save_error": "Der Anzeigename konnte auf diesem Gerät nicht gespeichert werden.",
+  "usage.models.unavailable": "Ein weiteres Modell und bearbeitbare Modellgruppen sind erforderlich."
 }
