@@ -72,6 +72,22 @@ describe("ActivityHeatmap3D", () => {
 });
 
 describe("interactive heatmap", () => {
+  test("inline clicks expand, while drags rotate without opening the modal or capturing the page wheel", () => {
+    const onExpand = vi.fn();
+    const { container } = render(<ActivityHeatmap3D weeks={sampleWeeks} inline interactive onExpand={onExpand} />);
+    const chart = container.querySelector('[role="img"]');
+    expect(fireEvent.wheel(chart, { deltaY: 200 })).toBe(true);
+    fireEvent.mouseDown(chart, { clientX: 50, clientY: 40 });
+    fireEvent.mouseMove(window, { clientX: 120, clientY: 50 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(chart);
+    expect(onExpand).not.toHaveBeenCalled();
+    fireEvent.mouseDown(chart, { clientX: 100, clientY: 50 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(chart);
+    expect(onExpand).toHaveBeenCalledTimes(1);
+  });
+
   test("uses the existing SVG when canvas paths are unavailable", () => {
     vi.stubGlobal("Path2D", undefined);
     try {

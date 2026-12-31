@@ -487,6 +487,11 @@ internal sealed class PetWindow : Window
 
     // ── Public API ─────────────────────────────────────────────────────
 
+    public void ReloadDashboard()
+    {
+        if (_coreReady && !_exiting) _attachedCore?.Reload();
+    }
+
     public void ShowPet()
     {
         if (_exiting) return;

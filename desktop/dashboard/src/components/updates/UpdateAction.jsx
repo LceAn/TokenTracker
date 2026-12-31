@@ -29,9 +29,15 @@ export function UpdateAction({ update, native, close }) {
   if (native.available && typeof native.runAction === "function") {
     const settings = native.settings || {};
     const stage = typeof settings.updateStage === "string" ? settings.updateStage : "";
-    // A Windows tray that reports its stages: download in the background,
-    // then restart into the installer when the reader says so.
+    // A dashboard-only package keeps both the tray and the server running.
     if (isNativeWindowsApp() && stage) {
+      const bytes = Number(settings.updateBytes);
+      const full = Number(settings.updateFullBytes);
+      const size = 0 < bytes && bytes < full ? (
+        <p className={`text-xs ${MUTED_CLASS}`}>
+          {copy("updates.smallerPackage", { size: (bytes / 1e6).toFixed(1), full: (full / 1e6).toFixed(1) })}
+        </p>
+      ) : null;
       if (stage === "downloading") {
         return (
           <div className="mt-1">
@@ -39,14 +45,18 @@ export function UpdateAction({ update, native, close }) {
               {copy("updates.downloadingPercent", { percent: Number(settings.updateProgress) || 0 })}
             </p>
             <DownloadProgress percent={Number(settings.updateProgress) || 0} />
+            {size}
           </div>
         );
       }
       if (stage === "ready") {
         return (
-          <Button size="sm" onClick={() => native.runAction("installUpdate")}>
-            {copy("updates.restartToUpdate")}
-          </Button>
+          <div className="flex flex-col items-start gap-1">
+            <Button size="sm" onClick={() => native.runAction("installUpdate")}>
+              {settings.updateHot ? copy("updates.refreshToUpdate") : copy("updates.restartToUpdate")}
+            </Button>
+            {size}
+          </div>
         );
       }
       if (stage === "installing") {

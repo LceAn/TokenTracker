@@ -17,13 +17,23 @@ import { ConfirmModal } from "../../ui/components/ConfirmModal.jsx";
 import { Button } from "../../ui/components/Button.jsx";
 import { Card } from "../../ui/components/Card.jsx";
 
-export function CloudSection({ settings, active = true } = {}) {
-  return settings ? <CloudSettingsSection settings={settings} active={active} /> : <StandaloneCloudSection active={active} />;
+export function CloudSection({ settings, instance, active = true } = {}) {
+  if (!instance) {
+    return <StandaloneCloudSection settings={settings} active={active} />;
+  }
+  return <CloudSettingsSection settings={settings} active={active} instance={instance} />;
 }
 
-function StandaloneCloudSection({ active }) {
+function StandaloneCloudSection({ settings, active }) {
+  const instance = useInstanceSettings();
+  return settings
+    ? <CloudSettingsSection settings={settings} active={active} instance={instance} />
+    : <CloudWithAccount instance={instance} active={active} />;
+}
+
+function CloudWithAccount({ instance, active }) {
   const settings = useAccountProfileSettings();
-  return <CloudSettingsSection settings={settings} active={active} />;
+  return <CloudSettingsSection settings={settings} active={active} instance={instance} />;
 }
 
 // Cloud is a section of its own — it was a page of the account section from
@@ -52,11 +62,7 @@ const VIEW_OPTIONS = [
 ];
 const VIEW_OPTIONS_WITHOUT_SERVER = VIEW_OPTIONS.slice(1);
 
-function CloudSettingsSection({ settings, active }) {
-  // One request for the whole section: the picker on the server page and the
-  // membership status on the account page both read which cloud the client
-  // talks to.
-  const instance = useInstanceSettings();
+function CloudSettingsSection({ settings, active, instance }) {
   const hasServerPage = instance.available || instance.loading;
   const hosted = instance.available && Boolean(instance.config.preset);
   const { view, selectView } = useSectionView(hasServerPage ? VIEWS : VIEWS_WITHOUT_SERVER);

@@ -1674,6 +1674,8 @@ updates.changesSince,ui,Updates,UpdatesDialog,changes_since,Changes from {{from}
 updates.downloadUpdate,ui,Updates,UpdatesDialog,download_update,Download and update,,active
 updates.downloadingPercent,ui,Updates,UpdatesDialog,downloading_percent,Downloading {{percent}}%,,active
 updates.restartToUpdate,ui,Updates,UpdatesDialog,restart_to_update,Restart to update,,active
+updates.refreshToUpdate,ui,Updates,UpdatesDialog,refresh_to_update,Refresh dashboard to update,,active
+updates.smallerPackage,ui,Updates,UpdatesDialog,smaller_package,{{size}} MB download · Full installer {{full}} MB,,active
 updates.installingNow,ui,Updates,UpdatesDialog,installing_now,Installing the update…,,active
 settings.about.view.label,ui,SettingsPage,AboutSection,view_label,About pages,,active
 settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
@@ -2857,7 +2859,16 @@ settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,co
 settings.appearance.sidebar_layout.communityV1,ui,SettingsPage,SidebarLayoutRow,community_v1,Community V1,,active
 settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,Original,,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
-settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account,,active
+settings.nav.group.usage,ui,SettingsPage,SettingsPage,usage,"Usage & data",,active
+settings.nav.choose,ui,SettingsPage,SettingsPage,choose,"Choose a settings category",,active
+settings.search.label,ui,SettingsPage,SettingsSearch,search,"Search settings",,active
+settings.search.clear,ui,SettingsPage,SettingsSearch,search_clear,"Clear search",,active
+settings.search.empty,ui,SettingsPage,SettingsSearch,search_empty,"No settings found. Try another keyword.",,active
+settings.appearance.view.glass,ui,SettingsPage,AppearanceSection,view_glass,"Glass & backdrop",,active
+settings.appearance.display,ui,SettingsPage,AppearanceSection,display,"Language & display",,active
+settings.appearance.numbers,ui,SettingsPage,AppearanceSection,numbers,"Token numbers",,active
+settings.appearance.preview,ui,SettingsPage,AppearanceSection,preview,"Preview",,active
+settings.nav.group.account,ui,SettingsPage,SettingsPage,account,Account & connections,,active
 settings.section.account.profile,ui,SettingsPage,SettingsPage,profile,Profile,,active
 settings.account.unavailable,ui,SettingsPage,AccountSection,unavailable,"This server has no sign-in. Usage on this device is tracked all the same, and stays on it.",,active
 settings.account.view.label,ui,SettingsPage,AccountSection,view_label,Account pages,,active
@@ -2896,9 +2907,9 @@ nav.rail.ip_check,shared,*,Sidebar,nav_rail_ip_check,"IP check",,active
 nav.rail.status,shared,*,Sidebar,nav_rail_status,"Status",,active
 nav.rail.rank,shared,*,Sidebar,nav_rail_rank,"Ranking",,active
 nav.rail.awards,shared,*,Sidebar,nav_rail_awards,"Awards",,active
-settings.theme.built_in,ui,SettingsPage,ThemePalette,built_in,"Choose a theme",,active
-settings.theme.default_hint,ui,SettingsPage,ThemePalette,default_hint,"The page wears its default look. Pick a theme and the whole interface follows.",,active
-settings.theme.wearing,ui,SettingsPage,ThemePalette,wearing,"Wearing “{{name}}”.",,active
+settings.theme.built_in,ui,SettingsPage,ThemePalette,built_in,Theme colours,,active
+settings.theme.default_hint,ui,SettingsPage,ThemePalette,default_hint,Current theme: Forest green,,active
+settings.theme.wearing,ui,SettingsPage,ThemePalette,wearing,Current theme: {{name}},,active
 settings.theme.default_name,ui,SettingsPage,ThemePalette,default_name,"Default (forest green)",,active
 settings.theme.name.sea-salt,ui,SettingsPage,ThemePalette,name_sea_salt,"Sea Salt",,active
 settings.theme.name.amber,ui,SettingsPage,ThemePalette,name_amber,"Amber",,active
@@ -2906,13 +2917,13 @@ settings.theme.name.violet,ui,SettingsPage,ThemePalette,name_violet,"Violet",,ac
 settings.theme.name.sakura,ui,SettingsPage,ThemePalette,name_sakura,"Sakura",,active
 settings.theme.name.graphite,ui,SettingsPage,ThemePalette,name_graphite,"Graphite (high contrast)",,active
 settings.theme.by,ui,SettingsPage,ThemePalette,by,"By {{name}}",,active
-settings.theme.custom_title,ui,SettingsPage,ThemePalette,custom_title,"Make your own",,active
-settings.theme.custom_hint,ui,SettingsPage,ThemePalette,custom_hint,"Changes apply at once. When it is right, export it to keep or to share.",,active
+settings.theme.custom_title,ui,SettingsPage,ThemePalette,custom_title,Custom colours,,active
+settings.theme.custom_hint,ui,SettingsPage,ThemePalette,custom_hint,Changes apply immediately. Export your colours to reuse or share them.,,active
 settings.theme.accent,ui,SettingsPage,ThemePalette,accent,"Accent colour",,active
 settings.theme.accent_hint,ui,SettingsPage,ThemePalette,accent_hint,"Buttons, links and highlights take it.",,active
 settings.theme.accent_pick,ui,SettingsPage,ThemePalette,accent_pick,"Choose any colour",,active
-settings.theme.tone,ui,SettingsPage,ThemePalette,tone,"Tint of the greys",,active
-settings.theme.tone_hint,ui,SettingsPage,ThemePalette,tone_hint,"The page, the cards and the lines are greys; this says which way they lean.",,active
+settings.theme.tone,ui,SettingsPage,ThemePalette,tone,Neutral colours,,active
+settings.theme.tone_hint,ui,SettingsPage,ThemePalette,tone_hint,"Applies to backgrounds, cards and dividers.",,active
 settings.theme.tone.gray,ui,SettingsPage,ThemePalette,tone_gray,"Pure grey",,active
 settings.theme.tone.warm,ui,SettingsPage,ThemePalette,tone_warm,"Warm",,active
 settings.theme.tone.cool,ui,SettingsPage,ThemePalette,tone_cool,"Cool",,active
@@ -2921,11 +2932,11 @@ settings.theme.custom_name,ui,SettingsPage,ThemePalette,custom_name,"My colours"
 settings.theme.io_title,ui,SettingsPage,ThemePalette,io_title,"Import and export",,active
 settings.theme.export,ui,SettingsPage,ThemePalette,export,"Export the theme in use",,active
 settings.theme.export_hint,ui,SettingsPage,ThemePalette,export_hint,"One piece of JSON in the tt-theme/v1 format. Someone else pastes it or opens the file to wear it.",,active
-settings.theme.export_none,ui,SettingsPage,ThemePalette,export_none,"The default look is not a theme file. Pick one or make your own first.",,active
+settings.theme.export_none,ui,SettingsPage,ThemePalette,export_none,Choose a theme or customise the colours to enable export.,,active
 settings.theme.export_file,ui,SettingsPage,ThemePalette,export_file,"Download the file",,active
 settings.theme.export_copy,ui,SettingsPage,ThemePalette,export_copy,"Copy the code",,active
 settings.theme.import,ui,SettingsPage,ThemePalette,import,"Import a theme",,active
-settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,"A tt-theme/v1 JSON file, or code pasted in. One that is not right is refused with the reason, and nothing changes.",,active
+settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,Choose a tt-theme/v1 JSON file or paste its contents.,,active
 settings.theme.import_file,ui,SettingsPage,ThemePalette,import_file,"Choose a file",,active
 settings.theme.import_paste,ui,SettingsPage,ThemePalette,import_paste,"Paste code",,active
 settings.theme.paste_hint,ui,SettingsPage,ThemeImportDialog,paste_hint,"Paste a theme’s JSON here.",,active
@@ -2951,7 +2962,7 @@ settings.theme.problem.unlock,ui,SettingsPage,ThemeImportDialog,problem_unlock,"
 settings.theme.unlock.with,ui,SettingsPage,ThemePalette,unlock_with,"Earn {{badge}} · {{tier}} to open this theme",,active
 settings.theme.unlock.sign_in,ui,SettingsPage,ThemePalette,unlock_sign_in,"Sign in and earn {{badge}} · {{tier}} to open this theme",,active
 settings.theme.problem.locked,ui,SettingsPage,ThemeImportDialog,problem_locked,"This theme opens once you hold {{badge}} · {{tier}}.",,active
-settings.theme.unlock.note,ui,SettingsPage,ThemePalette,unlock_note,"A greyed theme opens with an achievement; its card says which badge and tier.",,active
+settings.theme.unlock.note,ui,SettingsPage,ThemePalette,unlock_note,Earn the badge shown on a locked theme to unlock it.,,active
 settings.theme.imported,ui,SettingsPage,ThemePalette,imported,"Now wearing “{{name}}”.",,active
 settings.theme.reset,ui,SettingsPage,ThemePalette,reset,"Back to the default",,active
 settings.theme.reset_hint,ui,SettingsPage,ThemePalette,reset_hint,"Take the theme off; the page is forest green again.",,active
@@ -2959,7 +2970,7 @@ settings.theme.copied,ui,SettingsPage,ThemePalette,copied,"Copied",,active
 settings.theme.copy_failed,ui,SettingsPage,ThemePalette,copy_failed,"Could not copy",,active
 settings.theme.close,ui,SettingsPage,ThemeImportDialog,close,"Close",,active
 settings.theme.cancel,ui,SettingsPage,ThemeImportDialog,cancel,"Cancel",,active
-settings.theme.look_title,ui,SettingsPage,ThemePalette,look_title,"Glass and corners",,active
+settings.theme.look_title,ui,SettingsPage,ThemePalette,look_title,"Glass, backdrop & corners",,active
 public.nav.label,ui,FeaturesPage,PublicPageShell,label,"Site",,active
 public.nav.leaderboard,ui,FeaturesPage,PublicPageShell,leaderboard,"Leaderboard",,active
 public.nav.features,ui,FeaturesPage,PublicPageShell,features,"Compare",,active
@@ -3029,7 +3040,7 @@ themes.how.start,ui,ThemesPage,ThemesPage,start,"The quickest way is to start fr
 themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"unlock belongs to the themes that come with the app: the badge and the tier of it that open one of them. In a theme of your own it does nothing, and a theme brought in is worn as it is.",,active
 themes.share,ui,ThemesPage,ThemesPage,share,"Share a theme you made",,active
 themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Some of these open with an achievement: earn the badge and tier a card names, then choose the theme under Settings → Appearance → Theme.",,active
-settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,"Transparency, blur and liquid strength come with a theme. Change them here — under the default look or a theme — and they are written into the theme when it is given out.",,active
+settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,These adjustments are included when you export a theme.,,active
 settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
 settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active
 settings.theme.look.transparency,ui,SettingsPage,ThemePalette,look_transparency,"Transparency",,active

@@ -5,7 +5,7 @@
 // here is worn by the whole page at once.
 //
 // This fork: a theme that comes with the app may ask for a badge before it
-// may be worn. Its card stays grey, with what opens it written on it, until
+// may be worn. Its card shows the required achievement and stays locked until
 // the signed-in account holds that.
 //
 // The validator that counts raw text in a JSX file takes anything between a
@@ -27,7 +27,7 @@ import { setMaterialDesktop, useMaterialDesktop } from "../../hooks/use-interfac
 import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { askedLabel, unlockText, unlockOf } from "../../ui/theme/unlock.js";
-import { ThemePreview, themeName } from "../../ui/theme/ThemePreview.jsx";
+import { themeName } from "../../ui/theme/ThemePreview.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, Slider, ToggleSwitch } from "./Controls.jsx";
 import { ThemeImportDialog } from "./ThemeImportDialog.jsx";
 
@@ -76,17 +76,38 @@ function ShutLine({ text }) {
   );
 }
 
-// A line under the cards, while any of them is shut: what the grey means.
+// Explain the achievement requirement only when a theme is locked.
 function ShutNote() {
   return <p className="mt-3 pb-2 pt-3 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.theme.unlock.note")}</p>;
 }
 
+// A small dashboard in the actual palette. The same colours apply to the rail,
+// panel, text and usage bars in light and dark mode.
+function DashboardSample({ colours }) {
+  return (
+    <svg className="tt-theme-sample block w-full rounded-md" viewBox="0 0 112 68" aria-hidden
+      style={{ background: colours.bg, color: colours.accent }}>
+      <rect x="5" y="5" width="21" height="58" rx="4" fill="currentColor" opacity=".09" />
+      <circle cx="13" cy="14" r="3" fill="currentColor" />
+      <path d="M11 24h10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      <path d="M11 33h9 M11 40h7 M11 47h8" stroke={colours.muted} strokeWidth="2.5" strokeLinecap="round" opacity=".6" />
+      <rect x="31" y="5" width="76" height="58" rx="4" fill={colours.surface} />
+      <path d="M40 14h24" stroke={colours.text} strokeWidth="4" strokeLinecap="round" opacity=".85" />
+      <path d="M40 22h16" stroke={colours.muted} strokeWidth="2.5" strokeLinecap="round" opacity=".7" />
+      {[9, 15, 12, 22, 16, 24, 28, 19, 25].map((height, i) => (
+        <rect key={i} x={38 + i * 7} y={55 - height} width="5" height={height} rx="1.6"
+          fill="currentColor" opacity={i === 6 ? 1 : 0.3 + height / 55} />
+      ))}
+    </svg>
+  );
+}
+
 // A card is a plain button, not a glass control: a control is made a pill of
 // one fixed height, and a card holds a picture and a name. `shut` is what
-// opens a theme the account has not earned; while it is said, the card is grey
+// opens a theme the account has not earned; the card still previews its colours
 // and chooses nothing. The sentence is the card's name and its tip; on the
 // card itself, too narrow for a sentence, only the badge and the tier.
-function ThemeCard({ id, name, author, preview, selected, onPick, shut, shutLabel }) {
+function ThemeCard({ name, author, preview, selected, onPick, shut, shutLabel }) {
   return (
     <button
       type="button"
@@ -98,15 +119,15 @@ function ThemeCard({ id, name, author, preview, selected, onPick, shut, shutLabe
         if (!shut) onPick();
       }}
       className={cn(
-        "relative flex min-w-0 flex-col gap-2 rounded-xl border bg-oai-white p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-oai-brand-500 dark:bg-oai-gray-900",
+        "tt-theme-choice relative flex min-w-0 flex-col gap-1.5 rounded-xl border bg-oai-white p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-oai-brand-500 dark:bg-oai-gray-900",
         selected
           ? "border-oai-brand-500 ring-1 ring-oai-brand-500"
           : "border-oai-gray-200 hover:border-oai-gray-300 dark:border-oai-gray-800 dark:hover:border-oai-gray-700",
         shut ? "cursor-not-allowed hover:border-oai-gray-200 dark:hover:border-oai-gray-800" : null,
       )}
     >
-      <span className={shut ? "opacity-60 grayscale" : undefined}>
-        <ThemePreview colours={preview} />
+      <span className={shut ? "opacity-70" : undefined}>
+        <DashboardSample colours={preview} />
       </span>
       {selected && (
         <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-oai-brand-700 text-white shadow-sm ring-2 ring-white dark:ring-oai-gray-800" aria-hidden>
@@ -167,7 +188,6 @@ function ThemeCards() {
         {cards.map((card) => (
           <ThemeCard
             key={card.id || "default"}
-            id={card.id}
             name={card.name}
             author={card.author}
             preview={card.preview}
@@ -179,7 +199,6 @@ function ThemeCards() {
         ))}
       {own ? (
         <ThemeCard
-          id={own.id}
           name={own.name || copy("settings.theme.custom_name")}
           author={own.author}
           preview={previewOf(own)[mode]}
@@ -537,7 +556,7 @@ function ThemeFiles() {
 }
 
 /** The Theme page. */
-export function ThemePalette() {
+export function ThemePalette({ modeControl }) {
   const material = useMaterialDesktop();
   const current = useThemeSchema().theme;
   const hint = current
@@ -546,18 +565,24 @@ export function ThemePalette() {
   return (
     <div className="space-y-4">
       <InterfaceStyle material={material} />
-      <SectionCard title={copy("settings.theme.built_in")} subtitle={hint}>
+      <SectionCard title={copy("settings.theme.built_in")} subtitle={hint} action={modeControl}>
         <ThemeCards />
       </SectionCard>
       <SectionCard title={copy("settings.theme.custom_title")} subtitle={copy("settings.theme.custom_hint")}>
         <CustomTheme />
       </SectionCard>
-      <SectionCard title={copy("settings.theme.look_title")} subtitle={material ? undefined : copy("settings.theme.look_hint")}>
-        <LookSettings material={material} />
-      </SectionCard>
       <SectionCard title={copy("settings.theme.io_title")}>
         <ThemeFiles />
       </SectionCard>
     </div>
+  );
+}
+
+export function GlassSettingsPage() {
+  const material = useMaterialDesktop();
+  return (
+    <SectionCard title={copy("settings.theme.look_title")} subtitle={material ? undefined : copy("settings.theme.look_hint")}>
+      <LookSettings material={material} />
+    </SectionCard>
   );
 }

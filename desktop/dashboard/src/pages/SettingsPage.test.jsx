@@ -29,7 +29,18 @@ const cloudMock = vi.hoisted(() => ({ received: null, active: null }));
 
 const LABELS = {
   "settings.page.title": "Settings",
-  "settings.page.subtitle": "Manage your preferences",
+  "settings.nav.group.usage": "Usage & data",
+  "settings.search.label": "Search settings",
+  "settings.search.empty": "No matches",
+  "settings.search.clear": "Clear search",
+  "settings.nav.choose": "Choose category",
+  "settings.appearance.language.label": "Language",
+  "settings.appearance.view.theme": "Display & format",
+  "settings.appearance.view.glass": "Glass & backdrop",
+  "settings.theme.look.blur": "Blur",
+  "settings.about.view.updates": "Updates",
+  "settings.cloud.view.server": "Server",
+  "settings.account.view.profile": "Public profile",
   "settings.nav.group.general": "General",
   "settings.nav.group.account": "Account",
   "settings.nav.group.other": "Other",
@@ -94,6 +105,10 @@ vi.mock("../hooks/use-native-settings.js", () => ({
     settings: nativeSettingsMock.settings,
     setSetting: nativeSettingsMock.setSetting,
   }),
+}));
+
+vi.mock("../hooks/use-instance-settings.js", () => ({
+  useInstanceSettings: () => ({ available: hostMock.local }),
 }));
 
 vi.mock("../hooks/use-proxy-settings.js", () => ({
@@ -213,7 +228,7 @@ describe("SettingsPage category navigation", () => {
     const appearancePanel = container.querySelector('[data-settings-panel="appearance"]');
     const accountPanel = container.querySelector('[data-settings-panel="account"]');
 
-    expect(screen.getByText("Manage your preferences")).toBeInTheDocument();
+    expect(screen.getByText("Usage & data")).toBeInTheDocument();
     expect(screen.getByText("General")).toBeInTheDocument();
     expect(screen.getAllByText("Account").length).toBeGreaterThan(0);
     expect(screen.getByText("Other")).toBeInTheDocument();
@@ -330,7 +345,72 @@ describe("SettingsPage category navigation", () => {
     const { container } = renderSettings();
 
     const labels = [...container.querySelector("nav").querySelectorAll("button")].map((button) => button.textContent);
-    expect(labels).toEqual(["Appearance", "App", "Model prices", "Data", "Usage & Limits", "The account", "Cloud", "About", "Labs"]);
+    expect(labels).toEqual(["Appearance", "App", "Usage & Limits", "Model prices", "Data", "The account", "Cloud", "Labs", "About"]);
+  });
+
+  it("finds a translated setting by keyboard and preserves unrelated URL parameters", async () => {
+    const user = userEvent.setup();
+    renderSettings("/settings?section=limits&view=providers&source=trial");
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    await user.keyboard("/");
+    expect(search).toHaveFocus();
+    await user.keyboard("lAngUage");
+    expect(screen.getByRole("option", { name: /Language.*Appearance.*Display/ })).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?view=theme&source=trial");
+    expect(search).toHaveValue("");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("keeps slash input and the global command shortcut available while editing", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    await user.keyboard("{Control>}k{/Control}");
+    expect(search).not.toHaveFocus();
+    await user.type(search, "a/b");
+    expect(search).toHaveValue("a/b");
+  });
+
+  it("searches subpages, cycles results and lets Escape dismiss them", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    await user.type(search, "display");
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.length).toBeGreaterThan(1);
+    await user.keyboard("{ArrowUp}");
+    expect(options.at(-1)).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await user.type(search, "Blur");
+    await user.click(screen.getByRole("option", { name: /Blur/ }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?view=glass");
+  });
+
+  it("omits signed-out, desktop and local-only pages from hosted search", async () => {
+    nativeSettingsMock.available = false;
+    hostMock.local = false;
+    const user = userEvent.setup();
+    renderSettings();
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    for (const text of ["Public profile", "Custom credit", "Server", "Network"]) {
+      await user.type(search, text);
+      expect(screen.getByText("No matches")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Clear search" }));
+    }
+    await user.type(search, "Providers{Enter}");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=limits&view=providers");
+  });
+
+  it("keeps the compact category picker in sync with deep links and the rail", async () => {
+    const user = userEvent.setup();
+    renderSettings("/settings?section=limits&view=providers");
+    const picker = screen.getByRole("combobox", { name: "Choose category" });
+    expect(picker).toHaveValue("limits");
+    await user.selectOptions(picker, "about");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?section=about");
+    expect(screen.getByRole("button", { name: "About" })).toHaveAttribute("aria-current", "page");
   });
 
   it("leaves a section's sub-page behind when another section is chosen", async () => {

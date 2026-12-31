@@ -58,7 +58,8 @@ vi.mock("./SidebarNavManager.jsx", () => ({
 }));
 // This fork: the Theme page has its own tests too; here it is a mark on the page.
 vi.mock("./ThemePalette.jsx", () => ({
-  ThemePalette: () => <div data-testid="theme-palette" />,
+  ThemePalette: ({ modeControl }) => <div data-testid="theme-palette">{modeControl}</div>,
+  GlassSettingsPage: () => <div data-testid="glass-settings" />,
 }));
 
 // The address Appearance was opened at, shown so a test can read what a click wrote.
@@ -99,32 +100,40 @@ describe("AppearanceSection", () => {
 
     expect(pages().getByRole("tab", { name: "settings.appearance.view.palette" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("theme-palette")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "settings.appearance.theme.system", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "settings.appearance.theme.light", pressed: false })).toBeInTheDocument();
     expect(languageSelect()).toBeNull();
     expect(screen.getByTestId("address")).toHaveTextContent("/settings");
   });
 
-  it("keeps how the app looks and reads on the page after it", () => {
+  it("opens glass and backdrop controls separately from the colour palette", () => {
+    mount("/settings?view=glass");
+    expect(pages().getByRole("tab", { name: "settings.appearance.view.glass" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("glass-settings")).toBeInTheDocument();
+    expect(screen.queryByTestId("theme-palette")).toBeNull();
+  });
+
+  it("keeps display and number formatting on their original link", () => {
     mount("/settings?view=theme");
 
     expect(pages().getByRole("tab", { name: "settings.appearance.view.theme" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByTestId("theme-palette")).toBeNull();
     expect(languageSelect()).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "settings.appearance.theme.system", pressed: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "settings.appearance.theme.light", pressed: false })).toBeInTheDocument();
+    expect(screen.getByLabelText("settings.appearance.preview")).toHaveTextContent("12.3M · 12,345,678");
     // The sidebar's switch has a page of its own now.
     expect(sidebarSwitch()).toBeNull();
   });
 
   it("lists the pages this build has: no effects page in a browser or in the Windows app", () => {
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
 
     cleanup();
     native.available = true;
     native.windows = true;
     native.settings = { platform: "windows", toastOnReset: true, confettiOnReset: false };
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
   });
 
   it("lists the effects page in a desktop app that has them", () => {
@@ -135,6 +144,7 @@ describe("AppearanceSection", () => {
 
     expect(pageNames()).toEqual([
       "settings.appearance.view.palette",
+      "settings.appearance.view.glass",
       "settings.appearance.view.theme",
       "settings.appearance.view.sidebar",
       "settings.appearance.view.alerts",

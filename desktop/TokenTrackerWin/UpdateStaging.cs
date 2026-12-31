@@ -4,7 +4,11 @@ using System.Text.Json;
 namespace TokenTrackerWin;
 
 /// <summary>A setup file with the record kept beside it.</summary>
-internal sealed record StagedSetup(string Path, string Version, string Digest, string ChannelId, string? CustomRepo);
+internal sealed record StagedSetup(string Path, string Version, string Digest, string ChannelId, string? CustomRepo,
+    string? Asset = null)
+{
+    public bool IsDashboard => Asset?.StartsWith(UpdatePackages.DashboardPrefix, StringComparison.Ordinal) == true;
+}
 
 /// <summary>
 /// The record kept beside a fetched installer: which version it is, the digest
@@ -15,16 +19,19 @@ internal sealed record StagedSetup(string Path, string Version, string Digest, s
 internal static class UpdateStaging
 {
     private const string RecordSuffix = ".verified.json";
-    private const string SetupPattern = "TokenTracker-Setup-*.exe";
+    private static readonly string[] Patterns = ["TokenTracker-Setup-*.exe", "TokenTracker-Update-*.exe", "TokenTracker-Dashboard-*.zip"];
 
-    private sealed record Record(string Version, string Sha256, string Channel, string? CustomRepo);
+    private sealed record Record(string Version, string Sha256, string Channel, string? CustomRepo, string? Asset);
 
     internal static string RecordPath(string setupPath) => setupPath + RecordSuffix;
 
-    internal static void Write(string setupPath, string version, string digest, UpdateChannel channel)
+    internal static StagedSetup Write(string setupPath, string version, string digest, UpdateChannel channel, string? asset = null)
     {
-        var record = new Record(version, digest.ToLowerInvariant(), channel.Id, channel.IsCustom ? channel.OwnerRepo : null);
-        File.WriteAllText(RecordPath(setupPath), JsonSerializer.Serialize(record));
+        var record = new Record(version, digest.ToLowerInvariant(), channel.Id, channel.IsCustom ? channel.OwnerRepo : null, asset);
+        var path = RecordPath(setupPath);
+        File.WriteAllBytes(path + ".tmp", JsonSerializer.SerializeToUtf8Bytes(record));
+        File.Move(path + ".tmp", path, overwrite: true);
+        return new StagedSetup(setupPath, version, record.Sha256, channel.Id, record.CustomRepo, asset);
     }
 
     /// <summary>The record beside a setup file; null when there is none or it cannot be read.</summary>
@@ -38,7 +45,11 @@ internal static class UpdateStaging
                 || string.IsNullOrWhiteSpace(record.Sha256)
                 || string.IsNullOrWhiteSpace(record.Channel))
                 return null;
-            return new StagedSetup(setupPath, record.Version, record.Sha256, record.Channel, record.CustomRepo);
+            var staged = new StagedSetup(setupPath, record.Version, record.Sha256, record.Channel, record.CustomRepo, record.Asset);
+            if (staged.IsDashboard != setupPath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                || (staged.Asset is null && !Path.GetFileName(setupPath).StartsWith("TokenTracker-Setup-", StringComparison.OrdinalIgnoreCase)))
+                return null;
+            return staged;
         }
         catch
         {
@@ -62,7 +73,7 @@ internal static class UpdateStaging
     {
         StagedSetup? newest = null;
         if (!Directory.Exists(directory)) return null;
-        foreach (var path in Directory.EnumerateFiles(directory, SetupPattern))
+        foreach (var path in Patterns.SelectMany(pattern => Directory.EnumerateFiles(directory, pattern)))
         {
             var staged = Read(path);
             if (staged is null || !IsFromChannel(staged, channel))
@@ -89,7 +100,7 @@ internal static class UpdateStaging
     /// </summary>
     internal static void Discard(string setupPath)
     {
-        foreach (var path in new[] { setupPath, setupPath + ".part", setupPath + ".resume.json", RecordPath(setupPath) })
+        foreach (var path in new[] { setupPath, setupPath + ".part", setupPath + ".resume.json", RecordPath(setupPath), RecordPath(setupPath) + ".tmp" })
         {
             try { File.Delete(path); }
             catch { /* nothing to remove, or it will go with the next download */ }

@@ -179,6 +179,18 @@ describe("UpdatesDialog with the Windows app's own download", () => {
     expect(screen.queryByRole("button", { name: "updates.downloadUpdate" })).toBeNull();
   });
 
+  it("offers a refresh and the actual size for a verified dashboard package", async () => {
+    const runAction = vi.fn();
+    state.native = { available: true, runAction, settings: {
+      updateStage: "ready", updateHot: true, updateBytes: 5800000, updateFullBytes: 92000000,
+    } };
+    renderDialog();
+    expect(dialog()).toHaveTextContent('updates.smallerPackage:{"size":"5.8","full":"92.0"}');
+    expect(screen.queryByRole("button", { name: "updates.restartToUpdate" })).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "updates.refreshToUpdate" }));
+    expect(runAction).toHaveBeenCalledWith("installUpdate");
+  });
+
   it("offers the restart once the package is verified", async () => {
     const runAction = vi.fn();
     state.native = { available: true, runAction, settings: { updateStage: "ready" } };

@@ -19,8 +19,8 @@ import { SectionTabs } from "./SectionTabs.jsx";
 import { SidebarNavManager } from "./SidebarNavManager.jsx";
 import { SidebarLayoutRow } from "./SidebarLayoutRow.jsx";
 // This fork: the Theme page.
-import { ThemePalette } from "./ThemePalette.jsx";
-import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
+import { GlassSettingsPage, ThemePalette } from "./ThemePalette.jsx";
+import { formatTokenTooltip, TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
   return [
@@ -129,17 +129,16 @@ function CurrencyHint({ currency, rate, rateSource, rateFetchedAt }) {
   );
 }
 
-// Appearance has a page for the theme it wears (this fork: the colours, as a
-// tt-theme/v1 theme), one for how the app looks and reads, one for the
-// sidebar, and — only in an app that has the limit-reset effects, which the
-// Windows app does not — one for those.
+// Keep the existing "theme" link for language, usage display and number formats.
 const PALETTE_VIEW = "palette";
+const GLASS_VIEW = "glass";
 const THEME_VIEW = "theme";
 const SIDEBAR_VIEW = "sidebar";
 const ALERTS_VIEW = "alerts";
-const VIEWS = [PALETTE_VIEW, THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
+const VIEWS = [PALETTE_VIEW, GLASS_VIEW, THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
 const VIEW_OPTIONS = [
   { id: PALETTE_VIEW, label: "settings.appearance.view.palette" },
+  { id: GLASS_VIEW, label: "settings.appearance.view.glass" },
   { id: THEME_VIEW, label: "settings.appearance.view.theme" },
   { id: SIDEBAR_VIEW, label: "settings.appearance.view.sidebar" },
   { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
@@ -176,111 +175,123 @@ export function AppearanceSection() {
         value={view}
         onChange={selectView}
       />
-      {view === PALETTE_VIEW && <ThemePalette />}
+      {view === PALETTE_VIEW && (
+        <ThemePalette
+          modeControl={
+            <SegmentedControl ariaLabel={copy("settings.appearance.theme.label")}
+              options={buildThemeOptions()} value={theme} onChange={setTheme} />
+          }
+        />
+      )}
+      {view === GLASS_VIEW && <GlassSettingsPage />}
       {view === THEME_VIEW && (
-        <SectionCard title={copy("settings.appearance.view.theme")}>
-          <SettingsRow
-            label={copy("settings.appearance.theme.label")}
-            hint={copy("settings.appearance.theme.hint")}
-            control={<SegmentedControl ariaLabel={copy("settings.appearance.theme.label")} options={buildThemeOptions()} value={theme} onChange={setTheme} />}
-          />
-          {/* The liquid glass controls' switch (upstream v1.5.56) is on the
-              Theme page now (this fork), with the rest of the glass. */}
-          {/* The range the dashboard opens on (upstream v1.5.57). */}
-          <SettingsRow
-            label={copy("settings.appearance.overview_period.label")}
-            hint={copy("settings.appearance.overview_period.hint")}
-            control={
-              <SegmentedControl
-                ariaLabel={copy("settings.appearance.overview_period.label")}
-                options={buildOverviewPeriodOptions()}
-                value={overviewPeriod}
-                onChange={setOverviewPeriod}
-              />
-            }
-          />
-          <SettingsRow
-            label={copy("settings.appearance.language.label")}
-            hint={copy("settings.appearance.language.hint")}
-            control={<LanguageDropdown locale={locale} setLocale={setLocale} />}
-          />
-          <SettingsRow
-            label={copy("settings.appearance.currency.label")}
-            hint={
-              <CurrencyHint
-                currency={currency}
-                rate={rate}
-                rateSource={rateSource}
-                rateFetchedAt={rateFetchedAt}
-              />
-            }
-            control={<CurrencyDropdown currency={currency} setCurrency={setCurrency} />}
-          />
-          <SettingsRow
-            label={copy("settings.appearance.token_format.label")}
-            hint={copy("settings.appearance.token_format.hint")}
-            control={
-              <SegmentedControl
-                ariaLabel={copy("settings.appearance.token_format.label")}
-                options={[
-                  {
-                    value: TOKEN_FORMAT_MODES.COMPACT,
-                    label: copy("settings.appearance.token_format.compact"),
-                  },
-                  {
-                    value: TOKEN_FORMAT_MODES.FULL,
-                    label: copy("settings.appearance.token_format.full"),
-                  },
-                ]}
-                value={tokenFormatMode}
-                onChange={setTokenFormatMode}
-              />
-            }
-          />
-          <SettingsRow
-            label={copy("settings.appearance.token_unit.label")}
-            hint={copy("settings.appearance.token_unit.hint")}
-            control={
-              <SegmentedControl
-                ariaLabel={copy("settings.appearance.token_unit.label")}
-                disabled={tokenFormatMode !== TOKEN_FORMAT_MODES.COMPACT}
-                options={[
-                  {
-                    value: TOKEN_UNIT_SYSTEMS.ENGLISH,
-                    label: copy("settings.appearance.token_unit.english"),
-                  },
-                  {
-                    value: TOKEN_UNIT_SYSTEMS.CHINESE,
-                    label: copy("settings.appearance.token_unit.chinese"),
-                  },
-                ]}
-                value={tokenUnitSystem}
-                onChange={setTokenUnitSystem}
-              />
-            }
-          />
-          <SettingsRow
-            label={copy("settings.appearance.token_grouping.label")}
-            hint={copy("settings.appearance.token_grouping.hint")}
-            control={
-              <SegmentedControl
-                ariaLabel={copy("settings.appearance.token_grouping.label")}
-                options={[
-                  {
-                    value: TOKEN_GROUPINGS.THOUSAND,
-                    label: copy("settings.appearance.token_grouping.thousand"),
-                  },
-                  {
-                    value: TOKEN_GROUPINGS.WAN,
-                    label: copy("settings.appearance.token_grouping.wan"),
-                  },
-                ]}
-                value={tokenGrouping}
-                onChange={setTokenGrouping}
-              />
-            }
-          />
-        </SectionCard>
+        <>
+          <SectionCard title={copy("settings.appearance.display")}>
+            <SettingsRow
+              label={copy("settings.appearance.language.label")}
+              hint={copy("settings.appearance.language.hint")}
+              control={<LanguageDropdown locale={locale} setLocale={setLocale} />}
+            />
+            <SettingsRow
+              label={copy("settings.appearance.currency.label")}
+              hint={
+                <CurrencyHint
+                  currency={currency}
+                  rate={rate}
+                  rateSource={rateSource}
+                  rateFetchedAt={rateFetchedAt}
+                />
+              }
+              control={<CurrencyDropdown currency={currency} setCurrency={setCurrency} />}
+            />
+            <SettingsRow
+              label={copy("settings.appearance.overview_period.label")}
+              hint={copy("settings.appearance.overview_period.hint")}
+              control={
+                <SegmentedControl
+                  ariaLabel={copy("settings.appearance.overview_period.label")}
+                  options={buildOverviewPeriodOptions()}
+                  value={overviewPeriod}
+                  onChange={setOverviewPeriod}
+                />
+              }
+            />
+          </SectionCard>
+          <SectionCard title={copy("settings.appearance.numbers")} action={
+            <output aria-label={copy("settings.appearance.preview")}
+              className="tt-number-sample inline-flex flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 text-xs tabular-nums">
+              <span>{copy("settings.appearance.preview")}</span>
+              <strong className="font-mono text-sm font-semibold">
+                {formatTokenTooltip(12345678, { mode: tokenFormatMode, unitSystem: tokenUnitSystem, grouping: tokenGrouping })}
+              </strong>
+            </output>
+          }>
+            <SettingsRow
+              label={copy("settings.appearance.token_format.label")}
+              hint={copy("settings.appearance.token_format.hint")}
+              control={
+                <SegmentedControl
+                  ariaLabel={copy("settings.appearance.token_format.label")}
+                  options={[
+                    {
+                      value: TOKEN_FORMAT_MODES.COMPACT,
+                      label: copy("settings.appearance.token_format.compact"),
+                    },
+                    {
+                      value: TOKEN_FORMAT_MODES.FULL,
+                      label: copy("settings.appearance.token_format.full"),
+                    },
+                  ]}
+                  value={tokenFormatMode}
+                  onChange={setTokenFormatMode}
+                />
+              }
+            />
+            <SettingsRow
+              label={copy("settings.appearance.token_unit.label")}
+              hint={copy("settings.appearance.token_unit.hint")}
+              control={
+                <SegmentedControl
+                  ariaLabel={copy("settings.appearance.token_unit.label")}
+                  disabled={tokenFormatMode !== TOKEN_FORMAT_MODES.COMPACT}
+                  options={[
+                    {
+                      value: TOKEN_UNIT_SYSTEMS.ENGLISH,
+                      label: copy("settings.appearance.token_unit.english"),
+                    },
+                    {
+                      value: TOKEN_UNIT_SYSTEMS.CHINESE,
+                      label: copy("settings.appearance.token_unit.chinese"),
+                    },
+                  ]}
+                  value={tokenUnitSystem}
+                  onChange={setTokenUnitSystem}
+                />
+              }
+            />
+            <SettingsRow
+              label={copy("settings.appearance.token_grouping.label")}
+              hint={copy("settings.appearance.token_grouping.hint")}
+              control={
+                <SegmentedControl
+                  ariaLabel={copy("settings.appearance.token_grouping.label")}
+                  options={[
+                    {
+                      value: TOKEN_GROUPINGS.THOUSAND,
+                      label: copy("settings.appearance.token_grouping.thousand"),
+                    },
+                    {
+                      value: TOKEN_GROUPINGS.WAN,
+                      label: copy("settings.appearance.token_grouping.wan"),
+                    },
+                  ]}
+                  value={tokenGrouping}
+                  onChange={setTokenGrouping}
+                />
+              }
+            />
+          </SectionCard>
+        </>
       )}
       {view === SIDEBAR_VIEW && (
         <>

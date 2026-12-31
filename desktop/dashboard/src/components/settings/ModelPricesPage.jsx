@@ -26,18 +26,21 @@ const MUTED = "text-oai-gray-500 dark:text-oai-gray-400";
 export function ModelPricesPage({ active = true } = {}) {
   const [state, setState] = useState({ status: "idle", data: null });
   const [query, setQuery] = useState("");
-  const started = useRef(false);
+  const loaded = useRef(false);
   const locale = getCopyLocale();
 
   useEffect(() => {
-    if (!active || started.current) return undefined;
-    started.current = true;
+    // Leaving a section cancels its pending result. A return must still be
+    // able to load the price table until a request has actually succeeded.
+    if (!active || loaded.current) return undefined;
     let cancelled = false;
     setState({ status: "loading", data: null });
     fetch(`${import.meta.env.BASE_URL || "/"}model-prices.json`, { cache: "no-cache" })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((data) => {
-        if (!cancelled) setState({ status: "ready", data });
+        if (cancelled) return;
+        loaded.current = true;
+        setState({ status: "ready", data });
       })
       .catch(() => {
         if (!cancelled) setState({ status: "error", data: null });
@@ -86,7 +89,7 @@ export function ModelPricesPage({ active = true } = {}) {
 
         {state.status === "ready" ? (
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full min-w-[34rem] border-collapse">
+            <table className="tt-model-prices w-full border-collapse">
               <thead>
                 <tr className="border-y border-oai-gray-200 dark:border-oai-gray-800">
                   <th scope="col" className={HEAD}>{copy("settings.prices.column.model")}</th>
@@ -101,9 +104,9 @@ export function ModelPricesPage({ active = true } = {}) {
                     <td className={CELL}>
                       <span className="font-mono text-[11px]">{model.id}</span>
                     </td>
-                    <td className={NUM}>{money(model.input)}</td>
-                    <td className={NUM}>{money(model.output)}</td>
-                    <td className={NUM}>{money(model.cacheRead)}</td>
+                    <td className={NUM} data-label={copy("settings.prices.column.input")}>{money(model.input)}</td>
+                    <td className={NUM} data-label={copy("settings.prices.column.output")}>{money(model.output)}</td>
+                    <td className={NUM} data-label={copy("settings.prices.column.cache")}>{money(model.cacheRead)}</td>
                   </tr>
                 ))}
               </tbody>

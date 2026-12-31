@@ -693,6 +693,7 @@ internal sealed class ServerManager : IDisposable
         foreach (var a in args) psi.ArgumentList.Add(a);
         psi.Environment["NODE_ENV"] = "production";
         psi.Environment["TOKENTRACKER_APP_SHELL"] = "windows";
+        psi.Environment["TOKENTRACKER_NATIVE_VERSION"] = UpdateChecker.ResolveCurrentVersion();
         // The tray host owns the five-minute background sync timer and receives
         // completion events for the UI. Disable the embedded server's own
         // one-minute fallback to avoid sync.lock contention and stale totals.

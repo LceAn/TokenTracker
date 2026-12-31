@@ -179,7 +179,18 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 脚本会跑测试和校验、构建界面、打包 Node 运行时和 CLI、发布、确认打出来的程序版本正确且带着分支的标识、生成压缩包、安装包和校验文件，放在 `TokenTrackerWin\installer\Output\<版本号>\`。它只负责构建，不打标签也不发布。需要本机装有 .NET 8 SDK 和 Inno Setup 6。
 
-之后的步骤：推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，正文用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成，上传三个文件，核对远端的摘要和本地一致后再发布。
+推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，正文用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成。上传输出目录内全部五个文件，核对远端摘要后发布。追加其它平台的包时，保留 `SHA256SUMS` 中 Windows 的四条记录。
+
+| Windows 文件 | 用途 |
+| --- | --- |
+| `TokenTracker-Setup.exe` 和 `TokenTracker-win-x64.zip` | 完整安装和便携版，旧版更新器仍取前者 |
+| `TokenTracker-Dashboard-<host>.zip` | 托盘、CLI 和运行环境兼容时，只换网页资源。用户确认后刷新仪表盘、宠物和额度窗口 |
+| `TokenTracker-Update-<runtime>.exe` | 已安装的运行环境一致时，更新桌面程序、CLI 和网页，仍须重启。只供更新器使用 |
+| `SHA256SUMS` | 四个文件的校验值，也是小包的发现入口。文件名里的摘要用于匹配兼容性，保留原名 |
+
+首次升级到支持小包的版本，仍需完整安装一次。之后 Windows 社区版从 GitHub 同一渠道更新，按上表匹配，不依赖上一版的压缩包。打包脚本按实际文件生成运行环境清单，按桌面程序源码、CLI 和运行环境生成界面兼容标识。更新器在下载前和应用前校验要复用的本机文件。切换渠道、使用镜像或缺少匹配的小包时取完整安装包。
+
+热更新会把网页解压到 `EmbeddedServer/tokentracker/dashboard/hot/` 的新目录，验证入口后原子替换同级的 `dashboard/active.json`。原始 `dist` 保留。若界面异常，退出程序，移走 `active.json` 后重新打开即可恢复随程序安装的界面。程序版本和 Windows 安装记录在下次运行安装器时更新。
 
 发布说明的格式是固定的，因为仪表盘会读它：中英双语，中文在前，单独一行 `---` 分隔，英文在后；开头的引用块写明两种语言的位置。设置里的「更新内容」弹窗按界面语言只显示对应的一半，能渲染标题、段落、列表、表格、代码块和链接；别的内容按文字原样显示。这个格式由 `CHANGELOG.md` 的结构和 `release-body` 保证，手工写的内容只要进了更新日志，就自动符合。
 
@@ -387,7 +398,12 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 The script runs the tests and validators, builds the dashboard, bundles the Node runtime and the CLI, publishes, confirms that the built app reports the right version and carries the fork's marker, and writes the zip, the installer and the checksums to `TokenTrackerWin\installer\Output\<version>\`. It only builds: it does not tag or publish. It needs the .NET 8 SDK and Inno Setup 6.
 
-Then: push `main` and the tag `v<version>`, create the GitHub Release with the body `node scripts/ops/changelog.cjs release-body <version>` prints, upload the three files, and publish only after the remote digests match the local ones.
+Push `main` and the tag `v<version>`, create the GitHub Release with the body printed by `node scripts/ops/changelog.cjs release-body <version>`, upload all five files and check the remote digests before publishing. Preserve all four Windows entries in `SHA256SUMS` when adding other platforms.
+
+Keep the full installer and portable zip for new and older clients. The two additional assets are for the Windows community updater. Keep their names intact. It looks them up in `SHA256SUMS` on the same GitHub channel and checks the installed files before downloading and applying them.
+
+- `TokenTracker-Dashboard-<host>.zip` refreshes the dashboard, pet and quota views when the native sources, CLI and runtimes match. The updater extracts a fresh directory under `EmbeddedServer/tokentracker/dashboard/hot/` and atomically switches `dashboard/active.json`. To restore the bundled UI, quit, move that pointer aside and reopen. The native binary and Windows installation record keep their original version until the next installer runs.
+- `TokenTracker-Update-<runtime>.exe` replaces the native app, CLI and dashboard on restart when the installed runtimes match. The first upgrade to an updater with these manifests, a mirror, a channel switch or an incompatible runtime uses the full installer. Skipping versions needs no intermediate packages.
 
 The release notes have a fixed shape, because the dashboard reads them: Chinese first, a line holding only `---`, then English, with a quotation at the top saying which language is where. The What's new dialog in Settings shows each reader the half in their interface language, and renders headings, paragraphs, lists, tables, code blocks and links; anything else shows as the text it is. The structure of `CHANGELOG.md` and `release-body` guarantee that shape: whatever is written into the changelog already fits.
 

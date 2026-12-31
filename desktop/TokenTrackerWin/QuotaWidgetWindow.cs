@@ -386,6 +386,12 @@ internal sealed class QuotaWidgetWindow : Window
         }));
     }
 
+    public void ReloadDashboard()
+    {
+        _lastContext = null;
+        Navigate();
+    }
+
     private void Navigate()
     {
         if (!_closed && _settings.Enabled && _view?.CoreWebView2 is { } core

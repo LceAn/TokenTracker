@@ -117,7 +117,7 @@ test("a fetched update waits for the reader: nothing is installed until a restar
   );
   // Fetching ends in a state that installs nothing by itself, with the
   // package's digest recorded beside it for the next launch.
-  assert.match(checker, /UpdateStaging\.Write\(setupPath, LatestVersion \?\? "unknown", digest, _pendingChannel \?\? _installed\.Channel\);\s*_stagedSetupPath = setupPath;[\s\S]*?SetState\(UpdateState\.ReadyToInstall\);/);
+  assert.match(checker, /UpdateStaging\.Write\(setupPath, version, digest, _pendingChannel \?\? _installed\.Channel\);[\s\S]*?_staged = staged;[\s\S]*?SetState\(UpdateState\.ReadyToInstall\);/);
   // The next launch trusts that record only after hashing the file again, and
   // never for a channel the reader has left.
   assert.match(checker, /if \(silent && await InstallStagedAsync\(\)\.ConfigureAwait\(false\)\)/);

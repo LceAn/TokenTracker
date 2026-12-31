@@ -48,6 +48,7 @@ function renderHeatmap({ tokenFormatValue = null, ...props } = {}) {
 describe("ActivityHeatmap", () => {
   afterEach(() => {
     window.localStorage.removeItem("tt:heatmap-view");
+    window.localStorage.removeItem("tt:heatmap-palette");
   });
 
   it("keeps the 2D day detail card transparent to pointer movement", async () => {
@@ -122,5 +123,51 @@ describe("ActivityHeatmap", () => {
     fireEvent.click(getByTitle("Click to enter 3D fullscreen rotation analysis mode"));
 
     expect(getAllByText("12.35M")).toHaveLength(2);
+  });
+
+  it("uses one keyboard stop and moves between weeks without dropping any days", () => {
+    const { container, getByRole, queryByRole } = renderHeatmap();
+    expect(container.querySelectorAll("[data-day]")).toHaveLength(364);
+    expect(container.querySelectorAll("[data-day][tabindex='0']")).toHaveLength(1);
+    const latest = container.querySelector("[data-day='2026-05-02']");
+    fireEvent.keyDown(latest, { key: "ArrowLeft" });
+    expect(document.activeElement.dataset.day).toBe("2026-04-25");
+    expect(getByRole("tooltip").textContent).toContain("2026-04-25");
+    fireEvent.keyDown(document.activeElement, { key: "Escape" });
+    expect(queryByRole("tooltip")).toBeNull();
+  });
+
+  it("shares the palette between the expanded calendar and both dashboard views", () => {
+    const { getByRole, container, unmount } = renderHeatmap();
+    const peak = container.querySelector("[data-day='2026-04-30']");
+    const before = peak.style.background;
+    fireEvent.click(getByRole("button", { name: "Emerald City" }));
+    expect(peak.style.background).not.toBe(before);
+    expect(localStorage.getItem("tt:heatmap-palette")).toBe("emerald");
+    fireEvent.click(getByRole("button", { name: "Expand to full screen" }));
+    const modal = getByRole("dialog");
+    expect(modal.querySelector("[data-day='2026-04-30']").style.background).toBe(peak.style.background);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.animationEnd(modal);
+    fireEvent.click(getByRole("tab", { name: "3D" }));
+    expect(getByRole("button", { name: "Emerald City" }).getAttribute("aria-pressed")).toBe("true");
+    unmount();
+    const reloaded = renderHeatmap();
+    expect(reloaded.getByRole("button", { name: "Emerald City" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("falls back to ocean for an invalid stored palette", () => {
+    localStorage.setItem("tt:heatmap-palette", "constructor");
+    const { getByRole } = renderHeatmap();
+    expect(getByRole("button", { name: "Ocean Abyss" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps the remainder of a long model list in the day total", () => {
+    const day = "2026-05-02";
+    const { container, getByRole } = renderHeatmap({
+      heatmap: { to: day, weeks: [[{ day, value: 100, models: { a: 30, b: 24, c: 20, d: 13, e: 8, f: 5 } }]] },
+    });
+    fireEvent.mouseEnter(container.querySelector(`[data-day="${day}"]`));
+    expect(getByRole("tooltip").textContent).toContain("Other models1313%");
   });
 });

@@ -40,6 +40,9 @@
 #define MyAppName "TokenTracker"
 #define MyAppExeName "TokenTracker.exe"
 #define MyAppURL "https://github.com/LceAn/TokenTracker"
+#ifndef PayloadDir
+  #define PayloadDir "..\publish"
+#endif
 
 [Setup]
 ; Stable per-product GUID — keep constant so upgrades replace in place and
@@ -62,7 +65,11 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
 SetupIconFile=..\assets\trayicon.ico
 OutputDir=Output
+#ifdef RuntimeKey
+OutputBaseFilename=TokenTracker-Update-{#RuntimeKey}
+#else
 OutputBaseFilename=TokenTracker-Setup-v{#MyAppVersion}
+#endif
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -161,9 +168,12 @@ chinesetraditional.StillRunning=TokenTracker 沒有在 10 秒內結束。繼續�
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [Files]
-; The whole self-contained publish folder, including EmbeddedServer\ which
-; ServerManager resolves from AppContext.BaseDirectory at runtime.
-Source: "..\publish\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+; The fork builder passes a normalized absolute path so the extra
+; "installer\..\" does not push long dependency paths past MAX_PATH.
+Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\EmbeddedServer\tokentracker\dashboard\hot"
 
 [Icons]
 Name: "{userprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -281,7 +291,25 @@ function InitializeSetup(): Boolean;
 begin
   Result := True;
   ReadInstalledVersion();
+#ifdef RuntimeKey
+  // This asset is for the updater only. Never offer it as a fresh install.
+  Result := WizardSilent() and IsCommunityVersion(InstalledVersion) and
+    (CompareVersions(InstalledVersion, '{#MyAppVersion}') < 0);
+#endif
 end;
+
+#ifdef RuntimeKey
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Manifest: String;
+begin
+  Result := 'This update needs a matching TokenTracker installation. Please use TokenTracker-Setup.exe.';
+  if CompareText(RemoveBackslashUnlessRoot(InstalledDir), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) <> 0 then Exit;
+  Manifest := ExpandConstant('{app}\TokenTracker.runtime.json');
+  if not FileExists(Manifest) then Exit;
+  if CompareText(GetSHA256OfFile(Manifest), '{#RuntimeKey}') = 0 then Result := '';
+end;
+#endif
 
 procedure OpenProjectPage(Sender: TObject);
 var

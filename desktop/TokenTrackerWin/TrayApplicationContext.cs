@@ -268,6 +268,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
             PushDashboardNativeSettings();
         });
         _updateChecker.QuitRequested += () => PostToUi(Quit);
+        _updateChecker.DashboardUpdated += () => PostToUi(() =>
+        {
+            _updateBalloonShown = _updateReadyBalloonShown = false;
+            // One disposed WebView must not block the others from refreshing.
+            foreach (var reload in new Action[] { () => _dashboard?.ReloadDashboard(),
+                () => _petWindow?.ReloadDashboard(), () => _quotaWindow?.ReloadDashboard() })
+            {
+                try { reload(); }
+                catch (Exception ex) { Diag.Log("update", $"view refresh failed: {ex.Message}"); }
+            }
+        });
         // A failed checksum is not transient noise — the download was discarded and
         // nothing was installed, so say so instead of silently reverting the menu item.
         _updateChecker.IntegrityCheckFailed += () => PostToUi(() =>
@@ -823,7 +834,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             UpdateChecker.UpdateState.Downloading => string.Format(
                 _updateStrings.Downloading, _updateChecker.ProgressPercent),
             UpdateChecker.UpdateState.ReadyToInstall => string.Format(
-                _updateStrings.RestartToUpdate, _updateChecker.LatestVersion ?? ""),
+                ReadyAction, _updateChecker.LatestVersion ?? ""),
             UpdateChecker.UpdateState.Installing => _updateStrings.Installing,
             _ => null,
         };
@@ -873,6 +884,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 _ => null,
             },
             updateProgress = _updateChecker.ProgressPercent,
+            updateHot = _updateChecker.IsDashboardUpdate,
+            updateBytes = _updateChecker.DownloadBytes,
+            updateFullBytes = _updateChecker.FullBytes,
             updateVersion = _updateChecker.LatestVersion,
             updateBusy = _updateChecker.State is UpdateChecker.UpdateState.Checking
                 or UpdateChecker.UpdateState.Downloading
@@ -1180,6 +1194,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
     }
 
+    private string ReadyAction => _updateChecker.IsDashboardUpdate
+        ? _updateStrings.RefreshToUpdate : _updateStrings.RestartToUpdate;
+
     /// <summary>Reflect the checker's state in the menu item label + enabled state, and
     /// fire a one-time balloon when a background check surfaces a new version, and
     /// another when the package is fetched and waiting for a restart.</summary>
@@ -1214,13 +1231,14 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 _checkUpdatesItem.Enabled = false;
                 break;
             case UpdateChecker.UpdateState.ReadyToInstall:
-                _checkUpdatesItem.Text = string.Format(_updateStrings.RestartToUpdate, _updateChecker.LatestVersion);
+                _checkUpdatesItem.Text = string.Format(ReadyAction, _updateChecker.LatestVersion);
                 _checkUpdatesItem.Enabled = true;
                 if (!_updateReadyBalloonShown)
                 {
                     _updateReadyBalloonShown = true;
                     ShowBalloon(5000, Constants.AppDisplayName,
-                        string.Format(_updateStrings.DownloadedBalloon, _updateChecker.LatestVersion),
+                        string.Format(_updateChecker.IsDashboardUpdate ? _updateStrings.RefreshToUpdate
+                            : _updateStrings.DownloadedBalloon, _updateChecker.LatestVersion),
                         ToolTipIcon.Info, aboutUpdate: true);
                 }
                 break;

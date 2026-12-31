@@ -57,6 +57,7 @@ public class UpdateStagingTests : IDisposable
 
         var staged = UpdateStaging.Read(path);
 
+        Assert.NotNull(staged);
         Assert.Equal("Someone/TokenTracker-build", staged.CustomRepo);
         // The owner's case is not part of a repository's name.
         Assert.True(UpdateStaging.IsFromChannel(staged, new UpdateChannel(UpdateChannel.CustomId, "someone/tokentracker-build")));

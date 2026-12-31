@@ -7,7 +7,7 @@ import { parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { LOOK_STORAGE_KEY } from "../../lib/theme/look";
 import { ACCENT_PRESETS, toneOf } from "../../lib/theme/tokens";
 import { THEME_STORAGE_KEY, ThemeSchemaProvider } from "../../ui/foundation/ThemeSchemaProvider.jsx";
-import { ThemePalette } from "./ThemePalette.jsx";
+import { GlassSettingsPage, ThemePalette } from "./ThemePalette.jsx";
 
 // This fork: the Theme page under Settings, Appearance, on the provider that
 // puts a theme on the page. What is worn is read from the page's style
@@ -34,7 +34,7 @@ const violet = ACCENT_PRESETS[2];
 const ember = ACCENT_PRESETS[5];
 
 function mount() {
-  return render(<ThemeSchemaProvider><ThemePalette /></ThemeSchemaProvider>);
+  return render(<ThemeSchemaProvider><ThemePalette /><GlassSettingsPage /></ThemeSchemaProvider>);
 }
 
 const EARNS_ALL = [{ id: "streak", tier: 2 }, { id: "veteran", tier: 1 }, { id: "token_titan", tier: 2 }];
@@ -225,7 +225,7 @@ describe("ThemePalette (this fork)", () => {
 });
 
 describe("themes that ask for a badge (this fork)", () => {
-  it("greys a theme the account has not earned, says on its card what opens it, and chooses nothing when it is pressed", async () => {
+  it("marks a theme the account has not earned, says on its card what opens it, and chooses nothing when it is pressed", async () => {
     held.badges = [{ id: "veteran", tier: 1 }];
     mount();
     const user = userEvent.setup();

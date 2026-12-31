@@ -66,27 +66,29 @@ html.dark .tt-daily-details tr > :first-child {
 .tt-settings-card > div {
   container: settings-card / inline-size;
 }
-.tt-settings-card .tt-theme-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@container settings-card (max-width: 405px) {
-  .tt-settings-card .tt-theme-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container settings-card (min-width: 720px) {
-  .tt-settings-card .tt-theme-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-@container settings-card (max-width: 539px) {
+@container settings-card (min-width: 421px) {
   .tt-settings-row {
+    flex-wrap: wrap;
+    row-gap: 0.625rem;
+  }
+  .tt-settings-row > :first-child {
+    flex-basis: 12rem;
+  }
+}
+@container settings-card (max-width: 420px) {
+  .tt-settings-row:not(:has([role="switch"])) {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
+    gap: 0.625rem;
   }
-  .tt-settings-row > :last-child {
+  .tt-setting-control {
     align-self: flex-start;
+  }
+  .tt-settings-row:has([role="switch"]) .tt-setting-control {
+    align-self: center;
+  }
+  .tt-setting-options button {
+    padding-inline: 0.5rem;
   }
 }
 

@@ -58,23 +58,24 @@ export function ToggleSwitch({ checked, onChange, disabled, ariaLabel, ariaDescr
 
 export function SettingsRow({ label, hint, control }) {
   return (
-    <div className="tt-settings-row flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div data-settings-label={typeof label === "string" ? label : undefined}
+      className="tt-settings-row flex items-center justify-between gap-4 py-3">
       <div className="min-w-0 flex-1">
         <div className="text-sm text-oai-gray-900 dark:text-oai-gray-200">{label}</div>
         {hint ? (
-          <div className="mt-0.5 text-xs text-oai-gray-500 dark:text-oai-gray-400">{hint}</div>
+          <div className="mt-1 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{hint}</div>
         ) : null}
       </div>
-      <div className="min-w-0 max-w-full self-end sm:shrink-0 sm:self-auto">{control}</div>
+      {control && <div className="tt-setting-control min-w-0 max-w-full shrink-0">{control}</div>}
     </div>
   );
 }
 
 export function SectionCard({ title, subtitle, action, children }) {
   return (
-    <Card className="tt-settings-card">
-      <div className={cn("flex flex-wrap justify-between gap-3", subtitle ? "mb-4 items-start" : "mb-2 items-center")}>
-        <div className="min-w-0 flex-1">
+    <Card className="tt-settings-card" data-settings-label={typeof title === "string" ? title : undefined}>
+      <div className={cn("tt-settings-card-header flex flex-wrap items-center justify-between gap-3", subtitle ? "mb-4" : "mb-1")}>
+        <div className="min-w-0 flex-auto">
           <h2 className="text-base font-semibold text-oai-gray-900 dark:text-oai-gray-100">
             {title}
           </h2>
@@ -116,7 +117,7 @@ export function SegmentedControl({ options, value, onChange, disabled = false, a
     );
   }
   return (
-    <div className="inline-flex items-center rounded-lg border border-oai-gray-200 bg-oai-gray-50 p-0.5 dark:border-oai-gray-800 dark:bg-oai-gray-900">
+    <div role="group" aria-label={ariaLabel} className="tt-setting-options inline-flex max-w-full items-center rounded-lg border border-oai-gray-200 bg-oai-gray-50 p-0.5 dark:border-oai-gray-800 dark:bg-oai-gray-900">
       {options.map(({ value: optionValue, label, Icon }) => {
         const active = value === optionValue;
         return (
@@ -150,10 +151,10 @@ export function SegmentedControl({ options, value, onChange, disabled = false, a
 export function Slider({ label, value, min, max, step = 1, text, onChange }) {
   const along = Math.min(1, Math.max(0, (value - min) / (max - min)));
   return (
-    <span className="inline-flex items-center gap-3">
+    <span className="inline-flex max-w-full items-center gap-3">
       <input
         type="range"
-        className="tt-range w-40 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+        className="tt-range w-40 min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
         aria-label={label}
         min={min}
         max={max}

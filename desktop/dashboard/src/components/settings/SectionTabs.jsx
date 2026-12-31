@@ -26,7 +26,7 @@ export function SectionTabs({ ariaLabel, options, value, onChange, className }) 
     else if (tab.right > bounds.right) row.scrollLeft += tab.right - bounds.right;
   }, [value]);
   return (
-    <div ref={strip} className="flex max-w-full overflow-x-auto [scrollbar-width:thin]">
+    <div ref={strip} className="tt-settings-tabs flex max-w-full overflow-x-auto [scrollbar-width:thin]">
       <SegmentedControl
         ariaLabel={copy(ariaLabel)}
         options={options.map((option) => ({ id: option.id, label: copy(option.label) }))}

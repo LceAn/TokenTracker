@@ -8,8 +8,8 @@ namespace TokenTrackerWin;
 /// <summary>
 /// Windows counterpart of <c>TokenTrackerBar/Services/UpdateChecker.swift</c>.
 ///
-/// Checks the GitHub "latest release" for a newer version and downloads the
-/// <c>TokenTracker-Setup.exe</c> asset. The reader decides when it is
+/// Checks the latest release and prefers a compatible dashboard or app
+/// package over the full installer. The reader decides when it is
 /// installed: the package is fetched and verified in the background, the
 /// dashboard's What's new page offers "Restart to update", and the next
 /// launch installs a package an earlier run left ready. A silent Inno install
@@ -61,6 +61,9 @@ internal sealed class UpdateChecker
     /// <summary>Raised once the installer has been spawned; the tray must quit so its files unlock.</summary>
     public event Action? QuitRequested;
 
+    /// <summary>The loopback server now serves a new dashboard. Reload open views.</summary>
+    public event Action? DashboardUpdated;
+
     /// <summary>
     /// Raised (off the UI thread) when a downloaded installer failed its SHA-256 check
     /// and was discarded. Worth telling the user about: unlike a network error this is
@@ -71,20 +74,36 @@ internal sealed class UpdateChecker
     public UpdateState State { get; private set; } = UpdateState.Idle;
     public string? LatestVersion { get; private set; }
     public int ProgressPercent { get; private set; }
+    public long DownloadBytes { get; private set; }
+    public long FullBytes => _setupSize;
+    public bool IsDashboardUpdate => _staged?.IsDashboard == true;
     public DateTimeOffset? ApiRetryAt => _releaseClient.ApiRetryAt;
 
     private readonly UpdateReleaseClient _releaseClient;
     private readonly object _operationLock = new();
-    private readonly InstalledRelease _installed;
+    private InstalledRelease _installed;
+    private readonly HttpClient _http;
+    private readonly UpdatePackages _packages;
+    private readonly DashboardUpdate _dashboard;
+    private readonly string _directory;
+    private readonly string _root;
     private readonly Func<InstalledRelease, UpdateChannel> _channel;
 
     /// <param name="releaseHttp">HTTP client for release lookups; the shared one when null.</param>
     /// <param name="channel">Decides which channel to follow. Defaults to the channel this build came from.</param>
     /// <param name="installed">The release this build came from. Read from the assembly when null.</param>
-    public UpdateChecker(HttpClient? releaseHttp = null, Func<InstalledRelease, UpdateChannel>? channel = null, InstalledRelease? installed = null)
+    public UpdateChecker(HttpClient? releaseHttp = null, Func<InstalledRelease, UpdateChannel>? channel = null,
+        InstalledRelease? installed = null, string? root = null, string? directory = null)
     {
-        _releaseClient = new(releaseHttp ?? Http);
+        _http = releaseHttp ?? Http;
+        _releaseClient = new(_http);
+        _directory = directory ?? UpdatesDirectory();
+        _root = root ?? AppContext.BaseDirectory;
+        _packages = new(_root);
         _installed = installed ?? InstalledRelease.FromAssembly(Assembly.GetExecutingAssembly(), ResolveCurrentVersion());
+        _dashboard = new(_root, _installed.Version);
+        if (_installed.Channel == UpdateChannel.Fork && _dashboard.CurrentVersion() is { } active)
+            _installed = _installed with { Version = active };
         _channel = channel ?? (build => build.Channel);
     }
 
@@ -92,8 +111,9 @@ internal sealed class UpdateChecker
     private long _setupSize;
     private string? _checksumsUrl;
     private UpdateChannel? _pendingChannel;
-    // The installer fetched and verified, waiting for the restart that installs it.
-    private string? _stagedSetupPath;
+    // Only a verified package may reach the refresh or restart action.
+    private StagedSetup? _staged;
+    private string? _failedSmallVersion;
 
     /// <summary>
     /// The version this build is compared against releases with: the fork's own
@@ -249,15 +269,16 @@ internal sealed class UpdateChecker
         lock (_operationLock)
         {
             if (State is UpdateState.Checking or UpdateState.Downloading or UpdateState.Installing) return false;
-            var staged = _stagedSetupPath;
+            var staged = _staged;
             LatestVersion = null;
             _setupUrl = null;
             _setupSize = 0;
             _checksumsUrl = null;
             _pendingChannel = null;
-            _stagedSetupPath = null;
+            _staged = null;
+            DownloadBytes = 0;
             SetState(UpdateState.Idle);
-            if (staged is not null) UpdateStaging.Discard(staged);
+            if (staged is not null) UpdateStaging.Discard(staged.Path);
             return true;
         }
     }
@@ -300,10 +321,28 @@ internal sealed class UpdateChecker
         ProgressPercent = 0;
         Changed?.Invoke();
 
-        string setupPath;
         try
         {
-            setupPath = await DownloadSetupAsync(_setupUrl, _setupSize, LatestVersion ?? "unknown").ConfigureAwait(false);
+            var version = LatestVersion ?? "unknown";
+            var checksums = await FetchChecksumsAsync().ConfigureAwait(false);
+            if (_checksumsUrl is not null && UpdateIntegrity.FindDigest(checksums, SetupAssetName) is null)
+            {
+                IntegrityCheckFailed?.Invoke();
+                throw new InvalidDataException("Release is missing its installer checksum.");
+            }
+            var staged = await TrySmallPackageAsync(version, checksums).ConfigureAwait(false);
+            if (staged is null)
+            {
+                var setupPath = await DownloadAssetAsync(_setupUrl, _setupSize, version, SetupAssetName).ConfigureAwait(false);
+                var digest = await VerifySetupIntegrityAsync(setupPath, checksums).ConfigureAwait(false);
+                if (digest is null) throw new InvalidDataException("Installer checksum failed.");
+                staged = UpdateStaging.Write(setupPath, version, digest, _pendingChannel ?? _installed.Channel);
+            }
+            _staged = staged;
+            ProgressPercent = 100;
+            Diag.Log("update", $"update fetched and verified: {staged.Path}");
+            SetState(UpdateState.ReadyToInstall);
+            return true;
         }
         catch (Exception ex)
         {
@@ -311,27 +350,10 @@ internal sealed class UpdateChecker
             SetState(UpdateState.UpdateAvailable);   // let the user retry
             return false;
         }
-
-        // Verify BEFORE anyone runs it: the size check inside ResumableDownloader
-        // cannot catch a mis-stitched resume (the length is correct by construction).
-        var digest = await VerifySetupIntegrityAsync(setupPath).ConfigureAwait(false);
-        if (digest is null)
-        {
-            SetState(UpdateState.UpdateAvailable);   // the discarded file is re-downloaded on retry
-            return false;
-        }
-
-        // Remember what was verified, so the next launch can tell this package
-        // is the one that was checked, and not a file that changed since.
-        UpdateStaging.Write(setupPath, LatestVersion ?? "unknown", digest, _pendingChannel ?? _installed.Channel);
-        _stagedSetupPath = setupPath;
-        Diag.Log("update", $"update fetched and verified: {setupPath}");
-        SetState(UpdateState.ReadyToInstall);
-        return true;
     }
 
     /// <summary>
-    /// Run the staged installer silently, then ask the tray to quit so the
+    /// Activate a dashboard in place, or run the installer and ask the tray to quit so the
     /// installer can overwrite the running files and relaunch us. Only after
     /// <see cref="DownloadAsync"/> left <see cref="State"/> == ReadyToInstall, or
     /// <see cref="InstallStagedAsync"/> found a package from an earlier run.
@@ -343,14 +365,55 @@ internal sealed class UpdateChecker
         if (SynchronizationContext.Current is not null)
             return await Task.Run(() => InstallAsync()).ConfigureAwait(false);
 
+        StagedSetup staged;
         lock (_operationLock)
         {
-            if (State != UpdateState.ReadyToInstall || _stagedSetupPath is null) return false;
+            if (State != UpdateState.ReadyToInstall || _staged is null) return false;
+            staged = _staged;
             SetState(UpdateState.Installing);
         }
         try
         {
-            LaunchSilentInstaller(_stagedSetupPath, OpenAfterUpdateEnabled);
+            var actual = await UpdateIntegrity.ComputeSha256Async(staged.Path).ConfigureAwait(false);
+            if (!UpdateIntegrity.Matches(staged.Digest, actual))
+            {
+                IntegrityCheckFailed?.Invoke();
+                throw new InvalidDataException("The staged package changed after verification.");
+            }
+            if (staged.Asset is not null)
+            {
+                if (_installed.Channel != UpdateChannel.Fork || Channel != _installed.Channel
+                    || !UpdateStaging.IsFromChannel(staged, _installed.Channel)
+                    || !_packages.CompatibleAssets(name => name == staged.Asset).Any())
+                    throw new InvalidDataException("The installed base no longer matches this update.");
+                if (staged.IsDashboard)
+                {
+                    _dashboard.Activate(staged.Path, staged.Version);
+                    _installed = _installed with { Version = staged.Version };
+                    UpdateStaging.Discard(staged.Path);
+                    _staged = null;
+                    LatestVersion = _setupUrl = _checksumsUrl = null;
+                    _pendingChannel = null;
+                    _setupSize = DownloadBytes = 0;
+                    SetState(UpdateState.Idle);
+                    try { DashboardUpdated?.Invoke(); }
+                    catch (Exception ex) { Diag.Log("update", $"dashboard already active, refresh failed: {ex.Message}"); }
+                    return true;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Diag.Log("update", $"discarding unusable package: {ex.Message}");
+            UpdateStaging.Discard(staged.Path);
+            _staged = null;
+            if (staged.Asset is not null) _failedSmallVersion = staged.Version;
+            SetState(_setupUrl is null ? UpdateState.Idle : UpdateState.UpdateAvailable);
+            return false;
+        }
+        try
+        {
+            LaunchSilentInstaller(staged.Path, OpenAfterUpdateEnabled);
         }
         catch (Exception ex)
         {
@@ -409,27 +472,20 @@ internal sealed class UpdateChecker
         lock (_operationLock)
         {
             if (State != UpdateState.Idle) return false;
+            SetState(UpdateState.Checking);
         }
         try
         {
-            var staged = UpdateStaging.Find(UpdatesDirectory(), _installed.Channel);
+            var staged = UpdateStaging.Find(_directory, _installed.Channel);
             if (staged is null || CompareVersions(staged.Version, _installed.Version) <= 0)
             {
                 if (staged is not null) UpdateStaging.Discard(staged.Path);
-                return false;
-            }
-            lock (_operationLock) SetState(UpdateState.Checking);
-            var actual = await UpdateIntegrity.ComputeSha256Async(staged.Path).ConfigureAwait(false);
-            if (!UpdateIntegrity.Matches(staged.Digest, actual))
-            {
-                Diag.Log("update", $"staged setup changed since it was verified — discarding {staged.Path}");
-                UpdateStaging.Discard(staged.Path);
                 SetState(UpdateState.Idle);
                 return false;
             }
             LatestVersion = staged.Version;
             _pendingChannel = _installed.Channel;
-            _stagedSetupPath = staged.Path;
+            _staged = staged;
             Diag.Log("update", $"installing the package an earlier run fetched: {staged.Version}");
             SetState(UpdateState.ReadyToInstall);
             return await InstallAsync().ConfigureAwait(false);
@@ -450,14 +506,72 @@ internal sealed class UpdateChecker
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "TokenTracker", "updates");
 
-    private async Task<string> DownloadSetupAsync(string url, long expectedSize, string version)
+    private async Task<string?> FetchChecksumsAsync()
     {
-        var dir = UpdatesDirectory();
+        if (_checksumsUrl is null) return null;
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        return await _http.GetStringAsync(_checksumsUrl, cts.Token).ConfigureAwait(false);
+    }
+
+    private async Task<StagedSetup?> TrySmallPackageAsync(string version, string? checksums)
+    {
+        if (checksums is null || _failedSmallVersion == version) return null;
+        var prefix = UpdatePackages.ReleaseBase(_installed, _pendingChannel, version, _setupUrl!, _checksumsUrl);
+        if (prefix is null) return null;
+        try
+        {
+            foreach (var asset in _packages.CompatibleAssets(name => UpdateIntegrity.FindDigest(checksums, name) is not null))
+            {
+                try
+                {
+                    var url = prefix + asset;
+                    using var head = new HttpRequestMessage(HttpMethod.Head, url);
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    using var response = await _http.SendAsync(head, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                        .ConfigureAwait(false);
+                    var size = response.Content.Headers.ContentLength ?? 0;
+                    if (!response.IsSuccessStatusCode || size <= 0 || size >= _setupSize) continue;
+                    var path = await DownloadAssetAsync(url, size, version, asset).ConfigureAwait(false);
+                    var digest = await UpdateIntegrity.ComputeSha256Async(path).ConfigureAwait(false);
+                    if (!UpdateIntegrity.Matches(UpdateIntegrity.FindDigest(checksums, asset), digest))
+                    {
+                        DiscardDownload(path);
+                        Diag.Log("update", $"discarding {asset}: SHA-256 mismatch");
+                        continue;
+                    }
+                    Diag.Log("update", $"verified {asset}: {size} bytes instead of {_setupSize}");
+                    return UpdateStaging.Write(path, version, digest, _installed.Channel, asset);
+                }
+                catch (Exception ex)
+                {
+                    Diag.Log("update", $"optional package {asset} unavailable: {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Diag.Log("update", $"cannot reuse installed files: {ex.Message}");
+        }
+        return null;
+    }
+
+    private async Task<string> DownloadAssetAsync(string url, long expectedSize, string version, string asset)
+    {
+        var dir = _directory;
         Directory.CreateDirectory(dir);
         var safeVersion = string.Concat(version.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' ? c : '_'));
-        var dest = Path.Combine(dir, $"TokenTracker-Setup-{safeVersion}.exe");
+        var fileName = asset == SetupAssetName ? $"TokenTracker-Setup-{safeVersion}.exe"
+            : asset.StartsWith(UpdatePackages.DashboardPrefix, StringComparison.Ordinal)
+                ? $"TokenTracker-Dashboard-{safeVersion}.zip" : $"TokenTracker-Update-{safeVersion}.exe";
+        var dest = Path.Combine(dir, fileName);
+        DownloadBytes = expectedSize;
+        ProgressPercent = 0;
+        Changed?.Invoke();
         try { File.Delete(Path.Combine(dir, "TokenTracker-Setup.exe")); } catch { }
-        foreach (var stalePath in Directory.EnumerateFiles(dir, "TokenTracker-Setup-*"))
+        foreach (var stalePath in Directory.EnumerateFiles(dir, "TokenTracker-*").Where(path =>
+            Path.GetFileName(path).StartsWith("TokenTracker-Setup-", StringComparison.OrdinalIgnoreCase)
+            || Path.GetFileName(path).StartsWith(UpdatePackages.DashboardPrefix, StringComparison.OrdinalIgnoreCase)
+            || Path.GetFileName(path).StartsWith(UpdatePackages.AppPrefix, StringComparison.OrdinalIgnoreCase)))
         {
             if (string.Equals(stalePath, dest, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(stalePath, dest + ".part", StringComparison.OrdinalIgnoreCase)
@@ -468,7 +582,7 @@ internal sealed class UpdateChecker
             try { File.Delete(stalePath); } catch { }
         }
         var lastPct = -1;
-        var downloader = new ResumableDownloader(Http);
+        var downloader = new ResumableDownloader(_http);
         await downloader.DownloadAsync(
             new Uri(url),
             dest,
@@ -511,7 +625,7 @@ internal sealed class UpdateChecker
     /// Returns the file's digest once it passed (for the record the next launch
     /// checks the package against), or null when the file was refused and discarded.
     /// </summary>
-    private async Task<string?> VerifySetupIntegrityAsync(string setupPath)
+    private async Task<string?> VerifySetupIntegrityAsync(string setupPath, string? checksums)
     {
         string? expected = null;
         if (_checksumsUrl is null)
@@ -532,17 +646,7 @@ internal sealed class UpdateChecker
         }
         else
         {
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-                var body = await Http.GetStringAsync(_checksumsUrl, cts.Token).ConfigureAwait(false);
-                expected = UpdateIntegrity.FindDigest(body, SetupAssetName);
-            }
-            catch (Exception ex)
-            {
-                Diag.Log("update", $"{UpdateIntegrity.ChecksumsAssetName} fetch failed: {ex.Message}");
-                expected = null;
-            }
+            expected = UpdateIntegrity.FindDigest(checksums, SetupAssetName);
 
             if (expected is null)
             {
@@ -672,10 +776,10 @@ internal sealed class UpdateChecker
     }
 
     /// <summary>Installed builds ship the embedded server next to the exe; dev runs do not.</summary>
-    private static bool IsInstalledBuild()
-        => File.Exists(Path.Combine(AppContext.BaseDirectory, "EmbeddedServer", "node.exe"));
+    private bool IsInstalledBuild()
+        => File.Exists(Path.Combine(_root, "EmbeddedServer", "node.exe"));
 
-    private static string ResolveCurrentVersion()
+    internal static string ResolveCurrentVersion()
     {
         var info = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;

@@ -171,13 +171,16 @@ async function cmdServe(argv) {
       }
 
       // Static files
+      const currentDir = process.env.TOKENTRACKER_APP_SHELL === "windows"
+        ? await activeDashboardDir(dashboardDir, process.env.TOKENTRACKER_NATIVE_VERSION)
+        : dashboardDir;
       const acceptEncoding = req.headers["accept-encoding"] || "";
-      const served = await serveStaticFile(dashboardDir, url.pathname, res, { localRuntimeConfig: true, acceptEncoding });
+      const served = await serveStaticFile(currentDir, url.pathname, res, { localRuntimeConfig: true, acceptEncoding });
       if (served) return;
 
       // SPA fallback
       if (shouldServeSpaFallback(req, url)) {
-        await serveStaticFile(dashboardDir, "/index.html", res, { localRuntimeConfig: true, acceptEncoding });
+        await serveStaticFile(currentDir, "/index.html", res, { localRuntimeConfig: true, acceptEncoding });
         return;
       }
 
@@ -806,6 +809,27 @@ async function listenOnAvailablePort(
   throw lastError || new Error(`No available port found from ${startPort}`);
 }
 
+// The Windows host atomically publishes this pointer after verifying a UI
+// package. Never accept an arbitrary path or a different native build's UI.
+async function activeDashboardDir(bundled, nativeVersion) {
+  if (!nativeVersion) return bundled;
+  const root = path.dirname(bundled);
+  try {
+    const active = JSON.parse(await fssync.promises.readFile(path.join(root, "active.json"), "utf8"));
+    if (active.Base !== nativeVersion || typeof active.Directory !== "string" || !/^[a-f0-9]{32}$/.test(active.Directory)
+      || typeof active.Version !== "string" || !/^\d+\.\d+\.\d+$/.test(active.Version)) return bundled;
+    const base = nativeVersion.split(".").map(Number);
+    const next = active.Version.split(".").map(Number);
+    if (next.join(".") !== active.Version || next.some((part) => part > 2147483647)
+      || !(next.map((part, i) => part - base[i]).find((delta) => delta !== 0) > 0)) return bundled;
+    const target = path.join(root, "hot", active.Directory);
+    await Promise.all(["index.html", "pet.html", "quota.html"].map((name) => fssync.promises.access(path.join(target, name))));
+    return target;
+  } catch {
+    return bundled;
+  }
+}
+
 function resolveDashboardDir() {
   const candidates = [
     path.resolve(__dirname, "../../dashboard/dist"),
@@ -905,6 +929,7 @@ function parseArgs(argv, env = process.env) {
 }
 
 module.exports = {
+  activeDashboardDir,
   cmdServe,
   buildPortInUseHint,
   NPM_PACKAGE_NAME,

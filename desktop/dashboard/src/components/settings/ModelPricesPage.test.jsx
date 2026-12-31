@@ -90,6 +90,26 @@ describe("ModelPricesPage", () => {
     expect(screen.getByText("15.00")).toBeInTheDocument();
   });
 
+  it("recovers when the section closed before the first price response", async () => {
+    vi.mocked(isLocalDashboardHost).mockReturnValue(false);
+    let attempts = 0;
+    let finish;
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (!url.includes("model-prices.json")) return json({}, 404);
+      if (++attempts === 1) return new Promise((resolve) => { finish = resolve; });
+      return answer();
+    }));
+    const page = (active) => <ModelPricesPage active={active} />;
+    const { rerender } = render(page(true));
+    rerender(page(false));
+    rerender(page(true));
+    await act(async () => { finish(json({ models: [] })); });
+    expect(await screen.findByText("gpt-4o")).toBeInTheDocument();
+    rerender(page(false));
+    rerender(page(true));
+    expect(attempts).toBe(2);
+  });
+
   it("filters by model or provider", async () => {
     render(<ModelPricesPage />);
     await act(async () => {});

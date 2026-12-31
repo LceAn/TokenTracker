@@ -10,20 +10,29 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.11] — 2026-12-31 · 上游 v1.5.72
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.11
+
 ### 这一版有什么
 
 #### 新增
 
-- 在「设置 → 外观 → 主题」选择「Material 桌面」，侧栏会变成图标下带短标签的窄导航，卡片改用实色。可搭配任意配色，切回「标准」即可恢复原来的玻璃设置。
+- **可选的 Material 桌面风格。** 在「设置 → 外观 → 主题」选择「Material 桌面」，用图标下带短标签的窄导航和实色卡片，搭配喜欢的配色。切回「标准」即可恢复原来的玻璃和背景设置。
+- **搜索设置。** 在设置页按 `/` 输入关键词，按回车直达匹配的子页。设置分为「通用」「用量与数据」「账号与连接」「其他」四组，窄窗口也可以直接选分类。
+- **热力图支持放大和键盘浏览。** 卡片直接显示活跃天数和单日峰值，在 2D 日历中用方向键逐日、逐周查看用量和模型占比。窗口变窄时日历分两排显示。3D 图可直接拖动旋转，单击放大。两种视图共用四套配色，并记住上次的选择。
 
 #### 改进
 
-- 用量页的「全部」单独占一行，点开看跨工具的模型排行。下方的工具卡片按窗口宽度排布，完整的 Token 总数按可用宽度缩放。横向滚动每日明细，日期留在左边，当前排序列也有标记。
-- 液态玻璃下，侧栏选中项、卡片和菜单更容易分辨。设置页用勾标出当前主题，收窄时重新排列选项。排行榜高亮自己的行，横向滚动时固定列保持实色。会话、限额和 Skills 的空白页也换了样式。
+- **Windows 更新下载更小。** 从旧版本升级到 2.2.11 仍需完整安装包。此后从 GitHub 更新时，如果只有界面变化且版本兼容，点击「刷新界面以更新」即可生效；需要重启时也会优先复用本机运行环境。更新窗口会显示小包和完整包的大小。手动安装请选 `TokenTracker-Setup.exe`，文件名带长串标识的两个小包由客户端自动选择。
+- **用量页更适合窄窗口。** 点开单独一行的「全部」即可比较跨工具的模型用量。工具卡片按窗口宽度换行，完整的 Token 总数自动缩放。横向滚动每日明细时日期固定在左侧，当前排序列也有标记。
+- **外观设置可直接预览。** 在配色旁切换浅色和深色，单独调整玻璃与背景，选择数字格式时即时查看 Token 数值示例。
+- **液态玻璃下的选中项更清晰。** 侧栏、卡片和菜单更容易分辨。排行榜突出显示自己的行，横向滚动时固定列保持实色。会话、限额和 Skills 页面也更新了空白状态。
 
 #### 修复
 
-- 折叠侧栏后，账号菜单原来会被侧栏边缘截断。现在能看全菜单，也能用键盘看清焦点所在的选项。
+- 在价格表加载期间切换设置再返回，模型价格不再一直显示加载中。窄屏下，输入、输出和缓存读取价格显示在模型名称下方。
+- 侧栏折叠后，账号菜单不再被窗口边缘截断，键盘焦点也更容易看清。
 
 ---
 
@@ -31,16 +40,21 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Added
 
-- Choose Material desktop in Settings → Appearance → Theme for a narrow navigation rail with labels below the icons and solid cards. Pair it with any palette. Switch back to Standard to restore your glass settings.
+- **Optional Material desktop style.** Choose Material desktop in Settings → Appearance → Theme for a narrow rail with labels below the icons and solid cards. Pair it with any palette. Switch back to Standard to restore your glass and background settings.
+- **Settings search.** Press `/` in Settings, type a keyword and press Enter to open a matching page. Four groups organize the settings, with a category picker for narrow windows.
+- **Expandable heatmaps and keyboard navigation.** The card shows active days and peak daily usage. Use the arrow keys in the 2D calendar to inspect daily usage and model shares by day or week. The calendar splits into two rows in narrow windows. Drag the 3D chart to rotate it or click to expand. Both views remember the same choice of four palettes.
 
 #### Improved
 
-- In Usage, open the All row to compare models across tools. Tool cards reflow below it, and long token totals scale to fit. The daily table keeps dates visible while you scroll sideways and marks the sorted column.
-- Liquid Glass gives the sidebar, cards and menus clearer contrast. Settings marks the current theme with a check and adapts to narrow windows. The leaderboard highlights your row and keeps pinned columns opaque. Sessions, Limits and Skills have updated empty states.
+- **Smaller Windows updates.** Upgrading from an older version to 2.2.11 still requires the full installer. For subsequent updates from GitHub, apply compatible dashboard-only changes with a refresh. Updates that need a restart can reuse installed runtimes. The update dialog shows both download sizes. For manual installation use `TokenTracker-Setup.exe`. The two packages with long identifiers in their names are for the updater only.
+- **Usage adapts to narrower windows.** Open the All row to compare models across tools. Tool cards wrap, and long token totals scale to fit. The daily table keeps dates visible while scrolling sideways and marks the sorted column.
+- **Appearance previews.** Switch light and dark mode next to the palette, adjust glass and backgrounds on their own page, and preview token number formats as you choose them.
+- **Clearer selections in Liquid Glass.** The sidebar, cards and menus have clearer contrast. The leaderboard highlights your row and keeps pinned columns opaque. Sessions, Limits and Skills have updated empty states.
 
 #### Fixed
 
-- Collapsing the sidebar no longer cuts off the account menu. Keyboard focus is visible on its entries.
+- Leaving the price table before it loads and returning no longer leaves it stuck loading. On narrow screens, input, output and cache read prices sit below each model name.
+- Collapsing the sidebar no longer cuts off the account menu. Keyboard focus is easier to see on its entries.
 
 ## [2.2.10] — 2026-12-30 · 上游 v1.5.72
 

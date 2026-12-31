@@ -1022,6 +1022,11 @@ internal sealed class DashboardWindow : Window
         Hide();
     }
 
+    public void ReloadDashboard()
+    {
+        if (_coreReady && !_exiting) _webView.CoreWebView2?.Reload();
+    }
+
     /// <summary>Show the dashboard, bringing an already-open window to the front.</summary>
     public void ShowDashboard()
     {

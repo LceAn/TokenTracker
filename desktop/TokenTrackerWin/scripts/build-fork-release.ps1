@@ -12,7 +12,9 @@
 # Output, in TokenTrackerWin\installer\Output\<fork version>\:
 #   TokenTracker-Setup.exe    the per-user installer
 #   TokenTracker-win-x64.zip  the same build as a portable zip
-#   SHA256SUMS                sha256sum-format checksums of both
+#   TokenTracker-Dashboard-<host>.zip  UI-only update
+#   TokenTracker-Update-<runtime>.exe  installer without reusable runtimes
+#   SHA256SUMS                sha256sum-format checksums of all four
 # The names are the ones UpdateReleaseClient looks for in a release.
 #
 # The script only builds. Publishing (tag + GitHub release) is a separate step.
@@ -65,6 +67,7 @@ function New-Zip([string]$SourceDir, [string]$ZipPath) {
 
 Push-Location $RepoRoot
 $savedEnvironment = @{}
+$liteDir = $null
 try {
     # ── identity ──────────────────────────────────────────────────────
     Step 'Version'
@@ -173,6 +176,18 @@ try {
     Step 'Portable zip'
     if (Test-Path $outDir) { Remove-Item -Recurse -Force $outDir }
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+    Step 'Update compatibility and dashboard package'
+    $liteName = 'lite-' + [Guid]::NewGuid().ToString('N')
+    $liteDir = Join-Path $WinProjDir "installer\Output\$liteName"
+    New-Item -ItemType Directory -Path $liteDir | Out-Null
+    $keys = & node (Join-Path $ScriptDir 'update-packages.cjs') 'TokenTrackerWin/publish' $liteDir
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare the update packages.' }
+    $keys = $keys | ConvertFrom-Json
+    if ($keys.runtimeKey -notmatch '^[0-9a-f]{64}$' -or $keys.hostKey -notmatch '^[0-9a-f]{64}$') {
+        throw 'Invalid Windows update compatibility key.'
+    }
+    New-Zip 'TokenTrackerWin/publish/EmbeddedServer/tokentracker/dashboard/dist' (Join-Path $outDir "TokenTracker-Dashboard-$($keys.hostKey).zip")
+
     $zipPath = Join-Path $outDir 'TokenTracker-win-x64.zip'
     New-Zip 'TokenTrackerWin/publish' $zipPath
 
@@ -189,7 +204,14 @@ try {
         # Windows shows this version for the installation, and it names the
         # installer. The upstream version goes to the installer's page about
         # this edition, which says what it is built on.
-        Run $iscc @("/DMyAppVersion=$forkVersion", "/DMyAppUpstreamVersion=v$upstreamVersion", 'installer\TokenTracker.iss')
+        Run $iscc @("/DMyAppVersion=$forkVersion", "/DMyAppUpstreamVersion=v$upstreamVersion",
+            "/DPayloadDir=$WinProjDir\publish", 'installer\TokenTracker.iss')
+        Step 'Small installer (reuse the verified runtime)'
+        Run $iscc @("/DMyAppVersion=$forkVersion", "/DMyAppUpstreamVersion=v$upstreamVersion",
+            "/DRuntimeKey=$($keys.runtimeKey)", "/DPayloadDir=$liteDir", "/O$outDir", 'installer\TokenTracker.iss')
+        if (-not (Test-Path -LiteralPath (Join-Path $outDir "TokenTracker-Update-$($keys.runtimeKey).exe"))) {
+            throw 'The small installer was not produced.'
+        }
     } finally {
         Pop-Location
     }
@@ -214,6 +236,13 @@ try {
         Write-Host ("  {0,-28} {1,8:N1} MB" -f $_.Name, ($_.Length / 1MB))
     }
 } finally {
+    if ($liteDir -and (Test-Path -LiteralPath $liteDir)) {
+        $parent = (Resolve-Path -LiteralPath (Join-Path $WinProjDir 'installer\Output')).Path
+        $resolved = (Resolve-Path -LiteralPath $liteDir).Path
+        if ((Split-Path -Parent $resolved) -eq $parent -and (Split-Path -Leaf $resolved) -match '^lite-[0-9a-f]{32}$') {
+            Remove-Item -LiteralPath $resolved -Recurse -Force
+        }
+    }
     foreach ($name in $savedEnvironment.Keys) {
         Set-Item -Path "Env:$name" -Value $savedEnvironment[$name]
     }
