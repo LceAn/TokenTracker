@@ -10,7 +10,7 @@ import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { formatUsdCurrency } from "../../../lib/format";
 import { TOKEN_FORMAT_MODES } from "../../../lib/token-format.js";
 import { ActivityHeatmap3D, PALETTES } from "./ActivityHeatmap3D";
-import { Maximize2, RotateCcw, X, Terminal, Info, Play, Pause } from "lucide-react";
+import { Maximize2, RotateCcw, X, Info, Play, Pause } from "lucide-react";
 
 import { HeatmapCalendar } from "./HeatmapCalendar.jsx";
 
@@ -50,6 +50,9 @@ function PalettePicker({ palette, onChange }) {
 
 export function ActivityHeatmap({
   heatmap,
+  periodCost,
+  periodTotal,
+  loading = false,
   timeZoneLabel,
   timeZoneShortLabel,
   hideLegend = false,
@@ -161,6 +164,7 @@ export function ActivityHeatmap({
   const weekStartsOn = heatmap?.week_starts_on === "mon" ? "mon" : "sun";
 
   const normalized = useMemo(() => {
+    if (heatmap?.grain) return heatmap;
     const source = Array.isArray(heatmap?.weeks) ? heatmap.weeks : [];
     if (!source.length) return { weeks: [] };
 
@@ -183,91 +187,50 @@ export function ActivityHeatmap({
       to: heatmap?.to,
       weekStartsOn,
     });
-  }, [heatmap?.to, heatmap?.weeks, weekStartsOn]);
+  }, [heatmap, weekStartsOn]);
 
   const weeks = normalized?.weeks || [];
 
-  // 动态计算年度 Token 洞察统计数据
+  const { grain, from, to } = normalized;
+  const tiles = grain && !normalized.calendar;
+  const ordered = useMemo(() => weeks.flat().filter(Boolean).sort((a, b) => a.day.localeCompare(b.day)), [weeks]);
   const stats = useMemo(() => {
-    let totalTokens = 0;
-    let activeDays = 0;
+    let totalTokens = 0, activeDays = 0, count = 0, streak = 0, maxStreak = 0;
     let maxSingleDay = { day: null, value: 0 };
-    let currentStreak = 0;
-    let maxStreak = 0;
-
-    const allCells = [];
-    weeks.forEach((w) => {
-      (Array.isArray(w) ? w : []).forEach((c) => {
-        if (c && c.day) {
-          allCells.push(c);
-        }
-      });
-    });
-    allCells.sort((a, b) => a.day.localeCompare(b.day));
-
-    allCells.forEach((c) => {
-      const val = Number(c.value) || 0;
-      totalTokens += val;
-      if (val > 0) {
+    for (const cell of ordered) {
+      if (cell.future || cell.missing) {
+        streak = 0;
+        continue;
+      }
+      count++;
+      totalTokens += cell.value;
+      if (cell.value > 0) {
         activeDays++;
-        currentStreak++;
-        if (currentStreak > maxStreak) {
-          maxStreak = currentStreak;
-        }
+        maxStreak = Math.max(maxStreak, ++streak);
+        if (cell.value > maxSingleDay.value) maxSingleDay = cell;
       } else {
-        currentStreak = 0;
+        streak = 0;
       }
-      if (val > maxSingleDay.value) {
-        maxSingleDay = { day: c.day, value: val };
-      }
-    });
-
-    const totalDays = allCells.length || 365;
-    const activeRate = totalDays ? ((activeDays / totalDays) * 100).toFixed(1) : "0.0";
-
-    // AI 年度高阶技术人文评述 (去除塑料感，融入工程师深度共情)
-    let aiEvaluationKey = "heatmap.3d.modal.ai.eval.default";
-    let aiEvaluationTitleKey = "heatmap.3d.modal.ai.title.default";
-
-    if (totalTokens >= 15000000) {
-      aiEvaluationTitleKey = "heatmap.3d.modal.ai.title.peak";
-      aiEvaluationKey = "heatmap.3d.modal.ai.eval.peak";
-    } else if (totalTokens >= 5000000) {
-      aiEvaluationTitleKey = "heatmap.3d.modal.ai.title.heavy";
-      aiEvaluationKey = "heatmap.3d.modal.ai.eval.heavy";
-    } else if (totalTokens >= 1000000) {
-      aiEvaluationTitleKey = "heatmap.3d.modal.ai.title.core";
-      aiEvaluationKey = "heatmap.3d.modal.ai.eval.core";
-    } else if (totalTokens >= 20000) {
-      aiEvaluationTitleKey = "heatmap.3d.modal.ai.title.steady";
-      aiEvaluationKey = "heatmap.3d.modal.ai.eval.steady";
     }
+    const activeRate = count ? `${(activeDays / count * 100).toFixed(1)}%` : "—";
+    // The summary can include records outside the available hourly/monthly detail.
+    return { totalTokens: periodTotal ?? totalTokens, activeDays, activeRate, maxSingleDay, maxStreak };
+  }, [ordered, periodTotal]);
 
-    // 取得年度总消耗费用（后端提供精准计算，前端针对 Mock 数据或历史缓存做备用估算兜底）
-    const rawCost = heatmap?.total_cost_usd;
-    const parsedCost = Number(rawCost);
-    const hasUsableCost =
-      rawCost != null &&
-      (typeof rawCost !== "string" || rawCost.trim() !== "") &&
-      Number.isFinite(parsedCost);
-    const totalCostUsd = hasUsableCost ? parsedCost : (totalTokens / 1500000.0);
+  const estimatedCostLabel = periodCost || (heatmap?.total_cost_usd != null
+    ? formatUsdCurrency(heatmap.total_cost_usd, { currency, rate }) : "—");
+  const activeLabel = copy(grain === "hour" ? "heatmap.range.slots"
+    : grain === "month" ? "heatmap.range.months" : "identity_card.streak_label");
+  const range = grain && (from === to ? from : `${from} – ${to}`);
 
-    return {
-      totalTokens,
-      activeDays,
-      activeRate,
-      maxSingleDay,
-      maxStreak,
-      aiEvaluationTitleKey,
-      aiEvaluationKey,
-      totalCostUsd,
-    };
-  }, [weeks, heatmap?.total_cost_usd]);
-
-  const estimatedCostLabel = useMemo(
-    () => formatUsdCurrency(stats.totalCostUsd, { currency, rate }),
-    [stats.totalCostUsd, currency, rate],
-  );
+  // A time or month axis advances left to right. Group half-hours
+  // within each hour so that the tick under a bar stays unambiguous.
+  const sceneWeeks = useMemo(() => {
+    if (grain !== "hour" && grain !== "month") return weeks;
+    const depth = Math.ceil(ordered.length / 24) || 1;
+    return Array.from({ length: Math.ceil(ordered.length / depth) },
+      (_, i) => ordered.slice(i * depth, (i + 1) * depth));
+  }, [ordered, weeks, grain]);
   const formatModalTokens = (value) =>
     formatTokens(value, { mode: TOKEN_FORMAT_MODES.COMPACT, decimals: 2 });
 
@@ -279,7 +242,7 @@ export function ActivityHeatmap({
   if (!weeks.length) {
     return (
       <div className="py-8 text-center text-sm text-oai-gray-500 dark:text-oai-gray-400">
-        {copy("heatmap.empty")}
+        {copy(loading ? "trend.zoom.loading" : "heatmap.empty")}
       </div>
     );
   }
@@ -288,11 +251,18 @@ export function ActivityHeatmap({
   const expandLabel = copy(is3d ? "heatmap.3d.hover_tip" : "trend.zoom.open_aria");
   const zone = timeZoneShortLabel || copy("heatmap.legend.utc");
   const modalHost = isModalOpen && (document.getElementById("root") || document.body);
+  const weekdays = dayLabels.map((_, i) => dayLabels[(i + (normalized.weekday || 0)) % 7]);
+  const axis = tiles ? sceneWeeks.map(([cell], index) => ({
+    index,
+    label: grain === "day" ? weekdays[index] : grain === "month" ? cell.day.slice(2) : cell.day.slice(11, 16),
+  })) : null;
   const calendar = (expanded) => (
     <HeatmapCalendar
       weeks={weeks}
       months={monthLabels}
-      days={dayLabels}
+      days={weekdays}
+      tiles={tiles ? grain : null}
+      monday={weekStartsOn === "mon"}
       colors={activeAccentColors}
       embedded={embedded}
       expanded={expanded}
@@ -315,6 +285,7 @@ export function ActivityHeatmap({
 
   return (
     <div
+      data-grain={grain}
       data-tt-card={embedded ? undefined : ""}
       className={cn("tt-activity relative", !embedded && "rounded-xl border border-oai-gray-200 dark:border-oai-gray-800 bg-white dark:bg-oai-gray-900 p-5")}
     >
@@ -366,7 +337,7 @@ export function ActivityHeatmap({
           </div>
           <div className="tt-heatmap-meta mb-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-oai-gray-500 dark:text-oai-gray-400">
             <span>
-              {copy("identity_card.streak_label")}{" "}
+              {activeLabel}{" "}
               <strong className="font-semibold text-oai-gray-800 dark:text-oai-gray-100">{stats.activeDays}</strong>
             </span>
             {stats.maxSingleDay.day && (
@@ -384,7 +355,8 @@ export function ActivityHeatmap({
       {is3d ? (
         <div className="tt-skyline relative">
           <ActivityHeatmap3D
-            weeks={weeks}
+            weeks={sceneWeeks}
+            axis={axis}
             months={monthLabels}
             isDark={isDark}
             palette={activePalette}
@@ -459,125 +431,33 @@ export function ActivityHeatmap({
                   {copy(is3d ? "heatmap.3d.modal.title" : "heatmap.title")}
                 </h4>
                 <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500 mt-2 font-normal select-none">
-                  {is3d ? copy("heatmap.3d.modal.desc") : zone}
+                  {range || zone}
                 </p>
               </div>
 
-              {/* Core Metrics Borderless Grid (Gallery Design) */}
-              <div className="grid grid-cols-2 gap-x-5 gap-y-5 border-y border-zinc-200/50 dark:border-zinc-800/50 py-5 select-none">
-
-                {/* 1. Total Tokens */}
-                <div className="flex flex-col gap-1 relative group cursor-help">
-                  {/* Detailed Interactive Tooltip */}
-                  <div className="absolute left-0 bottom-full mb-2 pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50">
-                    <div className="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 text-[10px] font-semibold font-mono rounded-lg px-2.5 py-1.5 shadow-xl border border-zinc-200 dark:border-zinc-800/80 whitespace-nowrap flex flex-col">
-                      <span className="text-[9px] text-zinc-400 dark:text-zinc-500">{copy("heatmap.3d.modal.stats.precision_total_tokens")}</span>
-                      <span className="mt-0.5 font-bold text-zinc-900 dark:text-zinc-50">
-                        {formatTokensTooltip(stats.totalTokens)} {copy("heatmap.unit.tokens")}
-                      </span>
-                    </div>
+              <dl className="grid grid-cols-2 gap-4 border-t border-zinc-200/50 py-4 dark:border-zinc-800/50">
+                {[
+                  [copy("usage.summary.total"), formatModalTokens(stats.totalTokens), formatTokensTooltip(stats.totalTokens)],
+                  [copy("heatmap.range.cost"), estimatedCostLabel],
+                  [activeLabel, stats.activeDays],
+                  [copy("heatmap.range.rate"), stats.activeRate],
+                  [copy("heatmap.range.streak"), stats.maxStreak],
+                  [copy("share.card.stats.peak"), stats.maxSingleDay.value
+                    ? formatModalTokens(stats.maxSingleDay.value)
+                    : copy("heatmap.3d.modal.stats.no_data"), formatTokensTooltip(stats.maxSingleDay.value)],
+                ].map(([label, value, exact]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="text-xs text-oai-gray-500 dark:text-oai-gray-400">{label}</dt>
+                    <dd className="mt-1 break-words text-lg font-semibold tabular-nums" title={exact || String(value)}>{value}</dd>
                   </div>
+                ))}
+              </dl>
+              {stats.maxSingleDay.day && (
+                <p className="text-xs tabular-nums text-oai-gray-500 dark:text-oai-gray-400">
+                  {copy("share.card.stats.peak")} · {stats.maxSingleDay.day}
+                </p>
+              )}
 
-                  <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-mono">
-                    {copy("heatmap.3d.modal.stats.total_tokens")}
-                  </span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight font-mono transition-transform duration-200 group-hover:-translate-y-[1px]">
-                      {formatModalTokens(stats.totalTokens)}
-                    </span>
-
-
-                  </div>
-                </div>
-
-                {/* 2. Estimated Cost */}
-                <div className="flex flex-col gap-1 group cursor-default">
-                  <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-mono">
-                    {copy("heatmap.3d.modal.stats.estimated_cost")}
-                  </span>
-                  <span className="text-xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight font-mono transition-transform duration-200 group-hover:-translate-y-[1px]">
-                    {estimatedCostLabel}
-                  </span>
-                </div>
-
-                {/* 3. Active Rate / Active Days */}
-                <div className="flex flex-col gap-1 group cursor-default">
-                  <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-mono">
-                    {copy("heatmap.3d.modal.stats.active_rate_days")}
-                  </span>
-                  <span className="text-xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight font-mono transition-transform duration-200 group-hover:-translate-y-[1px]">
-                    {stats.activeRate}%{" "}
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 font-mono">
-                      ({stats.activeDays}{copy("heatmap.3d.modal.stats.days_suffix")})
-                    </span>
-                  </span>
-                </div>
-
-                {/* 4. Active Streak */}
-                <div className="flex flex-col gap-1 group cursor-default">
-                  <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-mono">
-                    {copy("heatmap.3d.modal.stats.max_streak")}
-                  </span>
-                  <span className="text-xl font-black text-amber-500 tracking-tight font-mono transition-transform duration-200 group-hover:-translate-y-[1px]">
-                    {stats.maxStreak} <span className="text-[10px] font-bold text-amber-500/80 font-mono">{copy("heatmap.3d.modal.stats.days_suffix")}</span>
-                  </span>
-                </div>
-
-                {/* 5. Peak Day & Value */}
-                <div className="flex flex-col gap-1 col-span-2 relative group cursor-help">
-                  {/* Detailed Tooltip */}
-                  <div className="absolute left-0 bottom-full mb-2 pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50">
-                    <div className="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 text-[10px] font-semibold font-mono rounded-lg px-2.5 py-1.5 shadow-xl border border-zinc-200 dark:border-zinc-800/80 whitespace-nowrap flex flex-col">
-                      <span className="text-[9px] text-zinc-400 dark:text-zinc-500">{copy("heatmap.3d.modal.stats.precision_peak_value")}</span>
-                      <span className="mt-0.5 font-bold text-zinc-900 dark:text-zinc-50">
-                        {stats.maxSingleDay.value > 0
-                          ? `${formatTokensTooltip(stats.maxSingleDay.value)} ${copy("heatmap.unit.tokens")}`
-                          : copy("heatmap.3d.modal.stats.no_data")}
-                      </span>
-                      <span className="text-[8px] text-zinc-400 dark:text-zinc-500 mt-0.5">
-                        {stats.maxSingleDay.day || copy("heatmap.3d.modal.stats.no_data")}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-mono">
-                    {copy("heatmap.3d.modal.stats.peak_day")}
-                  </span>
-                  <span className="text-xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight font-mono transition-transform duration-200 group-hover:-translate-y-[1px]">
-                    {stats.maxSingleDay.value > 0
-                      ? formatModalTokens(stats.maxSingleDay.value)
-                      : copy("heatmap.3d.modal.stats.no_data")}{" "}
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 font-mono">
-                      ({stats.maxSingleDay.day || copy("heatmap.3d.modal.stats.no_data")})
-                    </span>
-                  </span>
-                </div>
-
-              </div>
-
-              {/* High-End Text Quote Analysis (Pure E-paper Blockquote Style) */}
-              <div className="flex flex-col gap-2.5 py-1">
-                <div className="flex items-center gap-1.5 select-none">
-                  <Terminal size={11} style={{ color: activeAccent.rawColor }} />
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono" style={{ color: activeAccent.rawColor }}>
-                    {copy(stats.aiEvaluationTitleKey)}
-                  </span>
-                </div>
-
-                <div
-                  className="pl-3.5 border-l-2 relative transition-all duration-300 group"
-                  style={{ borderColor: activeAccent.rawColor }}
-                >
-                  {/* Subtle blur background reflection */}
-                  <div className="absolute inset-y-0 left-0 w-[3px] blur-[2px] opacity-15 pointer-events-none rounded-full" style={{ backgroundColor: activeAccent.rawColor }} />
-
-                  <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal">
-                    {copy(stats.aiEvaluationKey)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Immersive Theme Accent Legend */}
               <div className="mt-auto border-t border-zinc-200/50 dark:border-zinc-800/50 pt-4 select-none">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
@@ -627,7 +507,8 @@ export function ActivityHeatmap({
               {is3d ? (
                 <>
                   <ActivityHeatmap3D
-                    weeks={weeks}
+                    weeks={sceneWeeks}
+                    axis={axis}
                     months={monthLabels}
                     isDark={isDark}
                     interactive

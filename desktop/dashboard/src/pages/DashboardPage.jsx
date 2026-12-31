@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useAccountView } from "../contexts/AccountViewContext.jsx";
 import { useActivityHeatmap } from "../hooks/use-activity-heatmap";
+import { buildUsageHeatmap } from "../lib/usage-heatmap";
 import { yearTrendRows } from "../lib/trend-stats";
 import { useDashboardCardOrder } from "../hooks/use-dashboard-card-order.js";
 import { useProjectUsageSummary } from "../hooks/use-project-usage-summary";
@@ -1436,15 +1437,13 @@ export function DashboardPage({
     return normalized.slice(0, 6);
   }, [publicMode, userStatus]);
 
-  const activityHeatmapBlock = (
-    <ActivityHeatmap
-      heatmap={heatmap}
-      timeZoneLabel={timeZoneLabel}
-      timeZoneShortLabel={timeZoneShortLabel}
-      hideLegend={screenshotMode}
-      defaultToLatestMonth={screenshotMode}
-    />
-  );
+  // Keep the independent annual feed for the identity, share and yearly
+  // trend views. Only the usage heatmap follows the page's selected period.
+  const heatmapRows = period === "day" ? trendRows : period === "total" ? totalRows : daily;
+  const heatmapFrom = period === "total" ? totalFromForDisplay : from;
+  const selectedHeatmap = useMemo(() => buildUsageHeatmap({
+    period, from: heatmapFrom, to, rows: heatmapRows, annual: heatmap, timeWindow,
+  }), [period, heatmapFrom, to, heatmapRows, heatmap, timeWindow]);
 
   const rangeLabel = useMemo(() => {
     return `${from}..${to}`;
@@ -1515,6 +1514,17 @@ export function DashboardPage({
     () => formatSummaryCost(summary?.total_cost_usd, { modelBreakdown, currency, rate }),
     [summary?.total_cost_usd, modelBreakdown, currency, rate],
   );
+  const activityHeatmapBlock = (
+    <ActivityHeatmap
+      heatmap={screenshotMode ? heatmap : selectedHeatmap}
+      periodCost={screenshotMode ? undefined : summaryCostValue}
+      periodTotal={!screenshotMode && hasSummary ? summaryTotalTokens : undefined}
+      loading={period === "day" || period === "total" ? trendLoading : usageLoading}
+      timeZoneLabel={timeZoneLabel}
+      timeZoneShortLabel={timeZoneShortLabel}
+      hideLegend={screenshotMode}
+    />
+  );
   const summaryConversationsValue = useMemo(
     () => summary?.conversation_count ?? null,
     [summary?.conversation_count],
@@ -1526,11 +1536,12 @@ export function DashboardPage({
   // server's file. The cloud (account) rows read the account's list; the
   // local rows read this device's — which is the same list once saved while
   // signed in. The leaderboard keeps what the tables report.
-  const { loaded: modelGroupState, signedIn: modelGroupsOnAccount } = useModelGroups();
+  const groupStore = useModelGroups({ enabled: !publicMode });
+  const { loaded: modelGroupState, signedIn: modelGroupsOnAccount } = groupStore;
   // A new array every render would re-run the memos below on every render.
   const modelGroups = useMemo(
-    () => (accountView && !modelGroupsOnAccount ? null : modelGroupState?.groups || null),
-    [accountView, modelGroupsOnAccount, modelGroupState],
+    () => publicMode || (accountView && !mockEnabled && !modelGroupsOnAccount) ? null : modelGroupState?.groups || null,
+    [accountView, modelGroupsOnAccount, modelGroupState, mockEnabled, publicMode],
   );
   const fleetData = useMemo(
     () => buildFleetData(modelBreakdown, { copyFn: copy, groups: modelGroups }),
@@ -1793,6 +1804,13 @@ export function DashboardPage({
       timeZoneRangeLabel={timeZoneRangeLabel}
       usageSourceLabel={usageSourceLabel}
       fleetData={fleetData}
+      modelActions={publicMode || screenshotMode ? null : {
+        scope: mockEnabled ? "demo" : `${accountView ? "account" : "local"}:${cacheKey}`,
+        groups: modelGroups,
+        busy: groupStore.loading || groupStore.busy,
+        replace: modelGroups && !modelGroupState?.fileError && (mockEnabled || !accountView || groupStore.where === "account")
+          ? groupStore.replace : null,
+      }}
       hasDetailsActual={hasDetailsActual}
       dailyEmptyPrefix={dailyEmptyPrefix}
       installSyncCmd={installSyncCmd}

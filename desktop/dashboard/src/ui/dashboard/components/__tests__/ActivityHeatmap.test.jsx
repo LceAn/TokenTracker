@@ -8,6 +8,7 @@ import {
   formatTokenTooltip,
 } from "../../../../lib/token-format.js";
 import { ActivityHeatmap } from "../ActivityHeatmap.jsx";
+import { buildUsageHeatmap } from "../../../../lib/usage-heatmap";
 
 const themeValue = {
   theme: "light",
@@ -49,6 +50,26 @@ describe("ActivityHeatmap", () => {
   afterEach(() => {
     window.localStorage.removeItem("tt:heatmap-view");
     window.localStorage.removeItem("tt:heatmap-palette");
+  });
+
+  it("navigates across short rows and excludes upcoming intervals from the expanded statistics", () => {
+    const rows = Array.from({ length: 8 }, (_, i) => ({
+      day: `2024-04-0${i + 1}`, total_tokens: 5, future: i >= 6,
+    }));
+    const heatmap = buildUsageHeatmap({ period: "custom", from: rows[0].day, to: rows[7].day, rows });
+    const { container, getByRole } = renderHeatmap({ heatmap, periodCost: "$0.72" });
+    const cells = container.querySelectorAll("[data-day]");
+    expect(cells.length).toBe(8);
+    expect(cells[5].tabIndex).toBe(0);
+    fireEvent.keyDown(cells[0], { key: "ArrowDown" });
+    expect(document.activeElement).toBe(cells[7]);
+    expect(cells[7].getAttribute("aria-label")).toContain("Upcoming");
+    fireEvent.click(getByRole("button", { name: "Expand to full screen" }));
+    const modal = getByRole("dialog");
+    expect(modal.querySelectorAll("[data-day]")).toHaveLength(8);
+    expect(modal.textContent).toContain("100.0%");
+    expect(modal.textContent).toContain("$0.72");
+    expect(modal.textContent).toContain("2024-04-01 – 2024-04-08");
   });
 
   it("keeps the 2D day detail card transparent to pointer movement", async () => {

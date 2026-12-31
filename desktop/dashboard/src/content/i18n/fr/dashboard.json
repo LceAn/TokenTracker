@@ -1303,5 +1303,20 @@
   "settings.model_groups.manual.hide": "Masquer la saisie à la main",
   "settings.model_groups.error.pick": "Choisissez au moins deux modèles à réunir.",
   "settings.model_groups.error.choose": "Choisissez lequel des modèles choisis sera affiché comme nom.",
-  "settings.model_groups.error.sign_in": "Votre session a expiré. Reconnectez-vous pour enregistrer."
+  "settings.model_groups.error.sign_in": "Votre session a expiré. Reconnectez-vous pour enregistrer.",
+  "heatmap.range.slots": "Périodes actives",
+  "heatmap.range.months": "Mois actifs",
+  "heatmap.range.future": "À venir",
+  "heatmap.range.missing": "Aucun relevé",
+  "heatmap.range.rate": "Part active",
+  "heatmap.range.streak": "Plus longue série",
+  "heatmap.range.cost": "Coût",
+  "usage.models.rename": "Renommer {{name}}",
+  "usage.models.merge": "Fusionner {{name}} avec un autre modèle",
+  "usage.models.local": "Seul le nom affiché sur cet appareil change. Nom initial « {{name}} ».",
+  "usage.models.preview": "{{name}} totalisera {{total}} jetons sur cette période, tous outils confondus. Le regroupement couvre tout l’historique et peut être annulé dans les tarifs des modèles.",
+  "usage.models.restore": "Rétablir le nom initial",
+  "usage.models.duplicate": "Ce nom est déjà utilisé. Choisissez Fusionner pour regrouper les modèles.",
+  "usage.models.save_error": "Impossible d’enregistrer le nom sur cet appareil.",
+  "usage.models.unavailable": "Il faut un autre modèle et des groupes de modèles modifiables."
 }

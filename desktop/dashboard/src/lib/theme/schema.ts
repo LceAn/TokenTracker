@@ -26,7 +26,7 @@ export type ThemeGlass = {
 };
 
 export type ThemeShape = { radius: number };
-export type ThemeBackdrop = { kind: "none" | "aurora" | "image"; image: string };
+export type ThemeBackdrop = { kind: "none" | "dunes" | "aurora" | "image"; image: string };
 export type ThemeUnlock = { badge: string; tier: number };
 
 /** What a theme says besides its colours: the glass, the corners and what shows through. */
@@ -173,7 +173,7 @@ const checkImage: Checker = (path, value, problems) => {
 };
 
 const checkBackdrop = checkSection(DEFAULT_BACKDROP, {
-  kind: checkChoice(["none", "aurora", "image"] as const),
+  kind: checkChoice(["none", "dunes", "aurora", "image"] as const),
   image: checkImage,
 });
 

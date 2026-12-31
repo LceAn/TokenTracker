@@ -343,6 +343,7 @@ function BackdropRow() {
   const backdrop = look.backdrop;
   const options = [
     { value: "none", label: copy("settings.theme.look.backdrop_none") },
+    { value: "dunes", label: copy("settings.theme.look.backdrop_dunes") },
     { value: "aurora", label: copy("settings.theme.look.backdrop_aurora") },
     { value: "image", label: copy("settings.theme.look.backdrop_image") },
   ];
@@ -360,17 +361,25 @@ function BackdropRow() {
       hint={copy("settings.theme.look.backdrop_hint")}
       control={
         <span className="flex flex-wrap items-center gap-2">
-          <SegmentedControl
-            ariaLabel={copy("settings.theme.look.backdrop")}
-            options={options}
-            value={backdrop.kind}
-            onChange={(kind) => setLook({ backdrop: { kind } })}
-          />
+          <span className="tt-wallpapers" role="group" aria-label={copy("settings.theme.look.backdrop")}>
+            {options.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                className="tt-focus-ring"
+                data-scene={value}
+                aria-pressed={backdrop.kind === value}
+                onClick={() => setLook({ backdrop: { kind: value } })}
+              >
+                <span aria-hidden="true">
+                  {value === "image" && backdrop.image ? <img src={backdrop.image} alt="" /> : null}
+                </span>
+                {label}
+              </button>
+            ))}
+          </span>
           {backdrop.kind === "image" ? (
             <span className="flex items-center gap-2">
-              {backdrop.image ? (
-                <img src={backdrop.image} alt="" className="h-8 w-12 rounded border border-oai-gray-200 object-cover dark:border-oai-gray-700" />
-              ) : null}
               <Control type="button" onClick={() => fileInput.current?.click()} className={BUTTON_CLASS}>
                 {backdrop.image ? copy("settings.theme.look.backdrop_change") : copy("settings.theme.look.backdrop_pick")}
               </Control>

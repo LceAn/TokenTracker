@@ -141,3 +141,37 @@
   .tt-heatmap-dialog[data-closing] { animation-duration: 1ms; }
   .tt-calendar-cell, .tt-calendar-grid::after { transition: none; }
 }
+
+.tt-range-tiles {
+  display: grid;
+  gap: clamp(3px, 1cqi, 7px);
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  text-align: center;
+  padding: 3px;
+  font-size: clamp(10px, 3.1cqi, 13px);
+}
+.tt-range-tiles .tt-calendar-cell {
+  display: grid;
+  place-items: center;
+  min-height: clamp(24px, 7.4cqi, 48px);
+  border-radius: 5px;
+  font-weight: 500;
+}
+.tt-range-tiles .tt-calendar-cell[data-light-fill="true"] { color: #090d12 !important; }
+.tt-range-tiles .tt-calendar-cell[data-light-fill="false"] { color: #fff !important; }
+.tt-range-tiles[data-single="true"] .tt-calendar-cell {
+  min-height: clamp(42px, 13cqi, 80px);
+  font-size: clamp(12px, 4cqi, 18px);
+}
+.tt-range-tiles .tt-calendar-cell:is(:hover, :focus-visible) {
+  transform: scale(1.04);
+  outline-color: var(--heat);
+}
+.tt-calendar-cell[data-status] {
+  border: 1px dashed color-mix(in srgb, currentColor 36%, transparent);
+  box-shadow: none;
+}
+.tt-calendar-cell[data-status="future"] {
+  opacity: .64;
+  border-style: solid;
+}

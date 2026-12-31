@@ -1339,8 +1339,9 @@
   "settings.theme.look.liquid": "Force du liquide",
   "settings.theme.look.liquid_hint": "Combien les bords des boutons et des onglets courbent la lumière : réfraction, liseré lumineux et éclatement des couleurs.",
   "settings.theme.look.backdrop": "Fond",
-  "settings.theme.look.backdrop_hint": "Le verre a besoin de quelque chose derrière lui : une aurore dessinée dans les couleurs du thème, ou une image à soi.",
+  "settings.theme.look.backdrop_hint": "Choisissez les dunes, une aurore animée ou votre propre image, ou désactivez le fond.",
   "settings.theme.look.backdrop_none": "Aucun",
+  "settings.theme.look.backdrop_dunes": "Dunes",
   "settings.theme.look.backdrop_aurora": "Aurore",
   "settings.theme.look.backdrop_image": "Image",
   "settings.theme.look.backdrop_pick": "Choisir une image",
@@ -1462,5 +1463,15 @@
   "limits.group.not_connected": "Non connectés · {{count}}",
   "settings.menubar.quitOnClose": "Quitter à la fermeture du tableau de bord",
   "settings.menubar.quitOnCloseHint": "Quitter TokenTracker au lieu de le laisser dans la zone de notification. Le serveur intégré s’arrête également.",
-  "limits.label.doubao_credits": "Crédits"
+  "limits.label.doubao_credits": "Crédits",
+  "settings.usage.layout": "Disposition de la consommation",
+  "settings.usage.classic": "Classique",
+  "settings.usage.classic_hint": "La période reste dans la carte du total.",
+  "settings.usage.toolbar": "Barre en haut",
+  "settings.usage.toolbar_hint": "Période en haut de page et total à gauche.",
+  "settings.usage.density": "Cartes des modèles",
+  "settings.usage.density_hint": "Pour les cartes des outils et le détail des modèles.",
+  "settings.usage.standard": "Standard",
+  "settings.usage.compact": "Compact",
+  "settings.usage.list": "Liste"
 }

@@ -244,9 +244,9 @@ describe("the look the page wears with a theme, or with the default (this fork)"
   it("is the default look without a theme, said on the root and written as variables", () => {
     mount();
 
-    expect(lookProbe()).toBe("true:0.35:none");
+    expect(lookProbe()).toBe("true:0.35:dunes");
     expect(root().dataset.ttSurfaces).toBe("on");
-    expect(root().dataset.ttBackdrop).toBe("none");
+    expect(root().dataset.ttBackdrop).toBe("dunes");
     expect(lookStyle().textContent).toContain("  --tt-glass-alpha: 0.35;\n");
     expect(lookStyle().textContent).toContain("  --radius-xl: calc(16px * var(--tt-radius));\n");
     expect(document.querySelector("[data-tt-aurora]")).toBeNull();
@@ -258,7 +258,7 @@ describe("the look the page wears with a theme, or with the default (this fork)"
 
     act(() => screen.getByText("more-clear").click());
 
-    expect(lookProbe()).toBe("true:0.6:none");
+    expect(lookProbe()).toBe("true:0.6:dunes");
     expect(lookStyle().textContent).toContain("  --tt-glass-alpha: 0.6;\n");
     expect(JSON.parse(keptLook()).glass.transparency).toBe(0.6);
     expect(stored()).toBeNull();
@@ -266,7 +266,7 @@ describe("the look the page wears with a theme, or with the default (this fork)"
     view.unmount();
     mount();
 
-    expect(lookProbe()).toBe("true:0.6:none");
+    expect(lookProbe()).toBe("true:0.6:dunes");
   });
 
   it("finds the look that was kept when it comes back", () => {
@@ -284,13 +284,13 @@ describe("the look the page wears with a theme, or with the default (this fork)"
 
     mount();
 
-    expect(lookProbe()).toBe("true:0.35:none");
+    expect(lookProbe()).toBe("true:0.35:dunes");
   });
 
   it("takes the look a theme brings, and what was changed before goes with the look before", () => {
     mount();
     act(() => screen.getByText("more-clear").click());
-    expect(lookProbe()).toBe("true:0.6:none");
+    expect(lookProbe()).toBe("true:0.6:dunes");
 
     act(() => screen.getByText("wear").click());
 
@@ -327,7 +327,7 @@ describe("the look the page wears with a theme, or with the default (this fork)"
     expect(document.querySelector("[data-tt-aurora]")).not.toBeNull();
 
     act(() => screen.getByText("take-off").click());
-    expect(root().dataset.ttBackdrop).toBe("none");
+    expect(root().dataset.ttBackdrop).toBe("dunes");
     expect(document.querySelector("[data-tt-aurora]")).toBeNull();
     expect(keptLook()).toBeNull();
   });
@@ -346,6 +346,6 @@ describe("the look the page wears with a theme, or with the default (this fork)"
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: LOOK_STORAGE_KEY, newValue: null }));
     });
-    expect(lookProbe()).toBe("true:0.35:none");
+    expect(lookProbe()).toBe("true:0.35:dunes");
   });
 });

@@ -49,6 +49,25 @@ function resolveAggregateModelIdentity(name: string, bareNames: Map<string, stri
   return { key: normalized, name };
 }
 
+// Keep raw spellings when editing the aggregate list. One visible name
+// may stand for both a bare ID and several vendor-prefixed IDs.
+export function modelRowIdentities(fleet: any[]) {
+  const rows = fleet.flatMap(provider => provider.models || []);
+  const bare = buildBareModelNameIndex(rows);
+  const byName = new Map<string, string>();
+  const spellings = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const raw = normalizeModelId(row.name);
+    const key = row.groupName || resolveAggregateModelIdentity(row.name, bare)?.key;
+    if (!raw || !key) continue;
+    byName.set(raw, key);
+    const names = spellings.get(key) || new Set<string>();
+    names.add(row.name);
+    spellings.set(key, names);
+  }
+  return { byName, spellings };
+}
+
 export function resolveDisplayTokens(totals: any, fallback = 0) {
   const billableTokens = toFiniteNumber(totals?.billable_total_tokens);
   const totalTokens = toFiniteNumber(totals?.total_tokens);
@@ -768,7 +787,11 @@ export function buildAllModels(fleetData: any) {
       // Only a group with something to unfold is marked: more than one row
       // came in (several spellings in one tool, or the same spelling in
       // several tools). A group that folded nothing is an ordinary row.
-      const grouped = Boolean(groupsByKey.get(model.id)?.hasRows && members && members.length > 1);
+      // A different spelling may have come from each of two separate tools.
+      const grouped = Boolean(members && members.length > 1 && (
+        groupsByKey.get(model.id)?.hasRows ||
+        members.some(member => normalizeModelId(member.name) !== normalizeModelId(members[0].name))
+      ));
       return {
         id: model.id,
         name: model.name,

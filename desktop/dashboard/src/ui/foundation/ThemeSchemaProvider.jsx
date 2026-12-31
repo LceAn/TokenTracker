@@ -10,7 +10,7 @@
 // and can be changed under the default look too, so what was changed is kept
 // in a key of its own and written into a second style element.
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { BUILT_IN_THEMES } from "../../content/themes/built-ins.js";
+import { BUILT_IN_THEMES, builtInTheme } from "../../content/themes/built-ins.js";
 import { isNativeEmbed, setNativeSetting } from "../../lib/native-bridge";
 import { isTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
@@ -195,8 +195,9 @@ export function ThemeSchemaProvider({ children }) {
   }, [transparency]);
 
   const mode = dark ? "dark" : "light";
-  // The accent of the mode in use, as the theme writes it; null by default.
-  const accent = theme ? theme.colors[mode].accent : null;
+  const duneGlass = rendered.backdrop.kind === "dunes" && rendered.glass.surfaces;
+  // Canvas switches cannot inherit the shell's CSS accent.
+  const accent = theme?.colors[mode].accent ?? (duneGlass ? builtInTheme("amber")?.colors[mode].accent : null);
   // A theme as it is worn, with the look: what is given out.
   const worn = useMemo(() => (theme ? wornTheme(theme, look) : null), [look, theme]);
   const value = useMemo(

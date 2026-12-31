@@ -35,6 +35,28 @@ function renderDetails(props) {
 }
 
 describe("DataDetails list for a long range (this fork)", () => {
+  it("keeps header and body in the same order and reserves space for sorting", () => {
+    const toggleSort = vi.fn();
+    renderDetails({
+      toggleSort,
+      dailyBreakdownRows: [{ day: "2026-12-19", output_tokens: 12, input_tokens: 40 }],
+      dailyBreakdownColumns: [
+        { key: "day", label: "Date" },
+        { key: "output_tokens", label: "Output" },
+        { key: "input_tokens", label: "Input" },
+      ],
+      renderDetailCell: (row, key) => row[key],
+      dailyBreakdownAriaSortFor: key => key === "day" ? "descending" : "none",
+      dailyBreakdownSortIconFor: key => key === "day" ? "▼" : "",
+    });
+    const table = screen.getByRole("table");
+    expect(table.querySelectorAll("th .tt-detail-sort")).toHaveLength(3);
+    expect([...table.querySelectorAll("td")].map(cell => cell.textContent)).toEqual(["2026-12-19", "12", "40"]);
+    expect(screen.getByRole("columnheader", { name: "Date" })).toHaveAttribute("aria-sort", "descending");
+    fireEvent.click(screen.getByRole("button", { name: "Output" }));
+    expect(toggleSort).toHaveBeenCalledWith("output_tokens");
+  });
+
   it("keeps the last thirty days, one row a day, for a short range", () => {
     renderDetails();
     expect(screen.getByRole("tab", { name: copy("dashboard.daily.title") })).toBeVisible();

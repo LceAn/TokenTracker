@@ -3051,8 +3051,9 @@ settings.theme.look.px,ui,SettingsPage,ThemePalette,look_px,"{{n}} px",,active
 settings.theme.look.liquid,ui,SettingsPage,ThemePalette,look_liquid,"Liquid strength",,active
 settings.theme.look.liquid_hint,ui,SettingsPage,ThemePalette,look_liquid_hint,"How far the edges of buttons and tabs bend the light: refraction, rim light and colour split.",,active
 settings.theme.look.backdrop,ui,SettingsPage,ThemePalette,look_backdrop,"Backdrop",,active
-settings.theme.look.backdrop_hint,ui,SettingsPage,ThemePalette,look_backdrop_hint,"Glass needs something behind it: an aurora drawn in the theme's colours, or a picture of your own.",,active
+settings.theme.look.backdrop_hint,ui,SettingsPage,ThemePalette,look_backdrop_hint,"Choose Dunes, a moving aurora, your own picture or no backdrop.",,active
 settings.theme.look.backdrop_none,ui,SettingsPage,ThemePalette,look_backdrop_none,"None",,active
+settings.theme.look.backdrop_dunes,ui,SettingsPage,ThemePalette,look_backdrop_dunes,"Dunes",,active
 settings.theme.look.backdrop_aurora,ui,SettingsPage,ThemePalette,look_backdrop_aurora,"Aurora",,active
 settings.theme.look.backdrop_image,ui,SettingsPage,ThemePalette,look_backdrop_image,"Picture",,active
 settings.theme.look.backdrop_pick,ui,SettingsPage,ThemePalette,look_backdrop_pick,"Choose a picture",,active
@@ -3368,3 +3369,28 @@ settings.model_groups.manual.hide,ui,SettingsPage,ModelGroupsCard,hide,Hide the 
 settings.model_groups.error.pick,ui,SettingsPage,ModelGroupsCard,pick,Pick at least two models to merge.,,active
 settings.model_groups.error.choose,ui,SettingsPage,ModelGroupsCard,choose,Choose which of the picked models is the name shown.,,active
 settings.model_groups.error.sign_in,ui,SettingsPage,ModelGroupsCard,sign_in,Your session expired. Sign in again to save.,,active
+settings.usage.layout,ui,SettingsPage,AppearanceSection,layout,"Usage layout",,active
+settings.usage.classic,ui,SettingsPage,AppearanceSection,classic,"Original",,active
+settings.usage.classic_hint,ui,SettingsPage,AppearanceSection,classic_hint,"Keep the time range inside Total tokens.",,active
+settings.usage.toolbar,ui,SettingsPage,AppearanceSection,toolbar,"Page toolbar",,active
+settings.usage.toolbar_hint,ui,SettingsPage,AppearanceSection,toolbar_hint,"Set the period above both columns, with totals on the left.",,active
+settings.usage.density,ui,SettingsPage,AppearanceSection,density,"Model cards",,active
+settings.usage.density_hint,ui,SettingsPage,AppearanceSection,density_hint,"Applies to tool cards and their model details.",,active
+settings.usage.standard,ui,SettingsPage,AppearanceSection,standard,"Standard",,active
+settings.usage.compact,ui,SettingsPage,AppearanceSection,compact,"Compact",,active
+settings.usage.list,ui,SettingsPage,AppearanceSection,list,"List",,active
+heatmap.range.slots,ui,DashboardPage,ActivityHeatmap,slots,"Active intervals",,active
+heatmap.range.months,ui,DashboardPage,ActivityHeatmap,months,"Active months",,active
+heatmap.range.future,ui,DashboardPage,ActivityHeatmap,future,"Upcoming",,active
+heatmap.range.missing,ui,DashboardPage,ActivityHeatmap,missing,"No record",,active
+heatmap.range.rate,ui,DashboardPage,ActivityHeatmap,rate,"Active share",,active
+heatmap.range.streak,ui,DashboardPage,ActivityHeatmap,streak,"Longest streak",,active
+heatmap.range.cost,ui,DashboardPage,ActivityHeatmap,cost,"Cost",,active
+usage.models.rename,ui,DashboardPage,ModelRowActions,rename,"Rename {{name}}",,active
+usage.models.merge,ui,DashboardPage,ModelRowActions,merge,"Merge {{name}} into another model",,active
+usage.models.local,ui,DashboardPage,ModelRowActions,local,"Only the display name on this device changes. Original name: {{name}}",,active
+usage.models.preview,ui,DashboardPage,ModelRowActions,preview,"{{name}} will show {{total}} tokens across all tools for this period. This groups all history. You can undo it in Model prices.",,active
+usage.models.restore,ui,DashboardPage,ModelRowActions,restore,"Restore original name",,active
+usage.models.duplicate,ui,DashboardPage,ModelRowActions,duplicate,"Another model already uses this name. Use Merge to combine them.",,active
+usage.models.save_error,ui,DashboardPage,ModelRowActions,save_error,"Could not save the display name on this device.",,active
+usage.models.unavailable,ui,DashboardPage,ModelRowActions,unavailable,"Merging requires another model and a writable model group list.",,active

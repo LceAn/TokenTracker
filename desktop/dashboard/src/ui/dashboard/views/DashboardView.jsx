@@ -1,4 +1,6 @@
 import React, { useCallback } from "react";
+import { useUsageLayout } from "../../../hooks/use-usage-layout.js";
+import "../usage-layout.css";
 import { motion } from "motion/react";
 import {
   DndContext,
@@ -183,6 +185,7 @@ export function DashboardView(props) {
     initialDashboardLoading,
     usageError,
     fleetData,
+    modelActions,
     hasDetailsActual,
     dailyEmptyPrefix,
     installSyncCmd,
@@ -223,6 +226,9 @@ export function DashboardView(props) {
   // Header 和 Footer 已简化
   const header = null;
   const footer = null;
+  const [layout] = useUsageLayout();
+  const toolbarLayout = layout === "toolbar" && !screenshotMode;
+  const [toolbarHost, setToolbarHost] = React.useState(null);
 
   // The permanent entry is independent of the period, filters and dismissed announcement.
   const wrappedHref = (isLocalMode || accountView) && !publicMode && !screenshotMode && !isMockEnabled()
@@ -338,6 +344,7 @@ export function DashboardView(props) {
         return (
           <FadeIn delay={delay}>
             <UsageOverview
+              toolbarHost={toolbarLayout ? toolbarHost : null}
               cloudNotice={screenshotMode ? null : cloudNotice}
               accountView={accountView}
               accountScopeSwitchable={accountScopeSwitchable}
@@ -354,6 +361,7 @@ export function DashboardView(props) {
               summaryCostValue={summaryCostValue}
               onCostInfo={costInfoEnabled ? openCostModal : null}
               fleetData={fleetData}
+              modelActions={modelActions}
               onRefresh={screenshotMode ? null : refreshAll}
               loading={usageLoadingState}
               announceLoading={announceUsageLoading}
@@ -530,12 +538,19 @@ export function DashboardView(props) {
         {!showAuthGate && !showExpiredGate && !initialDashboardLoading && (
           <>
             {localHistoryOnly && <p className="mb-3 text-xs text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.local_data.local_history_only")}</p>}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-4 flex flex-col gap-4 min-w-0 order-2 lg:order-1">
+            {toolbarLayout && (
+              <section
+                ref={setToolbarHost}
+                className="tt-usage-toolbar mb-4"
+                aria-label={copy("usage.overview.tablist_aria")}
+              />
+            )}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4" data-usage-grid={toolbarLayout ? "toolbar" : "classic"}>
+              <div className={cn("lg:col-span-4 flex flex-col gap-4 min-w-0 order-2", !toolbarLayout && "lg:order-1")}>
                 {leftColumnContent}
               </div>
 
-              <div className="lg:col-span-8 flex flex-col gap-4 min-w-0 order-1 lg:order-2">
+              <div className={cn("lg:col-span-8 flex flex-col gap-4 min-w-0 order-1", !toolbarLayout && "lg:order-2")}>
                 {rightColumnContent}
               </div>
             </div>

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { fetchCloudModelGroups, hasModelGroupsFunction, saveCloudModelGroups } from "../lib/api";
+import { isMockEnabled } from "../lib/mock-mode";
 import { isLocalDashboardHost } from "../lib/host-mode";
 import { postWithAuthRefresh } from "../lib/local-api-post";
 
+const DEMO_GROUPS_KEY = "tt.exampleModelGroups.v1";
 const MODEL_GROUPS_PATH = "/functions/tokentracker-model-groups";
 
 // One group as the page reads it: the canonical name shown for the model, and
@@ -91,12 +93,13 @@ export function useModelGroups({ active = true, enabled = true, onSaved } = {}) 
   const authLoading = Boolean(auth?.loading);
   const [loaded, setLoaded] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [storage, setStorage] = useState(null); // "cloud" | "local" | "both" | null
+  const [storage, setStorage] = useState(null); // "cloud" | "local" | "both" | "demo" | null
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const localHost = isLocalDashboardHost();
-  const cloudReady = signedIn && !authLoading;
+  const demo = isMockEnabled();
+  const cloudReady = !demo && signedIn && !authLoading;
   const [cloudAvailable, setCloudAvailable] = useState(false);
   // Set when the cloud read succeeded: the list IS the account's, whether or not
   // the probe found the function.
@@ -129,6 +132,15 @@ export function useModelGroups({ active = true, enabled = true, onSaved } = {}) 
 
   useEffect(() => {
     if (!active || !enabled) {
+      setLoading(false);
+      return undefined;
+    }
+    // Keep demo edits isolated from real local and account settings.
+    if (demo) {
+      let data;
+      try { data = JSON.parse(localStorage.getItem(DEMO_GROUPS_KEY)); } catch { /* fresh demo */ }
+      setLoaded(normalizeLoaded(data) || { groups: [] });
+      setStorage("demo");
       setLoading(false);
       return undefined;
     }
@@ -191,13 +203,21 @@ export function useModelGroups({ active = true, enabled = true, onSaved } = {}) 
     return () => {
       cancelled = true;
     };
-  }, [active, enabled, localHost, signedIn, authLoading, auth, userId]);
+  }, [active, enabled, localHost, signedIn, authLoading, auth, userId, demo]);
 
   const replace = useCallback(async (groups) => {
     setBusy(true);
     setError(null);
     setSaved(false);
     try {
+      if (storage === "demo") {
+        const next = { ok: true, groups };
+        localStorage.setItem(DEMO_GROUPS_KEY, JSON.stringify(next));
+        setLoaded(normalizeLoaded(next));
+        setSaved(true);
+        onSaved?.(groups);
+        return true;
+      }
       const toCloud = storage === "cloud" || storage === "both";
       const toLocal = storage === "both" || storage === "local";
       if (!toCloud && !toLocal) {
@@ -280,7 +300,7 @@ export function useModelGroups({ active = true, enabled = true, onSaved } = {}) 
 
   const where = useMemo(() => {
     if (storage === "cloud" || storage === "both") return "account";
-    if (storage === "local") return "local";
+    if (storage === "local" || storage === "demo") return "local";
     return null;
   }, [storage]);
 
@@ -294,6 +314,7 @@ export function useModelGroups({ active = true, enabled = true, onSaved } = {}) 
     // The list is the account's (kept on the instance and shared by every
     // device): signed in, with the cloud list reachable from here.
     signedIn: cloudReady && (cloudAvailable || cloudKnown),
+    replace,
     add,
     remove,
     removeMember,

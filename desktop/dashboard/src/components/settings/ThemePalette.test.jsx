@@ -343,6 +343,22 @@ describe("the glass and the corners on the Theme page (this fork)", () => {
     expect(kept().glass.dispersion).toBe(0.18);
   });
 
+  it("starts with dunes and remembers an explicit choice of no backdrop", async () => {
+    const user = userEvent.setup();
+    const view = mount();
+    const dunes = copy("settings.theme.look.backdrop_dunes");
+    const none = copy("settings.theme.look.backdrop_none");
+    expect(card(dunes)).toHaveAttribute("aria-pressed", "true");
+    await user.click(card(none));
+    view.unmount();
+    mount();
+    expect(card(none)).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.dataset.ttBackdrop).toBe("none");
+    await user.click(card(dunes));
+    expect(kept().backdrop.kind).toBe("dunes");
+    expect(document.documentElement.dataset.ttBackdrop).toBe("dunes");
+  });
+
   it("chooses an aurora for the backdrop, and it is drawn behind the page", async () => {
     mount();
     const user = userEvent.setup();

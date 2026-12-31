@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { Control, GLASS_GROUP_TINT, NavigationTab, NavigationTabs } from "./GlassControls.jsx";
+import { DuneBackdrop } from "../foundation/DuneBackdrop.jsx";
 import { useAppearance, useGlass } from "../foundation/AppearanceProvider.jsx";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
@@ -36,6 +37,8 @@ import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderC
 import { LayoutSidebarBody, TopBarBrand } from "./CommunitySidebar.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
+import { useUsageLayout } from "../../hooks/use-usage-layout.js";
+import "../dashboard/usage-layout.css";
 import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
@@ -216,7 +219,7 @@ function NavItem({ item, collapsed, active, onClick, rail = false }) {
           : "text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/50 hover:text-oai-black dark:hover:bg-oai-gray-800/60 dark:hover:text-white",
       )}
     >
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+      <span data-nav-icon={item.id} className="flex h-5 w-5 shrink-0 items-center justify-center">
         <Icon className="h-[15px] w-[15px]" aria-hidden />
       </span>
       {!collapsed && <span className="truncate">{rail ? railLabel(item) : item.label}</span>}
@@ -801,18 +804,21 @@ export function AppLayout({ children }) {
   }, []);
   const appearanceControls = useAppearance();
   const material = useMaterialDesktop();
+  const [usageLayout] = useUsageLayout();
   const isWindowsClassic = isNativeWindowsApp() && (material || appearanceControls?.appearance === "classic");
 
   return (
     <div
       // This fork: the shell, for the style sheet that draws glass and a backdrop behind it.
       data-tt-shell=""
+      data-usage-layout={usageLayout}
       className={cn(
         "fixed inset-0 flex flex-col text-oai-black dark:text-oai-white font-sans overflow-hidden",
         isNativeWindowsApp() && !isWindowsClassic && "tt-native-glass-shell",
         nativeEmbed && !isWindowsClassic ? "bg-transparent" : "bg-oai-gray-100 dark:bg-oai-gray-950",
       )}
     >
+      {!material && <DuneBackdrop />}
       {nativeEmbed && (
         <div
           className="h-7 shrink-0"
@@ -820,7 +826,7 @@ export function AppLayout({ children }) {
           aria-hidden
         />
       )}
-      <div className="flex-1 min-h-0 flex">
+      <div className="tt-desktop-layout flex-1 min-h-0 flex">
         {sidebar.visible ? (
           <Sidebar collapsed={collapsed} onToggleCollapsed={toggle} />
         ) : (
@@ -835,7 +841,7 @@ export function AppLayout({ children }) {
         {/* Mac App：`lg:pr-3 lg:pb-3` (12pt) 须与 Swift `DashboardChromeMetrics.mainGutterPoints` 一致，主卡圆角由 `--tt-main-card-radius` 注入 */}
         <div
           className={cn(
-            "flex-1 min-w-0 min-h-0 p-2 lg:pr-3 lg:pb-3 flex flex-col",
+            "tt-desktop-pane flex-1 min-w-0 min-h-0 p-2 lg:pr-3 lg:pb-3 flex flex-col",
             sidebar.visible ? "lg:pl-0" : "lg:pl-3",
           )}
         >

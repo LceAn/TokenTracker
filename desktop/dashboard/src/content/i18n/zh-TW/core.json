@@ -1603,8 +1603,9 @@
   "settings.theme.look.liquid": "液態強度",
   "settings.theme.look.liquid_hint": "按鈕和分頁的邊緣把光彎得多厲害：折射、光邊和色散。",
   "settings.theme.look.backdrop": "背景氛圍",
-  "settings.theme.look.backdrop_hint": "玻璃後面要有東西可透：一片用主題顏色畫的極光，或者一張自己的圖片。",
+  "settings.theme.look.backdrop_hint": "選擇暖砂、動態極光或自己的圖片，也可以關閉背景。",
   "settings.theme.look.backdrop_none": "無",
+  "settings.theme.look.backdrop_dunes": "暖砂",
   "settings.theme.look.backdrop_aurora": "極光",
   "settings.theme.look.backdrop_image": "圖片",
   "settings.theme.look.backdrop_pick": "選一張圖片",
@@ -1737,5 +1738,15 @@
   "limits.openkodo.setupHint.step1": "方式一 — 使用 OpenKodo CLI 登入（建議）：在下方執行登入指令。TokenTracker 會直接沿用該登入，無需重新啟動。",
   "limits.openkodo.setupHint.step2": "或在此儲存 API 金鑰 — TokenTracker 僅將其用於查詢用量。",
   "limits.openkodo.setupHint.snippet_login": "ok auth login",
-  "limits.credits_usd.detail": "已用 ${{used}} / ${{limit}} · 剩餘 ${{remaining}}"
+  "limits.credits_usd.detail": "已用 ${{used}} / ${{limit}} · 剩餘 ${{remaining}}",
+  "settings.usage.layout": "用量頁配置",
+  "settings.usage.classic": "原版",
+  "settings.usage.classic_hint": "時間範圍放在總用量卡片內。",
+  "settings.usage.toolbar": "頂部工具列",
+  "settings.usage.toolbar_hint": "在頁首切換時間範圍，總用量移到左側。",
+  "settings.usage.density": "模型卡片樣式",
+  "settings.usage.density_hint": "同步調整工具卡片與展開後的模型明細。",
+  "settings.usage.standard": "標準",
+  "settings.usage.compact": "緊湊",
+  "settings.usage.list": "清單"
 }

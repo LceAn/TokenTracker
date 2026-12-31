@@ -1370,5 +1370,20 @@
   "settings.model_groups.manual.hide": "收合手動填寫",
   "settings.model_groups.error.pick": "至少勾選兩個要合併的模型。",
   "settings.model_groups.error.choose": "選一個作為顯示的名稱。",
-  "settings.model_groups.error.sign_in": "登入已過期，請重新登入後再儲存。"
+  "settings.model_groups.error.sign_in": "登入已過期，請重新登入後再儲存。",
+  "heatmap.range.slots": "活躍時段",
+  "heatmap.range.months": "活躍月份",
+  "heatmap.range.future": "時間未到",
+  "heatmap.range.missing": "暫無紀錄",
+  "heatmap.range.rate": "活躍比例",
+  "heatmap.range.streak": "最長連續活躍",
+  "heatmap.range.cost": "費用",
+  "usage.models.rename": "重新命名「{{name}}」",
+  "usage.models.merge": "將「{{name}}」合併到其他模型",
+  "usage.models.local": "僅變更本機顯示名稱，原名為「{{name}}」。",
+  "usage.models.preview": "合併後，「{{name}}」在此期間跨工具共 {{total}} Token。所有歷史記錄會一起分組，可在「模型價格」中拆分。",
+  "usage.models.restore": "還原原名",
+  "usage.models.duplicate": "其他模型已使用此名稱。如需合併，請使用合併按鈕。",
+  "usage.models.save_error": "顯示名稱儲存失敗，請檢查本機儲存空間。",
+  "usage.models.unavailable": "需有其他可選模型，且模型群組可寫入。"
 }

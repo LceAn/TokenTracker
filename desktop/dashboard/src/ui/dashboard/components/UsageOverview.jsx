@@ -1,3 +1,6 @@
+import { createPortal } from "react-dom";
+import { ModelRowActions, useModelEditor } from "./ModelRowActions.jsx";
+import { useModelDensity } from "../../../hooks/use-usage-layout.js";
 import { Control, TabList, Tab } from "../../components/GlassControls.jsx";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { WrappedLink } from "../../../components/WrappedLink.jsx";
@@ -165,7 +168,7 @@ function ProviderCardTotals({ usage, usd }) {
   const { formatTokens } = useTokenFormat();
   const parts = [formatPositiveTokens(formatTokens, usage), formatCost(usd, currency, rate)].filter(Boolean);
   return (
-    <div className="mt-0.5 min-w-0 truncate text-xs text-oai-gray-600 dark:text-oai-gray-300 tabular-nums" title={parts.join(" · ")}>
+    <div className="tt-provider-totals mt-0.5 min-w-0 truncate text-xs text-oai-gray-600 dark:text-oai-gray-300 tabular-nums" title={parts.join(" · ")}>
       {parts.join(" · ")}
     </div>
   );
@@ -262,6 +265,7 @@ function ProviderDistributionSkeleton() {
 }
 
 export function UsageOverview({
+  toolbarHost = null,
   cloudNotice,
   period,
   periods,
@@ -273,6 +277,7 @@ export function UsageOverview({
   summaryCostValue,
   onCostInfo,
   fleetData = [],
+  modelActions = null,
   onRefresh,
   loading,
   announceLoading = false,
@@ -306,6 +311,7 @@ export function UsageOverview({
   // custom range is the same as, and today's date for the picks.
   rangeExtras = null,
 }) {
+  const [density] = useModelDensity();
   const tabs = normalizePeriods(periods);
   const activePeriod = rangeExtras?.activePeriod || period;
   const dateLocale = getDateFnsLocale(getCopyLocale());
@@ -367,7 +373,7 @@ export function UsageOverview({
       el.scrollIntoView({ block: "nearest", inline: "center" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [activePeriod]);
+  }, [activePeriod, toolbarHost]);
   // Nothing is expanded by default; every card toggles open/closed.
   const [expandedProvider, setExpandedProvider] = useState(null);
   const { currency, rate } = useCurrency();
@@ -493,6 +499,7 @@ export function UsageOverview({
       String(provider?.source || provider?.label || "").trim().toLowerCase() === "kiro",
   );
   const allModels = useMemo(() => buildAllModels(fleetData), [fleetData]);
+  const editor = useModelEditor(modelActions, fleetData, allModels);
   const allUsage = allModels.reduce((sum, model) => sum + (Number(model.usage) || 0), 0);
   const allCost = fleetData.reduce((sum, provider) => sum + (Number(provider.usd) || 0), 0);
   const activeProvider =
@@ -504,162 +511,180 @@ export function UsageOverview({
         ? expandedProvider
         : null;
 
+  // One set of tabs and filters. The page toolbar stays outside sortable
+  // content, while the original layout keeps the same controls in the card.
+  function renderPeriodBar() {
+    return (
+      <div className={`tt-period-row flex items-center gap-2 mb-6 ${wrapActions ? "flex-wrap [&>.tt-period-tabs]:basis-auto" : ""}`}>
+        <TabList scrollable value={activePeriod} ref={tablistRef} role="tablist" aria-label={copy("usage.overview.tablist_aria")} onKeyDown={handleTablistKeyDown} className="tt-period-tabs flex flex-1 min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map((p) => {
+            const isActive = activePeriod === p.key;
+            const tabClass = `shrink-0 whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+              isActive
+                ? "text-oai-black dark:text-oai-white bg-oai-gray-100 dark:bg-oai-gray-800"
+                : "text-oai-gray-500 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800"
+            }`;
+
+            if (p.key === "custom") {
+              // This fork: a range that is one of the quick picks is named
+              // after it ("Last 30 days") rather than by its two dates.
+              const presetLabel = isActive && rangeExtras?.presetId
+                ? copy(`usage.range.preset.${rangeExtras.presetId}`)
+                : null;
+              const customLabel = presetLabel
+                || (isActive && customFrom && customTo ? periodRangeLabel || p.label : p.label);
+
+              return (
+                <Popover.Root
+                  key="custom"
+                  open={customRangeOpen}
+                  onOpenChange={(open) => {
+                    if (open) onPeriodChange?.("custom");
+                    else onCustomRangeOpenChange?.(open);
+                  }}
+                >
+                  <Popover.Trigger
+                    render={
+                      <Tab
+                        role="tab"
+                        aria-label={customLabel}
+                        aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
+                        type="button"
+                        className={tabClass}
+                      />
+                    }
+                  >
+                    <CalendarDays className="tt-period-calendar" size={14} aria-hidden />
+                    <span className="tt-period-custom">{customLabel}</span>
+                  </Popover.Trigger>
+                  <Popover.Portal>
+                    <Popover.Positioner sideOffset={8} side="bottom" align="start" className="!z-[9999]">
+                      <Popover.Popup className="bg-white dark:bg-oai-gray-900 border border-oai-gray-200 dark:border-oai-gray-700 rounded-xl shadow-lg">
+                        <RangePickerPopover
+                          from={customFrom}
+                          to={customTo}
+                          allowTimes={allowTimes}
+                          times={customTimes}
+                          numberOfMonths={isCompactSummary ? 1 : 2}
+                          todayKey={rangeExtras?.todayKey}
+                          activePreset={rangeExtras?.presetId}
+                          onPresetPick={rangeExtras?.onPresetPick}
+                          onApply={onCustomRangeApply}
+                          onCancel={() => onCustomRangeOpenChange?.(false)}
+                        />
+                      </Popover.Popup>
+                    </Popover.Positioner>
+                  </Popover.Portal>
+                </Popover.Root>
+              );
+            }
+
+            return (
+              <Tab
+                key={p.key}
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+                type="button"
+                className={tabClass}
+                onClick={() => onPeriodChange?.(p.key)}
+              >
+                {p.label}
+              </Tab>
+            );
+          })}
+        </TabList>
+        <div className={`tt-period-actions flex items-center gap-1.5 shrink-0 ${wrapActions ? "ml-auto max-w-full flex-wrap justify-end max-sm:w-full" : ""}`}>
+          {/* Data-scope labeling (issue 979 / unify with device filter):
+              When both local and account scopes are live, DashboardPage folds
+              This device / Account-wide into the device Select below — no
+              separate segmented control. On public hosts (pinned cloud) keep
+              the static Account-wide badge so the card still names its scope.
+              Local scope stays unlabeled for signed-out / share views. */}
+          {!accountScopeSwitchable && accountView ? (
+            <span
+              title={copy("usage.overview.scope_account_tip")}
+              className="inline-flex shrink-0 items-center h-8 px-2.5 text-xs font-medium rounded-md bg-oai-gray-100 dark:bg-oai-gray-800 text-oai-gray-700 dark:text-oai-gray-300"
+            >
+              {copy("usage.overview.scope_account")}
+            </span>
+          ) : null}
+          {deviceOptions.length > 1 ? (
+            <Select
+              value={selectedDevice}
+              onValueChange={onDeviceChange}
+              options={deviceOptions}
+              ariaLabel={
+                accountScopeSwitchable
+                  ? copy("usage.overview.scope_switch_aria")
+                  : copy("dashboard.device_filter.aria")
+              }
+              matchTriggerWidth
+              className="h-8 px-3 text-xs font-medium rounded-md border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-brand hover:text-oai-brand hover:[&_svg]:text-oai-brand transition-colors duration-200"
+            />
+          ) : null}
+          {showProfileSelect ? (
+            <Select
+              value={selectedProfile}
+              onValueChange={onProfileChange}
+              options={profileOptions}
+              ariaLabel={copy("dashboard.profile_filter.aria")}
+              matchTriggerWidth
+              className="h-8 px-3 text-xs font-medium rounded-md border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-brand hover:text-oai-brand hover:[&_svg]:text-oai-brand transition-colors duration-200"
+            />
+          ) : null}
+          {showWrappedButton && (
+            <Control
+              as={WrappedLink}
+              to={wrappedHref}
+              onClick={handleWrappedToolbarClick}
+              draggable={false}
+              aria-label={copy("wrapped.open")}
+              title={copy("wrapped.open")}
+              className="inline-flex h-8 w-8 sm:w-auto sm:px-3 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-xs font-medium text-oai-black dark:text-oai-white no-underline transition-colors hover:border-oai-brand hover:text-oai-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand"
+            >
+              <CirclePlay className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">{copy("wrapped.open")}</span>
+            </Control>
+          )}
+          {onOpenShare ? (
+            <Button variant="secondary" size="sm" onClick={onOpenShare} aria-label={copy("share.button.aria")} className="gap-1.5 !text-xs">
+              <SquareArrowOutUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+              <span className="tt-share-label">{copy("share.button.label")}</span>
+            </Button>
+          ) : null}
+          {onRefresh && (
+            <Button variant="secondary" size="sm" disabled={loading} onClick={onRefresh} aria-label={copy("usage.button.refresh")} className="w-8 p-0">
+              <RefreshIcon loading={loading} />
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Card className={className} data-usage-overview="">
+    <Card className={className} data-usage-overview="" data-model-density={density}>
       <div aria-busy={loading || showSummarySkeleton || showProviderSkeleton}>
         {announceLoading ? (
           <span className="sr-only" role="status">
             {copy("qpd.card.updating")}
           </span>
         ) : null}
-        {/* Header: Period Tabs + Refresh. Tabs are a single horizontal-scroll
-            strip (never wrap into stacked rows); actions stay pinned right. */}
-        <div className={`tt-period-row flex items-center gap-2 mb-6 ${wrapActions ? "flex-wrap [&>.tt-period-tabs]:basis-auto" : ""}`}>
-          <TabList scrollable value={activePeriod} ref={tablistRef} role="tablist" aria-label={copy("usage.overview.tablist_aria")} onKeyDown={handleTablistKeyDown} className="tt-period-tabs flex flex-1 min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tabs.map((p) => {
-              const isActive = activePeriod === p.key;
-              const tabClass = `shrink-0 whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
-                isActive
-                  ? "text-oai-black dark:text-oai-white bg-oai-gray-100 dark:bg-oai-gray-800"
-                  : "text-oai-gray-500 dark:text-oai-gray-300 hover:text-oai-black dark:hover:text-oai-white hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800"
-              }`;
-
-              if (p.key === "custom") {
-                // This fork: a range that is one of the quick picks is named
-                // after it ("Last 30 days") rather than by its two dates.
-                const presetLabel = isActive && rangeExtras?.presetId
-                  ? copy(`usage.range.preset.${rangeExtras.presetId}`)
-                  : null;
-                const customLabel = presetLabel
-                  || (isActive && customFrom && customTo ? periodRangeLabel || p.label : p.label);
-
-                return (
-                  <Popover.Root
-                    key="custom"
-                    open={customRangeOpen}
-                    onOpenChange={(open) => {
-                      if (open) onPeriodChange?.("custom");
-                      else onCustomRangeOpenChange?.(open);
-                    }}
-                  >
-                    <Popover.Trigger
-                      render={
-                        <Tab
-                          role="tab"
-                          aria-label={customLabel}
-                          aria-selected={isActive}
-                          tabIndex={isActive ? 0 : -1}
-                          type="button"
-                          className={tabClass}
-                        />
-                      }
-                    >
-                      <CalendarDays className="tt-period-calendar" size={14} aria-hidden />
-                      <span className="tt-period-custom">{customLabel}</span>
-                    </Popover.Trigger>
-                    <Popover.Portal>
-                      <Popover.Positioner sideOffset={8} side="bottom" align="start" className="!z-[9999]">
-                        <Popover.Popup className="bg-white dark:bg-oai-gray-900 border border-oai-gray-200 dark:border-oai-gray-700 rounded-xl shadow-lg">
-                          <RangePickerPopover
-                            from={customFrom}
-                            to={customTo}
-                            allowTimes={allowTimes}
-                            times={customTimes}
-                            numberOfMonths={isCompactSummary ? 1 : 2}
-                            todayKey={rangeExtras?.todayKey}
-                            activePreset={rangeExtras?.presetId}
-                            onPresetPick={rangeExtras?.onPresetPick}
-                            onApply={onCustomRangeApply}
-                            onCancel={() => onCustomRangeOpenChange?.(false)}
-                          />
-                        </Popover.Popup>
-                      </Popover.Positioner>
-                    </Popover.Portal>
-                  </Popover.Root>
-                );
-              }
-
-              return (
-                <Tab
-                  key={p.key}
-                  role="tab"
-                  aria-selected={isActive}
-                  tabIndex={isActive ? 0 : -1}
-                  type="button"
-                  className={tabClass}
-                  onClick={() => onPeriodChange?.(p.key)}
-                >
-                  {p.label}
-                </Tab>
-              );
-            })}
-          </TabList>
-          <div className={`tt-period-actions flex items-center gap-1.5 shrink-0 ${wrapActions ? "ml-auto max-w-full flex-wrap justify-end max-sm:w-full" : ""}`}>
-            {/* Data-scope labeling (issue 979 / unify with device filter):
-                When both local and account scopes are live, DashboardPage folds
-                This device / Account-wide into the device Select below — no
-                separate segmented control. On public hosts (pinned cloud) keep
-                the static Account-wide badge so the card still names its scope.
-                Local scope stays unlabeled for signed-out / share views. */}
-            {!accountScopeSwitchable && accountView ? (
-              <span
-                title={copy("usage.overview.scope_account_tip")}
-                className="inline-flex shrink-0 items-center h-8 px-2.5 text-xs font-medium rounded-md bg-oai-gray-100 dark:bg-oai-gray-800 text-oai-gray-700 dark:text-oai-gray-300"
-              >
-                {copy("usage.overview.scope_account")}
+        {toolbarHost ? createPortal(
+          <>
+            <div className="tt-range-heading">
+              <h1 className="text-xl font-semibold tracking-tight">{copy("nav.usage")}</h1>
+              <span className="inline-flex items-center gap-1.5 text-xs text-oai-gray-600 dark:text-oai-gray-300 tabular-nums">
+                <CalendarDays size={14} aria-hidden />
+                {rangeLabel || (from && formatDateShort(from, dateLocale))}
               </span>
-            ) : null}
-            {deviceOptions.length > 1 ? (
-              <Select
-                value={selectedDevice}
-                onValueChange={onDeviceChange}
-                options={deviceOptions}
-                ariaLabel={
-                  accountScopeSwitchable
-                    ? copy("usage.overview.scope_switch_aria")
-                    : copy("dashboard.device_filter.aria")
-                }
-                matchTriggerWidth
-                className="h-8 px-3 text-xs font-medium rounded-md border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-brand hover:text-oai-brand hover:[&_svg]:text-oai-brand transition-colors duration-200"
-              />
-            ) : null}
-            {showProfileSelect ? (
-              <Select
-                value={selectedProfile}
-                onValueChange={onProfileChange}
-                options={profileOptions}
-                ariaLabel={copy("dashboard.profile_filter.aria")}
-                matchTriggerWidth
-                className="h-8 px-3 text-xs font-medium rounded-md border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-oai-black dark:text-oai-white hover:border-oai-brand hover:text-oai-brand hover:[&_svg]:text-oai-brand transition-colors duration-200"
-              />
-            ) : null}
-            {showWrappedButton && (
-              <Control
-                as={WrappedLink}
-                to={wrappedHref}
-                onClick={handleWrappedToolbarClick}
-                draggable={false}
-                aria-label={copy("wrapped.open")}
-                title={copy("wrapped.open")}
-                className="inline-flex h-8 w-8 sm:w-auto sm:px-3 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-oai-gray-300 dark:border-oai-gray-700 bg-oai-white dark:bg-oai-gray-900 text-xs font-medium text-oai-black dark:text-oai-white no-underline transition-colors hover:border-oai-brand hover:text-oai-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand"
-              >
-                <CirclePlay className="h-4 w-4" aria-hidden />
-                <span className="hidden sm:inline">{copy("wrapped.open")}</span>
-              </Control>
-            )}
-            {onOpenShare ? (
-              <Button variant="secondary" size="sm" onClick={onOpenShare} aria-label={copy("share.button.aria")} className="gap-1.5 !text-xs">
-                <SquareArrowOutUpRight className="h-3.5 w-3.5" strokeWidth={2} />
-                <span className="tt-share-label">{copy("share.button.label")}</span>
-              </Button>
-            ) : null}
-            {onRefresh && (
-              <Button variant="secondary" size="sm" disabled={loading} onClick={onRefresh} aria-label={copy("usage.button.refresh")} className="w-8 p-0">
-                <RefreshIcon loading={loading} />
-              </Button>
-            )}
-          </div>
-        </div>
+            </div>
+            {renderPeriodBar()}
+          </>,
+          toolbarHost,
+        ) : renderPeriodBar()}
 
         {cloudNotice}
 
@@ -707,9 +732,9 @@ export function UsageOverview({
                 )}
               </div>
             )}
-            {rangeLabel ? (
+            {rangeLabel && (!toolbarHost || rangeExtras?.hint || showCrossMonthHint) ? (
               <div className="flex flex-col items-center gap-1 text-xs leading-snug text-oai-gray-600 dark:text-oai-gray-300">
-                <span className="inline-flex items-center gap-1.5 tabular-nums"><CalendarDays size={14} aria-hidden />{rangeLabel}</span>
+                {!toolbarHost && <span className="inline-flex items-center gap-1.5 tabular-nums"><CalendarDays size={14} aria-hidden />{rangeLabel}</span>}
                 {rangeExtras?.hint ? (
                   <span data-testid="usage-range-hint">{rangeExtras.hint}</span>
                 ) : null}
@@ -817,14 +842,14 @@ export function UsageOverview({
                             action: copy(isExpanded ? "usage.overview.collapse" : "usage.overview.expand"),
                           })}
                           onClick={() => setExpandedProvider(isExpanded ? null : provider.label)}
-                          className="tt-tool-toggle min-w-0 text-left p-3 rounded-lg border"
+                          className="tt-tool-toggle tt-provider-card min-w-0 text-left p-3 rounded-lg border"
                           style={{ "--tool-color": color }}
                         >
-                          <div className="flex items-center gap-1.5 mb-1 min-w-0">
+                          <div className="tt-provider-name flex items-center gap-1.5 mb-1 min-w-0">
                             <ProviderIcon provider={provider.label} size={15} color={color} className="text-oai-gray-700 dark:text-oai-gray-300 shrink-0" />
                             <span className="text-xs font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
                           </div>
-                          <div className="flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
+                          <div className="tt-provider-share flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
                             <span>{formatCardPercent(provider)}%</span>
                             {/* Key to the distribution bar: several icons are monochrome. */}
                             <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
@@ -853,7 +878,7 @@ export function UsageOverview({
               >
                 {devinContributes && <DevinPricingNotice />}
                 {kiroContributes && <KiroEstimateNotice />}
-                <AllModelsSection models={allModels} />
+                <AllModelsSection models={allModels} editor={editor} />
               </div>
             )}
             {activeProvider != null && activeProvider !== ALL_PROVIDERS_KEY && (
@@ -888,6 +913,7 @@ export function UsageOverview({
                         from={from}
                         to={to}
                         sortedModels={sortedModels}
+                        editor={editor}
                       />
                     );
                   })}
@@ -1004,7 +1030,7 @@ function ModelSpeedTierRows({ model }) {
  * backed row with no computable cost shows the unpriced label instead of an
  * empty cell, matching the cost analysis modal's wording.
  */
-function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded }) {
+function ModelRowHeader({ model, displayName, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded }) {
   const { formatTokensTooltip } = useTokenFormat();
   const merged = hasMergedGroup(model);
   return (
@@ -1013,7 +1039,7 @@ function ModelRowHeader({ model, tokensLabel, costLabel, unpricedLabel, costHint
         className="col-start-1 row-start-1 min-w-0 text-sm text-oai-gray-700 dark:text-oai-gray-300 truncate"
         title={model.name}
       >
-        {model.name}
+        {displayName}
         {merged && (
           <>
             {" "}
@@ -1125,13 +1151,14 @@ function ModelGroupMembers({ members }) {
  * A row the user merged from several spellings unfolds them first, with each
  * spelling's own tokens and cost.
  */
-function ModelUsageRows({ models, color }) {
+function ModelUsageRows({ models, color, editor }) {
   const { currency, rate } = useCurrency();
   const { formatTokens } = useTokenFormat();
   const [expandedModel, setExpandedModel] = useState(null);
+  const [editing, setEditing] = useState(null);
 
   return (
-    <div className="space-y-3">
+    <div className="tt-model-rows space-y-3">
       {models.map((model) => {
         const tokensLabel = modelTokensCellLabel(model, formatTokens);
         const costLabel = formatCost(model.cost, currency, rate) || (model.cost === 0 && ["provider_reported", "allocated"].includes(model.costSource) ? formatUsdCurrency(0, { currency, rate }) : null);
@@ -1156,9 +1183,11 @@ function ModelUsageRows({ models, color }) {
         const expandable = hasModelTokenSplits(model) || isGroup;
         const isExpanded = expandable && expandedModel === rowKey;
         const gridClassName = MODEL_ROW_GRID;
-        const headerProps = { model, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded };
+        const item = editor?.entry(model);
+        const displayName = item?.label || model.name;
+        const headerProps = { model, displayName, tokensLabel, costLabel, unpricedLabel, costHint, expandable, isExpanded };
         return (
-          <div key={rowKey} data-model-rank-row>
+          <div key={rowKey} data-model-rank-row data-editable={item ? "" : undefined}>
             {expandable ? (
               <button
                 type="button"
@@ -1172,6 +1201,12 @@ function ModelUsageRows({ models, color }) {
               <div className={gridClassName}>
                 <ModelRowHeader {...headerProps} />
               </div>
+            )}
+            {item && (
+              <ModelRowActions editor={editor} item={item}
+                editing={editing?.row === rowKey && editing.scope === editor.scope ? editing.mode : null}
+                onEdit={mode => setEditing(mode ? { row: rowKey, mode, scope: editor.scope } : null)}
+              />
             )}
             {isExpanded && (
               <>
@@ -1210,7 +1245,7 @@ function ModelUsageRows({ models, color }) {
   );
 }
 
-function AllModelsSection({ models }) {
+function AllModelsSection({ models, editor }) {
   return (
     <div>
       <div className="mb-1.5 flex items-center gap-1.5">
@@ -1222,7 +1257,7 @@ function AllModelsSection({ models }) {
       <p className="mb-4 text-[11px] leading-snug text-oai-gray-500 dark:text-oai-gray-400">
         {copy("usage.overview.all_models_note")}
       </p>
-      <ModelUsageRows models={models} color="var(--oai-blue)" />
+      <ModelUsageRows editor={editor} models={models} color="var(--oai-blue)" />
     </div>
   );
 }
@@ -1273,7 +1308,7 @@ function RequestOnlyNotice({ providers }) {
 // Renders a single expanded provider section. Hosts loading state for the
 // inline Context Breakdown so the spinner can sit next to the heading instead
 // of taking its own row.
-function ProviderExpandedSection({ provider, color, providerHeading, contextSource, from, to, sortedModels, deviceId }) {
+function ProviderExpandedSection({ provider, color, providerHeading, contextSource, from, to, sortedModels, deviceId, editor }) {
   const { formatTokens } = useTokenFormat();
   const [breakdownLoading, setBreakdownLoading] = useState(false);
   const isAntigravity =
@@ -1354,7 +1389,7 @@ function ProviderExpandedSection({ provider, color, providerHeading, contextSour
                         ) : null}
 
                         {/* Model rows — text line + thin muted bar as visual rhythm */}
-                        <ModelUsageRows models={sortedModels} color={color} />
+                        <ModelUsageRows editor={editor} models={sortedModels} color={color} />
                       </div>
   );
 }

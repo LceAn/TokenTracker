@@ -190,6 +190,7 @@ export function ActivityHeatmap3D({
   weeks,
   palette = "auto",
   months,
+  axis,
   inline = false,
   onExpand,
   isDark = false,
@@ -449,7 +450,7 @@ export function ActivityHeatmap3D({
     const out = [];
     weeks.forEach((week, weekIdx) => {
       (Array.isArray(week) ? week : []).forEach((cell, dayIdx) => {
-        if (!cell) return;
+        if (!cell || cell.future) return;
         out.push({
           key: cell.day || `${weekIdx}-${dayIdx}`,
           col: weekIdx,
@@ -457,6 +458,8 @@ export function ActivityHeatmap3D({
           level: cell.level || 0,
           value: cell.value || 0,
           day: cell.day,
+          missing: cell.missing,
+          grain: cell.grain,
           models: cell.models || null,
         });
       });
@@ -467,16 +470,16 @@ export function ActivityHeatmap3D({
     return out.map(cell => ({
       ...cell,
       height: cell.value > 0
-        ? 6 + Math.round(Math.pow(cell.value / peak, 0.72) * (inline ? 66 : 52))
+        ? 4 + Math.round(Math.pow(cell.value / peak, 0.72) * Math.min(inline ? 68 : 54, weeks.length * 2 + 8))
         : 1.1,
     }));
   }, [weeks, inline]);
 
   const stepX = 10;
-  const stepY = inline ? 16 : 13;
+  const stepY = axis ? 10 : inline ? 16 : 13;
   const scene = useMemo(() => {
     const halfWidth = weeks.length * stepX / 2;
-    const halfDepth = 3.5 * stepY;
+    const halfDepth = (axis ? weeks[0]?.length || 1 : 7) * stepY / 2;
     const project = (x, y, z = 0) => rotatePoint(x, y, z, angle.yaw, angle.pitch);
     const corners = [
       project(-halfWidth, -halfDepth), project(halfWidth, -halfDepth),
@@ -485,10 +488,10 @@ export function ActivityHeatmap3D({
     const polygon = points => `M${points.map(p => `${p.x},${p.y}`).join(" L")} Z`;
     const floor = polygon(corners);
     const near = Math.cos(angle.yaw) > 0 ? 1 : -1;
-    const ticks = months ? monthTicks(weeks, months).map(tick => ({
-      ...project((tick.index + 0.7) * stepX - halfWidth, near * halfDepth),
+    const ticks = (axis || (months ? monthTicks(weeks, months) : [])).map(tick => ({
+      ...project((tick.index + 0.5) * stepX - halfWidth, near * halfDepth),
       label: tick.label,
-    })) : [];
+    }));
 
     // All columns have the same footprint in orthographic projection.
     // Pick the two visible walls once, then translate each cached shape.
@@ -540,7 +543,7 @@ export function ActivityHeatmap3D({
     const width = 2 * maxX / zoom;
     const height = (maxY - minY) / zoom;
     return { columns, floor, ticks, view: [-width / 2, (minY + maxY - height) / 2, width, height] };
-  }, [angle, canvasMode, cells, colors, growthWave, isDark, months, stepY, weeks, zoom]);
+  }, [angle, axis, canvasMode, cells, colors, growthWave, isDark, months, stepY, weeks, zoom]);
 
   if (cells.length === 0) {
     return (

@@ -77,6 +77,25 @@ export function getHeatmapRangeLocal({
   return { from: formatDateUTC(start), to };
 }
 
+export function activityScale(values: number[]) {
+  const allValues = values.filter(value => value > 0);
+  allValues.sort((a, b) => a - b);
+
+  const t1 = quantile(allValues, 0.5);
+  const t2 = quantile(allValues, 0.75);
+  const t3 = quantile(allValues, 0.9);
+
+  function levelFor(value: number) {
+    if (!value || value <= 0) return 0;
+    if (value <= t1) return 1;
+    if (value <= t2) return 2;
+    if (value <= t3) return 3;
+    return 4;
+  }
+
+  return { levelFor, thresholds: { t1, t2, t3 } };
+}
+
 export function buildActivityHeatmap({
   dailyRows,
   weeks = 52,
@@ -122,19 +141,7 @@ export function buildActivityHeatmap({
     const value = dayData ? dayData.value : 0;
     if (value > 0) allValues.push(value);
   }
-  allValues.sort((a, b) => a - b);
-
-  const t1 = quantile(allValues, 0.5);
-  const t2 = quantile(allValues, 0.75);
-  const t3 = quantile(allValues, 0.9);
-
-  function levelFor(value: number) {
-    if (!value || value <= 0) return 0;
-    if (value <= t1) return 1;
-    if (value <= t2) return 2;
-    if (value <= t3) return 3;
-    return 4;
-  }
+  const { levelFor, thresholds } = activityScale(allValues);
 
   const weeksOut = [];
   for (let w = 0; w < weekCount; w++) {
@@ -166,7 +173,7 @@ export function buildActivityHeatmap({
     from,
     to: formatDateUTC(end),
     weeks: trimmed,
-    thresholds: { t1, t2, t3 },
+    thresholds,
   };
 }
 

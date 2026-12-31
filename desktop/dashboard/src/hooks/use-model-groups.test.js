@@ -80,6 +80,18 @@ describe("useModelGroups", () => {
     expect(fetchCloudModelGroups).not.toHaveBeenCalled();
   });
 
+  it("replaces the full group list in one write for a merge between groups", async () => {
+    signedOut();
+    const combined = { name: GROUP.name, members: [...GROUP.members, OTHER.name, ...OTHER.members] };
+    const groups = [combined];
+    const calls = serve({ local: [json(SAVED)], writes: [json({ ok: true, groups })] });
+    const result = await settled();
+    await act(async () => { expect(await result.current.replace(groups)).toBe(true); });
+    expect(posts(calls)).toHaveLength(1);
+    expect(posts(calls)[0].body).toEqual({ groups });
+    expect(result.current.loaded.groups).toEqual(groups);
+  });
+
   it("asks nothing where there is no local server and nobody is signed in", async () => {
     vi.mocked(isLocalDashboardHost).mockReturnValue(false);
     signedOut();

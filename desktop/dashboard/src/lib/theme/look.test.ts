@@ -37,7 +37,9 @@ describe("the look of the page (this fork)", () => {
       shape: { radius: 1 },
       backdrop: { kind: "aurora", image: "" },
     });
-    expect(parseLookValue({})).toEqual(DEFAULT_LOOK);
+    // A previously saved look with no backdrop key predates the new welcome wallpaper.
+    expect(parseLookValue({})).toEqual({ ...DEFAULT_LOOK, backdrop: { kind: "none", image: "" } });
+    expect(parseLookValue({ backdrop: { kind: "dunes" } })).toEqual(DEFAULT_LOOK);
     expect(parseLookValue({ glass: { blur: "lots" } })).toBeNull();
     expect(parseLookValue({ backdrop: { kind: "video" } })).toBeNull();
     expect(parseLookValue("glass")).toBeNull();
