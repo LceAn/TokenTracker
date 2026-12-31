@@ -31,7 +31,7 @@ describe("RangePresets (this fork)", () => {
 
     expect(screen.getByRole("button", { name: copy("usage.range.preset.last30") })).toHaveAttribute(
       "title",
-      "Nov 20 — Dec 19",
+      new Date().getFullYear() === 2026 ? "Nov 20 — Dec 19" : "Nov 20 — Dec 19, 2026",
     );
     expect(screen.getByRole("button", { name: copy("usage.range.preset.lastYear") })).toHaveAttribute(
       "title",

@@ -7,6 +7,12 @@ import { UsageOverview } from "../UsageOverview.jsx";
 
 const breakdownProps = [];
 
+// The fixtures cover a single year. Historical ranges show that year once.
+function rangeIn2026(start, end) {
+  const year = new Date().getFullYear() === 2026 ? "" : ", 2026";
+  return start + " — " + end + year;
+}
+
 vi.mock("../ContextBreakdownPanel.jsx", () => ({
   ContextBreakdownPanel: (props) => {
     breakdownProps.push(props);
@@ -845,8 +851,7 @@ describe("UsageOverview", () => {
       />,
     );
 
-    // The year is said only when the range is not in the current one.
-    expect(screen.getByText(/^Aug 31(?:, 2026)? — Sep 6(?:, 2026)?$/)).toBeTruthy();
+    expect(screen.getByText(rangeIn2026("Aug 31", "Sep 6"))).toBeTruthy();
     expect(screen.getByText(copy("usage.overview.week_cross_month_hint"))).toBeTruthy();
   });
 
@@ -1116,7 +1121,7 @@ describe("UsageOverview", () => {
       />,
     );
 
-    expect(screen.getByText("Sep 7 — Sep 13")).toBeTruthy();
+    expect(screen.getByText(rangeIn2026("Sep 7", "Sep 13"))).toBeTruthy();
     expect(screen.queryByText(copy("usage.overview.week_cross_month_hint"))).toBeNull();
   });
 
@@ -1133,7 +1138,7 @@ describe("UsageOverview", () => {
       />,
     );
 
-    expect(screen.queryByText("Oct 13 — Oct 13")).toBeNull();
+    expect(screen.queryByText(rangeIn2026("Oct 13", "Oct 13"))).toBeNull();
   });
 
   it("still shows the covered date range for month", () => {
@@ -1149,7 +1154,7 @@ describe("UsageOverview", () => {
       />,
     );
 
-    expect(screen.getByText("Oct 1 — Oct 31")).toBeTruthy();
+    expect(screen.getByText(rangeIn2026("Oct 1", "Oct 31"))).toBeTruthy();
   });
 
 
