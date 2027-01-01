@@ -65,6 +65,28 @@ export function SettingsPage() {
   return <SettingsSections />;
 }
 
+// The glass tablist already handles these keys. Classic controls render
+// as ordinary buttons and must remain reachable through Tab as well.
+function moveCategory(event) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+      event.nativeEvent.isComposing) return;
+  const links = [...event.currentTarget.querySelectorAll(".tt-settings-link")];
+  const from = links.indexOf(event.target);
+  if (from < 0) return;
+  let next;
+  switch (event.key) {
+    case "Home": next = 0; break;
+    case "End": next = links.length - 1; break;
+    case "ArrowDown": next = (from + 1) % links.length; break;
+    case "ArrowUp": next = (from + links.length - 1) % links.length; break;
+    default: return;
+  }
+  event.preventDefault();
+  if (from === next) return;
+  links[next].focus();
+  links[next].click();
+}
+
 function SettingsSections() {
   const page = useRef(null);
   const accountSettings = useAccountProfileSettings();
@@ -195,7 +217,7 @@ function SettingsSections() {
 
       <div className="tt-settings-sections grid min-w-0">
         <aside className="min-w-0">
-          <nav aria-label={title} className="tt-settings-nav">
+          <nav aria-label={title} className="tt-settings-nav" onKeyDown={moveCategory}>
             <NavigationTabs value={current.id} label={title}>
               {groups.map(({ label, sections: items }) => (
                 <div className="tt-settings-group" key={label}>

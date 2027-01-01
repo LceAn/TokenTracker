@@ -348,6 +348,27 @@ describe("SettingsPage category navigation", () => {
     expect(labels).toEqual(["Appearance", "App", "Usage & Limits", "Model prices", "Data", "The account", "Cloud", "Labs", "About"]);
   });
 
+  it("navigates the available categories with arrows and Home/End without taking modified keys", async () => {
+    const user = userEvent.setup();
+    nativeSettingsMock.available = false;
+    renderSettings("/settings?source=trial");
+    const nav = within(screen.getByRole("navigation", { name: "Settings" }));
+    const start = nav.getByRole("button", { name: "Appearance" });
+    start.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(nav.getByRole("button", { name: "Usage & Limits" })).toHaveFocus();
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?source=trial&section=limits");
+    await user.keyboard("{End}");
+    expect(nav.getByRole("button", { name: "About" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}{Alt>}{ArrowUp}{/Alt}");
+    expect(start).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(nav.getByRole("button", { name: "About" })).toHaveAttribute("aria-current", "page");
+    await user.keyboard("{Home}");
+    expect(start).toHaveFocus();
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?source=trial");
+  });
+
   it("finds a translated setting by keyboard and preserves unrelated URL parameters", async () => {
     const user = userEvent.setup();
     renderSettings("/settings?section=limits&view=providers&source=trial");
