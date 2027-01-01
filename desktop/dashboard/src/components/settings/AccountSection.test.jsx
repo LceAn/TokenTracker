@@ -18,7 +18,7 @@ vi.mock("./OfficialAccountCard.jsx", () => ({
 // A private instance, named by its host, as the runtime configuration would
 // name it after a server switch. Without it the client is on the official cloud.
 const PRIVATE = { baseUrl: "https://token-api.example.com", anonKey: `anon_${"a".repeat(40)}` };
-const HOSTED_LABEL = "This fork's hosted instance";
+const HOSTED_LABEL = "DuneTally Cloud";
 const SIGNED_IN = {
   enabled: true, signedIn: true, userId: "profile-user", email: "person@example.com",
   name: { displayName: "Provider name", customDisplayName: "Ada" }, github: {},

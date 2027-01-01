@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { formatDeviceLabel } from "./device-label";
 
 describe("formatDeviceLabel", () => {
+  it("recognizes both names of the same device across the 3.0 upgrade", () => {
+    const platform = "Win32";
+    for (const brand of ["Token Tracker", "DuneTally"]) {
+      expect(formatDeviceLabel({ device_name: brand + " (dashboard) #32fda7ee", platform })).toBe("Windows · 32fda7ee");
+    }
+    expect(formatDeviceLabel({ device_name: "DuneTally Studio", platform })).toBe("DuneTally Studio");
+  });
   it("turns the auto name with a machine-id suffix into '<platform> · <shortid>'", () => {
     expect(
       formatDeviceLabel({ id: "uuid-1", device_name: "Token Tracker (dashboard) #32fda7ee", platform: "MacIntel" }),

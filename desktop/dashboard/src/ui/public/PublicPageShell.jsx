@@ -19,7 +19,7 @@ function Brand() {
   return (
     <Link to={signedIn && hosted ? "/landing" : "/"} className="tt-pub-brand">
       <img src="/favicon-32.png" width="28" height="28" alt="" />
-      <span>{"Token Tracker"}</span>
+      <span>{copy("shared.app_name")}</span>
     </Link>
   );
 }
@@ -149,7 +149,7 @@ export function PublicPageShell({ active, share, wide = false, children }) {
     const oldUrl = link?.href;
     const oldTitle = document.title;
     const label = active === "home" ? copy("home.label") : copy(`public.nav.${active}`);
-    document.title = label + " · Token Tracker";
+    document.title = label + " · " + copy("shared.app_name");
     if (link) link.href = window.location.origin + (active === "home" ? "/" : pathname);
     return () => {
       document.title = oldTitle;

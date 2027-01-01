@@ -1,3 +1,4 @@
+import { copy } from "../../lib/copy";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "../../lib/cn";
@@ -89,7 +90,7 @@ export function MarketingLanding({
             >
               <img src="/app-icon.png" alt="" width={24} height={24} className="rounded-md" />
               <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-white">
-                Token Tracker
+                {copy("shared.app_name")}
               </span>
               <span className="hidden whitespace-nowrap rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-medium tracking-wide text-oai-gray-300 sm:inline">
                 {copy("landing.brand.community_badge")}

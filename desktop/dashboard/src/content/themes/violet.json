@@ -2,7 +2,7 @@
   "schema": "tt-theme/v1",
   "id": "violet",
   "name": "Violet",
-  "author": "Token Tracker community edition",
+  "author": "DuneTally",
   "version": 1,
   "colors": {
     "light": { "accent": "#7c3aed", "bg": "#faf9fe", "surface": "#ffffff", "text": "#201c31", "muted": "#6f6b85", "border": "#e7e3f2" },

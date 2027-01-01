@@ -71,23 +71,20 @@ export function AboutSection({ active = true } = {}) {
       {showAbout && (
         <>
           <SectionCard title={copy("settings.section.about")}>
-            <div className="py-3">
-              <p className="text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
-                {copy("settings.about.intro.body")}
-              </p>
+            <div className="flex items-center gap-4 py-4">
+              <img src="/brand-mark.svg" alt="" width="58" height="58" className="shrink-0 drop-shadow-sm" />
+              <div className="min-w-0">
+                <h3 className="text-lg tracking-tight font-semibold">{copy("shared.app_name")}</h3>
+                <p className="mt-1 text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300">
+                  {copy("settings.about.intro.body")}
+                </p>
+              </div>
             </div>
             <SettingsRow
               label={copy("settings.about.intro.version")}
               control={
-                <span className="flex flex-col items-end gap-0.5">
-                  <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
-                    {version}
-                  </span>
-                  {upstreamVersion && upstreamVersion !== version ? (
-                    <span className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
-                      {copy("settings.about.intro.upstreamVersion", { version: upstreamVersion })}
-                    </span>
-                  ) : null}
+                <span className="text-sm font-medium tabular-nums text-oai-gray-700 dark:text-oai-gray-300">
+                  {version}
                 </span>
               }
             />
@@ -127,7 +124,12 @@ export function AboutSection({ active = true } = {}) {
             <SettingsRow
               label={copy("settings.about.intro.upstream")}
               control={
-                <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                <a
+                  href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}
+                  title={upstreamVersion && upstreamVersion !== version
+                    ? copy("settings.about.intro.upstreamVersion", { version: upstreamVersion })
+                    : undefined}
+                >
                   <GithubMark />
                   {copy("settings.about.intro.upstreamLink")}
                 </a>

@@ -2,7 +2,7 @@
   "schema": "tt-theme/v1",
   "id": "amber",
   "name": "Amber",
-  "author": "Token Tracker community edition",
+  "author": "DuneTally",
   "version": 1,
   "colors": {
     "light": { "accent": "#d97706", "bg": "#fdf9f0", "surface": "#ffffff", "text": "#231c11", "muted": "#7d715f", "border": "#e9dfcd" },

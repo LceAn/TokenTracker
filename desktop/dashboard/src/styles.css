@@ -1441,8 +1441,8 @@ html.native-windows-app .tt-native-glass-shell aside[data-native-sidebar] {
   position: absolute;
   inset: 15%;
   background: var(--tt-electric-core);
-  mask: url("/token-tracker-bolt-outline.svg") center / contain no-repeat;
-  -webkit-mask: url("/token-tracker-bolt-outline.svg") center / contain no-repeat;
+  mask: url("/brand-tray.svg") center / contain no-repeat;
+  -webkit-mask: url("/brand-tray.svg") center / contain no-repeat;
 }
 
 .tt-sidebar-account-control {

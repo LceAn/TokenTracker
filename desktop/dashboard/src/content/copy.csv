@@ -68,22 +68,22 @@ error.boundary.subtitle,shared,*,ErrorBoundary,subtitle,"This view failed to ren
 error.boundary.hint,shared,*,ErrorBoundary,hint,"Open the console, then reload the page",,active
 error.boundary.no_details,shared,*,ErrorBoundary,details,"No error details",,active
 error.boundary.action.reload,shared,*,ErrorBoundary,action_reload,"Reload",,active
-landing.screenshot.alt,landing,LandingPage,LandingPage,screenshot_alt,"TokenTracker dashboard screenshot",,active
+landing.screenshot.alt,landing,LandingPage,LandingPage,screenshot_alt,"DuneTally dashboard screenshot",,active
 landing.nav.login,landing,LandingPage,LandingPage,nav_login,"LOGIN",,active
 landing.wrapped.create,landing,LandingPage,MarketingLanding,wrapped_create,"Get my {{year}} recap",,active
 landing.wrapped.desktop,landing,LandingPage,MarketingLanding,wrapped_desktop,"Desktop app",,active
 landing.nav.signup,landing,LandingPage,LandingPage,nav_signup,"SIGN UP",,active
-landing.install.command,landing,LandingPage,LandingPage,install_command,"https://github.com/LceAn/TokenTracker/releases/latest",,active
+landing.install.command,landing,LandingPage,LandingPage,install_command,"https://github.com/LceAn/DuneTally/releases/latest",,active
 landing.install.action.copy,landing,LandingPage,LandingPage,install_copy,"COPY LINK",,active
 landing.install.action.copied,landing,LandingPage,LandingPage,install_copied,"LINK COPIED",,active
-landing.meta.title,landing,LandingPage,Meta,title,"Token Tracker Community — AI Token Usage & Cost Tracker for Coding CLIs",,active
-landing.meta.description,landing,LandingPage,Meta,description,"The free community fork of Token Tracker: a local-first tracker for AI token usage and cost across Claude Code, Codex, Cursor, Gemini and 27 CLIs. No paid tiers, and its cloud can be self-hosted.",,active
-landing.meta.og_site_name,landing,LandingPage,Meta,og_site_name,"Token Tracker Community",,active
+landing.meta.title,landing,LandingPage,Meta,title,"DuneTally · AI coding usage and cost tracker",,active
+landing.meta.description,landing,LandingPage,Meta,description,"Explore AI usage, costs and limits across Claude Code, Codex, Cursor and more. Keep your data local or sync devices with DuneTally Server.",,active
+landing.meta.og_site_name,landing,LandingPage,Meta,og_site_name,"DuneTally",,active
 landing.meta.og_type,landing,LandingPage,Meta,og_type,"website",,active
 landing.meta.twitter_card,landing,LandingPage,Meta,twitter_card,"summary_large_image",,active
-share.meta.title,share,SharePage,Meta,title,"Token Tracker Community — Shared Dashboard",,active
-share.meta.description,share,SharePage,Meta,description,"Share a Token Tracker dashboard snapshot with token usage insights across models, projects, and time windows.",,active
-share.meta.og_site_name,share,SharePage,Meta,og_site_name,"Token Tracker Community",,active
+share.meta.title,share,SharePage,Meta,title,"DuneTally — Shared Dashboard",,active
+share.meta.description,share,SharePage,Meta,description,"Share a DuneTally dashboard snapshot with token usage insights across models, projects, and time windows.",,active
+share.meta.og_site_name,share,SharePage,Meta,og_site_name,"DuneTally",,active
 share.meta.og_type,share,SharePage,Meta,og_type,"website",,active
 share.meta.twitter_card,share,SharePage,Meta,twitter_card,"summary_large_image",,active
 landing.cta.primary,landing,LandingPage,LandingPage,cta_primary,"View Dashboard",,active
@@ -97,9 +97,9 @@ landing.v2.install.os_macos,landing,LandingPage,MarketingLanding,os_macos,"macOS
 landing.v2.install.os_windows,landing,LandingPage,MarketingLanding,os_windows,"Windows",,active
 landing.v2.install.availability,landing,LandingPage,MarketingLanding,availability,"Available for macOS and Windows",,active
 landing.v2.models.title,landing,LandingPage,MarketingLanding,models_title,"SUPPORTED AI CLI TOOLS",,active
-landing.v2.distill.body,landing,LandingPage,MarketingLanding,distill_body,"Token Tracker processes usage locally. Optional Cloud sync shares usage and quota readings across your devices.",,active
-landing.brand.community_badge,landing,LandingPage,MarketingLanding,brand_community_badge,"Community edition",,active
-landing.v2.footer.line,landing,LandingPage,MarketingLanding,footer_line,"Token Tracker Community — a free fork, built on the original project and made for everyone working with AI.",,active
+landing.v2.distill.body,landing,LandingPage,MarketingLanding,distill_body,"DuneTally processes usage locally. Optional Cloud sync shares usage and quota readings across your devices.",,active
+landing.brand.community_badge,landing,LandingPage,MarketingLanding,brand_community_badge,"Open source",,active
+landing.v2.footer.line,landing,LandingPage,MarketingLanding,footer_line,"DuneTally · Local-first, open source, MIT.",,active
 landing.v2.nav.status,landing,LandingPage,MarketingLanding,nav_status,"Status",,active
 landing.v2.nav.github,landing,LandingPage,MarketingLanding,nav_github,"GitHub",,active
 landing.v2.nav.privacy,landing,LandingPage,MarketingLanding,nav_privacy,"Privacy",,active
@@ -115,7 +115,7 @@ landing.v3.stats.fallback_devs,landing,LandingPage,HeroSection,stats_fallback_de
 landing.v3.tools.count,landing,LandingPage,ToolsStrip,tools_count,"{{count}}+ AI coding agents supported out of the box.",,active
 landing.v3.how.kicker,landing,LandingPage,HowItWorksSection,how_kicker,"How it works",,active
 landing.v3.how.title,landing,LandingPage,HowItWorksSection,how_title,"From keystroke to dashboard in milliseconds.",,active
-landing.v3.how.subtitle,landing,LandingPage,HowItWorksSection,how_subtitle,"No proxies. No API keys to paste. TokenTracker reads the usage your CLI already writes — entirely on your machine.",,active
+landing.v3.how.subtitle,landing,LandingPage,HowItWorksSection,how_subtitle,"No proxies. No API keys to paste. DuneTally reads the usage your CLI already writes — entirely on your machine.",,active
 landing.v3.how.step1.title,landing,LandingPage,HowItWorksSection,how_step1_title,"You run your agent",,active
 landing.v3.how.step1.body,landing,LandingPage,HowItWorksSection,how_step1_body,"Claude Code, Codex, Cursor, Gemini — keep working exactly the way you already do.",,active
 landing.v3.how.step2.title,landing,LandingPage,HowItWorksSection,how_step2_title,"A hook captures usage",,active
@@ -192,10 +192,10 @@ dashboard.projects.detail.comp_reasoning,ui,DataDetails,ProjectDetailModal,comp_
 dashboard.projects.detail.source_days,ui,DataDetails,ProjectDetailModal,source_days,"{{n}}d",,active
 dashboard.projects.detail.source_conv,ui,DataDetails,ProjectDetailModal,source_conv,"{{n}} conv",,active
 dashboard.widgets.title,dashboard,DashboardPage,WidgetOnboardingCard,title,"Desktop Widgets",,active
-dashboard.widgets.hint,dashboard,DashboardPage,WidgetOnboardingCard,hint,"Right-click your desktop → Edit Widgets → search ""TokenTracker""",,active
+dashboard.widgets.hint,dashboard,DashboardPage,WidgetOnboardingCard,hint,"Right-click your desktop → Edit Widgets → search ""DuneTally""",,active
 dashboard.widgets.dismiss_aria,dashboard,DashboardPage,WidgetOnboardingCard,dismiss_aria,"Dismiss widget intro",,active
 dashboard.linux_topbar.title,dashboard,DashboardPage,LinuxTopBarCard,title,"Track usage in your top bar",,active
-dashboard.linux_topbar.hint,dashboard,DashboardPage,LinuxTopBarCard,hint,"On GNOME, the TokenTracker extension puts today's tokens and spend next to Clawd in the top bar, with a dropdown for limits and trends.",,active
+dashboard.linux_topbar.hint,dashboard,DashboardPage,LinuxTopBarCard,hint,"On GNOME, the DuneTally extension puts today's tokens and spend next to Clawd in the top bar, with a dropdown for limits and trends.",,active
 dashboard.linux_topbar.setup,dashboard,DashboardPage,LinuxTopBarCard,setup,"Set up",,active
 dashboard.linux_topbar.dismiss_aria,dashboard,DashboardPage,LinuxTopBarCard,dismiss_aria,"Dismiss top bar tip",,active
 dashboard.linux_topbar.preview_readout,dashboard,DashboardPage,LinuxTopBarCard,preview_readout,"8.2M · $12.40",Illustrative figures,active
@@ -395,7 +395,7 @@ dashboard.install.card.machine_body,dashboard,DashboardPage,InstallCard,machine_
 dashboard.install.card.account_title,dashboard,DashboardPage,InstallCard,account_title,This account has no usage yet,,active
 dashboard.install.card.account_body,dashboard,DashboardPage,InstallCard,account_body,What the web shows is usage synced up from your computers. Either way works:,,active
 dashboard.install.card.desktop_title,dashboard,DashboardPage,InstallCard,desktop_title,Desktop app,,active
-dashboard.install.card.desktop_body,dashboard,DashboardPage,InstallCard,desktop_body,"Download this fork's Windows, macOS or Linux app, make sure the server under Settings → Cloud is this one, sign in to the same account, and turn cloud sync on.",,active
+dashboard.install.card.desktop_body,dashboard,DashboardPage,InstallCard,desktop_body,"Install DuneTally for Windows, macOS or Linux. Choose this server under Settings → Cloud, sign in to the same account and enable sync.",,active
 dashboard.install.card.desktop_action,dashboard,DashboardPage,InstallCard,desktop_action,Download the app,,active
 dashboard.install.card.cli_title,dashboard,DashboardPage,InstallCard,cli_title,Command line,,active
 dashboard.install.card.cli_body,dashboard,DashboardPage,InstallCard,cli_body,Install Node.js 18+ and run:,,active
@@ -418,9 +418,9 @@ nav.menu,shared,*,Sidebar,nav_menu,"Open navigation menu",,active
 nav.close_menu,shared,*,Sidebar,nav_close_menu,"Close navigation menu",,active
 nav.aside_label,shared,*,Sidebar,aside_label,"Main navigation",,active
 nav.nav_label,shared,*,Sidebar,nav_label,"Primary",,active
-nav.brand.edition,shared,*,Sidebar,brand_edition,Community edition,,active
+nav.brand.edition,shared,*,Sidebar,brand_edition,"Desktop",,active
 nav.brand.label,shared,*,Sidebar,brand_label,{{name}} {{edition}},,active
-nav.brand.title,shared,*,Sidebar,brand_title,"The community edition of Token Tracker: a free fork maintained by the community, built on the original project.",,active
+nav.brand.title,shared,*,Sidebar,brand_title,"DuneTally · AI usage and cost",,active
 limits.page.subtitle,ui,LimitsPage,LimitsPage,subtitle,"Rate limits and quota usage across your AI tools.",,active
 limits.settings.toggle_visible,ui,LimitsPage,LimitsSettingsPanel,toggle_visible,"Toggle visibility",,active
 limits.settings.display_mode_label,ui,LimitsPage,LimitsSettingsPanel,display_mode_label,"Usage Display",,active
@@ -544,7 +544,7 @@ settings.section.limits.description,ui,SettingsPage,SettingsPage,sec_limits_desc
 settings.section.network,ui,SettingsPage,NetworkSection,sec_network,"Network",,active
 settings.section.network.description,ui,SettingsPage,NetworkSection,sec_network_description,"Control the proxy used for cloud sync and diagnostics.",,active
 settings.network.mode.label,ui,SettingsPage,NetworkSection,mode_label,"Outbound proxy",,active
-settings.network.mode.hint,ui,SettingsPage,NetworkSection,mode_hint,"Choose how Token Tracker reaches the internet for cloud sync. App updates always follow the system proxy.",,active
+settings.network.mode.hint,ui,SettingsPage,NetworkSection,mode_hint,"Choose how DuneTally reaches the internet for cloud sync. App updates always follow the system proxy.",,active
 settings.network.mode.system,ui,SettingsPage,NetworkSection,mode_system,"System",,active
 settings.network.mode.manual,ui,SettingsPage,NetworkSection,mode_manual,"Manual",,active
 settings.network.mode.off,ui,SettingsPage,NetworkSection,mode_off,"Off",,active
@@ -602,19 +602,19 @@ settings.labs.sessions.aria,ui,SettingsPage,LabsSection,sessions_aria,"Toggle se
 settings.section.labs,ui,SettingsPage,LabsSection,sec_labs,"Labs",,active
 settings.section.labs.description,ui,SettingsPage,LabsSection,sec_labs_description,"Try experimental insights before they become standard features.",,active
 settings.section.about,ui,SettingsPage,AboutSection,sec_about,"About",,active
-settings.section.about.description,ui,SettingsPage,AboutSection,sec_about_description,"What this fork is, the project it builds on, and the people behind it.",,active
-settings.about.intro.body,ui,SettingsPage,AboutSection,intro_body,"This is the community fork of Token Tracker, maintained by @LceAn. It adds a cloud backend you can switch: this fork's hosted instance, or a server of your own. Everything else comes from the original project.",,active
+settings.section.about.description,ui,SettingsPage,AboutSection,sec_about_description,"Version, updates, contributors and roadmap.",,active
+settings.about.intro.body,ui,SettingsPage,AboutSection,intro_body,"DuneTally brings your AI coding tools together. Track usage and costs locally, customize the desktop and connect devices with DuneTally Server.",,active
 settings.about.intro.version,ui,SettingsPage,AboutSection,intro_version,"Version",,active
 settings.about.intro.license,ui,SettingsPage,AboutSection,intro_license,"License",,active
 settings.about.intro.licenseMit,ui,SettingsPage,AboutSection,intro_license_mit,"MIT",,active
 settings.about.intro.github,ui,SettingsPage,AboutSection,intro_github,"GitHub",,active
 settings.about.intro.links,ui,SettingsPage,AboutSection,intro_links,"This project",,active
 settings.about.intro.website,ui,SettingsPage,AboutSection,intro_website,"Website",,active
-settings.about.intro.upstream,ui,SettingsPage,AboutSection,intro_upstream,"Original project",,active
+settings.about.intro.upstream,ui,SettingsPage,AboutSection,intro_upstream,"Based on",,active
 settings.about.intro.upstreamLink,ui,SettingsPage,AboutSection,intro_upstream_link,"TokenTracker by @xiufengsun",,active
 settings.about.intro.upstreamVersion,ui,SettingsPage,AboutSection,intro_upstream_version,"Based on upstream {{version}}",,active
 settings.about.contributors.title,ui,SettingsPage,AboutSection,contributors_title,"Contributors",,active
-settings.about.contributors.subtitle,ui,SettingsPage,AboutSection,contributors_subtitle,"Thanks to everyone who contributes code, translations, and ideas, here and in the original project.",,active
+settings.about.contributors.subtitle,ui,SettingsPage,AboutSection,contributors_subtitle,"Thank you for the code, translations and ideas.",,active
 settings.about.contributors.loading,ui,SettingsPage,AboutSection,contributors_loading,"Loading contributors…",,active
 settings.about.contributors.error,ui,SettingsPage,AboutSection,contributors_error,"Contributors could not be loaded right now. You can still view them on GitHub.",,active
 settings.about.contributors.viewAll,ui,SettingsPage,AboutSection,contributors_view_all,"View all on GitHub",,active
@@ -625,7 +625,7 @@ settings.instance.official,ui,SettingsPage,InstanceSectionCard,inst_official,"Of
 settings.instance.badge.official,ui,SettingsPage,InstanceSectionCard,inst_badge_official,"Official",,active
 settings.instance.badge.selfHosted,ui,SettingsPage,InstanceSectionCard,inst_badge_selfhosted,"Self-hosted",,active
 settings.instance.action.edit,ui,SettingsPage,InstanceSectionCard,inst_action_edit,"Change server",,active
-settings.instance.option.hosted,ui,SettingsPage,InstancePicker,opt_hosted,"This fork's hosted instance",,active
+settings.instance.option.hosted,ui,SettingsPage,InstancePicker,opt_hosted,"DuneTally Cloud",,active
 settings.instance.option.custom,ui,SettingsPage,InstancePicker,opt_custom,"Self-hosted",,active
 settings.instance.action.save,ui,SettingsPage,InstanceSectionCard,inst_action_save,"Save and reconnect",,active
 settings.instance.field.url,ui,SettingsPage,InstanceSectionCard,inst_field_url,"Server address",,active
@@ -779,7 +779,7 @@ qpd.card.et,ui,DashboardView,QualityPerDollarCard,et,"Effective: {{tokens}} ({{r
 qpd.card.et_tooltip,ui,DashboardView,QualityPerDollarCard,et_tooltip,"Effective Tokens — the share of tokens that produced accepted work vs rework",,active
 qpd.card.sparse_notice,ui,DashboardView,QualityPerDollarCard,sparse_notice,"Tip: Sparse outcomes dataset might skew ratios. For precise metrics, select a narrower time window.",,active
 settings.appearance.theme.label,ui,SettingsPage,SettingsPage,theme_label,"Theme",,active
-settings.appearance.theme.hint,ui,SettingsPage,SettingsPage,theme_hint,"Choose how Token Tracker looks across the dashboard.",,active
+settings.appearance.theme.hint,ui,SettingsPage,SettingsPage,theme_hint,"Choose how DuneTally looks across the dashboard.",,active
 settings.appearance.theme.light,ui,SettingsPage,SettingsPage,theme_light,"Light",,active
 settings.appearance.theme.dark,ui,SettingsPage,SettingsPage,theme_dark,"Dark",,active
 settings.appearance.theme.system,ui,SettingsPage,SettingsPage,theme_system,"System",,active
@@ -833,7 +833,7 @@ settings.account.githubUrlInvalid,ui,SettingsPage,SettingsPage,github_url_invali
 leaderboard.github.aria,ui,LeaderboardPage,LeaderboardPage,github_aria,"Open GitHub profile",,active
 auth.callback.processing,ui,*,NativeAuthCallbackPage,processing,"Processing…",,active
 auth.callback.success,ui,*,NativeAuthCallbackPage,success,"Signed in successfully",,active
-auth.callback.redirecting,ui,*,NativeAuthCallbackPage,redirecting,"Returning to TokenTracker…",,active
+auth.callback.redirecting,ui,*,NativeAuthCallbackPage,redirecting,"Returning to DuneTally…",,active
 auth.callback.failed,ui,*,NativeAuthCallbackPage,failed,"Sign-in incomplete. Please try again.",,active
 auth.callback.close,ui,*,NativeAuthCallbackPage,close,"Close this page",,active
 stats.period.last_7d,ui,DashboardPage,StatsPanel,period_last_7d,"7d",,active
@@ -877,11 +877,11 @@ settings.menubar.appearance,ui,SettingsPage,MenuBarSection,mb_appearance,"Menu b
 settings.menubar.appearanceHint,ui,SettingsPage,MenuBarSection,mb_appearance_hint,"Stats, metric slots, and the animated icon live on the Menu Bar & Widgets page.",,active
 settings.menubar.appearanceLink,ui,SettingsPage,MenuBarSection,mb_appearance_link,"Open",,active
 settings.menubar.launchAtLogin,ui,SettingsPage,SettingsPage,mb_login,"Launch at login",,active
-settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,Start TokenTracker when you sign in.,,active
+settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,"Start DuneTally when you sign in.",,active
 settings.menubar.silentStart,ui,SettingsPage,SettingsPage,mb_silent_start,"Silent Start",,active
 settings.menubar.silentStartHint,ui,SettingsPage,SettingsPage,mb_silent_start_hint,"Stay in the menu bar/tray on next launch — no dashboard or pet.",,active
 settings.menubar.quitOnClose,ui,SettingsPage,SettingsPage,mb_quit_on_close,"Quit when closing the dashboard",,active
-settings.menubar.quitOnCloseHint,ui,SettingsPage,SettingsPage,mb_quit_on_close_hint,Close the dashboard to quit TokenTracker and stop its built-in server. Leave this off to keep it in the tray.,,active
+settings.menubar.quitOnCloseHint,ui,SettingsPage,SettingsPage,mb_quit_on_close_hint,"Close the dashboard to quit DuneTally and stop its built-in server. Leave this off to keep it in the tray.",,active
 settings.menubar.syncNow,ui,SettingsPage,SettingsPage,mb_sync_now,Refresh usage now,,active
 settings.menubar.syncNowHint,ui,SettingsPage,SettingsPage,mb_sync_now_hint,"Read this computer's AI tool logs again, so new usage shows without waiting for the next check.",,active
 settings.menubar.syncing,ui,SettingsPage,SettingsPage,mb_syncing,Refreshing…,,active
@@ -889,9 +889,9 @@ settings.menubar.updates,ui,SettingsPage,SettingsPage,mb_updates,"Updates",,acti
 settings.menubar.autoUpdate,ui,SettingsPage,MenuBarSection,mb_auto_update,"Automatic updates",,active
 settings.menubar.autoUpdateHint,ui,SettingsPage,MenuBarSection,mb_auto_update_hint,"Download and install new versions in the background. Manual checks stay available when this is off.",,active
 settings.menubar.updateChannel,ui,SettingsPage,MenuBarSection,mb_update_channel,"Update channel",,active
-settings.menubar.updateChannel.fork,ui,SettingsPage,MenuBarSection,mb_update_channel_fork,"Community fork (LceAn/TokenTracker)",,active
-settings.menubar.updateChannel.official,ui,SettingsPage,MenuBarSection,mb_update_channel_official,"Official release (xiufengsun/TokenTracker)",,active
-settings.menubar.updateChannelHint.fork,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_fork,"Follow the community fork's releases. This is the fork build, so its extra features are kept.",,active
+settings.menubar.updateChannel.fork,ui,SettingsPage,MenuBarSection,mb_update_channel_fork,"DuneTally (LceAn/DuneTally)",,active
+settings.menubar.updateChannel.official,ui,SettingsPage,MenuBarSection,mb_update_channel_official,"TokenTracker (xiufengsun/TokenTracker)",,active
+settings.menubar.updateChannelHint.fork,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_fork,"Get desktop releases from DuneTally on GitHub.",,active
 settings.menubar.updateChannelHint.official,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_official,"Follow the official releases. The next update replaces this fork build with the official version and removes the fork-only features; you confirm before anything is installed. To come back, install the fork's setup again.",,active
 settings.menubar.updateChannel.custom,ui,SettingsPage,MenuBarSection,mb_update_channel_custom,A repository of your own…,,active
 settings.menubar.updateChannelHint.custom,ui,SettingsPage,MenuBarSection,mb_update_channel_hint_custom,Follow the releases of a GitHub repository you name. This project does not check what it ships: follow only one whose publisher you trust.,,active
@@ -908,7 +908,7 @@ settings.menubar.checkUpdates,ui,SettingsPage,SettingsPage,mb_check_updates,"Che
 settings.footer.statusPage,ui,SettingsPage,NativeAppFooter,status_page,"System status",,active
 menubar.slot.primary,ui,WidgetsPage,MenuBarDisplayCard,slot_primary,"Primary slot",,active
 menubar.slot.secondary,ui,WidgetsPage,MenuBarDisplayCard,slot_secondary,"Secondary slot",,active
-menubar.native_only,ui,WidgetsPage,MenuBarDisplayCard,native_only,"Open TokenTrackerBar for macOS to edit the live menu bar display.",,active
+menubar.native_only,ui,WidgetsPage,MenuBarDisplayCard,native_only,"Open DuneTally for macOS to edit the live menu bar display.",,active
 menubar.metric.today_tokens,ui,WidgetsPage,MenuBarDisplayCard,metric_today_tokens,"Today Tokens",,active
 menubar.metric.none,ui,WidgetsPage,MenuBarDisplayCard,metric_none,"None (hide slot)",,active
 menubar.metric.today_cost,ui,WidgetsPage,MenuBarDisplayCard,metric_today_cost,"Today Cost",,active
@@ -1496,13 +1496,13 @@ local_only.open_app,dashboard,LocalOnlyNotice,LocalOnlyNotice,open_app,"Open in 
 local_only.download,dashboard,LocalOnlyNotice,LocalOnlyNotice,download,"Get the Mac app",,active
 leaderboard.profile.like.aria_like,dashboard,LeaderboardProfileModal,LikeButton,aria_like,"Like profile",,active
 leaderboard.profile.like.aria_unlike,dashboard,LeaderboardProfileModal,LikeButton,aria_unlike,"Unlike profile",,active
-dashboard.auth_gate.title,dashboard,DashboardPage,DashboardView,auth_gate_title,"Sign in to Token Tracker",,active
+dashboard.auth_gate.title,dashboard,DashboardPage,DashboardView,auth_gate_title,"Sign in to DuneTally",,active
 dashboard.auth_gate.subtitle,dashboard,DashboardPage,DashboardView,auth_gate_subtitle,"Sign in to sync and view your API usage, cost, and token consumption trends in the cloud.",,active
 dashboard.auth_gate.button,dashboard,DashboardPage,DashboardView,auth_gate_button,"Sign In",,active
 dashboard.expired_gate.title,dashboard,DashboardPage,DashboardView,expired_gate_title,"Session Expired",,active
 dashboard.expired_gate.subtitle,dashboard,DashboardPage,DashboardView,expired_gate_subtitle,"Your session has expired. Please sign in again to continue viewing your cloud dashboard.",,active
 dashboard.expired_gate.button,dashboard,DashboardPage,DashboardView,expired_gate_button,"Sign In Again",,active
-shared.app_name,shared,*,*,app_name,"Token Tracker",,active
+shared.app_name,shared,*,*,app_name,"DuneTally",,active
 dashboard.auth_gate.hero_title,dashboard,DashboardPage,DashboardView,hero_title,"Track every AI agent token seamlessly",,active
 dashboard.auth_gate.hero_subtitle,dashboard,DashboardPage,DashboardView,hero_subtitle,"Clear, transparent, and multi-endpoint control",,active
 dashboard.auth_gate.desc,dashboard,DashboardPage,DashboardView,desc,"Securely sync token quotas, concurrent costs, and latency across Claude Code, Cursor, and Gemini CLI in a beautifully unified real-time dashboard.",,active
@@ -1583,7 +1583,7 @@ skills.inventory.plugin,ui,SkillsPage,InstalledSkillRow,inventory_plugin,"Plugin
 skills.inventory.remote,ui,SkillsPage,InstalledSkillRow,inventory_remote,"Other device",,active
 skills.inventory.on_devices,ui,SkillsPage,InstalledSkillRow,inventory_on_devices,"Also on {{devices}}",,active
 skills.inventory.read_only_remote,ui,SkillsPage,SkillDetailPanel,inventory_read_only_remote,"This skill is installed on another device and is shown here as read-only.",,active
-skills.inventory.read_only_managed,ui,SkillsPage,SkillDetailPanel,inventory_read_only_managed,"This plugin skill is managed by its tool and cannot be changed or removed from Token Tracker.",,active
+skills.inventory.read_only_managed,ui,SkillsPage,SkillDetailPanel,inventory_read_only_managed,"This plugin skill is managed by its tool and cannot be changed or removed from DuneTally.",,active
 skills.inventory.source,ui,SkillsPage,SkillDetailPanel,inventory_source,"Source: {{source}}",,active
 skills.inventory.devices_title,ui,SkillsPage,SkillDetailPanel,inventory_devices_title,"Installed on other devices",,active
 dashboard.device_filter.all,dashboard,DashboardPage,UsageOverview,option_all,"All devices",,active
@@ -1629,16 +1629,16 @@ limits.opencodeGo.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,opencode_go_
 limits.opencodeGo.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,opencode_go_hint_step1,"Sign in at opencode.ai and subscribe to Go.",,active
 limits.opencodeGo.setupHint.cta,ui,LimitsPage,UsageLimitsPanel,opencode_go_hint_cta,"Open opencode.ai",,active
 limits.opencodeGo.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,opencode_go_hint_step2,"Create and copy an API key in the console.",,active
-limits.opencodeGo.setupHint.step3,ui,LimitsPage,UsageLimitsPanel,opencode_go_hint_step3,"Paste your API key below. TokenTracker stores it on this device and uses it only to read your Go usage.",,active
+limits.opencodeGo.setupHint.step3,ui,LimitsPage,UsageLimitsPanel,opencode_go_hint_step3,"Paste your API key below. DuneTally stores it on this device and uses it only to read your Go usage.",,active
 limits.apiKey.placeholder,ui,LimitsPage,UsageLimitsPanel,api_key_placeholder,"Paste API key",,active
 limits.apiKey.save,ui,LimitsPage,UsageLimitsPanel,api_key_save,"Save key",,active
 limits.apiKey.saving,ui,LimitsPage,UsageLimitsPanel,api_key_saving,"Saving...",,active
 limits.apiKey.saved,ui,LimitsPage,UsageLimitsPanel,api_key_saved,"Saved",,active
 limits.apiKey.save_failed,ui,LimitsPage,UsageLimitsPanel,api_key_save_failed,"Could not save the key. Check the key and try again.",,active
-limits.apiKey.local_note,ui,LimitsPage,UsageLimitsPanel,api_key_local_note,"Stored only on this device (owner-only permissions). TokenTracker sends it only to the provider's usage API.",,active
+limits.apiKey.local_note,ui,LimitsPage,UsageLimitsPanel,api_key_local_note,"Stored only on this device (owner-only permissions). DuneTally sends it only to the provider's usage API.",,active
 limits.apiKey.env_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_note,"Using {{env}} from the environment. Save a key here so you can stop exporting it globally.",,active
 limits.apiKey.env_unset_command,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_command,"launchctl unsetenv {{env}}",,active
-limits.apiKey.env_unset_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_note,"Then reopen TokenTracker.",,active
+limits.apiKey.env_unset_note,ui,LimitsPage,UsageLimitsPanel,api_key_env_unset_note,"Then reopen DuneTally.",,active
 updates.title,ui,Updates,UpdatesDialog,title,What's new,,active
 updates.open,ui,SettingsPage,AboutSection,open,Open,,active
 updates.about.hint,ui,SettingsPage,AboutSection,about_hint,"Update channel, automatic updates, and the release notes of the latest versions.",,active
@@ -1680,8 +1680,8 @@ updates.installingNow,ui,Updates,UpdatesDialog,installing_now,Installing the upd
 settings.about.view.label,ui,SettingsPage,AboutSection,view_label,About pages,,active
 settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
 settings.about.view.features,ui,SettingsPage,AboutSection,view_features,Compare,,active
-features.title,ui,FeaturesPage,FeatureGuide,title,What the community edition adds,,active
-features.intro,ui,FeaturesPage,FeatureGuide,intro,"Every basic ability of Token Tracker comes from the original project, and all of it is kept as it is. This fork adds what stands below: a cloud you can choose, an instance that is free, and the parts that make a server of your own worth running. All of it is free — there is no subscription.",,active
+features.title,ui,FeaturesPage,FeatureGuide,title,"Inside DuneTally",,active
+features.intro,ui,FeaturesPage,FeatureGuide,intro,"Explore usage, build your own desktop and choose how your devices sync.",,active
 features.highlights,ui,FeaturesPage,FeatureGuide,highlights,"Community features",,active
 features.highlight.pick.title,ui,FeaturesPage,FeatureGuide,hl_pick_title,"Choose an instance",,active
 features.highlight.pick.body,ui,FeaturesPage,FeatureGuide,hl_pick_body,"Choose the community service, your own instance or the upstream service in desktop settings. Accounts are separate.",,active
@@ -1714,8 +1714,8 @@ features.action.hosted,ui,FeaturesPage,FeatureGuide,action_hosted,Open token.lce
 features.action.selfHost,ui,FeaturesPage,FeatureGuide,action_self_host,Read the self-hosting guide,,active
 features.share,ui,FeaturesPage,FeatureGuide,share,Copy the link to this page,,active
 features.shareCopied,ui,FeaturesPage,FeatureGuide,share_copied,Copied,,active
-settings.menubar.updates.footerCore,ui,SettingsPage,NativeAppFooter,updates_footer_core,"TokenTracker v{{version}}",,active
-settings.menubar.updates.footerCombined,ui,SettingsPage,NativeAppFooter,updates_footer_combined,"TokenTrackerBar v{{barVersion}} (Core v{{coreVersion}})",,active
+settings.menubar.updates.footerCore,ui,SettingsPage,NativeAppFooter,updates_footer_core,"DuneTally v{{version}}",,active
+settings.menubar.updates.footerCombined,ui,SettingsPage,NativeAppFooter,updates_footer_combined,"DuneTally v{{barVersion}} (Core v{{coreVersion}})",,active
 nav.pet,shared,*,Sidebar,nav_pet,"Pet",,active
 pet.page.eyebrow,dashboard,PetPage,PetPage,eyebrow,"Desktop companion",,active
 pet.page.title,dashboard,PetPage,PetPage,title,"Pet",,active
@@ -1725,7 +1725,7 @@ pet.controls.title,dashboard,PetPage,PetPage,controls_title,"Desktop controls",,
 pet.controls.show,dashboard,PetPage,PetPage,show,"Show desktop pet",,active
 pet.controls.show_hint,dashboard,PetPage,PetPage,show_hint,"Keep your companion above other windows.",,active
 pet.controls.size,dashboard,PetPage,PetPage,size,"Pet size",,active
-pet.controls.native_only,dashboard,PetPage,PetPage,native_only,"Open this page in the TokenTracker desktop app to control the live pet.",,active
+pet.controls.native_only,dashboard,PetPage,PetPage,native_only,"Open this page in the DuneTally desktop app to control the live pet.",,active
 pet.characters.title,dashboard,PetPage,PetPage,characters_title,"Choose your companion",,active
 pet.characters.subtitle,dashboard,PetPage,PetPage,characters_subtitle,"Every character shares the full state system, with its own palette and silhouette.",,active
 pet.character.clawd,dashboard,PetPage,PetPage,character_clawd,"Clawd",,active
@@ -1953,7 +1953,7 @@ sessions.project.copy_failed,ui,SessionsPage,SessionsPage,project_copy_failed,"C
 sessions.action.load_more,ui,SessionsPage,SessionsPage,load_more,"Show more sessions",,active
 sessions.error.title,ui,SessionsPage,SessionsPage,error_title,"Could not load sessions",,active
 sessions.error.retry,ui,SessionsPage,SessionsPage,error_retry,"Try again",,active
-sessions.error.outdated_app,ui,SessionsPage,SessionsPage,error_outdated_app,"This TokenTracker app is too old to list sessions. Update to the latest version.",,active
+sessions.error.outdated_app,ui,SessionsPage,SessionsPage,error_outdated_app,"This DuneTally app is too old to list sessions. Update to the latest version.",,active
 sessions.truncated,ui,SessionsPage,SessionsPage,truncated,"Showing the {{shown}} most recent of {{total}} sessions. Narrow the date range to see older ones.",,active
 sessions.privacy,ui,SessionsPage,SessionsPage,privacy,"Processed locally. Prompt and response bodies, command output, and diff contents are never retained or uploaded.",,active
 limits.alert.enable,limits,LimitsPage,LimitsPage,enable_alerts,"Enable predictive limit alerts",,active
@@ -2015,7 +2015,7 @@ wrapped.back,dashboard,*,Wrapped,back,"Back",,active
 wrapped.loading,ui,WrappedPage,WrappedPage,loading,"Preparing your year in review…",,active
 wrapped.error,ui,WrappedPage,WrappedPage,error,"Couldn’t load your year in review ({{error}}).",,active
 wrapped.empty,ui,WrappedPage,WrappedPage,empty,"No activity recorded for this year. Run `{{command}}` first.",,active
-wrapped.kicker,ui,WrappedPage,WrappedPage,kicker,"TokenTracker Year in Review",,active
+wrapped.kicker,ui,WrappedPage,WrappedPage,kicker,"DuneTally Year in Review",,active
 wrapped.total_tokens,ui,WrappedPage,WrappedPage,total_tokens,"Total tokens",,active
 wrapped.summary,ui,WrappedPage,WrappedPage,summary,"Across {{conversations}} conversations, {{days}} active days, and {{tools}} tools",,active
 wrapped.top_tools,ui,WrappedPage,WrappedPage,top_tools,"Top tools",,active
@@ -2124,11 +2124,11 @@ limits.label.command_code_weekly,ui,LimitsPage,UsageLimitsPanel,command_code_wee
 limits.label.command_code_monthly,ui,LimitsPage,UsageLimitsPanel,command_code_monthly,"Monthly",,active
 limits.commandCode.setupHint.title,ui,LimitsPage,UsageLimitsPanel,command_code_hint_title,"Connect Command Code",,active
 limits.commandCode.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,command_code_hint_subtitle,"Reads your subscription usage from the official Command Code API with the same login as the cmd CLI.",,active
-limits.commandCode.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,command_code_hint_step1,"Option 1 — sign in with the Command Code CLI (recommended): run the login command below. TokenTracker reuses that login with no restart.",,active
-limits.commandCode.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,command_code_hint_step2,"Or save an API key here — TokenTracker uses it only for usage requests.",,active
+limits.commandCode.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,command_code_hint_step1,"Option 1 — sign in with the Command Code CLI (recommended): run the login command below. DuneTally reuses that login with no restart.",,active
+limits.commandCode.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,command_code_hint_step2,"Or save an API key here — DuneTally uses it only for usage requests.",,active
 limits.commandCode.setupHint.snippet_login,ui,LimitsPage,UsageLimitsPanel,command_code_hint_snippet_login,"cmd login",,active
 limits.commandCode.setupHint.snippet_login_windows,ui,LimitsPage,UsageLimitsPanel,command_code_hint_snippet_login_windows,"cmdc auth login",,active
-landing.discovery.tracked_usage,landing,LandingPage,index.html,tracked_usage,"Token Tracker tracks input, output, cached, and cache-creation tokens per model, project, and time window. It also detects usage limits for 19 providers, including Claude, Codex, Cursor, Gemini, Antigravity, Qoder, Qoder CN, Command Code, Devin, WorkBuddy, and Doubao.",Build-time static discovery copy,active
+landing.discovery.tracked_usage,landing,LandingPage,index.html,tracked_usage,"DuneTally tracks input, output, cached, and cache-creation tokens per model, project, and time window. It also detects usage limits for 19 providers, including Claude, Codex, Cursor, Gemini, Antigravity, Qoder, Qoder CN, Command Code, Devin, WorkBuddy, and Doubao.",Build-time static discovery copy,active
 landing.discovery.limits_summary,landing,LandingPage,index.html,limits_summary,"live quota and subscription status for 19 providers, with last-good caching for local providers such as Antigravity and Qoder.",Build-time static discovery copy,active
 landing.discovery.faq_usage,landing,LandingPage,index.html,faq_usage,"Input, output, cached, and cache-creation tokens per model, project, and time window. It also surfaces usage limits for 19 providers, including Claude, Codex, Cursor, Gemini, Antigravity, Qoder, Qoder CN, Command Code, Devin, WorkBuddy, and Doubao.",Build-time static discovery copy,active
 limits.provider.devin,ui,LimitsPage,UsageLimitsPanel,provider_devin,"Devin",,active
@@ -2141,10 +2141,10 @@ limits.deepseek.balance_label,ui,LimitsPage,UsageLimitsPanel,deepseek_balance_la
 limits.deepseek.granted_detail,ui,LimitsPage,UsageLimitsPanel,deepseek_granted_detail,"incl. grant {{amount}}",,active
 limits.deepseek.unavailable,ui,LimitsPage,UsageLimitsPanel,deepseek_unavailable,"DeepSeek reports this account as unavailable — the balance may be exhausted or the account under review.",,active
 limits.deepseek.setupHint.title,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_title,"Connect DeepSeek",,active
-limits.deepseek.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_subtitle,"DeepSeek is pay-as-you-go: TokenTracker shows the prepaid balance from the official API — there are no usage windows.",,active
+limits.deepseek.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_subtitle,"DeepSeek is pay-as-you-go: DuneTally shows the prepaid balance from the official API — there are no usage windows.",,active
 limits.deepseek.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_step1,"Create an API key in the DeepSeek platform console.",,active
 limits.deepseek.setupHint.cta,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_cta,"Open platform.deepseek.com",,active
-limits.deepseek.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_step2,"Paste the API key (it starts with sk-). TokenTracker uses it only for balance requests.",,active
+limits.deepseek.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,deepseek_hint_step2,"Paste the API key (it starts with sk-). DuneTally uses it only for balance requests.",,active
 limits.provider.deepseek,ui,LimitsPage,UsageLimitsPanel,provider_deepseek,"DeepSeek",,active
 limits.label.doubao_5h,ui,LimitsPage,UsageLimitsPanel,doubao_5h,"5h",,active
 limits.label.doubao_7d,ui,LimitsPage,UsageLimitsPanel,doubao_7d,"7d",,active
@@ -2154,8 +2154,8 @@ limits.label.devin_daily,ui,LimitsPage,UsageLimitsPanel,devin_daily,"Daily",,act
 limits.label.devin_weekly,ui,LimitsPage,UsageLimitsPanel,devin_weekly,"Weekly",,active
 limits.devin.setupHint.title,ui,LimitsPage,UsageLimitsPanel,devin_hint_title,"Connect Devin",,active
 limits.devin.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,devin_hint_subtitle,"Reads your Devin subscription quota with the Devin CLI's saved sign-in on this machine.",,active
-limits.devin.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,devin_hint_step1,"Install the Devin CLI and sign in with the command below — TokenTracker picks it up with no restart.",,active
-limits.devin.setupHint.note,ui,LimitsPage,UsageLimitsPanel,devin_hint_note,"Refresh this page after signing in. TokenTracker sends the saved session token only to Devin's official quota endpoint.",,active
+limits.devin.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,devin_hint_step1,"Install the Devin CLI and sign in with the command below — DuneTally picks it up with no restart.",,active
+limits.devin.setupHint.note,ui,LimitsPage,UsageLimitsPanel,devin_hint_note,"Refresh this page after signing in. DuneTally sends the saved session token only to Devin's official quota endpoint.",,active
 limits.devin.setupHint.snippet_login,ui,LimitsPage,UsageLimitsPanel,devin_hint_snippet_login,"devin auth login",,active
 quota.title,ui,QuotaWidget,QuotaWidget,title,"Limits",,active
 quota.remaining,ui,QuotaWidget,QuotaWidget,remaining,"Remaining",,active
@@ -2379,12 +2379,12 @@ cloud.feature.sync_title,cloud,*,Cloud,text,Managed synchronization,,active
 cloud.self_host.title,cloud,*,Cloud,text,Prefer your own server?,,active
 cloud.self_host.body,cloud,*,Cloud,text,"Self-host the open-source backend on your VPS. The software is free; you manage hosting, backups, and upgrades. Deployment is currently a technical preview.",,active
 cloud.self_host.cta,cloud,*,Cloud,text,Read deployment guidance,,active
-cloud.features.title,cloud,CloudPage,CloudPage,features_title,What the community edition adds,,active
-cloud.features.body,cloud,CloudPage,CloudPage,features_body,"The highlights, and what this fork's apps, its free instance and the original cloud each can do, side by side.",,active
+cloud.features.title,cloud,CloudPage,CloudPage,features_title,"DuneTally features",,active
+cloud.features.body,cloud,CloudPage,CloudPage,features_body,"Compare local features, device sync and self-hosting.",,active
 cloud.features.cta,cloud,CloudPage,CloudPage,features_cta,See what is added,,active
 self_host.back,cloud,*,Cloud,text,"Back to Cloud plans",,active
-self_host.status,cloud,*,Cloud,text,"Token Tracker Server · Standalone distribution",,active
-self_host.title,cloud,*,Cloud,text,"Run your own Token Tracker",,active
+self_host.status,cloud,*,Cloud,text,"DuneTally Server · Standalone distribution",,active
+self_host.title,cloud,*,Cloud,text,"Run DuneTally Server",,active
 self_host.subtitle,cloud,*,Cloud,text,"Run the dashboard, theme market and leaderboard under your own domain. You operate the service and keep accounts, usage records and published designs on your instance.",,active
 self_host.preview_title,cloud,*,Cloud,text,"Before installation",,active
 self_host.preview_body,cloud,*,Cloud,text,"Prepare a host running InsForge, HTTPS domains for the website and API, Node.js 20.11 or later and PostgreSQL client tools. The Server archive includes the web app, database scripts, backend functions and configuration tools.",,active
@@ -2445,19 +2445,19 @@ instance.configuration.changed,cloud,*,Cloud,text,The backend instance changed. 
 cloud.status.self_hosted,cloud,*,Cloud,text,Self-hosted · free,,active
 cloud.status.hosted,cloud,*,InstancePicker,status_hosted,"Hosted instance",,active
 cloud.hosted.free_forever,cloud,*,InstancePicker,hosted_free_forever,"Free to use, for good.",,active
-cloud.hosted.note,cloud,*,InstancePicker,hosted_note,"Run by this fork's maintainer as an individual; its address may change.",,active
+cloud.hosted.note,cloud,*,InstancePicker,hosted_note,"Personally hosted by the DuneTally maintainer. The address may change.",,active
 cloud.self_host.instance_title,cloud,*,Cloud,text,Your free self-hosted instance,,active
-cloud.self_host.instance_body,cloud,*,Cloud,text,"This account uses your own TokenTracker backend. It does not require an official Cloud subscription or payment, and its accounts and leaderboard are separate from the official service.",,active
+cloud.self_host.instance_body,cloud,*,Cloud,text,"This account uses your own DuneTally backend. It does not require an official Cloud subscription or payment, and its accounts and leaderboard are separate from the official service.",,active
 cloud.self_host.instance_retention,cloud,*,Cloud,text,"The instance operator manages server capacity, backups and history retention. Ask them about its storage policy; official Cloud device/history pricing limits do not apply.",,active
 cloud.self_host.manage_devices,cloud,*,Cloud,text,Manage sync devices,,active
 cloud.devices.unlimited_self_hosted,cloud,*,Cloud,text,{{count}} registered sync devices,,active
 cloud.self_host.sync_hint,cloud,*,Cloud,text,"Uploads go to this self-hosted instance. Its operator manages synchronization, storage and retention without an official Cloud membership.",,active
 instance.connection.destination,cloud,*,Cloud,text,Sign in to {{host}}. Your credentials will be sent to this instance.,,active
-instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, this fork's hosted instance included, will not work here. To change servers, open Settings → Cloud.",,active
+instance.connection.official,cloud,*,Cloud,official_destination,"You are signing in to the official cloud (tokentracker.cc). An account from another server, the hosted DuneTally service included, will not work here. To change servers, open Settings → Cloud.",,active
 legal.nav.pricing,ui,*,LegalLinks,pricing,"Pricing",,active
 legal.nav.terms,ui,*,LegalLinks,terms,Terms of Service,,active
 legal.nav.support,ui,*,LegalLinks,support,Feedback,,active
-cloud.action.open_app,cloud,CloudCheckoutPage,Cloud,link,Open in TokenTracker,,active
+cloud.action.open_app,cloud,CloudCheckoutPage,Cloud,link,"Open in DuneTally",,active
 cloud.checkout.return_app_hint,cloud,CloudCheckoutPage,Cloud,text,Check this order with the account signed in to your desktop app. The server confirms access.,,active
 cloud.gift.redeem_action,cloud,*,RedeemProCode,text,"Redeem Cloud code",,active
 cloud.gift.detail,cloud,*,RedeemProCode,text,"A gift includes all Cloud features and creates no auto-renewal. Any existing subscription is managed separately.",,active
@@ -2600,7 +2600,7 @@ cloud.plan.skip_trial,cloud,CloudPage,CloudPage,text,"Buy Cloud",,active
 cloud.plan.anywhere,cloud,CloudPage,CloudPage,text,"All your devices, in one browser dashboard",,active
 cloud.plan.retained_history,cloud,CloudPage,CloudPage,text,"{{days}} days of hourly detail · {{months}} months of daily history",,active
 cloud.onboarding.local_next,cloud,CloudPage,CloudPage,text,Enable sync in Settings → Cloud to connect this device. Sign in with the same account on your other computers to see their usage together.,,active
-cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the TokenTracker app on each computer, sign in with this account and enable sync in Settings → Cloud. Your usage will then appear here.",,active
+cloud.onboarding.web_next,cloud,CloudPage,CloudPage,text,"In the DuneTally app on each computer, sign in with this account and enable sync in Settings → Cloud. Your usage will then appear here.",,active
 cloud.action.setup_sync,cloud,*,Cloud,action,"Set up Cloud sync",,active
 cloud.login.trial_context,cloud,*,Cloud,text,"Sign in to start your Cloud trial. Your plan selection is saved.",,active
 cloud.login.purchase_context,cloud,*,Cloud,text,"Sign in to continue your Cloud purchase. Your plan selection is saved.",,active
@@ -2636,7 +2636,7 @@ settings.local_data.confirm,settings,SettingsPage,LocalDataSection,confirm,Confi
 settings.local_data.cancel,settings,SettingsPage,LocalDataSection,cancel,Cancel,,active
 settings.local_data.sources,settings,SettingsPage,LocalDataSection,sources,Imported devices,,active
 settings.local_data.empty,settings,SettingsPage,LocalDataSection,empty,No imported devices.,,active
-settings.local_data.unavailable,settings,SettingsPage,LocalDataSection,unavailable,"Couldn't load imported devices. Export and import need the local TokenTracker app.",,active
+settings.local_data.unavailable,settings,SettingsPage,LocalDataSection,unavailable,"Couldn't load imported devices. Export and import need the local DuneTally app.",,active
 settings.local_data.remove,settings,SettingsPage,LocalDataSection,remove,Remove source,,active
 settings.local_data.confirm_remove,settings,SettingsPage,LocalDataSection,confirm_remove,Confirm removal,,active
 settings.local_data.removed,settings,SettingsPage,LocalDataSection,removed,Imported usage removed. This device’s original history is unchanged.,,active
@@ -2660,7 +2660,7 @@ settings.local_data.error.unknown_device,settings,SettingsPage,LocalDataSection,
 settings.local_data.error.transfer_failed,settings,SettingsPage,LocalDataSection,transfer_failed,"Transfer failed. Check the file and local app, then try again.",,active
 settings.local_data.local_history_only,dashboard,DashboardPage,LocalDataSection,local_history_only,"Offline snapshots omit session records. Select this device for context breakdown; project, session and outcome analyses always use this device's records.",,active
 settings.local_data.wsl.title,settings,SettingsPage,WslSourcesCard,title,WSL (Linux inside Windows),,active
-settings.local_data.wsl.scope,settings,SettingsPage,WslSourcesCard,scope,"AI tools installed in a WSL distro keep their logs in there. TokenTracker asks WSL which distros exist and who uses each one to find them, and asking wakes a stopped distro — so the answer is kept and reused.",,active
+settings.local_data.wsl.scope,settings,SettingsPage,WslSourcesCard,scope,"AI tools installed in a WSL distro keep their logs in there. DuneTally asks WSL which distros exist and who uses each one to find them, and asking wakes a stopped distro — so the answer is kept and reused.",,active
 settings.local_data.wsl.enable,settings,SettingsPage,WslSourcesCard,enable,Look for AI tools inside WSL,,active
 settings.local_data.wsl.interval,settings,SettingsPage,WslSourcesCard,interval,Check the list again,,active
 settings.local_data.wsl.interval.every_start,settings,SettingsPage,WslSourcesCard,interval.every_start,On every start,,active
@@ -2698,7 +2698,7 @@ limits.cursor.connection.failed,dashboard,LimitsPage,CursorConnectionControl,fai
 limits.cursor.connection.manage,dashboard,LimitsPage,CursorConnectionControl,manage,Cursor connection,,active
 limits.cursor.connection.retry,dashboard,LimitsPage,CursorConnectionControl,retry,Retry connection,,active
 limits.cursor.connection.description,dashboard,LimitsPage,CursorConnectionControl,description,Cursor encrypts its saved sign-in. Connect on Cursor's website to read your usage and limits.,,active
-limits.cursor.connection.privacy,dashboard,LimitsPage,CursorConnectionControl,privacy,Your sign-in credentials stay on this device and are never sent to TokenTracker servers.,,active
+limits.cursor.connection.privacy,dashboard,LimitsPage,CursorConnectionControl,privacy,"Your sign-in credentials stay on this device and are never sent to DuneTally servers.",,active
 dashboard.cost_breakdown.subscription_usage,ui,DashboardPage,UsageOverview,text,Subscription usage,,active
 dashboard.cost_breakdown.subscription_usage_hint,ui,DashboardPage,UsageOverview,text,Grok Bot reports product usage rather than a priced model. No public per-token rate is available; subscription fees are not allocated to these rows.,,active
 cloud.order_cancel.action,dashboard,Cloud,CancelPendingOrder,action,Cancel unpaid order,Order cancellation is distinct from subscription cancellation,active
@@ -2741,25 +2741,25 @@ settings.pulls.state.merged,ui,SettingsPage,PullRequestsPage,state_merged,Merged
 settings.pulls.state.open,ui,SettingsPage,PullRequestsPage,state_open,Open,,active
 settings.pulls.state.closed,ui,SettingsPage,PullRequestsPage,state_closed,Closed unmerged,,active
 settings.plans.title,ui,SettingsPage,FeatureGuide,title,Compare the three ways to run it,,active
-settings.plans.subtitle,ui,SettingsPage,FeatureGuide,subtitle,"Local apps, this community cloud, and the original project's cloud, side by side.",,active
+settings.plans.subtitle,ui,SettingsPage,FeatureGuide,subtitle,"Compare local tracking and sync services.",,active
 settings.plans.capability,ui,SettingsPage,FeatureGuide,capability,Capability,,active
-settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"One program, three ways to run it. The local apps are free and need no account. The community cloud — this fork's hosted instance, or one you run yourself — is free too. The official cloud is run by the original author and may charge.",,active
-settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"The official cloud's plans and prices are set by the original project, not by this fork. This table ships inside the app and is only ever as new as the build: it was read against the original project's v1.5.59 on 2026-12-18.",,active
+settings.plans.intro,ui,SettingsPage,FeatureGuide,intro,"Local tracking works without an account. To sync, choose a hosted service or run DuneTally Server yourself. Each server has its own accounts.",,active
+settings.plans.footnote,ui,SettingsPage,FeatureGuide,footnote,"Service availability and pricing may change. Check with the provider for current terms.",,active
 settings.plans.value.yes,ui,SettingsPage,FeatureGuide,yes,Included,,active
 settings.plans.value.partial,ui,SettingsPage,FeatureGuide,partial,Partly,,active
 settings.plans.value.no,ui,SettingsPage,FeatureGuide,no,Not available,,active
 settings.plans.column.local,ui,SettingsPage,FeatureGuide,local,Local apps,,active
 settings.plans.column.localHint,ui,SettingsPage,FeatureGuide,localHint,Free · no account,,active
-settings.plans.column.community,ui,SettingsPage,FeatureGuide,community,Community cloud,,active
+settings.plans.column.community,ui,SettingsPage,FeatureGuide,community,"DuneTally Server",,active
 settings.plans.column.communityHint,ui,SettingsPage,FeatureGuide,communityHint,Free · this instance,,active
-settings.plans.column.official,ui,SettingsPage,FeatureGuide,official,Official cloud,,active
-settings.plans.column.officialHint,ui,SettingsPage,FeatureGuide,officialHint,Run by the original author · may charge,,active
+settings.plans.column.official,ui,SettingsPage,FeatureGuide,official,"TokenTracker Cloud",,active
+settings.plans.column.officialHint,ui,SettingsPage,FeatureGuide,officialHint,"Separate service · fees may apply",,active
 settings.plans.group.local,ui,SettingsPage,FeatureGuide,local,Tracking on your own machine,,active
 settings.plans.group.localHint,ui,SettingsPage,FeatureGuide,localHint,What the desktop apps do without signing in anywhere.,,active
 settings.plans.group.cloud,ui,SettingsPage,FeatureGuide,cloud,Cloud,,active
 settings.plans.group.cloudHint,ui,SettingsPage,FeatureGuide,cloudHint,The parts that need an account and a server.,,active
-settings.plans.group.fork,ui,SettingsPage,FeatureGuide,fork,Only in this fork,,active
-settings.plans.group.forkHint,ui,SettingsPage,FeatureGuide,forkHint,Built here; offered upstream where it fits.,,active
+settings.plans.group.fork,ui,SettingsPage,FeatureGuide,fork,"DuneTally features",,active
+settings.plans.group.forkHint,ui,SettingsPage,FeatureGuide,forkHint,"Personalize your desktop and connect devices.",,active
 settings.plans.item.tools,ui,SettingsPage,FeatureGuide,tools,Usage from many AI coding tools,,active
 settings.plans.item.pricing,ui,SettingsPage,FeatureGuide,pricing,Costs by each model's published rates,,active
 settings.plans.item.projects,ui,SettingsPage,FeatureGuide,projects,"Projects, sessions, trends and heatmap",,active
@@ -2785,7 +2785,7 @@ settings.plans.item.wizard,ui,SettingsPage,FeatureGuide,item_wizard,A guided swi
 settings.plans.item.devices,ui,SettingsPage,FeatureGuide,item_devices,Merge duplicate device records,,active
 settings.plans.item.history,ui,SettingsPage,FeatureGuide,item_history,Bring your history along,,active
 settings.plans.item.updates,ui,SettingsPage,FeatureGuide,item_updates,"Update settings: how often, which track, from where",,active
-settings.plans.item.about,ui,SettingsPage,FeatureGuide,item_about,"About pages: this build, the pull requests, the roadmap",,active
+settings.plans.item.about,ui,SettingsPage,FeatureGuide,item_about,"Version and roadmap",,active
 settings.plans.item.tools.note,ui,SettingsPage,FeatureGuide,note_tools,"Claude Code, Codex, Cursor, Gemini CLI, Copilot and more, read on your own machine.",,active
 settings.plans.item.pricing.note,ui,SettingsPage,FeatureGuide,note_pricing,Every request is priced by the model's published rates.,,active
 settings.plans.item.projects.note,ui,SettingsPage,FeatureGuide,note_projects,"Where the tokens went, by project, by session, by day and by hour.",,active
@@ -2795,23 +2795,23 @@ settings.plans.item.offline.note,ui,SettingsPage,FeatureGuide,note_offline,No ac
 settings.plans.item.account.note,ui,SettingsPage,FeatureGuide,note_account,One account pairs every device you sign in on.,,active
 settings.plans.item.sync.note,ui,SettingsPage,FeatureGuide,note_sync,"Only token counts, times, models and costs leave the machine — never the conversation.",,active
 settings.plans.item.web.note,ui,SettingsPage,FeatureGuide,note_web,Sign in from any browser and read what your devices uploaded.,,active
-settings.plans.item.switch.note,ui,SettingsPage,FeatureGuide,note_switch,"The official cloud or a server of your own, from a list. The original project has it too since v1.5.56.",,active
+settings.plans.item.switch.note,ui,SettingsPage,FeatureGuide,note_switch,"Select a service or add your own server.",,active
 settings.plans.item.test.note,ui,SettingsPage,FeatureGuide,note_test,The address is asked before anything is saved.,,active
 settings.plans.item.leaderboard.note,ui,SettingsPage,FeatureGuide,note_leaderboard,"Who used the most, on a board anyone with an account can join.",,active
 settings.plans.item.profile.note,ui,SettingsPage,FeatureGuide,note_profile,"A public page at /u/<id> for every reader who opts in, and a badge for a README.",,active
 settings.plans.item.share.note,ui,SettingsPage,FeatureGuide,note_share,"A card to post, and a link to the public page.",,active
 settings.plans.item.achievements.note,ui,SettingsPage,FeatureGuide,note_achievements,Sixteen badges in all. Four are worked out on the device and follow the account; twelve are worked out on the server — the official cloud's by the official cloud, and a private instance's by the instance itself from 2.2.6.,,active
 settings.plans.item.avatar.note,ui,SettingsPage,FeatureGuide,note_avatar,"A picture of your own, cropped square and kept with the account.",,active
-settings.plans.item.hosted.note,ui,SettingsPage,FeatureGuide,note_hosted,Run by this fork. Sign up and turn sync on — there is nothing to install on a server.,,active
+settings.plans.item.hosted.note,ui,SettingsPage,FeatureGuide,note_hosted,"Sign in and enable sync with the hosted service.",,active
 settings.plans.item.deploy.note,ui,SettingsPage,FeatureGuide,note_deploy,"Every function, a step-by-step guide, and a leaderboard and public pages of the instance's own.",,active
 settings.plans.item.wizard.note,ui,SettingsPage,FeatureGuide,note_wizard,"It says the switch signs you out, offers to open an account on the new server, and asks about signing in the moment the page is back.",,active
 settings.plans.item.devices.note,ui,SettingsPage,FeatureGuide,note_devices,"A renamed computer, or an imported history, counts once after a preview of the result.",,active
 settings.plans.item.history.note,ui,SettingsPage,FeatureGuide,note_history,"From the official cloud, or from a file the desktop app exported. Desktop app only.",,active
 settings.plans.item.updates.note,ui,SettingsPage,FeatureGuide,note_updates,"Turn checks off, set the interval, follow stable or pre-releases, and pull from GitHub or a mirror.",,active
-settings.plans.item.channel.note,ui,SettingsPage,FeatureGuide,note_channel,"This fork's, the original's, or a repository you name.",,active
+settings.plans.item.channel.note,ui,SettingsPage,FeatureGuide,note_channel,"Choose DuneTally, TokenTracker or a custom repository.",,active
 settings.plans.item.prices.note,ui,SettingsPage,FeatureGuide,note_prices,"Thousands of rates to look up, and rules for models the table does not know.",,active
 settings.plans.item.sidebar.note,ui,SettingsPage,FeatureGuide,note_sidebar,And three layouts to switch between at any time.,,active
-settings.plans.item.about.note,ui,SettingsPage,FeatureGuide,note_about,"What the fork changes, what it offered upstream and how that stands, and what comes next.",,active
+settings.plans.item.about.note,ui,SettingsPage,FeatureGuide,note_about,"See past changes and planned features.",,active
 settings.plans.cell.leaderboard.community,ui,SettingsPage,FeatureGuide,cell_leaderboard_community,"Each instance its own, with a board per tool",,active
 settings.plans.cell.leaderboard.official,ui,SettingsPage,FeatureGuide,cell_leaderboard_official,The official board,,active
 settings.plans.cell.profile.community,ui,SettingsPage,FeatureGuide,cell_profile_community,"Each instance its own, the badge from 2.2.6",,active
@@ -2854,7 +2854,7 @@ nav.show_sidebar,shared,*,Sidebar,show_sidebar,Show sidebar,,active
 settings.appearance.sidebar.label,ui,SettingsPage,AppearanceSection,label,Show sidebar,,active
 settings.appearance.sidebar.hint,ui,SettingsPage,AppearanceSection,hint,Shown on wide windows. Turn it off for a wider page; the button at the bottom left brings it back.,,active
 settings.appearance.sidebar_layout.label,ui,SettingsPage,SidebarLayoutRow,label,Sidebar layout,,active
-settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"Community V2 puts the app's icon and the community edition mark at the top left with the Star button beside them; while there is an update to install, a green round button stands under them, and the account, the collapse control and the theme switch share the bottom row. Community V1 is the other way up: the account and the collapse control open the sidebar, and the brand closes it, with the Star button, an update shown as a pill naming its version, and the theme switch beside it. In both, the account's own pages — the account, the achievements and the settings — open from the account's menu, and the choice can be changed at any time. The original layout is the one the original project draws: the account at the top, every page in the list, the theme, update and star buttons at the bottom.",,active
+settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"Preview a layout, then choose how navigation and account controls appear.",,active
 settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,community,Community V2,,active
 settings.appearance.sidebar_layout.communityV1,ui,SettingsPage,SidebarLayoutRow,community_v1,Community V1,,active
 settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,"Upstream",,active
@@ -2901,7 +2901,6 @@ settings.theme.style.standard,ui,SettingsPage,ThemePalette,settings_theme_style_
 settings.theme.style.standard_hint,ui,SettingsPage,ThemePalette,settings_theme_style_standard_hint,"Fine borders and subtle depth",,active
 settings.theme.style.material,ui,SettingsPage,ThemePalette,settings_theme_style_material,"Material desktop",,active
 settings.theme.style.material_hint,ui,SettingsPage,ThemePalette,settings_theme_style_material_hint,"Rounded cards and tonal accents",,active
-settings.theme.style.paused,ui,SettingsPage,ThemePalette,settings_theme_style_paused,"Glass and backdrop settings are saved. Switch to Standard to use them again.",,active
 nav.rail.widgets,shared,*,Sidebar,nav_rail_widgets,"Widgets",,active
 nav.rail.radar,shared,*,Sidebar,nav_rail_radar,"Radar",,active
 nav.rail.ip_check,shared,*,Sidebar,nav_rail_ip_check,"IP check",,active
@@ -2980,16 +2979,16 @@ public.nav.selfhost,ui,FeaturesPage,PublicPageShell,selfhost,"Self-host",,active
 public.nav.download,ui,FeaturesPage,PublicPageShell,download,"Download",,active
 public.nav.login,ui,FeaturesPage,PublicPageShell,login,"Sign in",,active
 public.footer.label,ui,FeaturesPage,PublicPageShell,label,"About the project",,active
-public.footer.made,ui,FeaturesPage,PublicPageShell,made,"An open source usage tracker for AI coding. The community edition is maintained by LceAn and contributors under the MIT license.",,active
+public.footer.made,ui,FeaturesPage,PublicPageShell,made,"DuneTally · Open source under MIT. Maintained by LceAn and contributors.",,active
 public.footer.notes,ui,FeaturesPage,PublicPageShell,notes,"Changelog",,active
 public.footer.roadmap,ui,FeaturesPage,PublicPageShell,roadmap,"Roadmap",,active
 public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Community source",,active
-public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"Upstream project · xiufengsun",,active
+public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"Based on TokenTracker by xiufengsun",,active
 public.theme.toLight,ui,AboutPage,SiteThemeButton,to_light,"Switch to the light look",,active
 public.theme.toDark,ui,AboutPage,SiteThemeButton,to_dark,"Switch to the dark look",,active
 public.nav.about,ui,AboutPage,PublicPageShell,about,"About",,active
 public.footer.feedback,ui,AboutPage,AboutPage,feedback,"Report an issue",,active
-about.title,ui,AboutPage,AboutPage,title,"About Token Tracker",,active
+about.title,ui,AboutPage,AboutPage,title,"About DuneTally",,active
 about.lead,ui,AboutPage,AboutPage,lead,"Changing coding assistants leaves another trail of logs. We want everyone who codes with AI to be able to read those records in one place, on their own computer, and choose what to share.",,active
 about.jump.label,ui,AboutPage,AboutPage,jump_label,"On this page",,active
 about.facts.version,ui,AboutPage,AboutPage,facts_version,"Desktop release",,active
@@ -2999,15 +2998,15 @@ about.facts.license,ui,AboutPage,AboutPage,facts_license,"Licence",,active
 about.version.title,ui,AboutPage,AboutPage,version_title,"Desktop release notes",,active
 about.version.releasePage,ui,AboutPage,AboutPage,version_releasePage,"Release page",,active
 about.version.full,ui,AboutPage,AboutPage,version_full,"Full changelog and known issues",,active
-about.diff.title,ui,AboutPage,AboutPage,diff_title,"Where this edition started",,active
-about.diff.lead,ui,AboutPage,AboutPage,diff_lead,"This edition grew from xiufengsun’s Token Tracker. We thank the original project for local tracking, analysis and the desktop experience. LceAn and community contributors maintain this fork independently, focusing on self-hosting, device sync and shareable designs.",,active
+about.diff.title,ui,AboutPage,AboutPage,diff_title,"One view across your tools",,active
+about.diff.lead,ui,AboutPage,AboutPage,diff_lead,"Compare tools, projects and models over the same period. Keep your data on one device or sync it with a server you choose.",,active
 about.diff.more,ui,AboutPage,AboutPage,diff_more,"Compare features and hosting options",,active
 about.earlier.title,ui,AboutPage,AboutPage,earlier_title,"Previous desktop releases",,active
 landing.site.label,ui,LandingPage,SiteNav,label,"The site",,active
 landing.site.product,ui,LandingPage,SiteNav,product,"Product",,active
 landing.site.community,ui,LandingPage,SiteNav,community,"Community",,active
 landing.site.project,ui,LandingPage,SiteNav,project,"Project",,active
-features.web.badge,ui,FeaturesPage,Hero,badge,"Community edition",,active
+features.web.badge,ui,FeaturesPage,Hero,badge,"DuneTally desktop",,active
 features.web.title,ui,FeaturesPage,Hero,title,"Understand your AI coding usage",,active
 features.web.lead,ui,FeaturesPage,Hero,lead,"Explore trends by date, project and model. Read local logs on desktop, connect devices through a shared instance or host an instance of your own.",,active
 features.web.cta.download,ui,FeaturesPage,Hero,download,"Download the app",,active
@@ -3299,8 +3298,8 @@ limits.label.muse_5h,ui,LimitsPage,UsageLimitsPanel,muse_5h,"5h",,active
 limits.label.muse_weekly,ui,LimitsPage,UsageLimitsPanel,muse_weekly,"Weekly",,active
 limits.muse.setupHint.title,ui,LimitsPage,UsageLimitsPanel,muse_hint_title,"Connect Muse Code",,active
 limits.muse.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,muse_hint_subtitle,"Reads your Muse Code subscription quota from the official Muse CLI on this machine.",,active
-limits.muse.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,muse_hint_step1,"Install Muse Code and sign in with the command below — TokenTracker picks it up with no restart.",,active
-limits.muse.setupHint.note,ui,LimitsPage,UsageLimitsPanel,muse_hint_note,"Click ""Refresh limits"" above after signing in. TokenTracker reads quota windows locally via muse usage --json.",,active
+limits.muse.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,muse_hint_step1,"Install Muse Code and sign in with the command below — DuneTally picks it up with no restart.",,active
+limits.muse.setupHint.note,ui,LimitsPage,UsageLimitsPanel,muse_hint_note,"Click ""Refresh limits"" above after signing in. DuneTally reads quota windows locally via muse usage --json.",,active
 limits.muse.setupHint.snippet_login,ui,LimitsPage,UsageLimitsPanel,muse_hint_snippet_login,"muse login",,active
 nav.update_available,shared,*,SidebarUpdatePill,update_available,"Update to v{{version}}",,active
 nav.update_available_short,shared,*,SidebarUpdatePill,update_available_short,"Update",,active
@@ -3319,8 +3318,8 @@ limits.label.openkodo_weekly,ui,LimitsPage,UsageLimitsPanel,openkodo_weekly,"Wee
 limits.label.openkodo_monthly,ui,LimitsPage,UsageLimitsPanel,openkodo_monthly,"Monthly",,active
 limits.openkodo.setupHint.title,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_title,"Connect OpenKodo",,active
 limits.openkodo.setupHint.subtitle,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_subtitle,"Reads your OpenKodo credit windows from the official OpenKodo API with the same login as the ok CLI.",,active
-limits.openkodo.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_step1,"Option 1 — sign in with the OpenKodo CLI (recommended): run the login command below. TokenTracker reuses that login with no restart.",,active
-limits.openkodo.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_step2,"Or save an API key here — TokenTracker uses it only for usage requests.",,active
+limits.openkodo.setupHint.step1,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_step1,"Option 1 — sign in with the OpenKodo CLI (recommended): run the login command below. DuneTally reuses that login with no restart.",,active
+limits.openkodo.setupHint.step2,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_step2,"Or save an API key here — DuneTally uses it only for usage requests.",,active
 limits.openkodo.setupHint.snippet_login,ui,LimitsPage,UsageLimitsPanel,openkodo_hint_snippet_login,"ok auth login",,active
 limits.credits_usd.detail,ui,LimitsPage,UsageLimitsPanel,credits_usd_detail,"${{used}} / ${{limit}} used · ${{remaining}} left",Credit windows report allowance spent against a dollar cap rather than a request count,active
 wrapped.account_announcement,dashboard,*,Wrapped,account_announcement,"See your {{year}} AI activity across all synced devices. Save your badge and share your poster or interactive recap.",,active
@@ -3437,7 +3436,6 @@ settings.theme.look.number,ui,SettingsPage,Controls,theme_look_number,{{label}} 
 settings.theme.look.bounds,ui,SettingsPage,Controls,theme_look_bounds,Enter a whole number from {{min}} to {{max}}.,,active
 settings.theme.look.restore,ui,SettingsPage,ThemePalette,theme_look_restore,Reset sliders,,active
 settings.theme.look.undo,ui,SettingsPage,ThemePalette,theme_look_undo,Undo reset,,active
-settings.theme.style.resume,ui,SettingsPage,ThemePalette,theme_style_resume,Switch to Standard,,active
 settings.appearance.sidebar.shown_count,ui,SettingsPage,SidebarNavManager,appearance_sidebar_shown_count,{{visible}} of {{total}} shown,,active
 settings.appearance.sidebar.hidden_items,ui,SettingsPage,SidebarNavManager,appearance_sidebar_hidden_items,Hidden items,,active
 settings.prices.view.table,ui,SettingsPage,ModelPricesPage,prices_view_table,Price list,,active
@@ -3677,7 +3675,7 @@ public.nav.language,ui,PublicSite,PublicSite,language,"Language",,active
 public.nav.community,ui,PublicSite,PublicSite,community,"Community",,active
 public.nav.dashboard,ui,PublicSite,PublicSite,dashboard,"Dashboard",,active
 public.footer.service,ui,PublicSite,PublicSite,service,"Tools and services",,active
-home.label,ui,CommunityHome,CommunityHome,label,"AI coding usage and costs · Community edition",,active
+home.label,ui,CommunityHome,CommunityHome,label,"AI coding usage and costs",,active
 home.source,ui,CommunityHome,CommunityHome,source,"Select a tool to filter the chart. Select it again to see all.",,active
 home.all,ui,CommunityHome,CommunityHome,all,"All tools",,active
 home.peak,ui,CommunityHome,CommunityHome,peak,"Peak day",,active
@@ -3700,14 +3698,14 @@ home.faq.account,ui,CommunityHome,CommunityHome,account,"Do I need an account?",
 home.faq.local,ui,CommunityHome,CommunityHome,local,"Local tracking, browsing, editing and downloading designs work without an account. Sign in to sync, open your private web dashboard or publish your work.",,active
 home.faq.public,ui,CommunityHome,CommunityHome,public,"What can others see?",,active
 home.faq.data,ui,CommunityHome,CommunityHome,data,"Local use keeps your records off the community site. If you sync, review profile, leaderboard and sharing settings. Publishing a design has its own confirmation step.",,active
-home.faq.fee,ui,CommunityHome,CommunityHome,fee,"Does the community edition cost anything?",,active
-home.faq.free,ui,CommunityHome,CommunityHome,free,"The community edition is free and open source. Your AI provider bills you separately. Running your own instance may involve hosting and domain costs.",,active
+home.faq.fee,ui,CommunityHome,CommunityHome,fee,"Does DuneTally cost anything?",,active
+home.faq.free,ui,CommunityHome,CommunityHome,free,"DuneTally is free and open source. Your AI provider bills you separately. Running your own instance may involve hosting and domain costs.",,active
 about.facts.server,ui,AboutPage,AboutPage,server,"Server build",,active
 about.values,ui,AboutPage,AboutPage,values,"What guides the project",,active
 about.local.title,ui,AboutPage,AboutPage,title,"Local analysis",,active
 about.local.body,ui,AboutPage,AboutPage,body,"Read usage from local logs without a community account. Choose a trusted instance when you need to combine devices.",,active
 about.open.title,ui,AboutPage,AboutPage,title,"Control over your tools",,active
-about.open.body,ui,AboutPage,AboutPage,body,"The community edition is free under the MIT license. Inspect the parsers, change the dashboard or host your own site. Each instance manages its own accounts and data.",,active
+about.open.body,ui,AboutPage,AboutPage,body,"DuneTally is free under the MIT license. Inspect the parsers, change the dashboard or host your own site. Each instance manages its own accounts and data.",,active
 about.create.title,ui,AboutPage,AboutPage,title,"Build on each other’s work",,active
 about.create.body,ui,AboutPage,AboutPage,body,"Interfaces, widgets, menu bars and pets share a readable file format. Credit the original creators when you remix their work.",,active
 about.join,ui,AboutPage,AboutPage,join,"Get involved",,active
@@ -3765,7 +3763,7 @@ studio.restart,ui,WorkshopEditor,WorkshopEditor,restart,"Reset timer",,active
 studio.complete,ui,WorkshopEditor,WorkshopEditor,complete,"Focus session complete",,active
 studio.portable,ui,WorkshopEditor,WorkshopEditor,portable,"Pin these tools in this browser. Other pinned items stay in place. Usage and quota figures are examples.",,active
 studio.emptyArt,ui,WorkshopEditor,WorkshopEditor,emptyArt,"Paint at least one pixel.",,active
-community.kicker,ui,CommunityPage,CommunityPage,kicker,"Token Tracker · Open community",,active
+community.kicker,ui,CommunityPage,CommunityPage,kicker,"DuneTally · Open community",,active
 community.title,ui,CommunityPage,CommunityPage,title,"Share your workspace",,active
 community.lead,ui,CommunityPage,CommunityPage,lead,"Start with an interface, widget, menu bar or pet. Browse, remix and share a link as a guest. Sign in to publish, save or withdraw your work.",,active
 community.create,ui,CommunityPage,CommunityPage,create,"Start creating",,active
@@ -3827,7 +3825,7 @@ login.oauth.unavailable,ui,LoginPage,LoginPage,unavailable,"Sign-in options are 
 login.oauth.retry,ui,LoginPage,LoginPage,retry,"Reload options",,active
 login.oauth.startError,ui,LoginPage,LoginPage,startError,"Could not start provider sign-in. Try again or use email.",,active
 login.oauth.verifyError,ui,LoginPage,LoginPage,verifyError,"Email verification did not complete. Request a new verification.",,active
-login.hero,ui,LoginPage,LoginPage,hero,"Sign in to the community edition",,active
+login.hero,ui,LoginPage,LoginPage,hero,"Sign in to DuneTally",,active
 login.why,ui,LoginPage,LoginPage,why,"Use one account to sync usage across devices, star designs and publish your work.",,active
 login.guest,ui,LoginPage,LoginPage,guest,"Explore designs, use the studio and browse public rankings without signing in.",,active
 login.browse,ui,LoginPage,LoginPage,browse,"Browse the community",,active
@@ -3909,3 +3907,8 @@ studio.terminal,ui,ThemesPage,WorkshopEditor,terminal,"Night terminal",,active
 studio.manage,ui,ThemesPage,WorkshopEditor,manage,"Manage pinned items",,active
 studio.detach,ui,ThemesPage,WorkshopEditor,detach,"Unpin {{part}}",,active
 studio.sourceLink,ui,ThemesPage,WorkshopEditor,sourceLink,"Copy link to the full design",,active
+leaderboard.display.open,ui,LeaderboardPage,LeaderboardPage,leaderboard_display_open,"Presentation mode",,active
+leaderboard.density.compact,ui,LeaderboardPage,LeaderboardPage,leaderboard_density_compact,"Compact rows",,active
+leaderboard.refresh,ui,LeaderboardPage,LeaderboardPage,leaderboard_refresh,"Refresh leaderboard",,active
+leaderboard.page.scale,ui,LeaderboardPage,LeaderboardPage,leaderboard_page_scale,"Bars compare usage with the highest value on this page.",,active
+leaderboard.members.count,ui,LeaderboardPage,LeaderboardPage,leaderboard_members_count,"{{count}} participants",,active

@@ -1,39 +1,27 @@
-# Token Tracker Community — LLMs Index
+# DuneTally · 砂记
 
-This site is the community edition of Token Tracker, the community-maintained
-fork of the original project. Token Tracker is a free, open-source, local-first
-AI coding usage and cost tracker for 49 tools. Its desktop experience includes a
-pixel pet powered by real token activity, four desktop widgets, and
-achievements. The same data powers a cross-platform CLI, a native macOS menu bar
-app, a native Windows system tray app, and this dashboard. It records token
-counts and timestamps, never prompts, responses, or source code.
-
-This deployment is not the official site. It is run by the fork's maintainer as
-an individual, it is free, and it has no paid plan. The original project lives
-at https://github.com/xiufengsun/TokenTracker.
+DuneTally is an open-source desktop tracker for AI coding usage and estimated
+costs. Group models and devices, compare activity over time, and choose what
+to show in the tray or widgets. Local tracking needs no account. Optional
+sync with DuneTally Server adds shared history, leaderboards and profiles.
 
 ## Canonical URL
 - [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
 
 ## Priority URLs
-- [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
-- [Source and releases](https://github.com/LceAn/DuneTally)
+- [Source](https://github.com/LceAn/DuneTally)
+- [Windows, macOS and Linux downloads](https://github.com/LceAn/DuneTally/releases/latest)
+- [DuneTally Server installation](https://github.com/LceAn/DuneTally/tree/main/server)
 - [Leaderboard](__TOKENTRACKER_SITE_ORIGIN__/leaderboard)
 - [Reset Radar](__TOKENTRACKER_SITE_ORIGIN__/reset-radar)
-- [What the community edition adds](__TOKENTRACKER_SITE_ORIGIN__/features) — the highlights, the comparison with the original project's cloud, and which way to run it is for whom
-- [Themes](__TOKENTRACKER_SITE_ORIGIN__/themes) — the themes that come with the app, how a theme is made, and where to offer one
-- [About the community edition](__TOKENTRACKER_SITE_ORIGIN__/about) — what it is and which upstream version it carries, what the current version brings, how it differs from the original project, and earlier versions
+- [Features and sync options](__TOKENTRACKER_SITE_ORIGIN__/features)
+- [Themes and widgets](__TOKENTRACKER_SITE_ORIGIN__/themes)
+- [About DuneTally and release history](__TOKENTRACKER_SITE_ORIGIN__/about)
 - [Claude IP check](__TOKENTRACKER_SITE_ORIGIN__/ip-check)
-- [Pricing](__TOKENTRACKER_SITE_ORIGIN__/pricing.html) — everything is free
+- [Pricing](__TOKENTRACKER_SITE_ORIGIN__/pricing.html)
 
-## Product
-- Downloads: `TokenTracker-Setup.exe` (Windows), `TokenTrackerBar.dmg` (macOS),
-  `.AppImage` / `.deb` / `.rpm` (Linux) from
-  [Releases](https://github.com/LceAn/DuneTally/releases/latest)
-- [Latest release](https://github.com/LceAn/DuneTally/releases/latest)
-- The npm package `tokentracker-cli` is the official upstream build and does not
-  include this fork's changes.
-- The cloud can be self-hosted; see the server guide in the repository.
+DuneTally builds on [TokenTracker by xiufengsun](https://github.com/xiufengsun/TokenTracker).
+The npm package tokentracker-cli is published by that project.
 
 ## Supported AI coding tools (49)
 - Claude Code

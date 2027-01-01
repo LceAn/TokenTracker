@@ -275,7 +275,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.environment = "live";
     mocks.signedIn = false;
     show(`/billing/checkout?order=${orderId.toUpperCase()}`);
-    expect(screen.getByRole("link", { name: "Open in TokenTracker" })).toHaveAttribute("href",
+    expect(screen.getByRole("link", { name: "Open in DuneTally" })).toHaveAttribute("href",
       `tokentracker://billing/return?order=${orderId}`);
     expect(screen.queryByRole("heading", { name: "Your Cloud access is ready" })).not.toBeInTheDocument();
     expect(mocks.request).not.toHaveBeenCalled();
@@ -287,7 +287,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.environment = "live";
     mocks.signedIn = false;
     show(`/billing/checkout?order=${orderId}`);
-    expect(screen.getByRole("link", { name: "Open in TokenTracker" })).toHaveAttribute("href",
+    expect(screen.getByRole("link", { name: "Open in DuneTally" })).toHaveAttribute("href",
       `tokentracker://billing/return?order=${orderId}`);
   });
   it.each(["sandbox", "native", "mobile", "tablet", "invalid", "trial", "duplicate"])("does not offer an ordinary app return for %s context", (context) => {
@@ -298,7 +298,7 @@ describe("Cloud pricing and checkout", () => {
     mocks.signedIn = false;
     if (context === "native") vi.stubGlobal("webkit", { messageHandlers: { nativeBridge: {} } });
     show(`/billing/checkout?order=${context === "invalid" ? "not-a-uuid" : orderId}${context === "trial" ? "&intent=trial" : context === "duplicate" ? `&order=${orderId}` : ""}`);
-    expect(screen.queryByRole("link", { name: "Open in TokenTracker" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open in DuneTally" })).not.toBeInTheDocument();
     expect(mocks.request).not.toHaveBeenCalled();
   });
   it.each([CloudPage, CloudCheckoutPage])("shows a free private-instance state instead of official pricing or checkout", (Page) => {

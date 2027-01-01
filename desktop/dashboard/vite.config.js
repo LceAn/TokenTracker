@@ -271,7 +271,7 @@ const ROUTE_SEO_PAGES = [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
@@ -314,7 +314,7 @@ const ROUTE_SEO_PAGES = [
               name: "How do I check the exit IP used for Claude Code?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Open the Token Tracker IP check page. It detects your current public exit IP and shows its geolocation, network type, and reputation/risk signals so you can decide whether to switch networks before using Claude Code.",
+                text: "Open the DuneTally IP check page. It detects your current public exit IP and shows its geolocation, network type, and reputation/risk signals so you can decide whether to switch networks before using Claude Code.",
               },
             },
           ],
@@ -342,9 +342,9 @@ const ROUTE_SEO_PAGES = [
         <li>IP reputation and a cleanliness/risk score (纯净度 / 风险).</li>
         <li>Whether the IP is likely to trigger Claude sign-in verification or rate limits.</li>
       </ul>
-      <h2>Part of Token Tracker</h2>
+      <h2>Part of DuneTally</h2>
       <p>
-        Token Tracker is a free, open-source, local-first dashboard that monitors AI token usage and cost
+        DuneTally is a free, open-source, local-first dashboard that monitors AI token usage and cost
         across 27 AI coding tools including Claude Code. Install with <code>npx tokentracker-cli</code>.
       </p>
     </main>`,
@@ -354,14 +354,14 @@ const ROUTE_SEO_PAGES = [
     url: "https://www.tokentracker.cc/leaderboard",
     title: "AI Coding Token Usage Leaderboard — Claude, Codex, Cursor",
     description:
-      "Public Token Tracker leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts.",
+      "Public DuneTally leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
@@ -385,7 +385,7 @@ const ROUTE_SEO_PAGES = [
     seed: `<main class="aeo-seed-content" aria-label="AI Coding Token Usage Leaderboard AI-readable summary">
       <h1>AI coding token usage leaderboard</h1>
       <p>
-        The Token Tracker leaderboard ranks opt-in AI coding token usage across Claude Code, OpenAI Codex,
+        The DuneTally leaderboard ranks opt-in AI coding token usage across Claude Code, OpenAI Codex,
         Cursor, Gemini CLI and 27 supported tools. It is privacy-first: entries are opt-in and expose token
         counts only — never prompts or conversation content. See how your AI coding token consumption
         compares with other developers by model, tool, and time window.
@@ -395,11 +395,11 @@ const ROUTE_SEO_PAGES = [
         <li>Opt-in only — you choose whether to appear, using a public display name.</li>
         <li>Token counts only — never prompts, code, or conversation content.</li>
         <li>Ranks usage across Claude Code, Codex, Cursor, Gemini and 27 AI coding tools.</li>
-        <li>Powered by optional Token Tracker cloud sync; local-first by default.</li>
+        <li>Powered by optional DuneTally cloud sync; local-first by default.</li>
       </ul>
-      <h2>Part of Token Tracker</h2>
+      <h2>Part of DuneTally</h2>
       <p>
-        Token Tracker is a free, open-source, local-first dashboard that monitors AI token usage and cost
+        DuneTally is a free, open-source, local-first dashboard that monitors AI token usage and cost
         across 27 AI coding tools. Install with <code>npx tokentracker-cli</code>.
       </p>
     </main>`,
@@ -416,7 +416,7 @@ const ROUTE_SEO_PAGES = [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
@@ -450,26 +450,26 @@ const ROUTE_SEO_PAGES = [
   {
     file: "features.html",
     url: "https://www.tokentracker.cc/features",
-    title: "Token Tracker community edition: what it adds, and how the three ways to run it compare",
+    title: "DuneTally features and sync options",
     description:
-      "What the community edition of Token Tracker adds — a hosted leaderboard you can run yourself, devices merged into one account, themes and liquid glass — compared row by row with the desktop apps on their own and with the original project's cloud.",
+      "Compare local usage tracking, device sync, leaderboards, and themes across DuneTally desktop and connected services.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
           "@type": "WebPage",
           "@id": "https://www.tokentracker.cc/features#webpage",
           url: "https://www.tokentracker.cc/features",
-          name: "Token Tracker community edition: what it adds, and how the three ways to run it compare",
+          name: "DuneTally features and sync options",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "What the community edition of Token Tracker adds, compared row by row with the desktop apps on their own and with the original project's cloud.",
+            "Compare local usage tracking, device sync, leaderboards, and themes across DuneTally desktop and connected services.",
         },
         {
           "@type": "BreadcrumbList",
@@ -480,56 +480,48 @@ const ROUTE_SEO_PAGES = [
         },
       ],
     },
-    seed: `<main class="aeo-seed-content" aria-label="Token Tracker community edition: what it adds">
-      <h1>Token Tracker community edition: what it adds</h1>
+    seed: `<main class="aeo-seed-content" aria-label="DuneTally features">
+      <h1>DuneTally features</h1>
       <p>
-        The community edition is a fork of Token Tracker, the local-first dashboard for AI coding usage —
-        Claude Code, Codex, Cursor and more. It keeps everything the desktop apps do and adds a hosted
-        instance you can run yourself, devices merged into one account, a history brought over from
-        another server, themes and liquid glass over the whole interface, and more.
+        Track usage from Claude Code, Codex, Cursor and other coding tools.
+        Organize models and devices, compare daily totals, and customize your desktop and widgets.
       </p>
-      <h2>Three ways to run it</h2>
+      <h2>How to use DuneTally</h2>
       <ul>
-        <li>The desktop apps on their own: free, no account, nothing leaves the computer.</li>
-        <li>The community edition's hosted instance, or one you run yourself: the leaderboard, sync between devices and a public profile page.</li>
-        <li>The original project's cloud: free or paid, by the original author.</li>
+        <li>Desktop tracking runs locally without an account.</li>
+        <li>Use the hosted service or run DuneTally Server for device sync, leaderboards and profiles.</li>
+        <li>TokenTracker Cloud remains available for existing accounts with that provider.</li>
       </ul>
-      <h2>The comparison, row by row</h2>
+      <h2>砂记的功能与同步方式</h2>
       <p>
-        One row per capability and one column per way of running it: a check, a half mark or a dash.
-        The table can show only the rows where the three differ, or only what the community edition has.
-      </p>
-      <h2>社区版多了什么</h2>
-      <p>
-        Token Tracker 社区版是原项目的分支：本地优先的 AI 编程用量面板，支持 Claude Code、Codex、Cursor 等。
-        在桌面程序的基础上，多了可以自己搭建的在线版和排行榜、多设备合并到同一个账号、从别的服务器搬来历史数据、
-        整个界面的主题和液态玻璃。这一页把三种用法逐项对比：桌面程序单独用、社区版在线版（或自部署）、原项目的云。
+        在本机查看 Claude Code、Codex、Cursor 等编程工具的用量与费用估算，按模型和设备整理，定制桌面和小组件。
+        如需同步、排行榜和个人主页，可以使用托管服务或自建 DuneTally Server。
       </p>
     </main>`,
   },
   {
     file: "themes.html",
     url: "https://www.tokentracker.cc/themes",
-    title: "Token Tracker Themes — Widgets, menu bars, interfaces and pets",
+    title: "DuneTally Themes — Widgets, menu bars, interfaces and pets",
     description:
-      "Mix interfaces, timers, calendars, menu bars and pixel pets in the Token Tracker studio. Share a link or download individual components.",
+      "Mix interfaces, timers, calendars, menu bars and pixel pets in the DuneTally studio. Share a link or download individual components.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
           "@type": "WebPage",
           "@id": "https://www.tokentracker.cc/themes#webpage",
           url: "https://www.tokentracker.cc/themes",
-          name: "Themes for Token Tracker",
+          name: "Themes for DuneTally",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "Community theme packs for the Token Tracker interface, widgets, menu bars and pets.",
+            "Community theme packs for the DuneTally interface, widgets, menu bars and pets.",
         },
         {
           "@type": "BreadcrumbList",
@@ -540,8 +532,8 @@ const ROUTE_SEO_PAGES = [
         },
       ],
     },
-    seed: `<main class="aeo-seed-content" aria-label="Themes for Token Tracker">
-      <h1>Token Tracker theme studio</h1>
+    seed: `<main class="aeo-seed-content" aria-label="Themes for DuneTally">
+      <h1>DuneTally theme studio</h1>
       <p>
         Pick a starter or open an existing theme. Try colors, fonts and rounded corners in light and dark previews.
         Add a widget, menu bar or pixel pet. Download selected components, share a link or sign in to publish.
@@ -550,7 +542,7 @@ const ROUTE_SEO_PAGES = [
       <p>
         For desktop v2.2.13, download colors only and import the file in Settings → Appearance → Theme.
       </p>
-      <h2>Token Tracker 主题工坊</h2>
+      <h2>DuneTally 主题工坊</h2>
       <p>
         从模板开始，自由搭配界面、小组件、菜单栏和像素桌宠。可以单独下载，也能分享整套设计链接。
         桌面版 2.2.13 可用「导出配色」，在「设置 → 外观 → 主题」里导入文件。
@@ -561,26 +553,26 @@ const ROUTE_SEO_PAGES = [
   {
     file: "about.html",
     url: "https://www.tokentracker.cc/about",
-    title: "About Token Tracker Community — the fork of Token Tracker: what is new and what it adds",
+    title: "About DuneTally — features and release notes",
     description:
-      "Token Tracker Community is a free fork of Token Tracker: the same local-first dashboard for AI coding usage and cost, with a hosted edition you can run yourself, devices merged into one account, and themes and glass over the whole interface. See what the current version brings and how it differs from the original project.",
+      "Track AI coding usage and costs on your desktop. Explore DuneTally features, release notes, and optional sync with DuneTally Server.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
           "@id": "https://www.tokentracker.cc/#organization",
-          name: "Token Tracker",
+          name: "DuneTally",
           url: "https://www.tokentracker.cc/",
         },
         {
           "@type": "WebPage",
           "@id": "https://www.tokentracker.cc/about#webpage",
           url: "https://www.tokentracker.cc/about",
-          name: "About Token Tracker Community",
+          name: "About DuneTally",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "What the community edition of Token Tracker is, what the current version brings, how it differs from the original project, and the versions before it.",
+            "DuneTally desktop and server features, release notes, and history.",
         },
         {
           "@type": "BreadcrumbList",
@@ -591,28 +583,16 @@ const ROUTE_SEO_PAGES = [
         },
       ],
     },
-    seed: `<main class="aeo-seed-content" aria-label="About Token Tracker Community">
-      <h1>About Token Tracker Community</h1>
+    seed: `<main class="aeo-seed-content" aria-label="About DuneTally">
+      <h1>About DuneTally</h1>
       <p>
-        Token Tracker Community is a fork of Token Tracker, the free and open-source dashboard for AI coding usage and cost.
-        It is the same local-first app, with a hosted edition you can run yourself, devices merged into one account, and themes
-        and glass over the whole interface. This page says which version is out, what it brings, how it differs from the original
-        project, and which versions came before.
+        DuneTally keeps AI usage and cost estimates on your desktop. You can sync your devices
+        through DuneTally Server, customize widgets and explore release notes here.
       </p>
-      <h2>What this version brings</h2>
+      <h2>关于砂记</h2>
       <p>
-        The release notes of the current version, as the project's changelog writes them: what was added, what got better and
-        what was fixed, each change with the whole of its note. A link goes to the release page and to the whole changelog.
-      </p>
-      <h2>How it differs from the original</h2>
-      <p>
-        The nine things worth naming first, the three ways to run it (the local app, this fork's hosted edition, the original
-        project's cloud), and the comparison row by row: the same table the app shows under About.
-      </p>
-      <h2>关于 Token Tracker 社区版</h2>
-      <p>
-        Token Tracker 社区版是原项目的分支：同一个本地优先的 AI 编程用量面板，多了可以自己搭的在线版、多台设备合并到一个账号、
-        整个界面的主题和玻璃。这一页写的是现在是哪个版本、这一版带来了什么、和原版差在哪里，以及以前的版本。
+        砂记把 AI 编程用量和费用估算保存在本机。你可以自定义桌面小组件，通过 DuneTally Server
+        同步设备，在这里查看当前版本、更新日志和历史版本。
       </p>
     </main>`,
   },
@@ -1643,8 +1623,12 @@ export default defineConfig(({ mode, command }) => {
   const fallbackVersion = loadAppVersion();
   const define = {};
 
-  if (!env.VITE_APP_VERSION && fallbackVersion) {
-    define["import.meta.env.VITE_APP_VERSION"] = JSON.stringify(fallbackVersion);
+  // Local development and packaged builds should display the same release.
+  // Keep the engine version separate for diagnostics and upstream merges.
+  if (!env.VITE_APP_VERSION) {
+    const versionFile = path.resolve(ROOT_DIR, "..", "FORK_VERSION");
+    const version = fs.existsSync(versionFile) ? fs.readFileSync(versionFile, "utf8").trim() : fallbackVersion;
+    if (version) define["import.meta.env.VITE_APP_VERSION"] = JSON.stringify(version);
   }
   // The package's own version is the original project's number. A build may
   // carry a different one through VITE_APP_VERSION (this fork numbers its own

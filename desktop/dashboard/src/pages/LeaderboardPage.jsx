@@ -3,7 +3,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { Select } from "../ui/components";
 import { motion } from "motion/react";
-import { ChartNoAxesCombined } from "lucide-react";
+import { ChartNoAxesCombined, Maximize2, RefreshCw } from "lucide-react";
+import "../components/leaderboard/leaderboard.css";
 import {
   DndContext,
   KeyboardSensor,
@@ -137,9 +138,20 @@ function formatLeaderboardUpdatedAt(value) {
   };
 }
 
-function TotalTokens({ value }) {
+function TotalTokens({ value, scale }) {
   const { formatTokens, formatTokensTooltip } = useTokenFormat();
-  return <span title={formatTokensTooltip(value)}>{formatTokens(value)}</span>;
+  const n = Number(value);
+  const fraction = scale && Number.isFinite(n) ? Math.max(0, Math.min(1, n / scale)) : 0;
+  return (
+    <span className={fraction ? "tt-board-volume" : undefined} title={formatTokensTooltip(value)}>
+      {formatTokens(value)}
+      {fraction ? (
+        <span className="tt-board-track" aria-hidden="true" title={copy("leaderboard.page.scale")}>
+          <span style={{ width: (100 * fraction) + "%" }} />
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function CommunityStatsChip({ communityStats, onClick }) {
@@ -263,7 +275,7 @@ function MobileProviderStats({ entry, orderedColumns }) {
   if (activeColumns.length === 0) return null;
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 border-t border-oai-gray-100/70 pt-3 dark:border-oai-gray-800/60">
+    <div data-board-badges="" className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 border-t border-oai-gray-100/70 pt-3 dark:border-oai-gray-800/60">
       {activeColumns.map((column) => {
         const label = column.label;
         return (
@@ -327,6 +339,7 @@ function MobileLeaderboardRow({
       key={`mobile-row-${entry?.rank}-${rowName}`}
       role={rowClickable ? "button" : undefined}
       tabIndex={rowClickable ? 0 : undefined}
+      data-board-row={isMe ? "me" : "member"}
       onClick={rowClickable ? () => onOpenProfile(profileUserId) : undefined}
       onKeyDown={rowClickable ? handleRowKey : undefined}
       aria-label={rowClickable ? copy("leaderboard.profile_modal.row_aria", { name: rowName }) : undefined}
@@ -412,7 +425,7 @@ function RankCell({ rank, placeholder }) {
   const medal = RANK_MEDAL[rank];
   if (medal) {
     return (
-      <span className={cn("inline-flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold", medal.text, medal.badge)}>
+      <span data-board-place={rank} className={cn("inline-flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold", medal.text, medal.badge)}>
         {rank}
       </span>
     );
@@ -542,6 +555,11 @@ export function LeaderboardPage({
 
   const [demoJoined, setDemoJoined] = useState(readPreviewJoined);
   const presenting = new URLSearchParams(location.search).get("display") === "1";
+  const openDisplay = () => {
+    const params = new URLSearchParams(location.search);
+    params.set("display", "1");
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+  };
   const closeDisplay = useCallback(() => {
     const params = new URLSearchParams(location.search);
     params.delete("display");
@@ -808,6 +826,12 @@ export function LeaderboardPage({
   const { canPrev, canNext } = getPaginationFlags({ page: currentPage, totalPages });
 
   const hasEntries = Array.isArray(displayEntries) && displayEntries.length !== 0;
+  // The full ranking is paged. Include a pinned "me" row in the visible
+  // scale without claiming to know the maximum for the entire community.
+  const pagePeak = displayEntries.reduce((peak, entry) => {
+    const n = Number(entry?.total_tokens);
+    return !entry?.is_ellipsis && Number.isFinite(n) ? Math.max(peak, n) : peak;
+  }, 0);
   let listBody = null;
   if (awaitingBoard && !hasEntries) {
     listBody = <LeaderboardSkeleton rows={pageSize} columns={orderedColumns.length} />;
@@ -841,7 +865,7 @@ export function LeaderboardPage({
               <th className={cn(LB_STICKY_TH_USER, "text-[11px] font-semibold uppercase tracking-wider text-oai-gray-500 dark:text-oai-gray-400")}>
                 {copy("leaderboard.column.user")}
               </th>
-              <th aria-sort="descending"
+              <th aria-sort="descending" title={copy("leaderboard.page.scale")}
                 className="min-w-24 px-4 py-4 text-xs font-semibold text-oai-gray-700 dark:text-oai-gray-300 whitespace-nowrap text-right align-middle">
                 {selectedTool ? (
                   <LeaderboardProviderColumnHeader iconSrc={selectedTool.icon} source={agent} label={selectedTool.label} />
@@ -966,7 +990,7 @@ export function LeaderboardPage({
                       </div>
                     </td>
                     <td className="px-4 py-4 font-medium text-oai-black dark:text-oai-white whitespace-nowrap text-right tabular-nums bg-oai-gray-50 dark:bg-oai-gray-900">
-                      <TotalTokens value={entry?.total_tokens} />
+                      <TotalTokens value={entry?.total_tokens} scale={pagePeak} />
                     </td>
                     <td className="hidden sm:table-cell px-4 py-4 font-medium text-oai-gray-700 dark:text-oai-gray-300 whitespace-nowrap text-right tabular-nums bg-oai-gray-50 dark:bg-oai-gray-900" title={selectedTool ? undefined : copy("leaderboard.tools.estimate")}>
                       {selectedTool ? <TotalTokens value={entry.all_tokens} /> : formatCost(entry?.estimated_cost_usd, currency, rate)}
@@ -1018,7 +1042,7 @@ export function LeaderboardPage({
                     </div>
                   </td>
                   <td className="px-4 py-4 font-semibold text-oai-gray-800 dark:text-oai-gray-200 whitespace-nowrap text-right tabular-nums bg-white dark:bg-oai-gray-950 group-hover:bg-oai-gray-50 dark:group-hover:bg-oai-gray-900/60">
-                    <TotalTokens value={entry?.total_tokens} />
+                    <TotalTokens value={entry?.total_tokens} scale={pagePeak} />
                   </td>
                   <td className="hidden sm:table-cell px-4 py-4 text-oai-gray-500 dark:text-oai-gray-400 whitespace-nowrap text-right tabular-nums bg-white dark:bg-oai-gray-950 group-hover:bg-oai-gray-50 dark:group-hover:bg-oai-gray-900/60" title={selectedTool ? undefined : copy("leaderboard.tools.estimate")}>
                     {selectedTool ? <TotalTokens value={entry.all_tokens} /> : formatCost(entry?.estimated_cost_usd, currency, rate)}
@@ -1083,6 +1107,7 @@ export function LeaderboardPage({
               ? "bg-oai-gray-200 dark:bg-oai-gray-800 text-oai-black dark:text-white"
               : "text-oai-gray-500 dark:text-oai-gray-400 hover:bg-oai-gray-100 dark:hover:bg-oai-gray-800 hover:text-oai-black dark:hover:text-white"
           )}
+          aria-current={p === currentPage ? "page" : undefined}
           onClick={() => setListPage(p)}
           disabled={currentListState.loading}
         >
@@ -1099,25 +1124,32 @@ export function LeaderboardPage({
   }
 
   return (
-    <div className="flex flex-col flex-1 text-oai-black dark:text-oai-white font-oai antialiased">
-      <main className="flex-1 pt-8 pb-12 sm:pt-10 sm:pb-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
-            <div className="flex min-w-0 items-baseline gap-4">
-              <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight sm:text-4xl">
-                {copy("leaderboard.title")}
-              </h1>
+    <div data-tt-board-page="" className="flex min-w-0 flex-col flex-1 text-oai-black dark:text-oai-white font-oai antialiased">
+      <main className="tt-board-main flex-1">
+        <div className="tt-board-layout mx-auto">
+          <header className="tt-board-heading">
+            <div className="tt-board-title">
+              <h1 className="text-2xl font-semibold tracking-tight">{copy("leaderboard.title")}</h1>
               {generatedAtTime && (
                 <time dateTime={generatedAtTime.dateTime}
                   title={from && to && period !== "total"
                     ? copy("leaderboard.range", { period: periodLabel, from, to })
                     : copy("leaderboard.generated_at", { ts: generatedAtTime.exact })}
-                  className="hidden text-xs text-oai-gray-500 dark:text-oai-gray-400 md:inline">
+                  className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
                   {copy("leaderboard.generated_at", { ts: generatedAtTime.display })}
                 </time>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="tt-board-actions">
+              <button type="button" className="tt-board-action" aria-label={copy("leaderboard.refresh")}
+                title={copy("leaderboard.refresh")} onClick={() => setListReloadToken(value => value + 1)}
+                disabled={currentListState.loading}>
+                <RefreshCw size={15} className={currentListState.loading ? "motion-safe:animate-spin" : ""} aria-hidden />
+              </button>
+              <button type="button" className="tt-board-action" aria-label={copy("leaderboard.display.open")}
+                title={copy("leaderboard.display.open")} aria-haspopup="dialog" onClick={openDisplay} disabled={!hasEntries}>
+                <Maximize2 size={15} aria-hidden />
+              </button>
               {!presenting && !publicMode && (mockEnabled || (!authLoading && authEnabled !== false)) && <LeaderboardJoin
                 key={mockEnabled ? "preview" : JSON.stringify([leaderboardBaseUrl, cloudUser?.id, cloudSignedIn])}
                 userId={cloudSignedIn ? cloudUser?.id : null} auth={effectiveAuthToken} mock={mockEnabled}
@@ -1136,8 +1168,7 @@ export function LeaderboardPage({
                   } else setListReloadToken(value => value + 1);
                 }} />}
             </div>
-          </div>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="tt-board-period">
             {kit ? (
               <div
                 className="flex items-center"
@@ -1189,7 +1220,8 @@ export function LeaderboardPage({
               </div>
             )}
 
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            </div>
+            <div className="tt-board-stats">
             <CommunityStatsChip
               communityStats={communityStats}
               onClick={() => setIsStatsModalOpen(true)}
@@ -1204,14 +1236,15 @@ export function LeaderboardPage({
               className="shrink-0"
             />
             </div>
-          </div>
+          </header>
 
           {awaitingBoard && !tools.length && <LeaderboardToolsSkeleton showHeading={!agent} />}
           <LeaderboardTools tools={tools} columns={columns} agent={agent} onAgent={handleAgentChange}
             editing={editingColumns} onEdit={setEditingColumns}
-            metric={metric} onMetric={setMetric} loading={currentListState.loading} available={Boolean(listData)} />
+            metric={metric} onMetric={setMetric} loading={currentListState.loading} available={Boolean(listData)}
+            totalEntries={listData?.total_entries}>
 
-          <div className="tt-leaderboard-list sm:rounded-xl sm:border sm:border-oai-gray-200 sm:dark:border-oai-gray-800 sm:overflow-hidden border-none bg-transparent">
+          <div className="tt-leaderboard-list" aria-busy={currentListState.loading}>
             {currentListState.error && hasEntries ? (
               <div className="border-b border-oai-gray-200 dark:border-oai-gray-800 px-6 py-3">
                 <p className="text-sm text-red-500 dark:text-red-400">{currentListState.error}</p>
@@ -1219,7 +1252,7 @@ export function LeaderboardPage({
             ) : null}
             {listBody}
 
-            <div className="flex flex-col gap-3 sm:border-t border-oai-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-x-4 sm:px-6 dark:border-oai-gray-800 border-none mt-2.5 sm:mt-0">
+            <div className="tt-board-pager flex flex-col gap-3 sm:border-t border-oai-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-x-4 sm:px-6 dark:border-oai-gray-800 border-none mt-2.5 sm:mt-0">
               <div className="flex items-center justify-between gap-2 text-sm text-oai-gray-500 dark:text-oai-gray-400 sm:justify-start">
                 <label htmlFor="leaderboard-page-size" className="whitespace-nowrap">
                   {copy("leaderboard.pagination.page_size_label")}
@@ -1271,10 +1304,11 @@ export function LeaderboardPage({
               </div>
             </div>
           </div>
+          </LeaderboardTools>
         </div>
       </main>
 
-      <footer className="border-t border-oai-gray-200 dark:border-oai-gray-900 py-8 transition-colors duration-200">
+      {publicMode && <footer className="border-t border-oai-gray-200 dark:border-oai-gray-900 py-8 transition-colors duration-200">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 text-sm text-oai-gray-500 dark:text-oai-gray-400">
           <p>{copy("landing.v2.footer.line")}</p>
           <a
@@ -1286,7 +1320,7 @@ export function LeaderboardPage({
             {copy("landing.v2.nav.github")}
           </a>
         </div>
-      </footer>
+      </footer>}
 
       {presenting && (
         <LeaderboardDisplay entries={entries} tools={tools} metric={metric} periodLabel={period === "total" ? copy("leaderboard.range.total") : periodLabel}

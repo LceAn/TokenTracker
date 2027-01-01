@@ -2,7 +2,7 @@
   "schema": "tt-theme/v1",
   "id": "graphite",
   "name": "Graphite",
-  "author": "Token Tracker community edition",
+  "author": "DuneTally",
   "version": 1,
   "colors": {
     "light": {

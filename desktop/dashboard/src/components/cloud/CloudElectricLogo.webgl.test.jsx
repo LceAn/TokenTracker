@@ -45,7 +45,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it.each(["throw", "legacy", "shader-failed"])("leaves decoration empty when initialization fails (%s)", (mode) => {
   gpu.mode = mode;
-  const { container } = render(<ElectricLogo src="/token-tracker-bolt.svg" />);
+  const { container } = render(<ElectricLogo src="/brand-tray.svg" />);
   expect(container.querySelector('[data-electric-state="loading"]')).toBeTruthy();
   expect(container.querySelector(".electric-logo-fallback")).toBeNull();
   expect(container.querySelector("canvas")).toBeNull();
@@ -53,7 +53,7 @@ it.each(["throw", "legacy", "shader-failed"])("leaves decoration empty when init
 });
 
 it("stops after context loss and releases textures, geometry, program and observers on unmount", () => {
-  const view = render(<ElectricLogo src="/token-tracker-bolt.svg" />);
+  const view = render(<ElectricLogo src="/brand-tray.svg" />);
   const canvas = view.container.querySelector("canvas");
   expect(view.container.querySelector('[data-electric-state="loading"]')).toBeTruthy();
   expect(view.container.querySelector(".electric-logo-fallback")).toBeNull();

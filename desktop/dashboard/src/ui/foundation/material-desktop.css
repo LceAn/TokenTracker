@@ -101,7 +101,10 @@
 }
 
 /* Shape and tonal accents stay in effect on both solid and frosted surfaces. */
-html[data-tt-style="material"] {
+/* Resolve tokens again on the shell, where a backdrop or custom theme
+   can supply an accent different from the document default. */
+html[data-tt-style="material"],
+html[data-tt-style="material"] [data-tt-shell] {
   --md-base: rgb(var(--tt-rgb-white, 255 255 255));
   --md-ink: rgb(var(--tt-rgb-oai-gray-900, 23 23 23));
   --md-accent: rgb(var(--tt-rgb-oai-brand-700, 4 120 87));
@@ -112,7 +115,8 @@ html[data-tt-style="material"] {
   --md-line: color-mix(in srgb, var(--md-ink) 14%, transparent);
   --md-radius: calc(20px * var(--tt-radius, 1));
 }
-html.dark[data-tt-style="material"] {
+html.dark[data-tt-style="material"],
+html.dark[data-tt-style="material"] [data-tt-shell] {
   --md-base: rgb(var(--tt-rgb-oai-gray-950, 18 20 19));
   --md-ink: rgb(var(--tt-rgb-oai-gray-50, 250 250 250));
   --md-accent: rgb(var(--tt-rgb-oai-brand-300, 110 231 183));

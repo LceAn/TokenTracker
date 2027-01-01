@@ -18,7 +18,7 @@ async function image(src: string) {
 async function loadArt(background: string) {
   const [sky, bolt, unit] = await Promise.all([
     image(background),
-    image("/token-tracker-bolt.svg"),
+    image("/brand-tray.svg"),
     image("/orbit-unit.svg"),
     document.fonts.load("234px " + DISPLAY),
   ]);

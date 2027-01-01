@@ -55,7 +55,7 @@ export function CloudElectricLogo() {
   } else if (reducedMotion) {
     artwork = <span className="tt-cloud-electric-static" />;
   } else if (active && Component && palette) {
-    artwork = <Component src="/token-tracker-bolt.svg" {...palette} theme={resolvedTheme}
+    artwork = <Component src="/brand-tray.svg" {...palette} theme={resolvedTheme}
           scale={0.72} intensity={1.25} glow={1.4} thickness={1.6} strands={4}
           bend={0.6} crackle={1.3} arcs={1.2} flicker={0.28} fill={0}
           speed={2.1} interactive cursorIntensity={0.85} cursorRadius={90} />;

@@ -195,3 +195,22 @@
 .tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-row { display:grid; gap:10px; text-align:center; justify-content:stretch; }
 .tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-row strong { font-size:30px; }
 .tt-wf[data-size="square"] .tt-wf-instrument .tt-desk-row { margin-top:20px; }
+
+/* The desktop header already carries the caption. Reserve the whole face
+   for the reading, and centre a square instrument on its progress ring. */
+.tt-wf-instrument .tt-portable-row > span { display:none; }
+.tt-wf-instrument .tt-portable-row { justify-content:center; text-align:center; }
+.tt-wf-instrument .tt-portable-row strong { font-size:clamp(23px,9cqw,35px); line-height:1.28; }
+.tt-wf-instrument .tt-desk-meter { padding-block:3px; }
+.tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-face[data-face="ring"] {
+  position:relative; display:grid; grid-template-columns:1fr; justify-content:center; justify-items:center;
+}
+.tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-face[data-face="ring"] > * {
+  grid-area:1/1; align-self:center; padding:0; margin:0;
+}
+.tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-face[data-face="ring"] .tt-portable-gauge {
+  width:min(62cqw,55cqh); height:min(62cqw,55cqh); mask:radial-gradient(closest-side, transparent 91%, black 92%);
+}
+.tt-wf[data-size="square"] .tt-wf-instrument .tt-portable-face[data-face="ring"] .tt-portable-row strong { font-size:clamp(19px,8.6cqw,30px); }
+.tt-wf[data-size="square"] .tt-wf-instrument .tt-desk-row { margin-top:6px; }
+.tt-wf-instrument .tt-desk-row button { justify-content:center; }

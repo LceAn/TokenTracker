@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Token Tracker Community — Updates</title>
+    <title>DuneTally — Updates</title>
     <link>__TOKENTRACKER_SITE_ORIGIN__/</link>
-    <description>Release notes for the community fork of Token Tracker. Full notes and downloads are on GitHub.</description>
+    <description>Release notes for DuneTally. Full notes and downloads are on GitHub.</description>
     <language>zh-cn</language>
     <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
 

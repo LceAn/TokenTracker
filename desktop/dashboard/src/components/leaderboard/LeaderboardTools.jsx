@@ -2,7 +2,7 @@ import { useGlass } from "../../ui/foundation/AppearanceProvider.jsx";
 import { CheckOption, Control, GlassTextField } from "../../ui/components/GlassControls.jsx";
 import React, { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { ChevronDown, Columns3, Search, X } from "lucide-react";
+import { ChevronDown, Columns3, Rows3, Search, X } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { formatCompactNumber } from "../../lib/format";
@@ -118,12 +118,12 @@ function ToolRanking({ tools, agent, onAgent, metric, onMetric }) {
     onAgent(source);
   }
   return (
-    <section className="mb-6">
+    <section data-tt-card="" className="tt-board-tools">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold sm:text-base">
           {copy("leaderboard.tools.title")}
         </h2>
-        <div className="flex items-center gap-1 sm:gap-3">
+        <div className="tt-board-metrics flex flex-wrap items-center gap-1 sm:gap-3">
           <ToolMetric metric={metric} onMetric={onMetric} />
           {hasMore && (
             <button type="button" className={toolbarAction} aria-expanded={showAll}
@@ -134,7 +134,7 @@ function ToolRanking({ tools, agent, onAgent, metric, onMetric }) {
           )}
         </div>
       </div>
-      <div className={cn("oai-scrollbar grid grid-cols-1 gap-2 md:grid-cols-5 xl:gap-3",
+      <div className={cn("tt-board-tools-grid oai-scrollbar grid grid-cols-1 gap-2 md:grid-cols-5 xl:gap-3",
         showAll && "max-h-[50dvh] overflow-y-auto")}>
         {visible.map(tool => (
           <RankedTool key={tool.source} tool={tool} active={agent === tool.source} metric={metric}
@@ -229,7 +229,29 @@ function ColumnDialog({ columns, onClose, onApply }) {
   );
 }
 
-export function LeaderboardTools({ tools, columns, agent, onAgent, metric, onMetric, loading, available, editing, onEdit }) {
+const DENSITY_KEY = "tt.leaderboard.compact.v1";
+
+function initialCompact() {
+  try {
+    return window.localStorage.getItem(DENSITY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function LeaderboardTools({
+  tools, columns, agent, onAgent, metric, onMetric, loading, available, editing, onEdit, totalEntries, children,
+}) {
+  const count = Number.isSafeInteger(totalEntries) && totalEntries > 0 ? totalEntries : null;
+  const [compact, setCompact] = useState(initialCompact);
+  function toggleCompact() {
+    setCompact(!compact);
+    try {
+      window.localStorage.setItem(DENSITY_KEY, compact ? "0" : "1");
+    } catch {
+      // The preference can stay local to this page in private browsing.
+    }
+  }
   const selected = agent && toolColumn(agent);
   function apply(selection) {
     columns.save(selection);
@@ -240,10 +262,16 @@ export function LeaderboardTools({ tools, columns, agent, onAgent, metric, onMet
       {Boolean(tools.length) && (
         <ToolRanking tools={tools} agent={agent} onAgent={onAgent} metric={metric} onMetric={onMetric} />
       )}
-      {(available || agent) && (
-        <div className="mb-2 flex min-w-0 items-center justify-between gap-1 sm:mb-3">
+      <section data-tt-card="" className="tt-board-members" data-density={compact ? "compact" : "standard"}>
+        {(available || agent) && (
+        <div className="tt-board-members-heading">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <h2 className="shrink-0 text-sm font-semibold sm:text-base">{copy("leaderboard.tools.members")}</h2>
+            {count && (
+              <span className="tt-board-count">
+                {copy("leaderboard.members.count", { count: count.toLocaleString(getCopyLocale()) })}
+              </span>
+            )}
             {selected && (
               <button type="button" onClick={() => onAgent(null)} aria-label={copy("leaderboard.tools.clear")}
                 className={cn(action, "min-w-0 bg-oai-gray-100 text-oai-gray-800 dark:bg-oai-gray-800 dark:text-oai-gray-100")}>
@@ -252,12 +280,22 @@ export function LeaderboardTools({ tools, columns, agent, onAgent, metric, onMet
               </button>
             )}
           </div>
-          <button type="button" className={toolbarAction}
-            aria-haspopup="dialog" onClick={() => onEdit(true)} disabled={loading}>
-            <Columns3 size={14} />{copy("leaderboard.tools.columns")}
-          </button>
+          <div className="tt-board-actions">
+            <button type="button" className="tt-board-action" onClick={toggleCompact}
+              aria-pressed={compact} aria-label={copy("leaderboard.density.compact")}
+              title={copy("leaderboard.density.compact")}>
+              <Rows3 aria-hidden size={16} />
+            </button>
+            <button type="button" className="tt-board-action tt-board-columns"
+              aria-haspopup="dialog" onClick={() => onEdit(true)} disabled={loading}
+              aria-label={copy("leaderboard.tools.columns")} title={copy("leaderboard.tools.columns")}>
+              <Columns3 aria-hidden size={15} /><span>{copy("leaderboard.tools.columns")}</span>
+            </button>
+          </div>
         </div>
-      )}
+        )}
+        {children}
+      </section>
       {editing && <ColumnDialog columns={columns} onClose={() => onEdit(false)} onApply={apply} />}
     </>
   );

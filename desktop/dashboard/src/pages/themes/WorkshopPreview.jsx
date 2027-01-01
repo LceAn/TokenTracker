@@ -26,7 +26,7 @@ export function Landscape() {
 function SampleDashboard({ dashboard }) {
   return (
     <div className="tw-window" data-depth={dashboard.cards} data-edge={dashboard.edge}>
-      <div className="tw-window-bar"><i /><i /><i /><span>{"Token Tracker"}</span></div>
+      <div className="tw-window-bar"><i /><i /><i /><span>{copy("shared.app_name")}</span></div>
       <div className="tw-window-body">
         <div className="tw-rail">
           <BarChart3 /><CalendarDays /><Layers /><Settings2 />

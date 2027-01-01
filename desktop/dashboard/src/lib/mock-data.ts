@@ -173,7 +173,10 @@ function buildDailyRows({ from, to, seed }: AnyRecord) {
     const day = formatDateUTC(dt);
     const hash = hashString(`${seedValue}:${day}`);
     const jitter = (hash % 1000) / 1000;
-    const seasonal = 0.6 + 0.4 * Math.sin((i / 6) * Math.PI * 0.5);
+    // Keep a date stable when the heatmap, details and rolling summary
+    // request overlapping windows with different starting days.
+    const dayNumber = Math.floor(dt.getTime() / 86_400_000);
+    const seasonal = 0.6 + 0.4 * Math.sin((dayNumber % 24) * Math.PI / 12);
     const weekend = dt.getUTCDay() === 0 || dt.getUTCDay() === 6 ? 0.65 : 1;
     const base = 18000 + Math.round(12000 * jitter);
     const total = Math.max(0, Math.round(base * seasonal * weekend));
@@ -186,7 +189,7 @@ function buildDailyRows({ from, to, seed }: AnyRecord) {
     // 制造 mock models 消耗
     const models: Record<string, number> = {};
     if (total > 0) {
-      const modelPool = ["gpt-4o", "claude-3.5-sonnet", "gemini-1.5-pro", "deepseek-coder"];
+      const modelPool = ["gpt-5.2-codex", "claude-opus-4", "gemini-2.5-pro", "gpt-4.1", "gpt-5-mini", "claude-sonnet-4"];
       const modelCount = 1 + (hash % 3); // 每天 1-3 个模型活跃
       let remaining = total;
       for (let mIdx = 0; mIdx < modelCount; mIdx++) {
@@ -815,32 +818,34 @@ export function getMockUsageModelBreakdown({ from, to, seed }: AnyRecord = {}) {
   const rows = buildDailyRows({ from, to, seed });
   const totals = sumDailyRows(rows);
 
+  // Give the local demo recognizable tools and model names. Production
+  // usage comes from the user's records and never uses this distribution.
   const sources = [
     {
       source: "codex",
-      weight: 0.6,
+      weight: 0.46,
       models: [
-        { model: "gpt-5.2-codex", model_id: "gpt-5.2-codex", weight: 0.2 },
-        { model: "unknown", model_id: "unknown", weight: 0.8 },
+        { model: "gpt-5.2-codex", model_id: "gpt-5.2-codex", weight: 0.75 },
+        { model: "gpt-5-mini", model_id: "gpt-5-mini", weight: 0.25 },
       ],
     },
     {
       source: "claude",
-      weight: 0.2,
+      weight: 0.32,
       models: [
-        { model: "claude-3.5", model_id: "claude-3.5", weight: 0.3 },
-        { model: "unknown", model_id: "unknown", weight: 0.7 },
+        { model: "claude-opus-4", model_id: "claude-opus-4", weight: 0.7 },
+        { model: "claude-sonnet-4", model_id: "claude-sonnet-4", weight: 0.3 },
       ],
     },
     {
-      source: "claude-science",
-      weight: 0.12,
-      models: [{ model: "claude-opus-4", model_id: "claude-opus-4", weight: 1 }],
+      source: "gemini",
+      weight: 0.14,
+      models: [{ model: "gemini-2.5-pro", model_id: "gemini-2.5-pro", weight: 1 }],
     },
     {
-      source: "every-code",
+      source: "cursor",
       weight: 0.08,
-      models: [{ model: "unknown", model_id: "unknown", weight: 1 }],
+      models: [{ model: "gpt-4.1", model_id: "gpt-4.1", weight: 1 }],
     },
   ];
 

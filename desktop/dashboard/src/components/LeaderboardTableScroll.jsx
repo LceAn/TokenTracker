@@ -11,6 +11,7 @@ export function LeaderboardTableScroll({ children, wrapperClassName = "hidden w-
   useLayoutEffect(() => {
     const viewport = tableRef.current;
     const measure = () => {
+      viewport.toggleAttribute("data-scrolled", viewport.scrollLeft > 0);
       setScrollWidth(viewport.scrollWidth);
       setHasOverflow(viewport.scrollWidth > viewport.clientWidth);
     };
@@ -41,7 +42,10 @@ export function LeaderboardTableScroll({ children, wrapperClassName = "hidden w-
       <div
         ref={tableRef}
         className="oai-scrollbar w-full overflow-x-auto [scrollbar-gutter:auto]"
-        onScroll={(event) => { topRef.current.scrollLeft = event.currentTarget.scrollLeft; }}
+        onScroll={({ currentTarget }) => {
+          topRef.current.scrollLeft = currentTarget.scrollLeft;
+          currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollLeft > 0);
+        }}
       >
         {children}
       </div>

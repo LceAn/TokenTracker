@@ -22,7 +22,7 @@ const MARGIN = 64;
 const WALL_TOP = 250;
 const WALL_BOTTOM = 600;
 const FOOTER_Y = POSTER_HEIGHT - 44;
-const BOLT_SRC = "/token-tracker-bolt.svg";
+const BOLT_SRC = "/brand-tray.svg";
 const SANS_FALLBACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 

@@ -122,7 +122,7 @@ describe("AboutSection", () => {
     expect(screen.getByText("settings.about.intro.version")).toBeTruthy();
     expect(screen.getByText("settings.about.intro.licenseMit")).toBeTruthy();
     // The fork's own number first, with the original project's number under it.
-    expect(screen.getByText("settings.about.intro.upstreamVersion:{" + '"version":"1.5.34"}')).toBeTruthy();
+    expect(screen.getByRole("link", { name: "settings.about.intro.upstreamLink" }).title).toBe("settings.about.intro.upstreamVersion:{" + '"version":"1.5.34"}');
 
     const repo = screen.getByRole("link", { name: /settings.about.intro.github/i });
     expect(repo.getAttribute("href")).toBe("https://github.com/LceAn/DuneTally");

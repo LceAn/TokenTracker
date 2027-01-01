@@ -13,11 +13,11 @@ vi.mock("../hooks/useTheme.js", () => ({ useTheme: () => ({resolvedTheme:"light"
 
 it("documents the standalone package and switches between install and upgrade", async () => {
   render(<MemoryRouter><SelfHostPage /></MemoryRouter>);
-  expect(screen.getByRole("heading", { name: "Run your own Token Tracker" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Run DuneTally Server" })).toBeInTheDocument();
   expect(screen.getByText(/Node.js 20.11/)).toBeInTheDocument();
   expect(screen.getByText("sha256sum -c SHA256SUMS")).toBeInTheDocument();
   expect(screen.getByText(/install.sql/)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Server source" })).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/tree/main/server");
+  expect(screen.getByRole("link", { name: "Server source" })).toHaveAttribute("href", "https://github.com/LceAn/DuneTally/tree/main/server");
   expect(screen.queryByRole("link", { name: /Cloud plans/ })).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Existing instance" }));
   expect(screen.getByText(/theme upgrade/)).toBeInTheDocument();
@@ -32,6 +32,6 @@ it("opens the deployment guide at the top after following a link below the prici
   const scroller=screen.getByTestId("page-scroller");
   scroller.scrollTop=795;
   await act(async () => { await userEvent.click(screen.getByRole("link",{name:"Read deployment guidance"})); });
-  expect(await screen.findByRole("heading",{name:"Run your own Token Tracker"})).toBeInTheDocument();
+  expect(await screen.findByRole("heading",{name:"Run DuneTally Server"})).toBeInTheDocument();
   expect(scroller.scrollTop).toBe(0);
 });

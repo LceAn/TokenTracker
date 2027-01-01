@@ -1,14 +1,14 @@
 // Human-facing label for a cloud device row.
 //
 // Every browser / WebView registers under the same auto-generated name
-// `Token Tracker (dashboard) #<machineId8>` (see src/lib/cloud-sync.ts), so the
+// `DuneTally (dashboard) #<machineId8>` (see src/lib/cloud-sync.ts), so the
 // raw device_name is unreadable when several devices are listed side by side.
 // This derives a cleaner default — `<platform> · <shortid>` — from that auto
 // pattern, while leaving any user-chosen name (set via the rename endpoint)
 // untouched. Returns null when there is nothing usable, so callers can fall
 // back to their own "unnamed device" copy.
 
-const AUTO_NAME_RE = /^Token Tracker \(dashboard\)(?: #([0-9a-fA-F]+))?$/;
+const AUTO_NAME_RE = /^(?:DuneTally|Token Tracker) \(dashboard\)(?: #([0-9a-fA-F]+))?$/;
 
 function platformLabel(platform) {
   const p = String(platform || "").toLowerCase();

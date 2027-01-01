@@ -130,6 +130,45 @@ describe("LeaderboardPage window-session cache reuse", () => {
     window.localStorage.clear();
   });
 
+  it("keeps the density preference separate from the fetched ranking", async () => {
+    const user = userEvent.setup();
+    getLeaderboard.mockResolvedValue(preloadedData);
+    const first = renderLeaderboard();
+    const compact = () => screen.findByRole("button", { name: copy("leaderboard.density.compact") });
+    expect(await compact()).toHaveAttribute("aria-pressed", "false");
+    await user.click(await compact());
+    expect(first.container.querySelector(".tt-board-members")).toHaveAttribute("data-density", "compact");
+    expect(first.container.querySelector(".tt-board-track span").style.width).toBe("100%");
+    expect(getLeaderboard).toHaveBeenCalledTimes(1);
+    first.unmount();
+    renderLeaderboard();
+    expect(await compact()).toHaveAttribute("aria-pressed", "true");
+    await user.click(await compact());
+    expect(await compact()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("presents actual ranks and returns to the selected period and tool", async () => {
+    const user = userEvent.setup();
+    getLeaderboard.mockResolvedValue({
+      ...preloadedData,
+      entries: [{ ...preloadedData.entries[0], rank: 26 }, { user_id: "guest", display_name: " anonymous ", rank: 27, total_tokens: 112 }],
+      tools: [{ source: "codex", tokens: 3800, users: 2 }],
+    });
+    renderLeaderboard("/leaderboard?period=week&agent=codex");
+    await user.click(await screen.findByRole("button", { name: copy("leaderboard.display.open") }));
+    const display = await screen.findByRole("dialog");
+    expect(display).toHaveTextContent("26");
+    expect(display).toHaveTextContent("27");
+    expect(display).toHaveTextContent(copy("leaderboard.anon_label"));
+    expect(display).toHaveTextContent(copy("leaderboard.period.week"));
+    await user.click(screen.getByRole("button", { name: copy("leaderboard.display.close") }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("button", { name: copy("leaderboard.tools.clear") })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: copy("leaderboard.refresh") }));
+    await waitFor(() => expect(getLeaderboard).toHaveBeenCalledTimes(2));
+    expect(getLeaderboard.mock.calls.at(-1)[0]).toMatchObject({ period: "week", agent: "codex" });
+  });
+
   it("filters the entire board, keeps the pinned tool value and restores the all-tool view", async () => {
     const user = userEvent.setup();
     const tools = [

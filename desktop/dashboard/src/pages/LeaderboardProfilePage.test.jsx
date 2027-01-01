@@ -84,7 +84,7 @@ describe("a profile page", () => {
     expect(screen.queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
     // The brand names the edition the reader has landed on: once as the mark
     // alone for a phone, once with its name.
-    const brand = screen.getAllByRole("link", { name: "Token Tracker Community edition" });
+    const brand = screen.getAllByRole("link", { name: "DuneTally Desktop" });
     expect(brand).toHaveLength(2);
     expect(brand[1]).toHaveAttribute("href", "/landing");
   });
