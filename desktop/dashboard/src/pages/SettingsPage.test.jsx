@@ -38,6 +38,8 @@ const LABELS = {
   "settings.appearance.view.theme": "Display & format",
   "settings.appearance.view.glass": "Glass & backdrop",
   "settings.theme.look.blur": "Blur",
+  "settings.usage.density": "Model cards",
+  "settings.usage.compact": "Compact",
   "settings.theme.look.liquid": "Glass strength",
   "settings.theme.look.transparency": "Glass transparency",
   "settings.theme.look.surfaces": "Glass for cards",
@@ -126,7 +128,13 @@ vi.mock("../hooks/use-proxy-settings.js", () => ({
 }));
 
 vi.mock("../components/settings/AppearanceSection.jsx", () => ({
-  AppearanceSection: () => <div data-testid="appearance-content" />,
+  AppearanceSection: () => (
+    <div data-testid="appearance-content">
+      <div data-settings-label="Model cards">
+        <button type="button" aria-pressed="true">Regular</button>
+      </div>
+    </div>
+  ),
 }));
 
 vi.mock("../components/settings/MenuBarSection.jsx", () => ({
@@ -402,6 +410,20 @@ describe("SettingsPage category navigation", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/settings?view=glass");
     await user.type(search, "preferee");
     expect(screen.getByRole("option", { name: /Monnaie préférée/ })).toBeVisible();
+  });
+
+  it("lands on the setting row even for a choice and a repeated same-view search", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderSettings("/settings?view=theme");
+    for (const term of ["Compact", "Model cards"]) {
+      await user.type(screen.getByRole("combobox", { name: "Search settings" }), term + "{Enter}");
+      const selected = screen.getByRole("button", { name: "Regular" });
+      expect(selected).toHaveFocus();
+      expect(selected).toHaveAttribute("aria-pressed", "true");
+      expect(selected.parentElement).toHaveAttribute("data-settings-found");
+      await user.keyboard("{Tab}");
+      expect(selected.parentElement).not.toHaveAttribute("data-settings-found");
+    }
   });
 
   it("keeps slash input and the global command shortcut available while editing", async () => {

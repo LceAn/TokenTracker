@@ -36,6 +36,7 @@ export function LabsSection() {
         <>
           <SettingsRow
             label={<BetaLabel labelKey="settings.labs.island.label" />}
+            searchLabel={copy("settings.labs.island.label")}
             hint={copy("settings.labs.island.hint")}
             control={
               <ToggleSwitch
@@ -62,6 +63,7 @@ export function LabsSection() {
       )}
       <SettingsRow
         label={<BetaLabel labelKey="settings.labs.qpd.label" />}
+        searchLabel={copy("settings.labs.qpd.label")}
         hint={copy("settings.labs.qpd.hint")}
         control={
           <ToggleSwitch
@@ -73,6 +75,7 @@ export function LabsSection() {
       />
       <SettingsRow
         label={<BetaLabel labelKey="settings.labs.sessions.label" />}
+        searchLabel={copy("settings.labs.sessions.label")}
         hint={copy("settings.labs.sessions.hint")}
         control={
           <ToggleSwitch

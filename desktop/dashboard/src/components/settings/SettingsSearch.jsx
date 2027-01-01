@@ -35,10 +35,10 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
     if (resultsBox.current) resultsBox.current.scrollTop = 0;
   }
 
-  function choose({ id, view, match }) {
+  function choose({ id, view, target }) {
     change("");
     input.current?.blur();
-    onSelect(id, view, match);
+    onSelect(id, view, target);
   }
 
   function handleKey(event) {

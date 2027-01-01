@@ -111,7 +111,7 @@ export function CloudSyncRow({ settings }) {
     prompt.membership?.hosting_mode !== "self_hosted" && prompt.catalog?.policy?.hosting_mode !== "self_hosted";
   return (
     <>
-      <div className="flex min-h-11 items-center justify-between gap-3">
+      <div data-settings-label={copy("settings.account.cloudSync")} className="flex min-h-11 items-center justify-between gap-3">
         <span className="inline-flex min-w-0 items-center gap-3 text-sm font-medium">
           <RefreshCw size={16} className="shrink-0" aria-hidden />
           {copy("settings.account.cloudSync")}

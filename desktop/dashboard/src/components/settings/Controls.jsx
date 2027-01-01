@@ -56,9 +56,9 @@ export function ToggleSwitch({ checked, onChange, disabled, ariaLabel, ariaDescr
   );
 }
 
-export function SettingsRow({ label, hint, control }) {
+export function SettingsRow({ label, hint, control, searchLabel }) {
   return (
-    <div data-settings-label={typeof label === "string" ? label : undefined}
+    <div data-settings-label={searchLabel || (typeof label === "string" ? label : undefined)}
       className="tt-settings-row flex items-center justify-between gap-4 py-3">
       <div className="min-w-0 flex-1">
         <div className="text-sm text-oai-gray-900 dark:text-oai-gray-200">{label}</div>

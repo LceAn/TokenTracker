@@ -64,6 +64,19 @@ function destinations({ native, local, hasServer, signedIn }) {
   };
 }
 
+// An option is searchable in its own words, but the landing point is
+// its row. Selecting a search result must never toggle the option.
+const rowFor = new Map([
+  ["settings.theme.style.title", ["settings.theme.style.standard", "settings.theme.style.material"]],
+  ["settings.theme.built_in", ["settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system"]],
+  ["settings.theme.look.backdrop", ["settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",
+    "settings.theme.look.backdrop_image", "settings.theme.look.backdrop_none"]],
+  ["settings.usage.layout", ["settings.usage.classic", "settings.usage.toolbar", "usage.overview.tablist_aria"]],
+  ["settings.usage.density", ["settings.usage.standard", "settings.usage.compact", "settings.usage.list"]],
+  ["settings.appearance.sidebar_layout.label", ["settings.appearance.sidebar_layout.community",
+    "settings.appearance.sidebar_layout.communityV1", "settings.appearance.sidebar_layout.official"]],
+].flatMap(([row, choices]) => choices.map((choice) => [choice, row])));
+
 // Fold accents in Latin text without removing kana voicing marks.
 function normalize(value) {
   return value.normalize("NFKC").toLowerCase().normalize("NFD")
@@ -92,12 +105,13 @@ export function findSettings(text, sections, availability) {
   for (const { id, label, Icon } of sections) {
     for (const [view, title, ...keys] of (pages[id] || []).filter(Boolean)) {
       const page = title ? copy(title) : label;
-      const names = new Set([page, ...keys.filter(Boolean).map((key) => copy(key))]);
-      if (!view) names.add(label);
-      for (const match of names) {
+      const names = new Map([[page, page]]);
+      for (const key of keys.filter(Boolean)) names.set(copy(key), copy(rowFor.get(key) || key));
+      if (!view && !names.has(label)) names.set(label, label);
+      for (const [match, target] of names) {
         const path = [...new Set([label, page])].filter((item) => item !== match).join(" / ");
         const score = rank(match, path, terms);
-        if (score >= 0) results.push({ id, view, Icon, match, path, score });
+        if (score >= 0) results.push({ id, view, Icon, match, path, score, target });
       }
     }
   }

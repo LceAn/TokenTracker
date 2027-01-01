@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { ChevronDown, ChevronRight, Cloud, Coins, Database, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
 import { AccountSection } from "../components/settings/AccountSection.jsx";
 import { CloudSection } from "../components/settings/CloudSection.jsx";
@@ -87,8 +87,55 @@ function moveCategory(event) {
   links[next].click();
 }
 
+function revealSetting(panel, match) {
+  panel.focus({ preventScroll: true });
+  let found;
+  let observer;
+  let timer;
+  let temporaryTabIndex = false;
+  const stop = () => {
+    observer?.disconnect();
+    clearTimeout(timer);
+    document.removeEventListener("pointerdown", stop, true);
+    document.removeEventListener("keydown", stop, true);
+    found?.removeAttribute("data-settings-found");
+    if (temporaryTabIndex) found.removeAttribute("tabindex");
+  };
+  const locate = () => {
+    found = [...panel.querySelectorAll("[data-settings-label]")]
+      .find((node) => node.dataset.settingsLabel === match && !node.closest("[hidden]"));
+    if (!found) return;
+    observer?.disconnect();
+    clearTimeout(timer);
+    found.setAttribute("data-settings-found", "");
+    const card = found.classList.contains("tt-settings-card");
+    found.scrollIntoView?.({ block: card ? "start" : "center" });
+    const control = !card && (
+      found.querySelector('button:is([aria-checked="true"], [aria-pressed="true"]):not(:disabled)') ||
+      found.querySelector('input:not([type="hidden"], [type="file"], :disabled), button:not(:disabled), select:not(:disabled)')
+    );
+    if (!control && !found.hasAttribute("tabindex")) {
+      temporaryTabIndex = true;
+      found.tabIndex = -1;
+    }
+    (control || found).focus({ preventScroll: true });
+    timer = setTimeout(stop, 2200);
+  };
+  locate();
+  if (!found) {
+    observer = new MutationObserver(locate);
+    observer.observe(panel, { childList: true, subtree: true });
+    timer = setTimeout(stop, 2500);
+  }
+  document.addEventListener("pointerdown", stop, true);
+  document.addEventListener("keydown", stop, true);
+  return stop;
+}
+
 function SettingsSections() {
   const page = useRef(null);
+  const pendingMatch = useRef(null);
+  const { key: navigationKey } = useLocation();
   const accountSettings = useAccountProfileSettings();
   const native = useNativeSettings();
   const instance = useInstanceSettings();
@@ -154,12 +201,19 @@ function SettingsSections() {
     };
   }, []);
 
-  // A subpage can be changed while the previously selected one is still
-  // scrolled far down. Only move the app's sheet, never the host window.
+  // Run after the router commits, including a repeat search in the same
+  // view. Deferred rows may appear a little later than the section itself.
   useLayoutEffect(() => {
-    const scroller = page.current.closest("#app-main-content");
+    const root = page.current;
+    const scroller = root.closest("#app-main-content");
     if (scroller) scroller.scrollTop = 0;
-  }, [current.id, view]);
+    const match = pendingMatch.current;
+    pendingMatch.current = null;
+    if (!match) return;
+    const panel = root.querySelector("[data-settings-panel]:not([hidden])");
+    if (!panel) return;
+    return revealSetting(panel, match);
+  }, [navigationKey, current.id, view]);
 
   function selectSection(id, view, match) {
     const next = new URLSearchParams(searchParams);
@@ -167,26 +221,8 @@ function SettingsSections() {
     else next.set("section", id);
     if (view) next.set("view", view);
     else next.delete("view");
+    pendingMatch.current = match || null;
     setSearchParams(next, { replace: true });
-
-    // The dashboard scrolls inside its shell. Start the new section at its
-    // first row even if the previous panel was several screens long.
-    requestAnimationFrame(() => {
-      const root = page.current;
-      if (!root) return;
-      const scroller = root.closest("#app-main-content");
-      if (scroller) scroller.scrollTop = 0;
-      if (!match) return;
-      const panel = root.querySelector("[data-settings-panel]:not([hidden])");
-      panel?.focus({ preventScroll: true });
-      const target = Array.from(panel?.querySelectorAll("[data-settings-label]") || [])
-        .find((node) => node.dataset.settingsLabel === match);
-      target?.scrollIntoView?.({ block: target.matches(".tt-settings-card") ? "start" : "nearest" });
-      if (target && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-        target.animate?.([{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 16%, transparent)" },
-          { backgroundColor: "transparent" }], 1400);
-      }
-    });
   }
 
   const title = copy("settings.page.title");

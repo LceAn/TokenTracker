@@ -193,6 +193,14 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
 }
 /* Let the text take the remaining space, with a stable edge for
    switches. Long translated controls move to their own line. */
+.tt-preferences [data-settings-found] {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+.tt-preferences .tt-settings-row[data-settings-found] {
+  border-radius: 0.625rem;
+  background-color: var(--settings-tint);
+}
 .tt-preferences .tt-settings-row > :first-child {
   overflow-wrap: anywhere;
 }
