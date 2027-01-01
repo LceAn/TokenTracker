@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { ChevronDown, Cloud, Coins, Database, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Cloud, Coins, Database, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
 import { AccountSection } from "../components/settings/AccountSection.jsx";
@@ -144,7 +144,11 @@ function SettingsSections() {
   return (
     <main ref={page} className="tt-preferences mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-10 font-oai text-oai-black antialiased sm:px-6 dark:text-oai-white">
       <div className="tt-settings-header flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <div className="tt-settings-location">
+          <h1 className="font-semibold tracking-tight">{title}</h1>
+          <ChevronRight size={16} aria-hidden />
+          <span aria-hidden="true" className="truncate text-sm font-medium">{current.label}</span>
+        </div>
         <SettingsSearch sections={sections} onSelect={selectSection} native={native}
           signedIn={accountSettings.signedIn} hasServer={instance.available} local={local} />
       </div>
@@ -168,7 +172,7 @@ function SettingsSections() {
             <NavigationTabs value={current.id} label={title}>
               {groups.map(({ label, sections: items }) => (
                 <div className="tt-settings-group" key={label}>
-                  <div className="px-3 pb-1.5 text-xs font-medium text-oai-gray-500 dark:text-oai-gray-400">{label}</div>
+                  <div className="tt-settings-group-name text-xs font-medium text-oai-gray-500 dark:text-oai-gray-400">{label}</div>
                   {items.map(({ id, label: name, Icon }) => (
                     <NavigationTab
                       active={current.id === id}
@@ -178,9 +182,11 @@ function SettingsSections() {
                       aria-current={current.id === id ? "page" : undefined}
                       aria-controls={`settings-panel-${id}`}
                       onClick={() => selectSection(id)}
-                      className="tt-settings-link flex w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-oai-gray-700 transition-colors hover:bg-oai-gray-100 focus-visible:outline-oai-brand-500 dark:text-oai-gray-300 dark:hover:bg-oai-gray-800"
+                      className="tt-settings-link flex w-full items-center gap-2 rounded-lg px-2 text-left text-sm text-oai-gray-700 transition-colors hover:bg-oai-gray-100 focus-visible:outline-oai-brand-500 dark:text-oai-gray-300 dark:hover:bg-oai-gray-800"
                     >
-                      <Icon size={16} strokeWidth={1.8} className="shrink-0" aria-hidden />
+                      <span className="tt-settings-glyph" aria-hidden="true">
+                        <Icon size={16} strokeWidth={1.9} />
+                      </span>
                       <span>{name}</span>
                     </NavigationTab>
                   ))}
