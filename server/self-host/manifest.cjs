@@ -151,6 +151,7 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
     // Append the UTC rate calendar without changing any installed step's checksum.
     {id:"23-gemini-flash-time-pricing",sql:readMigration("migrations/20261229120000_gemini-flash-time-pricing.sql")},
+    {id:"24-hy4-discount-time-pricing",sql:readMigration("migrations/20261231070000_hy4-discount-time-pricing.sql")},
   ];
 }
 // The twelve achievements the official cloud works out. Upstream defines and

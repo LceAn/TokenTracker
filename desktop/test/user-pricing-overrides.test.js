@@ -123,6 +123,32 @@ test("a session behind a user-defined alias sums the prices of its dated usage",
   close(sessions[0].model_usage[0].cost_usd, 4.575 + 9.15);
 });
 
+test("a Hy4 alias keeps dated cache writes and session costs across the discount deadline", () => {
+  const { listSessionsForBrowser } = require("../src/lib/session-analytics");
+  const source = "workbuddy";
+  const model = "private-gateway";
+  saveRules([{ source, model, alias: "tencent/hy4-agent" }]);
+  const dates = ["2027-03-31T15:30:00Z", "2027-03-31T16:00:00Z"];
+  const costs = [0.4167 + 1.25 + 0.020833 + 0.4167, 0.833 + 2.5 + 0.042 + 0.833];
+  for (const i of [1, 0, 1]) {
+    const rates = assertInfoMatchesRates(model, { source, at: dates[i] });
+    close(rates.cache_write, i ? 0.833 : 0.4167);
+  }
+  const usage = (n) => ({ input_tokens: n * 1e6, output_tokens: n * 1e6, cached_input_tokens: n * 1e6,
+    cache_creation_input_tokens: n * 1e6, reasoning_output_tokens: 0, total_tokens: n * 4e6 });
+  const record = {
+    session_hash: "alias-hy4", session_id: "alias-hy4", model, source,
+    started_at: dates[0], ended_at: dates[1], tokens: usage(2), total_tokens: usage(2).total_tokens,
+    model_usage: [{ model, ...usage(2) }],
+    usage_buckets: dates.map(timestamp => ({ model, timestamp, ...usage(1) })),
+  };
+  const { sessions } = listSessionsForBrowser([record], { timeZone: "Asia/Shanghai" });
+  close(sessions[0].cost_usd, costs[0] + costs[1]);
+  close(sessions[0].model_usage[0].cost_usd, costs[0] + costs[1]);
+  assert.equal(sessions[0].usage_buckets.length, 2);
+  sessions[0].usage_buckets.forEach((bucket, i) => close(bucket.cost_usd, costs[i]));
+});
+
 test("an alias prices an id the tables do not know, as its target, with source user (#1194)", () => {
   assert.equal(pricing.getModelPricingInfo(GATEWAY_ID, { source: "dsh" }).status, "unpriced");
   saveRules([{ source: "dsh", model: GATEWAY_ID, alias: "gpt-6.2-sol" }]);

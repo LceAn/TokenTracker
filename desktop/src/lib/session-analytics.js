@@ -328,7 +328,7 @@ function serializeSessionRecord(row) {
   return JSON.stringify({ ...row, model_usage: row.model_usage.map(serializeModelUsageRow) });
 }
 
-// GPT-6.2's Ultrafast promotion and Gemini 3.6/3.7/3.8 Flash's rate change
+// GPT-6.2's Ultrafast promotion, Gemini Flash and Hy4's rate changes
 // must use usage time, never the date a session is opened.
 function sessionModelCost(record, row) {
   if (record.source === "grok" && Array.isArray(record.usage_buckets)) {

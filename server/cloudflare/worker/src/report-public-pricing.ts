@@ -70,6 +70,15 @@ function getModelPricing(model: string, source = "", gemini2027 = false) {
   const exact = PUBLIC_MODEL_PRICING[model];
   if (exact) return exact;
   const lower = model.toLowerCase();
+  // Apply the schedule only to official aliases. All other Hy4 names keep
+  // the existing free/delivery guards and Preview-rate family fallback below.
+  const rawHy4 = model.trim().toLowerCase();
+  if (/(?:^|\/)hy4(?:-agent)?$/.test(rawHy4) &&
+      !/(?:^|\/)(?:local|unpriced|custom|cline-free|cline-pass|free)\//.test(rawHy4) &&
+      !lower.includes("cline-free/") && !lower.includes("cline-pass/") &&
+      !/(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawHy4)) {
+    return PUBLIC_MODEL_PRICING.hy4;
+  }
   // Kimi K3.2 Flash (kimi-k3.2-flash / Kimi Code k3.2-flash) and the OpenAI
   // Cyber models (gpt-6.2-cyber, gpt-6-cyber, gpt-5.6-cyber), official rates
   // verified 2026-12-22. Same raw-id rule as the local matcher. Without it
@@ -104,6 +113,34 @@ function getModelPricing(model: string, source = "", gemini2027 = false) {
         /(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawNewId) ||
         rawNewId.endsWith("-free") ||
         rawNewId.endsWith(":free");
+      if (blockedRoute || !allowed.test(suffix)) return ZERO_PRICING;
+      return PUBLIC_MODEL_PRICING[key];
+    }
+  }
+  // xAI / Grok Build Grok 5 Beta (50% off list during beta, verified 2027-01-01):
+  // standard (<256k) $1/$0.10/$3, long-context 576k (>=256k) $2/$0.20/$6.
+  // Strict raw-id check mirrors matcher.js: allows provider prefixes, display
+  // names ("Grok 5 Beta" / "Grok 5 Beta 576k"), and effort suffixes while
+  // keeping unpublished SKUs (-fast, -preview, grok-5-betamax), -free,
+  // Batch/Flex, Cline free/pass gateways, and local routes at zero.
+  {
+    const rawGrok5Id = model.toLowerCase().trim();
+    const foldedGrok5Id = rawGrok5Id.replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
+    const grok5Sku = foldedGrok5Id.match(
+      /(?:^|[^a-z0-9])grok-5-beta(-576k)?(.*)$/,
+    );
+    if (grok5Sku) {
+      const key = grok5Sku[1] ? "grok-5-beta-576k" : "grok-5-beta";
+      const suffix = (grok5Sku[2] || "").replace(/-+$/, "");
+      const allowed = /^(?:-(?:thinking|minimal|low|medium|high|xhigh|max))*$/;
+      const blockedRoute =
+        /^(?:local|unpriced)\//.test(rawGrok5Id) ||
+        /(?:^|\/)cline-(?:free|pass)\//.test(rawGrok5Id) ||
+        /(?:^|[^a-z0-9])cline-(?:free|pass)[-/]/.test(lower) ||
+        /(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawGrok5Id) ||
+        /(?:^|-)free(?:-|$)/.test(suffix) ||
+        rawGrok5Id.endsWith("-free") ||
+        rawGrok5Id.endsWith(":free");
       if (blockedRoute || !allowed.test(suffix)) return ZERO_PRICING;
       return PUBLIC_MODEL_PRICING[key];
     }
@@ -429,7 +466,8 @@ function getRowPricing(row: {
   const gemini2027 = Number.isFinite(at)
     ? at >= Date.parse("2027-01-01T00:00:00Z")
     : row.pricing_tier === "gemini_2027";
-  const pricing = getModelPricing(row.model || "", row.source, gemini2027);
+  const pricing = getEffectivePricing(getModelPricing(row.model || "", row.source, gemini2027),
+    row.hour_start || row.timestamp, row.pricing_tier || "peak");
   if ((row.source || "").toLowerCase() === "acode") return pricing;
   const lower = String(row.model || "").toLowerCase();
   if (
