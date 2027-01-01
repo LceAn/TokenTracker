@@ -95,6 +95,22 @@ describe("the sidebar layout setting", () => {
     expect(window.localStorage.getItem(CHOICE)).toBeNull();
   });
 
+  it.each(["focus", "rail", "grid"])("applies the %s layout without resetting tint or desktop style", async id => {
+    localStorage.setItem("tt.interfaceStyle.v1", "material");
+    const user = userEvent.setup();
+    const { sidebar } = renderRowBesideSidebar();
+    await user.click(screen.getByRole("button", { name: "settings.sidebar." + id }));
+    expect(sidebar.dataset.sidebarLayout).toBe(id);
+    await user.click(screen.getByRole("button", { name: "settings.sidebar.mono" }));
+    expect(sidebar.dataset.sidebarTint).toBe("mono");
+    expect(localStorage.getItem("tt.interfaceStyle.v1")).toBe("material");
+    await user.click(screen.getByRole("button", { name: "Original" }));
+    expect(sidebar.querySelector("[data-nav-icon]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "settings.sidebar.mono" })).toBeNull();
+    localStorage.removeItem("tt.interfaceStyle.v1");
+    localStorage.removeItem("tt.sidebarTint.v1");
+  });
+
   it("changes the sidebar on screen at once, and is remembered", async () => {
     const user = userEvent.setup();
     const first = renderRowBesideSidebar();

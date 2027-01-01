@@ -296,7 +296,7 @@
   "settings.appearance.sidebar_layout.hint": "Communauté V2 place l'icône de l'application et la mention de l'édition communautaire en haut à gauche, le bouton Star à côté ; quand une mise à jour est à installer, un bouton rond et vert se trouve dessous, et le compte, le repli de la barre latérale et le changement de thème partagent la ligne du bas. Communauté V1 est la disposition inverse : le compte et le repli ouvrent la barre latérale, et la marque la referme, avec à côté le bouton Star, une mise à jour montrée comme une pastille portant son numéro de version, et le changement de thème. Dans les deux, le compte, les succès et les paramètres s'ouvrent depuis le menu du compte, et le choix peut changer à tout moment. La disposition originale est celle du projet d'origine : le compte en haut, chaque page dans la liste, les boutons de thème, de mise à jour et Star en bas.",
   "settings.appearance.sidebar_layout.community": "Communauté V2",
   "settings.appearance.sidebar_layout.communityV1": "Communauté V1",
-  "settings.appearance.sidebar_layout.official": "Originale",
+  "settings.appearance.sidebar_layout.official": "Original",
   "nav.brand.edition": "Édition communautaire",
   "nav.brand.label": "{{name}} {{edition}}",
   "nav.brand.title": "L'édition communautaire de Token Tracker : un fork gratuit maintenu par la communauté, fondé sur le projet original.",
@@ -1543,5 +1543,18 @@
   "settings.cards.share": "Part du total",
   "settings.cards.tokens": "Nombre de tokens",
   "settings.cards.cost": "Coût",
-  "settings.cards.bar": "Barre de répartition"
+  "settings.cards.bar": "Barre de répartition",
+  "settings.sidebar.top": "Logo en haut, compte en bas",
+  "settings.sidebar.bottom": "Compte en haut, logo en bas",
+  "settings.sidebar.upstream": "Navigation et groupe de compte d’origine",
+  "settings.sidebar.focus": "Compacte",
+  "settings.sidebar.focus_hint": "Lignes resserrées pour petites fenêtres",
+  "settings.sidebar.rail": "Rail",
+  "settings.sidebar.rail_hint": "Libellés sous les icônes",
+  "settings.sidebar.grid": "Grille",
+  "settings.sidebar.grid_hint": "Raccourcis sur deux colonnes",
+  "settings.sidebar.icons": "Couleur des icônes",
+  "settings.sidebar.auto": "Automatique",
+  "settings.sidebar.color": "Couleur",
+  "settings.sidebar.mono": "Monochrome"
 }

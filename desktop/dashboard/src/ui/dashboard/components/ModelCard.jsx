@@ -24,17 +24,17 @@ function formatCost(value, currency, rate) {
 // Provider color mapping for visual distinction
 const PROVIDER_COLORS = {
   ACODE: "var(--brand-primary-light)",
-  CODEX: "#3b82f6",     // blue-500
+  CODEX: "var(--tt-provider-codex)",     // blue-500
   DSH: "var(--community-deepseek)", // DeepSeek Harness brand blue
-  CLAUDE: "#d97757",    // Anthropic Japonica orange-red
-  OPENCODE: "#f59e0b",  // amber-500
-  GEMINI: "#2196f3",    // Google Gemini bright blue
-  KIMI: "#a78bfa",      // violet-400
-  "KILO-CLI": "#facc15",   // yellow-400 (Kilo brand yellow)
-  "KILO-CODE": "#facc15",
-  MIMO: "#ff6900",         // Xiaomi MiMo brand orange
-  DROID: "#ef4444",        // red-500 (Factory brand)
-  ZCODE: "#14b8a6",        // teal-500 (Z.ai / GLM — distinct from the blues)
+  CLAUDE: "var(--tt-provider-claude)",    // Anthropic Japonica orange-red
+  OPENCODE: "var(--tt-provider-opencode)",  // amber-500
+  GEMINI: "var(--tt-provider-gemini)",    // Google Gemini bright blue
+  KIMI: "var(--tt-provider-kimi)",      // violet-400
+  "KILO-CLI": "var(--tt-provider-kilo-cli)",   // yellow-400 (Kilo brand yellow)
+  "KILO-CODE": "var(--tt-provider-kilo-code)",
+  MIMO: "var(--tt-provider-mimo)",         // Xiaomi MiMo brand orange
+  DROID: "var(--tt-provider-droid)",        // red-500 (Factory brand)
+  ZCODE: "var(--tt-provider-zcode)",        // teal-500 (Z.ai / GLM — distinct from the blues)
   ANYTHINGLLM: "var(--provider-anythingllm)", // AnythingLLM primary cyan
   LMSTUDIO: "var(--provider-lmstudio)", // LM Studio icon gradient lead
   OLLAMA: "var(--provider-ollama)", // Ollama neutral gray

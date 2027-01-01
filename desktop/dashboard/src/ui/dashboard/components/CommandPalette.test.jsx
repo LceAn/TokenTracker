@@ -118,14 +118,14 @@ describe("CommandPalette pages", () => {
     ]);
   });
 
-  it("does not offer Widgets in the Windows app, where it cannot be opened", async () => {
+  it("offers the Windows tray and desktop widget page", async () => {
     const user = userEvent.setup();
     native.windows = true;
     mount();
 
     const listbox = await openPalette(user);
 
-    expect(pagesOf(listbox)).not.toContain("Widgets");
+    expect(pagesOf(listbox)).toContain("Widgets");
     expect(pagesOf(listbox)).toContain("Desktop pet");
   });
 });

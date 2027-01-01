@@ -1583,5 +1583,18 @@
   "settings.cards.share": "使用割合",
   "settings.cards.tokens": "トークン数",
   "settings.cards.cost": "費用",
-  "settings.cards.bar": "割合バー"
+  "settings.cards.bar": "割合バー",
+  "settings.sidebar.top": "上にロゴ、下にアカウント",
+  "settings.sidebar.bottom": "上にアカウント、下にロゴ",
+  "settings.sidebar.upstream": "オリジナルのアカウント欄",
+  "settings.sidebar.focus": "コンパクト",
+  "settings.sidebar.focus_hint": "小さな画面向けの行間",
+  "settings.sidebar.rail": "ナビレール",
+  "settings.sidebar.rail_hint": "アイコンの下に短い名前",
+  "settings.sidebar.grid": "グリッド",
+  "settings.sidebar.grid_hint": "2 列のショートカット",
+  "settings.sidebar.icons": "アイコンの色",
+  "settings.sidebar.auto": "自動",
+  "settings.sidebar.color": "カラー",
+  "settings.sidebar.mono": "単色"
 }

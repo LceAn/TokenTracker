@@ -13,9 +13,7 @@ import {
   Activity,
   Radar,
   Settings as SettingsIcon,
-  PanelLeft,
   Menu,
-  X,
   Sun,
   Moon,
   Monitor,
@@ -24,23 +22,21 @@ import {
   UserRound,
 } from "lucide-react";
 import { copy } from "../../lib/copy";
-import { Control, GLASS_GROUP_TINT, NavigationTab, NavigationTabs } from "./GlassControls.jsx";
+import { Control, GLASS_GROUP_TINT, NavigationTab } from "./GlassControls.jsx";
 import { DuneBackdrop } from "../foundation/DuneBackdrop.jsx";
 import { useAppearance, useGlass } from "../foundation/AppearanceProvider.jsx";
 import { cn } from "../../lib/cn";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { githubStarPresentation, useGithubStar } from "../../hooks/useGithubStar.js";
-import { InsforgeUserHeaderControls } from "../../components/InsforgeUserHeaderControls.jsx";
-// The community edition arranges the sidebar its own way, drawn in a file of
-// its own; the SidebarBody below stays as upstream wrote it, for readers who
-// prefer the original look (Settings, Appearance, Sidebar).
 import { LayoutSidebarBody, TopBarBrand } from "./CommunitySidebar.jsx";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useUsageLayout } from "../../hooks/use-usage-layout.js";
 import "../dashboard/usage-layout.css";
-import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
+import { FOCUS_LAYOUT, GRID_LAYOUT, RAIL_LAYOUT, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
+import { useSidebarTint } from "../../hooks/use-sidebar-tint.js";
+import "./sidebar-layouts.css";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
@@ -98,10 +94,9 @@ export function getNavGroups() {
   ];
 }
 
-// Widgets is a macOS-only feature (the system widget gallery): the Windows and
-// Linux apps cannot open it. A browser can.
+// Windows uses the native tray and a desktop overlay in place of WidgetKit.
 export function isNavPageAvailable(item) {
-  return !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp()));
+  return item.to !== "/widgets" || !isNativeLinuxApp();
 }
 
 /**
@@ -532,137 +527,14 @@ function ThemePill({ theme, resolvedTheme, onSetTheme, glassChrome = false }) {
 }
 
 /**
- * Sidebar header action. The button keeps a 44px target, while hover and focus
- * are drawn on a 28px face so the highlight stays lighter than a nav row.
- */
-function HeaderButton({ buttonRef, Icon, label, className, ...props }) {
-  return (
-    <button
-      {...props}
-      ref={buttonRef}
-      type="button"
-      aria-label={label}
-      title={label}
-      className={cn("tt-sidebar-toggle group flex shrink-0 items-center justify-center text-oai-gray-500 hover:text-oai-gray-900 dark:text-oai-gray-400 dark:hover:text-oai-gray-200", className)}
-    >
-      <span className="tt-sidebar-toggle-face flex h-7 w-7 items-center justify-center rounded-lg transition-colors group-hover:bg-black/[0.06] group-active:bg-black/10 dark:group-hover:bg-white/10 dark:group-active:bg-white/[0.14]">
-        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-      </span>
-    </button>
-  );
-}
-
-/**
- * SidebarBody — shared markup used by both desktop sticky Sidebar and mobile Drawer.
- *
- * @param {boolean} collapsed - desktop collapsed state (always false in mobile drawer)
- * @param {() => void} onToggleCollapsed - toggle handler (only shown on desktop)
- * @param {() => void} onItemClick - called after a nav item is clicked (used by drawer to close)
- * @param {boolean} showCloseButton - show X close button instead of collapse toggle (mobile)
- * @param {() => void} onClose - close handler for mobile drawer
- * @param {React.RefObject<HTMLButtonElement>} closeButtonRef - mobile close button focus target
- */
-function SidebarBody({
-  collapsed,
-  rail = false,
-  onToggleCollapsed,
-  onItemClick,
-  showCloseButton = false,
-  onClose,
-  closeButtonRef,
-  glassChrome = false,
-}) {
-  const location = useLocation();
-  const pathname = location?.pathname || "/";
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  const navGroups = useNavGroups();
-  const radarSignalCount = useRadarSignalCount();
-
-  return (
-    <>
-      {/* Keep navigation sizing beside the identity instead of mixing it with utility links. */}
-      <div className={cn("tt-sidebar-header flex px-2 pt-2 pb-2", collapsed || rail ? "flex-col items-center" : "items-center gap-1")}>
-        <div className={cn("min-w-0", !collapsed && !rail && "flex-1")}>
-          <InsforgeUserHeaderControls
-            variant="sidebar"
-            collapsed={collapsed || rail}
-            onAfterAction={onItemClick}
-          />
-        </div>
-        {showCloseButton ? (
-          <HeaderButton
-            buttonRef={closeButtonRef}
-            Icon={X}
-            onClick={onClose}
-            label={copy("nav.close_menu")}
-          />
-        ) : (
-          <HeaderButton
-            Icon={PanelLeft}
-            onClick={onToggleCollapsed}
-            label={collapsed ? copy("nav.expand") : copy("nav.collapse")}
-            aria-expanded={!collapsed}
-            aria-controls="app-sidebar"
-            className={collapsed ? undefined : "-mr-1"}
-          />
-        )}
-      </div>
-
-      {/* Nav */}
-      <nav
-        aria-label={copy("nav.nav_label")}
-        className="tt-sidebar-nav flex-1 px-2 pb-2 flex flex-col overflow-y-auto"
-      >
-        <NavigationTabs value={pathname} label={copy("nav.nav_label")}>
-          {navGroups.map((group, groupIdx) => (
-            <div key={group.id} className="flex flex-col">
-              <NavGroupLabel label={group.label} collapsed={collapsed || rail} first={groupIdx === 0} />
-              <div className="flex flex-col gap-0.5">
-                {group.items
-                  // Widgets is a macOS-only feature (system widget gallery); hide it in
-                  // the Windows and Linux apps.
-                  .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
-                  .map((item) => (
-                    <NavItem
-                      key={item.id}
-                      rail={rail}
-                      item={item}
-                      collapsed={collapsed}
-                      active={isActive(pathname, location?.search, item)}
-                      hasSignal={item.id === "reset-radar" && radarSignalCount > 0}
-                      onClick={onItemClick}
-                    />
-                  ))}
-              </div>
-            </div>
-          ))}
-        </NavigationTabs>
-      </nav>
-
-      {/* Bottom: the theme switch and, while there is an update, its green
-          button on the left, the star on the right; one compact height. */}
-      <div
-        className={cn(
-          "tt-sidebar-utilities flex items-center px-2 py-2",
-          collapsed || rail ? "flex-col justify-center gap-2" : "justify-between gap-2",
-        )}
-      >
-        <div className={cn("flex items-center", collapsed || rail ? "flex-col gap-2" : "gap-2")}>
-          <ThemePill theme={theme} resolvedTheme={resolvedTheme} onSetTheme={setTheme} glassChrome={glassChrome} />
-          <UpdatesPill />
-        </div>
-        {!collapsed && <StarPill glassChrome={glassChrome} />}
-      </div>
-    </>
-  );
-}
-
-/**
  * Desktop Sidebar — visible only on lg+. Fills its parent's height (which is
  * already bounded by AppLayout's fixed-viewport flex container).
  */
 function Sidebar({ collapsed, onToggleCollapsed }) {
-  const rail = useMaterialDesktop();
+  const [layout] = useSidebarLayout();
+  const [tint] = useSidebarTint();
+  const rail = layout === RAIL_LAYOUT;
+  const width = layout === FOCUS_LAYOUT ? "w-[180px]" : "w-[220px]";
   const nativeGlass = useMemo(() => {
     if (typeof window === "undefined") return false;
     return isNativeEmbed() || isNativeApp();
@@ -672,14 +544,16 @@ function Sidebar({ collapsed, onToggleCollapsed }) {
     <aside
       data-native-sidebar
       id="app-sidebar"
+      data-sidebar-layout={layout}
+      data-sidebar-tint={tint}
       data-sidebar-state={collapsed ? "collapsed" : "expanded"}
       aria-label={copy("nav.aside_label")}
       className={cn(
         "hidden lg:flex flex-col shrink-0 h-full min-h-0 transition-[width] duration-200",
-        collapsed ? "w-[72px]" : rail ? "w-[96px]" : "w-[220px]",
+        collapsed ? "w-[72px]" : rail ? "w-[96px]" : width,
       )}
     >
-      <LayoutSidebarBody rail={rail} collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={!rail && nativeGlass} />
+      <LayoutSidebarBody rail={rail} grid={layout === GRID_LAYOUT} collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} glassChrome={!rail && nativeGlass} />
     </aside>
   );
 }
@@ -924,7 +798,5 @@ export function AppLayout({ children }) {
   );
 }
 
-// For CommunitySidebar.jsx: upstream's own layout, which stays a choice away
-// under Settings, Appearance, Sidebar, and the pieces of it the community
-// layout draws too, unchanged.
-export { SidebarBody, isActive, NavGroupLabel, NavItem, StarPill, ThemePill, UpdatesPill, UpdateVersionPill, utilityPillClass };
+// Shared navigation behavior. The official markup is generated separately.
+export { isActive, NavGroupLabel, NavItem, StarPill, ThemePill, UpdatesPill, UpdateVersionPill, utilityPillClass };

@@ -25,7 +25,7 @@ const LABELS = {
   "nav.account": "Account page",
 };
 
-// What the build is: Widgets cannot be opened in the Windows and Linux apps.
+// Linux has no desktop widget bridge.
 const native = vi.hoisted(() => ({ windows: false, linux: false }));
 
 vi.mock("../../lib/copy", () => ({
@@ -202,7 +202,7 @@ describe("SidebarNavManager", () => {
   });
 
   it("returns an individual hidden item without resetting order or hidden items on other platforms", async () => {
-    native.windows = true;
+    native.linux = true;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ hidden: ["widgets", "skills", "usage"] }));
     const { container } = mount();
     const user = userEvent.setup({ delay: null });
@@ -346,8 +346,13 @@ describe("SidebarNavManager", () => {
     });
   });
 
-  it("leaves out a page this build cannot open", () => {
+  it("includes the desktop widget in the Windows item editor", () => {
     native.windows = true;
+    expect(rows(mount().container)).toContain("widgets");
+  });
+
+  it("leaves out a page this build cannot open", () => {
+    native.linux = true;
 
     const { container } = mount();
 

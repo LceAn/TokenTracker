@@ -2857,7 +2857,7 @@ settings.appearance.sidebar_layout.label,ui,SettingsPage,SidebarLayoutRow,label,
 settings.appearance.sidebar_layout.hint,ui,SettingsPage,SidebarLayoutRow,hint,"Community V2 puts the app's icon and the community edition mark at the top left with the Star button beside them; while there is an update to install, a green round button stands under them, and the account, the collapse control and the theme switch share the bottom row. Community V1 is the other way up: the account and the collapse control open the sidebar, and the brand closes it, with the Star button, an update shown as a pill naming its version, and the theme switch beside it. In both, the account's own pages — the account, the achievements and the settings — open from the account's menu, and the choice can be changed at any time. The original layout is the one the original project draws: the account at the top, every page in the list, the theme, update and star buttons at the bottom.",,active
 settings.appearance.sidebar_layout.community,ui,SettingsPage,SidebarLayoutRow,community,Community V2,,active
 settings.appearance.sidebar_layout.communityV1,ui,SettingsPage,SidebarLayoutRow,community_v1,Community V1,,active
-settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,Original,,active
+settings.appearance.sidebar_layout.official,ui,SettingsPage,SidebarLayoutRow,official,"Upstream",,active
 settings.nav.group.general,ui,SettingsPage,SettingsPage,general,General,,active
 settings.nav.group.usage,ui,SettingsPage,SettingsPage,usage,"Usage & data",,active
 settings.nav.choose,ui,SettingsPage,SettingsPage,choose,"Choose a settings category",,active
@@ -3499,3 +3499,16 @@ settings.cards.share,ui,SettingsPage,AppearanceSection,settings_cards_share,"Usa
 settings.cards.tokens,ui,SettingsPage,AppearanceSection,settings_cards_tokens,"Token count",,active
 settings.cards.cost,ui,SettingsPage,AppearanceSection,settings_cards_cost,"Cost",,active
 settings.cards.bar,ui,SettingsPage,AppearanceSection,settings_cards_bar,"Share bar",,active
+settings.sidebar.top,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_top,"Brand at the top, account below",,active
+settings.sidebar.bottom,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_bottom,"Account first, brand below",,active
+settings.sidebar.upstream,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_upstream,"Original navigation and account links",,active
+settings.sidebar.focus,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_focus,"Compact",,active
+settings.sidebar.focus_hint,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_focus_hint,"Slim rows for smaller windows",,active
+settings.sidebar.rail,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_rail,"Rail",,active
+settings.sidebar.rail_hint,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_rail_hint,"Short labels under each icon",,active
+settings.sidebar.grid,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_grid,"Launcher",,active
+settings.sidebar.grid_hint,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_grid_hint,"Two columns of shortcuts",,active
+settings.sidebar.icons,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_icons,"Icon colors",,active
+settings.sidebar.auto,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_auto,"Follow style",,active
+settings.sidebar.color,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_color,"Color",,active
+settings.sidebar.mono,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_mono,"Monochrome",,active

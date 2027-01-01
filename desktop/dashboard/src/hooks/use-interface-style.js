@@ -1,3 +1,5 @@
+import { preference } from "./device-preference.js";
+
 import { useSyncExternalStore } from "react";
 
 // Device preferences stay independent of portable theme files.
@@ -45,28 +47,8 @@ export function setMaterialDesktop(enabled) {
 }
 
 // When selecting built-in colors, optionally retain the current surface recipe.
-const RETAIN_KEY = "tt.keepSurface.v1";
-function readRetain() {
-  try {
-    return localStorage.getItem(RETAIN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-function subscribeRetain(notify) {
-  window.addEventListener(RETAIN_KEY, notify);
-  window.addEventListener("storage", notify);
-  return () => {
-    window.removeEventListener(RETAIN_KEY, notify);
-    window.removeEventListener("storage", notify);
-  };
-}
+const useRetained = preference("tt.keepSurface.v1", ["0", "1"]);
 export function useKeepSurface() {
-  const retain = useSyncExternalStore(subscribeRetain, readRetain, () => false);
-  return [retain, (value) => {
-    try {
-      localStorage.setItem(RETAIN_KEY, value ? "1" : "0");
-      window.dispatchEvent(new Event(RETAIN_KEY));
-    } catch { /* no local storage */ }
-  }];
+  const [retain, setRetain] = useRetained();
+  return [retain === "1", (value) => setRetain(value ? "1" : "0")];
 }

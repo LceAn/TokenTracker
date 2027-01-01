@@ -11,12 +11,11 @@ import { RELEASE_REPO } from "../../lib/release-repo";
 import { SidebarBrand } from "./SidebarBrand.jsx";
 import { SidebarAccountMenu } from "./SidebarAccountMenu.jsx";
 import { NavigationTabs } from "./GlassControls.jsx";
-import { isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
+import { SidebarBody } from "./OfficialSidebar.jsx";
 import {
   isActive,
   NavGroupLabel,
   NavItem,
-  SidebarBody,
   StarPill,
   ThemePill,
   UpdatesPill,
@@ -165,6 +164,7 @@ function CornerStar({ glassChrome = false }) {
 export function CommunitySidebarBody({
   collapsed: iconsOnly,
   rail = false,
+  grid = false,
   onToggleCollapsed,
   onItemClick,
   showCloseButton = false,
@@ -201,16 +201,13 @@ export function CommunitySidebarBody({
         {navGroups.map((group, groupIdx) => (
           <div key={group.id} className="flex flex-col">
             <NavGroupLabel label={group.label} collapsed={collapsed} first={groupIdx === 0} />
-            <div className="flex flex-col gap-0.5">
+            <div className="tt-nav-rows flex flex-col gap-0.5">
               {group.items
-                // Widgets is a macOS-only feature (system widget gallery); hide it in
-                // the Windows and Linux apps.
-                .filter((item) => !(item.to === "/widgets" && (isNativeWindowsApp() || isNativeLinuxApp())))
                 .map((item) => (
                   <NavItem
                     key={item.id}
                     item={item}
-                    rail={rail}
+                    rail={rail || grid}
                     collapsed={iconsOnly}
                     active={isActive(pathname, location?.search, item)}
                     hasSignal={item.id === "reset-radar" && radarSignalCount > 0}

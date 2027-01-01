@@ -29,7 +29,8 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync }) {
       ["sidebar", "settings.appearance.view.sidebar", "settings.appearance.sidebar.label",
         "settings.appearance.sidebar_layout.label", "settings.appearance.sidebar.items", "settings.appearance.sidebar.reset",
         "settings.appearance.sidebar_layout.community", "settings.appearance.sidebar_layout.communityV1",
-        "settings.appearance.sidebar_layout.official"],
+        "settings.appearance.sidebar_layout.official", "settings.sidebar.rail", "settings.sidebar.focus",
+        "settings.sidebar.grid", "settings.sidebar.icons"],
       native.available && !windows && ["alerts", "settings.appearance.view.alerts",
         "settings.menubar.toastOnReset", "settings.menubar.confettiOnReset"],
     ],
@@ -95,7 +96,8 @@ const rowFor = new Map([
   ["settings.cards.identity", ["settings.cards.logo", "settings.cards.name"]],
   ["settings.usage.density", ["settings.usage.standard", "settings.usage.compact", "settings.usage.list"]],
   ["settings.appearance.sidebar_layout.label", ["settings.appearance.sidebar_layout.community",
-    "settings.appearance.sidebar_layout.communityV1", "settings.appearance.sidebar_layout.official"]],
+    "settings.appearance.sidebar_layout.communityV1", "settings.appearance.sidebar_layout.official",
+    "settings.sidebar.rail", "settings.sidebar.focus", "settings.sidebar.grid"]],
 ].flatMap(([row, choices]) => choices.map((choice) => [choice, row])));
 
 // Fold accents in Latin text without removing kana voicing marks.

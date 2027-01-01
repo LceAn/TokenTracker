@@ -1,3 +1,16 @@
+:root {
+  --tt-provider-codex: #3b82f6;
+  --tt-provider-claude: #d97757;
+  --tt-provider-opencode: #f59e0b;
+  --tt-provider-gemini: #2196f3;
+  --tt-provider-kimi: #a78bfa;
+  --tt-provider-kilo-cli: #facc15;
+  --tt-provider-kilo-code: #facc15;
+  --tt-provider-mimo: #ff6900;
+  --tt-provider-droid: #ef4444;
+  --tt-provider-zcode: #14b8a6;
+}
+
 /* Page-level controls live above both sortable columns. */
 .tt-usage-toolbar {
   container: usage-bar / inline-size;

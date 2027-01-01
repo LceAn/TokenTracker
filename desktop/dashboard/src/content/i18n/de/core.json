@@ -1581,5 +1581,18 @@
   "settings.cards.share": "Anteil",
   "settings.cards.tokens": "Tokenanzahl",
   "settings.cards.cost": "Kosten",
-  "settings.cards.bar": "Anteilsbalken"
+  "settings.cards.bar": "Anteilsbalken",
+  "settings.sidebar.top": "Logo oben, Konto unten",
+  "settings.sidebar.bottom": "Konto oben, Logo unten",
+  "settings.sidebar.upstream": "Original mit Kontogruppe",
+  "settings.sidebar.focus": "Kompakt",
+  "settings.sidebar.focus_hint": "Wenig Platzbedarf",
+  "settings.sidebar.rail": "Schiene",
+  "settings.sidebar.rail_hint": "Namen unter Symbolen",
+  "settings.sidebar.grid": "Raster",
+  "settings.sidebar.grid_hint": "Zweispaltige Auswahl",
+  "settings.sidebar.icons": "Symbolfarben",
+  "settings.sidebar.auto": "Automatisch",
+  "settings.sidebar.color": "Farbig",
+  "settings.sidebar.mono": "Einfarbig"
 }

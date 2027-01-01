@@ -127,57 +127,6 @@ html.dark[data-tt-style="material"] {
   border-color: transparent;
   box-shadow: none;
 }
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav {
-  padding-inline: 6px;
-  scrollbar-width: thin;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a {
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 2px 0;
-  background: transparent;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  border-radius: var(--radius-lg);
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span:first-child {
-  width: 54px;
-  height: 30px;
-  border-radius: 999px;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a svg {
-  width: 19px;
-  height: 19px;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span.truncate { max-width: 100%; }
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a:hover > span:first-child { background: var(--md-tonal); }
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a[aria-current="page"] > span:first-child {
-  background: var(--md-selected);
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a[aria-current="page"] {
-  color: var(--md-accent);
-  font-weight: 700;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-toggle:focus-visible,
-[data-tt-style="material"] #app-sidebar .tt-sidebar-nav a:focus-visible {
-  outline: 2px solid var(--md-accent);
-  outline-offset: -2px;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-utilities:not(.tt-sidebar-utilities-brand) {
-  gap: 2px;
-  flex-shrink: 0;
-}
-[data-tt-style="material"] #app-sidebar .tt-sidebar-header { gap: 2px; flex-shrink: 0; }
-@media (max-height: 790px) {
-  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav a { gap: 0; padding-block: 1px; }
-  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav a > span:first-child { height: 26px; }
-  [data-tt-style="material"] #app-sidebar .tt-sidebar-brand-row { flex-direction: row; justify-content: center; }
-  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav { padding-bottom: 0; }
-  [data-tt-style="material"] #app-sidebar .tt-sidebar-nav [aria-hidden]:not(svg) { margin-block: 5px; }
-}
-
 [data-tt-style="material"] #app-main-content :is([data-tt-card], .tt-leaderboard-list, .tt-empty-state, [data-tt-ranked-tool]) {
   border-radius: var(--md-radius);
 }

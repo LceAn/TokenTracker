@@ -373,7 +373,7 @@ describe("AppLayout update button", () => {
   // The one place the button stands in a layout: alone in the row under the
   // brand in the community layout, in the utilities row at the bottom in the
   // original one.
-  const PLACE = { community: ".tt-sidebar-brand-actions", original: ".tt-sidebar-utilities" };
+  const PLACE = { community: ".tt-sidebar-brand-actions", original: null };
   const EVERYWHERE = [".tt-sidebar-utilities", ".tt-sidebar-brand-row", ".tt-sidebar-brand-actions"];
   const comesAfter = (first, second) =>
     Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -395,7 +395,8 @@ describe("AppLayout update button", () => {
       expect(document.querySelector(selector)?.contains(button) ?? false).toBe(selector === PLACE[layout]);
     }
     if (layout === "original") {
-      // Beside the theme switch, at the bottom.
+      // The upstream update slot sits immediately above its utility row.
+      expect(button.nextElementSibling).toHaveClass("tt-sidebar-utilities");
       expect(document.querySelector(".tt-sidebar-utilities")).toContainElement(screen.getByRole("button", { name: THEME }));
     } else {
       // Alone in the row under the brand's, which comes after the brand and

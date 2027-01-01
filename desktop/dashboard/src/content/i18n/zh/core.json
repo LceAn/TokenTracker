@@ -1876,5 +1876,18 @@
   "settings.cards.share": "用量占比",
   "settings.cards.tokens": "Token 数量",
   "settings.cards.cost": "费用",
-  "settings.cards.bar": "占比条"
+  "settings.cards.bar": "占比条",
+  "settings.sidebar.top": "品牌在上，账户在下",
+  "settings.sidebar.bottom": "账户在上，品牌在下",
+  "settings.sidebar.upstream": "上游布局，账户独立分组",
+  "settings.sidebar.focus": "紧凑清单",
+  "settings.sidebar.focus_hint": "缩短行距，适合小窗",
+  "settings.sidebar.rail": "窄轨导航",
+  "settings.sidebar.rail_hint": "图标在上，短标签在下",
+  "settings.sidebar.grid": "图标网格",
+  "settings.sidebar.grid_hint": "双列入口，便于点选",
+  "settings.sidebar.icons": "图标配色",
+  "settings.sidebar.auto": "跟随样式",
+  "settings.sidebar.color": "彩色",
+  "settings.sidebar.mono": "单色"
 }

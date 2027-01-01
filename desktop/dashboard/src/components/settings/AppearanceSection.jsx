@@ -203,12 +203,12 @@ const metricKeys = [
 
 function CardControls() {
   const { options, setDensity, setIdentity, setSize, toggle, reset, iconsOnly } = useModelCards();
-  const field = (key, values, value, onChange) => (
-    <SettingsRow label={copy(key)}
+  const onlyIcons = options.identity === "logo" && !options.share && !options.bar && !options.cost && !options.tokens;
+  function field(key, values, value, onChange) {
+    return <SettingsRow label={copy(key)}
       control={<SegmentedControl ariaLabel={copy(key)} value={value} onChange={onChange}
-        options={values.map((item) => ({ ...item, label: copy(item.label) }))} />} />
-  );
-  const onlyIcons = options.identity === "logo" && !metricKeys.some(([id]) => options[id]);
+        options={values.map((item) => ({ ...item, label: copy(item.label) }))} />} />;
+  }
   return (
     <SectionCard title={copy("settings.cards.title")} subtitle={copy("settings.cards.hint")}
       action={<button type="button" className="tt-card-reset tt-focus-ring" onClick={reset}>

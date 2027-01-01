@@ -1583,5 +1583,18 @@
   "settings.cards.share": "사용 비율",
   "settings.cards.tokens": "토큰 수",
   "settings.cards.cost": "비용",
-  "settings.cards.bar": "비율 막대"
+  "settings.cards.bar": "비율 막대",
+  "settings.sidebar.top": "상단 로고, 하단 계정",
+  "settings.sidebar.bottom": "상단 계정, 하단 로고",
+  "settings.sidebar.upstream": "원본 계정 그룹 표시",
+  "settings.sidebar.focus": "간결한 목록",
+  "settings.sidebar.focus_hint": "작은 창을 위한 좁은 행 간격",
+  "settings.sidebar.rail": "탐색 레일",
+  "settings.sidebar.rail_hint": "아이콘 아래 짧은 이름",
+  "settings.sidebar.grid": "아이콘 격자",
+  "settings.sidebar.grid_hint": "두 열의 바로가기",
+  "settings.sidebar.icons": "아이콘 색상",
+  "settings.sidebar.auto": "자동",
+  "settings.sidebar.color": "컬러",
+  "settings.sidebar.mono": "단색"
 }
