@@ -20,7 +20,7 @@ export function SettingsFilter({ label, value, onChange, inputRef, className = "
     }
   }
   return (
-    <div className={["tt-settings-filter", className].filter(Boolean).join(" ")}>
+    <div data-settings-label={label} className={["tt-settings-filter", className].filter(Boolean).join(" ")}>
       <Search size={15} aria-hidden />
       <input
         type="search"

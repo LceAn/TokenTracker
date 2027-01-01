@@ -3478,3 +3478,4 @@ settings.limits.filter.visible,ui,SettingsPage,LimitsSettingsPanel,limits_filter
 settings.limits.filter.hidden,ui,SettingsPage,LimitsSettingsPanel,limits_filter_hidden,Hidden ({{count}}),,active
 settings.limits.filter.matches,ui,SettingsPage,LimitsSettingsPanel,limits_filter_matches,{{count}} of {{total}} providers match,,active
 settings.limits.filter.empty,ui,SettingsPage,LimitsSettingsPanel,limits_filter_empty,No providers match these filters.,,active
+settings.nav.all_tabs,ui,SettingsPage,SectionTabs,nav_all_tabs,All pages in {{section}},,active

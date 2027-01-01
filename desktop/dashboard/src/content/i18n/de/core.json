@@ -1560,5 +1560,6 @@
   "settings.limits.filter.visible": "Sichtbar ({{count}})",
   "settings.limits.filter.hidden": "Ausgeblendet ({{count}})",
   "settings.limits.filter.matches": "{{count}} von {{total}} Anbietern gefunden",
-  "settings.limits.filter.empty": "Keine Anbieter entsprechen den Filtern."
+  "settings.limits.filter.empty": "Keine Anbieter entsprechen den Filtern.",
+  "settings.nav.all_tabs": "Alle Seiten in „{{section}}“"
 }

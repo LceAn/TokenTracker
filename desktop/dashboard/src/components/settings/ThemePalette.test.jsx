@@ -131,6 +131,7 @@ describe("ThemePalette (this fork)", () => {
     const shorthand = "48C";
     const expanded = "#" + Array.from(shorthand.toLowerCase(), (digit) => digit.repeat(2)).join("");
     await user.keyboard(shorthand + "{Enter}");
+    expect(field()).toHaveFocus();
     expect(worn().colors.light.accent).toBe(expanded);
     await user.click(field());
     await user.keyboard("nope{Enter}");
@@ -349,6 +350,21 @@ describe("the glass and the corners on the Theme page (this fork)", () => {
     expect(kept().backdrop).toEqual(before.backdrop);
     await user.click(card(copy("settings.theme.look.undo")));
     expect(kept()).toEqual(before);
+  });
+
+  it("clears invalid numeric drafts when restoring other sliders", async () => {
+    const user = userEvent.setup({ delay: null });
+    mount();
+    const name = copy("settings.theme.look.number", { label: copy("settings.theme.look.blur") });
+    move(copy("settings.theme.look.radius"), "42");
+    await user.clear(screen.getByRole("spinbutton", { name }));
+    await user.keyboard("80{Enter}");
+    expect(screen.getByRole("alert")).toBeVisible();
+    await user.click(card(copy("settings.theme.look.restore")));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("spinbutton", { name })).toHaveValue(18);
+    await user.click(card(copy("settings.theme.look.undo")));
+    expect(slider(copy("settings.theme.look.radius"))).toHaveValue("42");
   });
 
   it("keeps glass untouched in Material and returns directly to Standard", async () => {

@@ -98,7 +98,7 @@ export function PullRequestsPage({ active = true } = {}) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-[36rem] border-collapse">
+          <table className="tt-pulls-table mt-2 w-full min-w-[36rem] border-collapse">
             <thead>
               <tr className="border-y border-oai-gray-200 dark:border-oai-gray-800">
                 <th scope="col" className={`${HEAD} w-16`}>{copy("settings.pulls.column.number")}</th>

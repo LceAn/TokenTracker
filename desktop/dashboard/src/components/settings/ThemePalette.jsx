@@ -261,6 +261,13 @@ function AccentField({ value, onPick }) {
   const [invalid, setInvalid] = useState(false);
   const errorId = useId();
 
+  // A swatch or imported theme replaces an unfinished entry. Keep the
+  // input mounted so that saving with Enter retains keyboard focus.
+  React.useEffect(() => {
+    setDraft(null);
+    setInvalid(false);
+  }, [value]);
+
   function commit() {
     if (draft === null) return;
     const trimmed = draft.trim();
@@ -276,7 +283,7 @@ function AccentField({ value, onPick }) {
   }
 
   return (
-    <span className="tt-accent-code">
+    <span className="tt-accent-code" data-settings-label={copy("settings.theme.hex")}>
       <input
         type="text"
         aria-label={copy("settings.theme.hex")}
@@ -332,7 +339,7 @@ function CustomTheme() {
             {ACCENT_PRESETS.map((colour) => (
               <Swatch key={colour} colour={colour} label={colour} selected={accent === colour} onPick={(next) => make(next, tone)} />
             ))}
-            <AccentField key={accent} value={accent} onPick={(next) => make(next, tone)} />
+            <AccentField value={accent} onPick={(next) => make(next, tone)} />
             <ColourPicker value={accent} label={copy("settings.theme.accent_pick")} onPick={(next) => make(next, tone)} />
           </span>
         }
@@ -656,7 +663,7 @@ function sliderValues(look, material) {
   };
 }
 
-function RestoreSliders({ material }) {
+function RestoreSliders({ material, onRestore }) {
   const { look, theme, setLook } = useThemeSchema();
   const [previous, setPrevious] = useState(null);
   const initial = sliderValues(lookOf(theme), material);
@@ -670,6 +677,7 @@ function RestoreSliders({ material }) {
       onClick={() => {
         setLook(canUndo ? previous.values : initial);
         setPrevious(canUndo ? null : { theme, values: current });
+        onRestore();
       }}>
       <Icon size={14} aria-hidden />
       {canUndo ? copy("settings.theme.look.undo") : copy("settings.theme.look.restore")}
@@ -677,15 +685,22 @@ function RestoreSliders({ material }) {
   );
 }
 
+function nextRevision(previous) {
+  return previous + 1;
+}
+
 export function GlassSettingsPage() {
   const material = useMaterialDesktop();
+  // Discard uncommitted numeric text even for a slider that was already
+  // at its default. Its persistent value has not changed in that case.
+  const [revision, resetInputs] = React.useReducer(nextRevision, 0);
   return (
     <SectionCard
       title={copy("settings.theme.look_title")}
       subtitle={material ? undefined : copy("settings.theme.look_hint")}
-      action={<RestoreSliders key={String(material)} material={material} />}
+      action={<RestoreSliders key={String(material)} material={material} onRestore={resetInputs} />}
     >
-      <LookSettings material={material} />
+      <LookSettings key={revision} material={material} />
     </SectionCard>
   );
 }

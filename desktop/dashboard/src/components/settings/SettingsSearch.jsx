@@ -79,6 +79,7 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
         aria-controls={open ? listId : undefined}
         aria-activedescendant={active >= 0 ? optionId(active) : undefined}
         aria-keyshortcuts="/"
+        title={label}
         placeholder={label}
         value={text}
         onChange={(event) => { change(event.target.value); setOpen(true); }}

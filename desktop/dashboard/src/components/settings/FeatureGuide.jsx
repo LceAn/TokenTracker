@@ -115,7 +115,7 @@ function ComparisonTable() {
   return (
     <SectionCard title={copy("settings.plans.title")} subtitle={copy("settings.plans.subtitle")}>
       <div className="overflow-x-auto px-1 py-3">
-        <table className="w-full min-w-[42rem] border-collapse">
+        <table className="tt-plans-table w-full min-w-[42rem] border-collapse">
           <thead>
             <tr>
               <th scope="col" className="w-[42%] px-3 pb-2 pt-3 text-left align-bottom">
@@ -147,7 +147,7 @@ function ComparisonTable() {
                     <p className={`mt-0.5 ${NOTE}`}>{copy(item.note)}</p>
                   </th>
                   {PLAN_COLUMNS.map((column) => (
-                    <td key={column.id} className={`${CELL} min-w-[7rem]`}>
+                    <td key={column.id} data-plan-label={copy(column.label)} className={`${CELL} min-w-[7rem]`}>
                       <div className="flex flex-col items-center gap-1">
                         <PlanMark value={item.values[column.id]} />
                         {item.cells[column.id] ? <span className={NOTE}>{copy(item.cells[column.id])}</span> : null}

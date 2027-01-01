@@ -1562,5 +1562,6 @@
   "settings.limits.filter.visible": "表示中（{{count}}）",
   "settings.limits.filter.hidden": "非表示（{{count}}）",
   "settings.limits.filter.matches": "{{total}} 件中 {{count}} 件が該当",
-  "settings.limits.filter.empty": "条件に一致するプロバイダーがありません。"
+  "settings.limits.filter.empty": "条件に一致するプロバイダーがありません。",
+  "settings.nav.all_tabs": "{{section}} のすべてのページ"
 }

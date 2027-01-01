@@ -180,7 +180,7 @@ export function LimitsSettingsPanel({ prefs }) {
           />
         )}
       />
-      <div data-settings-label={searchLabel} className="tt-provider-filter">
+      <div className="tt-provider-filter">
         <SettingsFilter inputRef={search} label={searchLabel} value={query} onChange={setQuery} />
         <select
           ref={picker}

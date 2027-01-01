@@ -1521,5 +1521,6 @@
   "settings.limits.filter.visible": "Visibles ({{count}})",
   "settings.limits.filter.hidden": "Masqués ({{count}})",
   "settings.limits.filter.matches": "{{count}} sur {{total}} fournisseurs",
-  "settings.limits.filter.empty": "Aucun fournisseur ne correspond aux filtres."
+  "settings.limits.filter.empty": "Aucun fournisseur ne correspond aux filtres.",
+  "settings.nav.all_tabs": "Toutes les pages de « {{section}} »"
 }

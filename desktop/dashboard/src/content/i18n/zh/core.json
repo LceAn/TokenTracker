@@ -428,7 +428,7 @@
   "settings.network.apply_error": "已保存的代理未能生效：{{error}}。代理未生效，出网已被阻断，请检查代理设置。",
   "settings.network.save_error": "无法保存代理设置：{{error}}",
   "settings.network.save_error_unprotected": "无法保存代理设置：{{error}}。出网当前处于无保护状态——连阻断都失败了。",
-  "settings.limits.providers": "服务商",
+  "settings.limits.providers": "Provider",
   "settings.labs.island.label": "灵动岛",
   "settings.labs.island.hint": "将 MacBook 刘海变成灵动岛：收起时展示今日 Token 与花费，悬停查看花费与额度详情。",
   "settings.labs.island.aria": "切换灵动岛",
@@ -1855,5 +1855,6 @@
   "settings.limits.filter.visible": "已显示（{{count}}）",
   "settings.limits.filter.hidden": "已隐藏（{{count}}）",
   "settings.limits.filter.matches": "匹配 {{count}} 个，共 {{total}} 个服务商",
-  "settings.limits.filter.empty": "没有符合当前筛选条件的服务商。"
+  "settings.limits.filter.empty": "没有符合当前筛选条件的服务商。",
+  "settings.nav.all_tabs": "查看全部子页（{{section}}）"
 }

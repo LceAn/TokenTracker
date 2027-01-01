@@ -15,7 +15,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
       ["glass", "settings.appearance.view.glass", "settings.theme.look.radius", "settings.theme.look.restore",
         ...(material ? [] : ["settings.appearance.glass.label", "settings.theme.look.surfaces",
           "settings.theme.look.backdrop", "settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",
-          "settings.theme.look.backdrop_image", "settings.theme.look.transparency", "settings.theme.look.blur",
+          "settings.theme.look.backdrop_image", "settings.theme.look.backdrop_none", "settings.theme.look.transparency", "settings.theme.look.blur",
           "settings.theme.look.liquid"])],
       ["theme", "settings.appearance.view.theme", "settings.appearance.language.label",
         "settings.usage.layout", "settings.usage.toolbar", "settings.usage.classic", "usage.overview.tablist_aria",
@@ -82,10 +82,8 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
 // its row. Selecting a search result must never toggle the option.
 const rowFor = new Map([
   ["settings.menubar.updates", ["settings.menubar.updateSettings"]],
-  ["settings.prices.title", ["settings.prices.search"]],
-  ["settings.model_groups.title", ["settings.model_groups.pick.search"]],
+  ["settings.prices.search", ["settings.prices.title"]],
   ["settings.theme.look_title", ["settings.theme.look.restore"]],
-  ["settings.theme.accent", ["settings.theme.hex"]],
   ["settings.theme.style.title", ["settings.theme.style.standard", "settings.theme.style.material"]],
   ["settings.theme.built_in", ["settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system"]],
   ["settings.theme.look.backdrop", ["settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",

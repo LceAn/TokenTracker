@@ -21,7 +21,7 @@ const PROTOCOL_OPTIONS = () => [
 function validateManualDraft(draft) {
   const errors = {};
   const host = String(draft.host || "").trim();
-  if (!host || /[\/@?#\\\s]/.test(host)) {
+  if (!host || /[/@?#\\\s]/.test(host)) {
     errors.host = copy("settings.network.error.host");
   }
   const portRaw = String(draft.port ?? "").trim();
