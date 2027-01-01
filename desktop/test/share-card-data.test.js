@@ -165,7 +165,7 @@ test("a share caption uses the same cross-tool model and percentage as the poste
   });
   assert.equal(data.totalTokens, 900, "same positive-token fallback as the dashboard");
   assert.equal(mod.leadingModel(data).percent, "66.7");
-  assert.equal(mod.shareCaption(data), "2026.11.13 · 900 tokens\nopus accounted for 66.7%.\n\nToken Tracker →");
+  assert.equal(mod.shareCaption(data), "2026.11.13 · 900 tokens\nopus accounted for 66.7%.\n\nDuneTally →");
 });
 
 test("missing model information is omitted instead of inventing a leader", () => {
@@ -177,7 +177,7 @@ test("missing model information is omitted instead of inventing a leader", () =>
       costLabel: "Unpriced",
     });
     assert.equal(mod.leadingModel(data), null);
-    assert.equal(mod.shareCaption(data), "2026.11.13 · 4,860,000 tokens\n\nToken Tracker →");
+    assert.equal(mod.shareCaption(data), "2026.11.13 · 4,860,000 tokens\n\nDuneTally →");
     assert.equal(data.costLabel, "Unpriced");
   }
 });

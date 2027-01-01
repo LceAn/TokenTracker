@@ -57,7 +57,7 @@ test("a transient fallback skips the publish instead of overwriting account figu
 test("rich pet stats cannot mix authorities into one published snapshot", () => {
   assert.match(
     usagePoller,
-    /private async Task<\(int Streak, int ActiveDays\)\?> FetchHeatmapAsync\(/,
+    /private async Task<\(int Streak, int ActiveDays, IReadOnlyList<UsageDay>\? Daily\)\?> FetchHeatmapAsync\(/,
     "FetchHeatmapAsync must be able to signal a would-be downgrade.",
   );
   assert.match(

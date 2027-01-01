@@ -42,7 +42,7 @@ test("a name that is not a command is refused, including names every object has"
 
 test("--version and --help answer without loading a command either", async () => {
   const { run } = require("../src/cli");
-  const { version } = require("../package.json");
+  const version = require("node:fs").readFileSync(path.join(root, "FORK_VERSION"), "utf8").trim();
   const out = [];
   const write = process.stdout.write;
   process.stdout.write = (chunk) => {
@@ -56,7 +56,7 @@ test("--version and --help answer without loading a command either", async () =>
     process.stdout.write = write;
   }
   assert.equal(out[0].trim(), `v${version}`);
-  assert.match(out[1], /tokentracker/);
+  assert.match(out[1], /dunetally/);
   const dir = path.join(root, "src", "commands") + path.sep;
   assert.deepEqual(Object.keys(require.cache).filter((id) => id.startsWith(dir)), []);
 });

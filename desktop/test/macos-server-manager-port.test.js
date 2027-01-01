@@ -97,7 +97,7 @@ test("macOS embedded server opts into system CAs via NODE_USE_SYSTEM_CA, not a N
   assert.doesNotMatch(statusBar, /restartEmbeddedServerForSystemCATrustChange/);
   assert.match(
     strings,
-    /Quit and reopen TokenTracker for this to take effect/,
+    /Quit and reopen DuneTally for this to take effect/,
     "the confirmation should tell the user when the setting applies",
   );
 });

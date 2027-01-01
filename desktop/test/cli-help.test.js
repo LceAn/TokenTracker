@@ -3,7 +3,7 @@ const { test } = require("node:test");
 
 const { run } = require("../src/cli");
 
-test("help output uses TokenTracker identifiers", async () => {
+test("help shows the DuneTally command and brand", async () => {
   const prevWrite = process.stdout.write;
   let out = "";
 
@@ -18,7 +18,8 @@ test("help output uses TokenTracker identifiers", async () => {
     process.stdout.write = prevWrite;
   }
 
-  assert.match(out, /tokentracker/);
+  assert.match(out, /^DuneTally CLI\b/);
+  assert.match(out, /^\s+dunetally\s+Open local dashboard/m);
   assert.ok(!out.includes("vibe"));
   assert.match(out, /doctor/);
 });

@@ -33,7 +33,10 @@ test("Windows glass reset targets only the desktop navigation sidebar", () => {
 test("Cloud routes keep their theme inside the shared application shell", () => {
   const app = read("dashboard/src/App.jsx");
   assert.doesNotMatch(app, /content\s*=\s*<div className="tt-cloud-theme"/);
-  for (const page of ["CloudPage", "CloudCheckoutPage", "SelfHostPage"]) {
+  for (const page of ["CloudPage", "CloudCheckoutPage"]) {
     assert.match(read(`dashboard/src/pages/${page}.jsx`), /className="tt-cloud-theme\b/);
   }
+  // The public installation guide uses the shared website surface.
+  assert.match(read("dashboard/src/pages/SelfHostPage.jsx"), /<PublicPageShell active="selfhost"/);
+  assert.match(read("dashboard/src/ui/public/PublicPageShell.jsx"), /className="tt-site\b/);
 });

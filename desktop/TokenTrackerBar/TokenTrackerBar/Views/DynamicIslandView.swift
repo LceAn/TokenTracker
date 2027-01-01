@@ -521,8 +521,8 @@ struct DynamicIslandView: View {
             .onHover { hovering in
                 withAnimation(.easeOut(duration: 0.12)) { hoveringBrand = hovering }
             }
-            .accessibilityLabel(Strings.openTokenTrackerWebsite)
-            .help(Strings.openTokenTrackerWebsite)
+            .accessibilityLabel(Strings.openDuneTallyWebsite)
+            .help(Strings.openDuneTallyWebsite)
 
             Text(localUsageReadFailed ? Strings.localUsageUnavailable : Strings.localUsage)
                 .font(.caption)

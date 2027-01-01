@@ -23,10 +23,12 @@ test("the installer keeps the identity it shares with the official release", () 
   assert.match(iss, /^DefaultDirName=\{localappdata\}\\Programs\\\{#MyAppName\}$/m);
 });
 
-test("the wizard names the community edition and shows a welcome page", () => {
+test("the wizard names DuneTally and shows a welcome page", () => {
   assert.match(iss, /^DisableWelcomePage=no$/m);
-  assert.match(iss, /^UninstallDisplayName=\{#MyAppName\} Community Edition$/m);
-  assert.match(iss, /^AppPublisher=TokenTracker Community Edition \(LceAn\)$/m);
+  assert.match(iss, /^#define MyAppName "DuneTally"$/m);
+  assert.match(iss, /^#define MyAppExeName "DuneTally\.exe"$/m);
+  assert.match(iss, /^UninstallDisplayName=\{#MyAppName\}$/m);
+  assert.match(iss, /^AppPublisher=LceAn$/m);
   // A language is asked for only when the system's is none of the three.
   assert.match(iss, /^ShowLanguageDialog=auto$/m);
   assert.match(iss, /^WizardImageFile=wizard-community\.png$/m);
@@ -63,7 +65,11 @@ test("the wizard tells what is installed, by version, and only a fork build is a
   // A version before that, or the official release, is not asked — nor is one
   // whose program is not where the uninstall entry says it is.
   assert.match(iss, /Result := IsCommunityVersion\(InstalledVersion\) and\s*\n\s*\(CompareVersions\(InstalledVersion, FirstQuitAwareVersion\) >= 0\);/);
-  assert.match(iss, /Result := FileExists\(AddBackslash\(InstalledDir\) \+ '\{#MyAppExeName\}'\);/);
+  // Prefer the new executable. Resolve the previous filename in exactly
+  // the same application directory for existing installations.
+  assert.match(iss, /function InstalledTrayExe\(\): String;\s*begin\s*Result := AddBackslash\(InstalledDir\) \+ '\{#MyAppExeName\}';\s*if not FileExists\(Result\) then\s*Result := AddBackslash\(InstalledDir\) \+ 'TokenTracker\.exe';/);
+  assert.match(iss, /if Result then\s+Result := FileExists\(InstalledTrayExe\(\)\);/);
+  assert.match(iss, /Exe := InstalledTrayExe\(\);/);
   assert.match(iss, /function AskTrayToQuit\(\): Boolean;[\s\S]*?if not CanAskTrayToQuit\(\) then\s*\n\s*Exit;/);
   // The reader is told before anything is ended by force.
   assert.match(iss, /SuppressibleMsgBox\(CustomMessage\('StillRunning'\), mbConfirmation,\s*MB_OKCANCEL, IDOK\) = IDOK/);
