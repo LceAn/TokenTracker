@@ -1498,5 +1498,8 @@
   "settings.prices.asc": "Trier par ordre croissant",
   "settings.prices.desc": "Trier par ordre décroissant",
   "settings.prices.clear": "Effacer les filtres",
-  "settings.prices.range": "{{start}}–{{end}} sur {{total}}"
+  "settings.prices.range": "{{start}}–{{end}} sur {{total}}",
+  "settings.prices.copy_id": "Copier l’identifiant du modèle {{model}}",
+  "settings.prices.copied": "Identifiant du modèle copié",
+  "settings.prices.copy_failed": "Sélectionnez l’identifiant du modèle pour le copier manuellement."
 }

@@ -457,6 +457,7 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
   outline: 2px solid var(--brand-primary);
   outline-offset: 1px;
 }
+.tt-preferences form input[aria-invalid="true"],
 .tt-preferences .tt-settings-entry[aria-invalid] {
   border-color: currentColor;
   color: var(--settings-error);

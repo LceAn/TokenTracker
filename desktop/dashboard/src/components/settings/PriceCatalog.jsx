@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Search, X } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
+import { safeWriteClipboard } from "../../lib/safe-browser";
+import { showToast } from "../../ui/components/Toast.jsx";
 import { SectionCard } from "./Controls.jsx";
 import "./price-catalog.css";
 
@@ -28,6 +30,25 @@ function compare(a, b, key, direction, collator) {
   if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
   if (!Number.isFinite(right)) return -1;
   return direction * (left - right);
+}
+
+function ModelId({ id }) {
+  const label = copy("settings.prices.copy_id", { model: id });
+  async function copyId() {
+    const copied = await safeWriteClipboard(id);
+    showToast({
+      title: copied ? copy("settings.prices.copied") : copy("settings.prices.copy_failed"),
+      timeout: copied ? 2000 : 4500,
+    });
+  }
+  return (
+    <span className="tt-price-id">
+      <span>{id}</span>
+      <button type="button" onClick={copyId} title={label} aria-label={label}>
+        <Copy size={14} aria-hidden="true" />
+      </button>
+    </span>
+  );
 }
 
 function useCatalog(active) {
@@ -191,7 +212,7 @@ export function PriceCatalog({ active }) {
             <tbody>
               {shown.map((model) => (
                 <tr key={model.id}>
-                  <td className="font-mono">{model.id}</td>
+                  <td className="font-mono"><ModelId id={model.id} /></td>
                   {COLUMNS.slice(1).map(([key, label]) => (
                     <td key={key} data-label={copy(label)}>
                       {Number.isFinite(model[key]) ? money.format(model[key]) : "—"}

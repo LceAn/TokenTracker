@@ -4,8 +4,10 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelPricesPage } from "./ModelPricesPage.jsx";
+import { showToast } from "../../ui/components/Toast.jsx";
 import { isLocalDashboardHost } from "../../lib/host-mode";
 
+vi.mock("../../ui/components/Toast.jsx", () => ({ showToast: vi.fn() }));
 vi.mock("../../lib/copy", () => ({
   copy: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
   getCopyLocale: () => "en",
@@ -103,6 +105,20 @@ describe("ModelPricesPage", () => {
     // Prices are shown per million tokens, with a dash where there is none.
     expect(screen.getByText("3.00")).toBeInTheDocument();
     expect(screen.getByText("15.00")).toBeInTheDocument();
+  });
+
+  it("copies the exact ID and explains how to recover from a clipboard error", async () => {
+    const user = fastUser();
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
+    const button = await screen.findByRole("button", { name: /prices\.copy_id.*gpt-4o/ });
+    await user.click(button);
+    expect(await navigator.clipboard.readText()).toBe("gpt-4o");
+    expect(showToast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "settings.prices.copied" }));
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error());
+    await user.click(button);
+    expect(showToast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "settings.prices.copy_failed" }));
+    expect(screen.getByText("gpt-4o")).toBeVisible();
+    write.mockRestore();
   });
 
   it("recovers when the section closed before the first price response", async () => {
@@ -365,6 +381,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.model`);
+    expect(screen.getByLabelText(KEY + ".form.model")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     // An alias, with nothing to price it as.
     await act(async () => {
@@ -372,6 +390,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.alias`);
+    expect(screen.getByLabelText(KEY + ".form.alias")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     // Priced as itself, which is what no rule does.
     await act(async () => {
@@ -379,6 +399,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.alias_same`);
+    expect(screen.getByLabelText(KEY + ".form.alias")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     // Already a rule for this model in this tool.
     await act(async () => {
@@ -388,6 +410,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.duplicate`);
+    expect(screen.getByLabelText(KEY + ".form.model")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     expect(posts(calls)).toHaveLength(0);
   });
@@ -411,6 +435,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.rates`);
+    expect(screen.getByLabelText("settings.prices.column.input")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     // A multiplier of zero.
     await act(async () => {
@@ -421,6 +447,8 @@ describe("ModelPricesPage", () => {
       await user.click(submitButton());
     });
     expect(alert()).toHaveTextContent(`${KEY}.error.multiplier`);
+    expect(screen.getByLabelText(KEY + ".form.multiplier")).toHaveFocus();
+    expect(document.activeElement).toHaveAccessibleDescription(alert().textContent);
 
     expect(posts(calls)).toHaveLength(0);
   });

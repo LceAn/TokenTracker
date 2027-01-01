@@ -3455,3 +3455,6 @@ settings.prices.asc,ui,SettingsPage,ModelPricesPage,prices_asc,Sort ascending,,a
 settings.prices.desc,ui,SettingsPage,ModelPricesPage,prices_desc,Sort descending,,active
 settings.prices.clear,ui,SettingsPage,ModelPricesPage,prices_clear,Clear filters,,active
 settings.prices.range,ui,SettingsPage,ModelPricesPage,prices_range,{{start}}–{{end}} of {{total}},,active
+settings.prices.copy_id,ui,SettingsPage,PriceCatalog,prices_copy_id,Copy model ID {{model}},,active
+settings.prices.copied,ui,SettingsPage,PriceCatalog,prices_copied,Model ID copied,,active
+settings.prices.copy_failed,ui,SettingsPage,PriceCatalog,prices_copy_failed,Select the model ID to copy it manually.,,active

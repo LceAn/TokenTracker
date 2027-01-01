@@ -1537,5 +1537,8 @@
   "settings.prices.asc": "Aufsteigend sortieren",
   "settings.prices.desc": "Absteigend sortieren",
   "settings.prices.clear": "Filter zurücksetzen",
-  "settings.prices.range": "{{start}}–{{end}} von {{total}}"
+  "settings.prices.range": "{{start}}–{{end}} von {{total}}",
+  "settings.prices.copy_id": "Modell-ID {{model}} kopieren",
+  "settings.prices.copied": "Modell-ID kopiert",
+  "settings.prices.copy_failed": "Bitte die Modell-ID auswählen und manuell kopieren."
 }

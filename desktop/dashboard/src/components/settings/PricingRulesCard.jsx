@@ -43,26 +43,25 @@ function parseRate(text) {
 // trip.
 function formError(draft, rules) {
   const model = draft.model.trim();
-  if (!model) return copy("settings.prices.rules.error.model");
+  if (!model) return { field: "model", message: copy("settings.prices.rules.error.model") };
   const modelKey = model.toLowerCase();
   if (rules.some((rule) => rule.source === draft.source && rule.model.toLowerCase() === modelKey)) {
-    return copy("settings.prices.rules.error.duplicate");
+    return { field: "model", message: copy("settings.prices.rules.error.duplicate") };
   }
   if (draft.kind === "alias") {
     const alias = draft.alias.trim();
-    if (!alias) return copy("settings.prices.rules.error.alias");
-    if (alias.toLowerCase() === modelKey) return copy("settings.prices.rules.error.alias_same");
+    if (!alias) return { field: "alias", message: copy("settings.prices.rules.error.alias") };
+    if (alias.toLowerCase() === modelKey) return { field: "alias", message: copy("settings.prices.rules.error.alias_same") };
     return null;
   }
   if (draft.kind === "multiplier") {
     const multiplier = parseRate(draft.multiplier);
     return multiplier === null || multiplier < 0.01 || multiplier > 100
-      ? copy("settings.prices.rules.error.multiplier")
+      ? { field: "multiplier", message: copy("settings.prices.rules.error.multiplier") }
       : null;
   }
-  return RATE_FIELDS.every((field) => parseRate(draft[field]) !== null)
-    ? null
-    : copy("settings.prices.rules.error.rates");
+  const field = RATE_FIELDS.find((key) => parseRate(draft[key]) === null);
+  return field ? { field, message: copy("settings.prices.rules.error.rates") } : null;
 }
 
 function ruleFromDraft(draft) {
@@ -116,6 +115,7 @@ export function PricingRulesCard({ active = true, onRetry }) {
   // What was wrong with the last rule the form sent, if anything.
   const [rejected, setRejected] = useState(null);
   const toolId = useId();
+  const errorId = useId();
 
   if (loading || !loaded) return active ? <PriceSettingsStatus loading={loading} onRetry={onRetry} /> : null;
 
@@ -134,7 +134,7 @@ export function PricingRulesCard({ active = true, onRetry }) {
     : Number.isInteger(loaded.fileErrorIndex)
       ? copy("settings.prices.rules.file_error_rule", { n: loaded.fileErrorIndex + 1 })
       : copy("settings.prices.rules.file_error");
-  const problem = rejected || serverErrorMessage(error);
+  const problem = rejected?.message || serverErrorMessage(error);
 
   const edit = (key, value) => {
     setRejected(null);
@@ -146,6 +146,7 @@ export function PricingRulesCard({ active = true, onRetry }) {
     const wrong = formError(draft, rules);
     if (wrong) {
       setRejected(wrong);
+      event.currentTarget.elements.namedItem(wrong.field)?.focus();
       return;
     }
     // The tool and the kind stay: rules often come one after another.
@@ -155,11 +156,15 @@ export function PricingRulesCard({ active = true, onRetry }) {
   }
 
   function field(key, text, props = {}) {
+    const invalid = rejected?.field === key;
     return (
       <label className="block min-w-0 space-y-1 text-xs text-oai-gray-600 dark:text-oai-gray-300">
         <span>{text}</span>
         <input
           {...props}
+          name={key}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errorId : undefined}
           className={`${SETTINGS_INPUT_CLASS} h-10`}
           value={draft[key]}
           onChange={(event) => edit(key, event.target.value)}
@@ -278,7 +283,7 @@ export function PricingRulesCard({ active = true, onRetry }) {
               </span>
             )}
             {problem && (
-              <p role="alert" className="text-xs text-red-600 dark:text-red-400">{problem}</p>
+              <p role="alert" id={errorId} className="text-xs text-red-600 dark:text-red-400">{problem}</p>
             )}
           </div>
         </fieldset>

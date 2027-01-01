@@ -1539,5 +1539,8 @@
   "settings.prices.asc": "昇順に並べ替え",
   "settings.prices.desc": "降順に並べ替え",
   "settings.prices.clear": "絞り込みを解除",
-  "settings.prices.range": "全 {{total}} 件中 {{start}}〜{{end}} 件"
+  "settings.prices.range": "全 {{total}} 件中 {{start}}〜{{end}} 件",
+  "settings.prices.copy_id": "モデル ID {{model}} をコピー",
+  "settings.prices.copied": "モデル ID をコピーしました",
+  "settings.prices.copy_failed": "モデル ID を選択して手動でコピーしてください。"
 }

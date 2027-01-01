@@ -1773,5 +1773,8 @@
   "settings.prices.asc": "改為遞增",
   "settings.prices.desc": "改為遞減",
   "settings.prices.clear": "清除篩選",
-  "settings.prices.range": "第 {{start}}–{{end}} 筆，共 {{total}} 筆"
+  "settings.prices.range": "第 {{start}}–{{end}} 筆，共 {{total}} 筆",
+  "settings.prices.copy_id": "複製模型 ID {{model}}",
+  "settings.prices.copied": "已複製模型 ID",
+  "settings.prices.copy_failed": "複製失敗，請選取模型 ID 手動複製。"
 }
