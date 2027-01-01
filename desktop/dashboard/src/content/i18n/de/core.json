@@ -1521,5 +1521,7 @@
   "settings.theme.look.bounds": "Ganze Zahl von {{min}} bis {{max}} eingeben.",
   "settings.theme.look.restore": "Regler zurücksetzen",
   "settings.theme.look.undo": "Zurücksetzen rückgängig machen",
-  "settings.theme.style.resume": "Zum Standard wechseln"
+  "settings.theme.style.resume": "Zum Standard wechseln",
+  "settings.appearance.sidebar.shown_count": "{{visible}} von {{total}} sichtbar",
+  "settings.appearance.sidebar.hidden_items": "Ausgeblendet"
 }

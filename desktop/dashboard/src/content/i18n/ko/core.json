@@ -1523,5 +1523,7 @@
   "settings.theme.look.bounds": "{{min}}~{{max}} 사이의 정수를 입력하세요.",
   "settings.theme.look.restore": "슬라이더 초기화",
   "settings.theme.look.undo": "초기화 취소",
-  "settings.theme.style.resume": "표준으로 전환"
+  "settings.theme.style.resume": "표준으로 전환",
+  "settings.appearance.sidebar.shown_count": "{{total}}개 중 {{visible}}개 표시",
+  "settings.appearance.sidebar.hidden_items": "숨긴 항목"
 }

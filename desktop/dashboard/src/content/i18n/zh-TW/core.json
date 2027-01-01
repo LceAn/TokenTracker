@@ -1757,5 +1757,7 @@
   "settings.theme.look.bounds": "請輸入 {{min}} 到 {{max}} 之間的整數。",
   "settings.theme.look.restore": "還原滑桿參數",
   "settings.theme.look.undo": "復原還原操作",
-  "settings.theme.style.resume": "切回標準風格"
+  "settings.theme.style.resume": "切回標準風格",
+  "settings.appearance.sidebar.shown_count": "已顯示 {{visible}} / {{total}} 項",
+  "settings.appearance.sidebar.hidden_items": "已隱藏"
 }

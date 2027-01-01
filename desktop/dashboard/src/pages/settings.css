@@ -476,6 +476,26 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
     flex-basis: auto;
   }
 }
+.tt-preferences .tt-restore-nav {
+  border: 1px solid var(--settings-rule);
+  background-color: rgb(var(--settings-bg) / 0.48);
+  overflow-wrap: anywhere;
+}
+.tt-preferences .tt-restore-nav:hover {
+  background-color: var(--settings-tint);
+  border-color: var(--brand-primary);
+}
+.tt-preferences [data-nav-page]:is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+.tt-preferences [data-nav-page] > span { overflow-wrap: anywhere; }
+@container settings-card (max-width: 350px) {
+  .tt-preferences [data-nav-page] > svg { display: none; }
+  .tt-preferences [data-nav-page] > div > span[title] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .tt-theme-sample {
   box-shadow: 0 0 0 1px var(--settings-rule);
   max-height: 6rem;

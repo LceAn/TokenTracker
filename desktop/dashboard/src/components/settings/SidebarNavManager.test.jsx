@@ -201,6 +201,23 @@ describe("SidebarNavManager", () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
+  it("returns an individual hidden item without resetting order or hidden items on other platforms", async () => {
+    native.windows = true;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ hidden: ["widgets", "skills", "usage"] }));
+    const { container } = mount();
+    const user = userEvent.setup({ delay: null });
+    const count = rows(container).length;
+    const message = (visible) => KEY + "shown_count:" + JSON.stringify({ visible, total: count });
+    expect(screen.getByText(message(count - 2))).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: KEY + 'moveDown:{"item":"Usage"}' }));
+    const order = rows(container);
+    await user.click(screen.getByRole("button", { name: KEY + 'showItem:{"item":"Skills"}' }));
+    expect(rows(container)).toEqual(order);
+    expect(stored().hidden.sort()).toEqual(["usage", "widgets"]);
+    expect(screen.getByText(message(count - 1))).toHaveFocus();
+    expect(screen.getByRole("switch", { name: KEY + 'showItem:{"item":"Skills"}' })).toHaveAttribute("aria-checked", "true");
+  });
+
   it("moves a page down and up again with the arrows, keeping the choice", async () => {
     const user = userEvent.setup();
     const { container } = mount();

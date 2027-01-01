@@ -1482,5 +1482,7 @@
   "settings.theme.look.bounds": "Saisissez un entier entre {{min}} et {{max}}.",
   "settings.theme.look.restore": "Réinitialiser les curseurs",
   "settings.theme.look.undo": "Annuler la réinitialisation",
-  "settings.theme.style.resume": "Revenir au style standard"
+  "settings.theme.style.resume": "Revenir au style standard",
+  "settings.appearance.sidebar.shown_count": "{{visible}} sur {{total}} visibles",
+  "settings.appearance.sidebar.hidden_items": "Éléments masqués"
 }

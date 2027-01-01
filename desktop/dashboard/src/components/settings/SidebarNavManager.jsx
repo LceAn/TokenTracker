@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, Plus } from "lucide-react";
 import { useLocale } from "../../hooks/useLocale.js";
 import { isCommunityLayout, useSidebarLayout } from "../../hooks/use-sidebar-layout.js";
 import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
@@ -116,7 +116,7 @@ function PageRow({ item, hidden, fixed, first, last, onShift, onToggle, dragStyl
       style={dragStyle || { transform: CSS.Transform.toString(transform) || undefined, transition }}
       data-nav-page={item.id}
       className={cn(
-        "relative flex select-none touch-none items-center gap-1 rounded-md py-1 pl-0.5 pr-1",
+        "relative flex select-none items-center gap-1 rounded-md py-1 pl-0.5 pr-1",
         dragStyle && "bg-oai-gray-100/90 shadow-sm dark:bg-oai-gray-800/90",
       )}
     >
@@ -130,14 +130,14 @@ function PageRow({ item, hidden, fixed, first, last, onShift, onToggle, dragStyl
         {...listeners}
         aria-label={dragLabel}
         title={dragLabel}
-        className="flex h-8 w-7 shrink-0 cursor-grab items-center justify-center rounded text-oai-gray-400 hover:bg-oai-gray-100 hover:text-oai-gray-700 active:cursor-grabbing dark:text-oai-gray-500 dark:hover:bg-oai-gray-800 dark:hover:text-oai-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+        className="flex h-8 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded text-oai-gray-400 hover:bg-oai-gray-100 hover:text-oai-gray-700 active:cursor-grabbing dark:text-oai-gray-500 dark:hover:bg-oai-gray-800 dark:hover:text-oai-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
       >
         <GripVertical className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
       <Icon className="h-4 w-4 shrink-0 text-oai-gray-500 dark:text-oai-gray-400" aria-hidden />
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-sm text-oai-gray-900 dark:text-oai-gray-200",
+          "min-w-0 flex-1 break-words text-sm text-oai-gray-900 dark:text-oai-gray-200",
           hidden && "text-oai-gray-400 dark:text-oai-gray-500",
         )}
       >
@@ -190,6 +190,7 @@ function PageRow({ item, hidden, fixed, first, last, onShift, onToggle, dragStyl
 export function SidebarNavManager() {
   const { resolvedLocale } = useLocale();
   const [layout] = useSidebarLayout();
+  const summary = useRef(null);
   // In the community edition's layouts the account's pages are in the menu of
   // the account at the bottom of the sidebar: this list leaves them out, as
   // the sidebar does, and the arrows step over them.
@@ -217,6 +218,10 @@ export function SidebarNavManager() {
   );
   // The pages from top to bottom, headings notwithstanding: what the arrows move along.
   const order = groups.flatMap((group) => group.ids);
+  const hiddenItems = groups.flatMap((group) => group.items.filter((item) => prefs.hidden.includes(item.id)));
+  const visibility = copy("settings.appearance.sidebar.shown_count", {
+    visible: order.length - hiddenItems.length, total: order.length,
+  });
 
   // The page being dragged: which, where it is over, and how far down the
   // pointer has carried it.
@@ -289,6 +294,29 @@ export function SidebarNavManager() {
       {omit ? (
         <p className="mb-2 text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.appearance.sidebar.accountMenuHint")}</p>
       ) : null}
+      <div className="flex flex-wrap items-center gap-2 py-2.5 text-xs">
+        <span role="status" ref={summary} tabIndex={-1} className="mr-auto font-medium tabular-nums">{visibility}</span>
+        {hiddenItems.length > 0 && (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.appearance.sidebar.hidden_items")}</span>
+            {hiddenItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="tt-restore-nav inline-flex min-h-8 items-center gap-1 rounded-full px-2.5"
+                aria-label={copy("settings.appearance.sidebar.showItem", { item: item.label })}
+                onClick={() => {
+                  setHidden(item.id, false);
+                  summary.current?.focus({ preventScroll: true });
+                }}
+              >
+                <Plus size={14} aria-hidden />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <DndContext
         sensors={sensors}
         collisionDetection={sidebarCollisionDetection}

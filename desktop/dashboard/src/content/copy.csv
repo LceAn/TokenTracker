@@ -3439,3 +3439,5 @@ settings.theme.look.bounds,ui,SettingsPage,Controls,theme_look_bounds,Enter a wh
 settings.theme.look.restore,ui,SettingsPage,ThemePalette,theme_look_restore,Reset sliders,,active
 settings.theme.look.undo,ui,SettingsPage,ThemePalette,theme_look_undo,Undo reset,,active
 settings.theme.style.resume,ui,SettingsPage,ThemePalette,theme_style_resume,Switch to Standard,,active
+settings.appearance.sidebar.shown_count,ui,SettingsPage,SidebarNavManager,appearance_sidebar_shown_count,{{visible}} of {{total}} shown,,active
+settings.appearance.sidebar.hidden_items,ui,SettingsPage,SidebarNavManager,appearance_sidebar_hidden_items,Hidden items,,active
