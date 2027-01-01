@@ -3471,3 +3471,10 @@ settings.update.application,ui,SettingsPage,UpdatesSettings,update_application,A
 settings.update.interface_hint,ui,SettingsPage,UpdatesSettings,update_interface_hint,Refresh the dashboard to apply this update. The tray and server keep running.,,active
 settings.update.application_hint,ui,SettingsPage,UpdatesSettings,update_application_hint,The app will restart to apply this update.,,active
 settings.update.notes_unavailable,ui,SettingsPage,UpdatesSettings,update_notes_unavailable,Could not refresh the release notes.,,active
+settings.limits.filter.query,ui,SettingsPage,LimitsSettingsPanel,limits_filter_query,Search providers,,active
+settings.limits.filter.status,ui,SettingsPage,LimitsSettingsPanel,limits_filter_status,Filter by visibility,,active
+settings.limits.filter.all,ui,SettingsPage,LimitsSettingsPanel,limits_filter_all,All ({{count}}),,active
+settings.limits.filter.visible,ui,SettingsPage,LimitsSettingsPanel,limits_filter_visible,Visible ({{count}}),,active
+settings.limits.filter.hidden,ui,SettingsPage,LimitsSettingsPanel,limits_filter_hidden,Hidden ({{count}}),,active
+settings.limits.filter.matches,ui,SettingsPage,LimitsSettingsPanel,limits_filter_matches,{{count}} of {{total}} providers match,,active
+settings.limits.filter.empty,ui,SettingsPage,LimitsSettingsPanel,limits_filter_empty,No providers match these filters.,,active

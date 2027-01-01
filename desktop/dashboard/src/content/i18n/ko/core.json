@@ -1555,5 +1555,12 @@
   "settings.update.application": "앱 업데이트",
   "settings.update.interface_hint": "대시보드를 새로 고치면 적용됩니다. 트레이와 내장 서버는 계속 실행됩니다.",
   "settings.update.application_hint": "적용하려면 앱을 다시 시작해야 합니다.",
-  "settings.update.notes_unavailable": "릴리스 노트를 새로 고칠 수 없습니다."
+  "settings.update.notes_unavailable": "릴리스 노트를 새로 고칠 수 없습니다.",
+  "settings.limits.filter.query": "제공업체 검색",
+  "settings.limits.filter.status": "표시 상태로 필터링",
+  "settings.limits.filter.all": "전체 ({{count}})",
+  "settings.limits.filter.visible": "표시 ({{count}})",
+  "settings.limits.filter.hidden": "숨김 ({{count}})",
+  "settings.limits.filter.matches": "전체 {{total}}개 중 {{count}}개 일치",
+  "settings.limits.filter.empty": "조건에 맞는 제공업체가 없습니다."
 }

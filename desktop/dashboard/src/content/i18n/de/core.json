@@ -1553,5 +1553,12 @@
   "settings.update.application": "App-Update",
   "settings.update.interface_hint": "Das Dashboard zum Anwenden neu laden. Tray und Server laufen weiter.",
   "settings.update.application_hint": "Für dieses Update muss die App neu gestartet werden.",
-  "settings.update.notes_unavailable": "Die Versionshinweise konnten nicht aktualisiert werden."
+  "settings.update.notes_unavailable": "Die Versionshinweise konnten nicht aktualisiert werden.",
+  "settings.limits.filter.query": "Anbieter suchen",
+  "settings.limits.filter.status": "Nach Sichtbarkeit filtern",
+  "settings.limits.filter.all": "Alle ({{count}})",
+  "settings.limits.filter.visible": "Sichtbar ({{count}})",
+  "settings.limits.filter.hidden": "Ausgeblendet ({{count}})",
+  "settings.limits.filter.matches": "{{count}} von {{total}} Anbietern gefunden",
+  "settings.limits.filter.empty": "Keine Anbieter entsprechen den Filtern."
 }

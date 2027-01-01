@@ -1514,5 +1514,12 @@
   "settings.update.application": "Mise à jour de l’application",
   "settings.update.interface_hint": "Actualisez l’interface pour appliquer la mise à jour. L’icône de notification et le serveur restent actifs.",
   "settings.update.application_hint": "L’application doit redémarrer pour appliquer cette mise à jour.",
-  "settings.update.notes_unavailable": "Impossible d’actualiser les notes de version."
+  "settings.update.notes_unavailable": "Impossible d’actualiser les notes de version.",
+  "settings.limits.filter.query": "Rechercher un fournisseur",
+  "settings.limits.filter.status": "Filtrer par visibilité",
+  "settings.limits.filter.all": "Tous ({{count}})",
+  "settings.limits.filter.visible": "Visibles ({{count}})",
+  "settings.limits.filter.hidden": "Masqués ({{count}})",
+  "settings.limits.filter.matches": "{{count}} sur {{total}} fournisseurs",
+  "settings.limits.filter.empty": "Aucun fournisseur ne correspond aux filtres."
 }

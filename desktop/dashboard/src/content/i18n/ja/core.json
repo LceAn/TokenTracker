@@ -1555,5 +1555,12 @@
   "settings.update.application": "アプリ更新",
   "settings.update.interface_hint": "画面の再読み込みで反映されます。トレイと内蔵サーバーは動作を続けます。",
   "settings.update.application_hint": "適用にはアプリの再起動が必要です。",
-  "settings.update.notes_unavailable": "リリースノートを再取得できませんでした。"
+  "settings.update.notes_unavailable": "リリースノートを再取得できませんでした。",
+  "settings.limits.filter.query": "プロバイダーを検索",
+  "settings.limits.filter.status": "表示状態で絞り込む",
+  "settings.limits.filter.all": "すべて（{{count}}）",
+  "settings.limits.filter.visible": "表示中（{{count}}）",
+  "settings.limits.filter.hidden": "非表示（{{count}}）",
+  "settings.limits.filter.matches": "{{total}} 件中 {{count}} 件が該当",
+  "settings.limits.filter.empty": "条件に一致するプロバイダーがありません。"
 }

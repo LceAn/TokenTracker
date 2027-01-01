@@ -39,7 +39,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
       ["", "settings.limits.view.display", "limits.settings.display_mode_label",
         "settings.limits.showSubscriptions", "limits.settings.hideUnconnected"],
       local && ["custom", "settings.limits.view.custom"],
-      ["providers", "settings.limits.providers"],
+      ["providers", "settings.limits.providers", "settings.limits.filter.query", "limits.settings.bulk_visibility"],
     ],
     prices: [
       ["", "settings.prices.view.table", "settings.prices.title", "settings.prices.search"],

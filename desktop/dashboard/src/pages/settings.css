@@ -683,3 +683,54 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
 .tt-settings-package-action { min-width: 0; max-width: 100%; }
 .tt-settings-package-action:has([role="progressbar"]) { flex: 1 1 12rem; }
 .tt-settings-package-action button { min-height: 2rem; height: auto; padding-block: 0.35rem; }
+
+.tt-provider-filter {
+  display: grid;
+  align-items: center;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 33%);
+  padding-block: 0.75rem;
+}
+.tt-provider-filter select, .tt-provider-clear {
+  min-width: 0;
+  min-height: 2.375rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.625rem;
+  background: rgb(var(--settings-bg) / 0.54);
+  font-size: 0.8125rem;
+  padding-inline: 0.625rem;
+}
+.tt-provider-filter select { text-overflow: ellipsis; }
+.tt-provider-filter select:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+.tt-provider-filter select option { background: rgb(var(--settings-bg)); }
+.tt-limits-provider > .tt-provider-grip, .tt-provider-moves button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: 0.5rem;
+  opacity: 0.7;
+}
+.tt-provider-moves button:disabled { opacity: 0.24; }
+.tt-limits-provider > button:hover, .tt-provider-moves button:enabled:hover,
+.tt-limits-provider:focus-within, .tt-limits-provider:hover, .tt-provider-clear:hover {
+  background: var(--settings-tint);
+}
+.tt-limits-provider[data-visible="false"] > span { opacity: 0.75; }
+@media (hover: hover) and (pointer: fine) {
+  .tt-limits-provider:not(:hover, :focus-within) .tt-provider-moves { opacity: 0; }
+}
+@media (pointer: coarse) {
+  .tt-limits-provider > .tt-provider-grip, .tt-provider-moves button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+@container settings-card (max-width: 360px) {
+  .tt-limits-provider { gap: 0.25rem; }
+  .tt-provider-filter { grid-template-columns: minmax(0, 1fr); }
+}
