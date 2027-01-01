@@ -89,11 +89,11 @@ pub fn refresh_menu<R: Runtime>(app: &AppHandle<R>) {
     match build_menu(app) {
         Ok(menu) => {
             if let Err(error) = tray.set_menu(Some(menu)) {
-                eprintln!("[TokenTracker] failed to republish the tray menu: {error}");
+                eprintln!("[DuneTally] failed to republish the tray menu: {error}");
             }
         }
         Err(error) => {
-            eprintln!("[TokenTracker] failed to rebuild the tray menu: {error}");
+            eprintln!("[DuneTally] failed to rebuild the tray menu: {error}");
         }
     }
 }
@@ -129,7 +129,7 @@ pub fn install(app: &App) -> tauri::Result<()> {
 
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
-        .tooltip("TokenTracker")
+        .tooltip("DuneTally")
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
             OPEN_ID => show_main_window(app),

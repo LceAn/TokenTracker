@@ -150,7 +150,7 @@ mkdir -p "$TT_DIR/bin"
 
 cp "$REPO_ROOT/bin/tracker.js" "$TT_DIR/bin/"
 cp -R "$REPO_ROOT/src" "$TT_DIR/src"
-cp "$REPO_ROOT/package.json" "$TT_DIR/"
+cp "$REPO_ROOT/package.json" "$REPO_ROOT/FORK_VERSION" "$TT_DIR/"
 # The lockfile pins transitive versions; without it `npm install` resolves
 # whatever is newest at build time (undici 8.11.0 shipped in 1.0.2 this way).
 cp "$REPO_ROOT/package-lock.json" "$TT_DIR/"

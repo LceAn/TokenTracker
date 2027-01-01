@@ -77,7 +77,7 @@ test("status --diagnostics still emits raw diagnostics JSON (back-compat)", () =
 test("status default (no flag) still prints the human-readable list", () => {
   const res = runStatus([]);
   assert.equal(res.status, 0);
-  assert.match(res.stdout, /^TokenTracker v/);
+  assert.match(res.stdout, /^DuneTally CLI v/);
   assert.match(res.stdout, /Status:/);
   assert.match(res.stdout, /^- Queue: \d+ bytes pending/m);
 });

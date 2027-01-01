@@ -85,7 +85,7 @@ fn desktop_exec_quote(path: &Path) -> Option<String> {
 pub fn appimage_desktop_entry(appimage: &Path) -> Option<String> {
     let executable = desktop_exec_quote(appimage)?;
     Some(format!(
-        "[Desktop Entry]\nType=Application\nName=TokenTracker\nComment=Local AI token usage tracker\nExec={executable} %u\nIcon=tokentracker-linux\nTerminal=false\nCategories=Development;Utility;\nStartupNotify=true\nMimeType=x-scheme-handler/tokentracker;\nX-AppImage-Integrate=false\n"
+        "[Desktop Entry]\nType=Application\nName=DuneTally\nComment=Local AI token usage tracker\nExec={executable} %u\nIcon=tokentracker-linux\nTerminal=false\nCategories=Development;Utility;\nStartupNotify=true\nMimeType=x-scheme-handler/tokentracker;\nX-AppImage-Integrate=false\n"
     ))
 }
 
@@ -168,11 +168,11 @@ fn refresh_desktop_database(applications_dir: &Path) {
     ) {
         Ok(output) if output.status.success() => {}
         Ok(output) => eprintln!(
-            "[TokenTracker] update-desktop-database exited with {}: {}",
+            "[DuneTally] update-desktop-database exited with {}: {}",
             output.status,
             String::from_utf8_lossy(&output.stderr).trim()
         ),
-        Err(error) => eprintln!("[TokenTracker] could not refresh the desktop database: {error}"),
+        Err(error) => eprintln!("[DuneTally] could not refresh the desktop database: {error}"),
     }
 }
 

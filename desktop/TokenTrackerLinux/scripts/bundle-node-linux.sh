@@ -97,7 +97,7 @@ TT_DIR="$EMBED_DIR/tokentracker"
 mkdir -p "$TT_DIR/bin"
 cp "$REPO_ROOT/bin/tracker.js" "$TT_DIR/bin/"
 cp -R "$REPO_ROOT/src" "$TT_DIR/src"
-cp "$REPO_ROOT/package.json" "$TT_DIR/"
+cp "$REPO_ROOT/package.json" "$REPO_ROOT/FORK_VERSION" "$TT_DIR/"
 cp "$REPO_ROOT/package-lock.json" "$TT_DIR/"
 
 if [[ ! -d "$DASHBOARD_DIST" ]]; then
@@ -138,6 +138,6 @@ find "$TT_DIR/node_modules" -type d \( \
 # Package-specific trims (unused WASM builds) shared with macOS and Windows.
 node "$REPO_ROOT/scripts/trim-embedded-deps.cjs" "$TT_DIR/node_modules"
 
-printf 'Bundled TokenTracker Linux runtime at %s\n' "$EMBED_DIR"
+printf 'Bundled DuneTally Linux runtime at %s\n' "$EMBED_DIR"
 printf 'Node: %s\n' "$("$EMBED_DIR/node" -p 'process.versions.node')"
 printf 'Size: %s\n' "$(du -sh "$EMBED_DIR" | cut -f1)"

@@ -53,7 +53,7 @@ final class UpdateReleaseClient {
     private static let downloadBase = "https://github.com/LceAn/DuneTally/releases/download/"
     /// Single universal DMG built by release-dmg.yml; download URLs depend on
     /// this stable name (see the PRODUCT_NAME comment in project.yml).
-    private static let dmgAssetName = "TokenTrackerBar.dmg"
+    private static let dmgAssetName = "DuneTally.dmg"
     /// Fixed cooldown when GitHub reports throttling without any recovery time.
     private static let defaultCooldown: TimeInterval = 60
 

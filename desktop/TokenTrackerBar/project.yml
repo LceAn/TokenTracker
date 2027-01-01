@@ -33,9 +33,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tokentracker.bar
         # App bundle / process / permission-dialog name. Target & scheme stay
-        # "TokenTrackerBar"; the shipped DMG keeps the stable TokenTrackerBar.dmg
+        # "TokenTrackerBar"; the shipped DMG also has a 2.x-compatible TokenTrackerBar.dmg
         # filename (download URLs depend on it).
-        PRODUCT_NAME: TokenTracker
+        PRODUCT_NAME: DuneTally
         INFOPLIST_VALUES: |
           LSUIElement = YES
         MARKETING_VERSION: "1.5.77"
@@ -48,14 +48,14 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.tokentracker.bar.dev
-          PRODUCT_NAME: TokenTracker Dev
+          PRODUCT_NAME: DuneTally Dev
     info:
       path: TokenTrackerBar/Info.plist
       properties:
         LSUIElement: true
         CFBundleDisplayName: $(PRODUCT_NAME)
         # App menu title uses CFBundleName; both follow PRODUCT_NAME so the Debug
-        # config becomes the distinguishable "TokenTracker Dev" variant.
+        # config becomes the distinguishable "DuneTally Dev" variant.
         CFBundleName: $(PRODUCT_NAME)
         CFBundleIconFile: AppIcon
         CFBundleIconName: AppIcon
@@ -108,8 +108,8 @@ targets:
       path: NativeQA/Info.plist
       properties:
         LSUIElement: true
-        CFBundleDisplayName: TokenTracker QA
-        CFBundleName: TokenTracker QA
+        CFBundleDisplayName: DuneTally QA
+        CFBundleName: DuneTally QA
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "0.0.0"
         CFBundleURLTypes:
@@ -158,7 +158,7 @@ targets:
     info:
       path: TokenTrackerWidget/Info.plist
       properties:
-        CFBundleDisplayName: TokenTracker Widgets
+        CFBundleDisplayName: DuneTally Widgets
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         NSExtension:

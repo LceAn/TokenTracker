@@ -7,11 +7,11 @@ set -euo pipefail
 # Set CI=true to skip Finder/AppleScript customization (headless mode)
 # =============================================================================
 
-APP_NAME="TokenTracker"
-VOLUME_NAME="TokenTracker"
+APP_NAME="DuneTally"
+VOLUME_NAME="DuneTally"
 # Keep the historical filename: the website and READMEs link to the stable
 # releases/latest/download/TokenTrackerBar.dmg URL.
-DMG_FILENAME="TokenTrackerBar.dmg"
+DMG_FILENAME="DuneTally.dmg"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="${PROJECT_DIR}/build"

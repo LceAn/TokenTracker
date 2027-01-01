@@ -45,7 +45,14 @@ test("the small installer and the reusable manifest partition the full payload",
 
 test("UI, CLI, native and dependency changes select the correct download", (t) => {
   const { build, put, dashboard } = fixture(t);
+  const versionFile = "EmbeddedServer/tokentracker/FORK_VERSION";
+  put(versionFile, "3.0.0");
   const base = build();
+  put(versionFile, "3.0.1");
+  const bump = build();
+  assert.equal(bump.hostKey, base.hostKey);
+  assert.equal(bump.runtimeKey, base.runtimeKey);
+  assert.equal(fs.readFileSync(path.join(bump.lite, versionFile), "utf8"), "3.0.1");
   put(dashboard + "/dist/index.html", "new dashboard");
   put("DuneTally.dll", "rebuilt with a new FileVersion");
   assert.equal(build().hostKey, base.hostKey);

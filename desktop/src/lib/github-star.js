@@ -10,7 +10,7 @@ const {
   statBinaryInDirs,
 } = require("./command-runner");
 
-const DEFAULT_GITHUB_REPO = "xiufengsun/TokenTracker";
+const DEFAULT_GITHUB_REPO = "LceAn/DuneTally";
 const GITHUB_API_BASE = "https://api.github.com";
 const GITHUB_WEB_BASE = "https://github.com";
 const GH_AUTH_TIMEOUT_MS = 3000;
@@ -25,7 +25,7 @@ function buildGithubHeaders(token) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "TokenTracker",
+    "User-Agent": "DuneTally",
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;

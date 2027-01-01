@@ -167,7 +167,7 @@ function sendBadGateway(res, error) {
     return;
   }
   res.writeHead(502, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ error: `TokenTracker Ollama proxy: upstream unavailable (${error.code || error.message})` }));
+  res.end(JSON.stringify({ error: `DuneTally Ollama proxy: upstream unavailable (${error.code || error.message})` }));
 }
 
 // `upstream` is a URL string, or a function returning { hostname, port } so the

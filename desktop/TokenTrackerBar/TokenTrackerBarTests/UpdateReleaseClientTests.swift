@@ -9,7 +9,7 @@ final class UpdateReleaseClientTests: XCTestCase {
     private static let apiURL = "https://api.github.com/repos/LceAn/DuneTally/releases/latest"
     private static let pageURL = "https://github.com/LceAn/DuneTally/releases/latest"
     private static let tagURL = "https://github.com/LceAn/DuneTally/releases/tag/v1.3.9"
-    private static let dmgURL = "https://github.com/LceAn/DuneTally/releases/download/v1.3.9/TokenTrackerBar.dmg"
+    private static let dmgURL = "https://github.com/LceAn/DuneTally/releases/download/v1.3.9/DuneTally.dmg"
     private static let epoch = Date(timeIntervalSince1970: 1_770_000_000)
 
     private final class Clock {
@@ -74,7 +74,7 @@ final class UpdateReleaseClientTests: XCTestCase {
         XCTAssertEqual(release.tag_name, "v1.3.9")
         XCTAssertEqual(release.tagVersion, "1.3.9")
         XCTAssertEqual(release.html_url, Self.tagURL)
-        XCTAssertEqual(release.dmgAsset?.name, "TokenTrackerBar.dmg")
+        XCTAssertEqual(release.dmgAsset?.name, "DuneTally.dmg")
         XCTAssertEqual(release.dmgAsset?.browser_download_url, Self.dmgURL)
         XCTAssertEqual(release.dmgAsset?.size, 900)
         XCTAssertEqual(StubURLProtocol.calls.map(\.url.absoluteString), [
@@ -363,7 +363,7 @@ final class UpdateReleaseClientTests: XCTestCase {
           "html_url": "\(tagURL)",
           "assets": [
             {
-              "name": "TokenTrackerBar.dmg",
+              "name": "DuneTally.dmg",
               "browser_download_url": "\(dmgURL)",
               "size": 900
             }

@@ -42,7 +42,7 @@ pub fn open_in_browser(url: &Url) -> bool {
     match Command::new("xdg-open").arg(url.as_str()).spawn() {
         Ok(_) => true,
         Err(error) => {
-            eprintln!("[TokenTracker] failed to open {url} in the system browser: {error}");
+            eprintln!("[DuneTally] failed to open {url} in the system browser: {error}");
             false
         }
     }

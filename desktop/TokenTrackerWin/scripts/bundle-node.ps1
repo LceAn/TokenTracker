@@ -133,6 +133,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $ttDir 'bin') | Out-Null
 Copy-Item (Join-Path $RepoRoot 'bin\tracker.js') (Join-Path $ttDir 'bin\')
 Copy-Item (Join-Path $RepoRoot 'src') (Join-Path $ttDir 'src') -Recurse
 Copy-Item (Join-Path $RepoRoot 'package.json') $ttDir
+Copy-Item (Join-Path $RepoRoot 'FORK_VERSION') $ttDir
 # The lockfile pins transitive versions; without it `npm install` resolves
 # whatever is newest at build time (undici 8.11.0 shipped in 1.0.2 this way).
 Copy-Item (Join-Path $RepoRoot 'package-lock.json') $ttDir

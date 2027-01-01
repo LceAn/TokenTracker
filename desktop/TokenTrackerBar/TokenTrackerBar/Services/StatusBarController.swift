@@ -1508,7 +1508,7 @@ final class StatusBarController: NSObject {
         #endif
 
         let version = UpdateChecker.shared.currentVersion()
-        let aboutItem = NSMenuItem(title: "TokenTracker v\(version)", action: #selector(openAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: "DuneTally v\(version)", action: #selector(openAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 

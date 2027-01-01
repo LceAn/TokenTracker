@@ -81,7 +81,7 @@ fn write_bool(path: &Path, value: bool) {
         .open(path)
         .and_then(|mut file| file.write_all(json.to_string().as_bytes()));
     if let Err(error) = written {
-        eprintln!("[TokenTracker] failed to persist settings: {error}");
+        eprintln!("[DuneTally] failed to persist settings: {error}");
     }
 }
 

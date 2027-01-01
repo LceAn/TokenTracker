@@ -11,6 +11,7 @@ const reportPath = process.argv[3];
 const runtime = path.join(publish, "EmbeddedServer", "tokentracker");
 const required = ["DuneTally.exe", "DuneTally.dll", "EmbeddedServer/node.exe",
   "EmbeddedServer/tokentracker/bin/tracker.js", "EmbeddedServer/tokentracker/package-lock.json",
+  "EmbeddedServer/tokentracker/FORK_VERSION",
   ...["index.html", "pet.html", "quota.html", "pricing.html", "terms.html", "privacy.html"]
     .map(name => `EmbeddedServer/tokentracker/dashboard/dist/${name}`)];
 for (const name of required) assert.ok(fs.statSync(path.join(publish, name)).isFile(), `Missing ${name}`);

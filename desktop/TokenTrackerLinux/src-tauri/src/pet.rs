@@ -261,7 +261,7 @@ impl PetState {
         // an older snapshot must never land after a newer one.
         if let Some(path) = &self.path {
             if let Err(error) = write_json_atomic(path, &snapshot) {
-                eprintln!("[TokenTracker] failed to save pet settings: {error}");
+                eprintln!("[DuneTally] failed to save pet settings: {error}");
             }
         }
         drop(settings);
@@ -358,7 +358,7 @@ pub fn sync_pet<R: Runtime>(app: &AppHandle<R>) {
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,
         Err(error) => {
-            eprintln!("[TokenTracker] cannot locate the app binary for the pet: {error}");
+            eprintln!("[DuneTally] cannot locate the app binary for the pet: {error}");
             return;
         }
     };
@@ -374,7 +374,7 @@ pub fn sync_pet<R: Runtime>(app: &AppHandle<R>) {
             }
             *child = Some(spawned);
         }
-        Err(error) => eprintln!("[TokenTracker] failed to start the pet: {error}"),
+        Err(error) => eprintln!("[DuneTally] failed to start the pet: {error}"),
     }
 }
 
@@ -617,7 +617,7 @@ fn apply_input_region(gtk_window: &gtk::ApplicationWindow, size: &str) {
 fn save_position<R: Runtime>(app: &AppHandle<R>, (x, y): (i32, i32)) {
     if let Some(path) = config_file(app, POSITION_FILE) {
         if let Err(error) = write_json_atomic(&path, &SavedPosition { x, y }) {
-            eprintln!("[TokenTracker] failed to save the pet position: {error}");
+            eprintln!("[DuneTally] failed to save the pet position: {error}");
         }
     }
 }
@@ -718,7 +718,7 @@ fn handle_pet_message<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>,
             if app.state::<PetWindowState>().overlay {
                 start_overlay_drag(app, window);
             } else if let Err(error) = window.start_dragging() {
-                eprintln!("[TokenTracker] pet drag failed: {error}");
+                eprintln!("[DuneTally] pet drag failed: {error}");
             }
         }
         // Read by relay_pet_requests in the app process.
@@ -761,7 +761,7 @@ fn build_pet_window<R: Runtime>(
         builder = builder.data_directory(dir.join("pet-webview"));
     }
     builder
-        .title("TokenTracker Pet")
+        .title("DuneTally Pet")
         .inner_size(width, height)
         .resizable(false)
         .decorations(false)
@@ -875,7 +875,7 @@ pub fn run_pet_process(base_url: String, context: tauri::Context<tauri::Wry>) {
         })
         .run(context);
     if let Err(error) = result {
-        eprintln!("[TokenTracker] pet failed: {error}");
+        eprintln!("[DuneTally] pet failed: {error}");
     }
 }
 

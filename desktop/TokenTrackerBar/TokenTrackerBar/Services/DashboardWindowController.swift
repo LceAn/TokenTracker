@@ -232,7 +232,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
             defer: false
         )
         window.minSize = NSSize(width: 800, height: 600)
-        window.title = NativeQAProfile.current == nil ? "TokenTracker" : "TokenTracker QA"
+        window.title = NativeQAProfile.current == nil ? "DuneTally" : "DuneTally QA"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         let toolbar = NSToolbar(identifier: "DashboardToolbar")

@@ -205,7 +205,7 @@ for (const [scenario, code] of [
         assert.equal(summary.queue.size_bytes, pendingBytes);
         assert.equal(typeof summary.hooks.claude, "boolean");
       } else {
-        assert.match(output, /^TokenTracker v/m);
+        assert.match(output, /^DuneTally CLI v/m);
         if (isWsl) assert.ok(!output.includes("Command Code: discovery failed"));
         else assert.ok(output.includes(`- Command Code: discovery failed (${expectedError})`));
         assert.match(output, /- Cline: passive reader \(1 transcript in 1 sessions dir\)/);

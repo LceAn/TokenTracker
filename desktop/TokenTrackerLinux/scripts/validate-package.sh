@@ -84,7 +84,7 @@ SERVER_PID=$!
 
 for _ in {1..100}; do
   if curl -fsS "http://127.0.0.1:${PORT}/functions/tokentracker-user-status" >/dev/null; then
-    printf 'Validated TokenTracker Linux package %s\n' "$PACKAGE_PATH"
+    printf 'Validated DuneTally Linux package %s\n' "$PACKAGE_PATH"
     exit 0
   fi
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
@@ -94,5 +94,5 @@ for _ in {1..100}; do
 done
 
 cat "$TMPDIR_PACKAGE/server.err" >&2 || true
-echo "Bundled TokenTracker server did not become ready" >&2
+echo "Bundled DuneTally server did not become ready" >&2
 exit 1

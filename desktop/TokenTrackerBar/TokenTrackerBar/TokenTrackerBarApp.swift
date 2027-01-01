@@ -373,7 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// orphaned legacy copy (same bundle id) when running from a standard install path.
     private func removeLegacyAppBundleIfNeeded() {
         let appDirs = ["/Applications", "/Users/\(NSUserName())/Applications"]
-        guard appDirs.contains(where: { Bundle.main.bundlePath == "\($0)/TokenTracker.app" }) else { return }
+        guard appDirs.contains(where: { ["\($0)/DuneTally.app", "\($0)/TokenTracker.app"].contains(Bundle.main.bundlePath) }) else { return }
         for legacyPath in appDirs.map({ "\($0)/TokenTrackerBar.app" }) {
             guard let legacyBundle = Bundle(path: legacyPath),
                   legacyBundle.bundleIdentifier == Bundle.main.bundleIdentifier

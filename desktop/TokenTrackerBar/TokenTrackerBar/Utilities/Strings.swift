@@ -28,9 +28,9 @@ enum Strings {
         }
     }
 
-    static var appTitle: String { "TokenTracker" }
+    static var appTitle: String { "DuneTally" }
     static var serverUnavailable: String { t("Server Unavailable", "服务器不可用", "伺服器不可用", "サーバーを利用できません", "서버를 사용할 수 없음", "Serveur indisponible") }
-    static var serverStarting: String { t("Starting TokenTracker", "正在启动 TokenTracker", "正在啟動 TokenTracker", "TokenTracker を起動中", "TokenTracker 시작 중", "Démarrage de TokenTracker") }
+    static var serverStarting: String { t("Starting DuneTally", "正在启动 DuneTally", "正在啟動 DuneTally", "DuneTally を起動中", "DuneTally 시작 중", "Démarrage de DuneTally") }
     static var serverPreparing: String { t("This usually takes a few seconds.", "通常只需要几秒钟。", "通常只需要幾秒鐘。", "通常は数秒で完了します。", "보통 몇 초 정도 걸립니다.", "Cela prend généralement quelques secondes.") }
     static var loadingData: String { t("Loading data…", "正在加载数据…", "正在載入資料…", "データを読み込み中…", "데이터 불러오는 중…", "Chargement des données…") }
     static var localUsage: String { t("Local usage", "本机用量", "本機用量", "このMacの使用量", "이 Mac 사용량", "Utilisation locale") }
@@ -393,30 +393,30 @@ enum Strings {
     static var menuSyncNow: String { t("Sync Now", "立即同步", "立即同步", "今すぐ同期", "지금 동기화", "Synchroniser maintenant") }
     static var menuCheckForUpdates: String { t("Check for Updates…", "检查更新…", "檢查更新…", "アップデートを確認…", "업데이트 확인…", "Rechercher des mises à jour…") }
 
-    static var menuAbout: String { t("About TokenTracker", "关于 TokenTracker", "關於 TokenTracker", "TokenTracker について", "TokenTracker 정보", "À propos de TokenTracker") }
+    static var menuAbout: String { t("About DuneTally", "关于 DuneTally", "關於 DuneTally", "DuneTally について", "DuneTally 정보", "À propos de DuneTally") }
 
-    static var menuHelp: String { t("TokenTracker Help", "TokenTracker 帮助", "TokenTracker 說明", "TokenTracker ヘルプ", "TokenTracker 도움말", "Aide de TokenTracker") }
+    static var menuHelp: String { t("DuneTally Help", "DuneTally 帮助", "DuneTally 說明", "DuneTally ヘルプ", "DuneTally 도움말", "Aide de DuneTally") }
     static var menuSilentStart: String { t("Silent Start", "静默启动", "Silent Start", "Silent Start", "Silent Start", "Démarrage silencieux") }
     static var menuUseSystemCertificates: String { t("Use System Certificates", "使用系统证书", "使用系統憑證", "システム証明書を使用", "시스템 인증서 사용", "Utiliser les certificats système") }
     static var alertUseSystemCATitle: String { t("Trust macOS system certificates?", "信任 macOS 系统证书？", "信任 macOS 系統憑證？", "macOS のシステム証明書を信頼しますか？", "macOS 시스템 인증서를 신뢰할까요?", "Faire confiance aux certificats système de macOS ?") }
     static var alertUseSystemCAMessage: String { t(
-        "This adds eligible certificates from the macOS Keychain for HTTPS requests made by the bundled server. Certificate and hostname checks stay enabled. A trusted inspection proxy can read provider credentials and responses for traffic it intercepts. Quit and reopen TokenTracker for this to take effect.",
-        "开启后，内置服务器的 HTTPS 请求会同时信任符合条件的 macOS 钥匙串证书。证书和主机名校验仍然开启。已信任的检查代理可以读取它拦截到的流量中的服务商凭据和响应。请退出并重新打开 TokenTracker 后生效。",
-        "開啟後，內建伺服器的 HTTPS 請求會同時信任符合條件的 macOS 鑰匙圈憑證。憑證和主機名稱校驗仍然開啟。已信任的檢查代理可以讀取它攔截到的流量中的服務商憑據和回應。請退出並重新打開 TokenTracker 後生效。",
-        "有効にすると、バンドルされたサーバーの HTTPS リクエストは、条件を満たす macOS キーチェーンの証明書も信頼します。証明書とホスト名の検証は有効なままです。信頼済みの検査プロキシは、傍受した通信のプロバイダー資格情報と応答を読めます。反映するには TokenTracker を終了して再起動してください。",
-        "켜면 번들 서버의 HTTPS 요청이 조건을 충족하는 macOS 키체인 인증서도 신뢰합니다. 인증서와 호스트 이름 검사는 계속 켜져 있습니다. 신뢰된 검사 프록시는 가로챈 트래픽의 제공자 자격 증명과 응답을 읽을 수 있습니다. 적용하려면 TokenTracker를 종료한 뒤 다시 여세요.",
-        "Ajoute les certificats admissibles du trousseau macOS pour les requêtes HTTPS du serveur intégré. Les vérifications de certificat et de nom d'hôte restent actives. Un proxy d'inspection de confiance peut lire les identifiants et réponses des fournisseurs dans le trafic qu'il intercepte. Quitte et rouvre TokenTracker pour appliquer ce réglage."
+        "This adds eligible certificates from the macOS Keychain for HTTPS requests made by the bundled server. Certificate and hostname checks stay enabled. A trusted inspection proxy can read provider credentials and responses for traffic it intercepts. Quit and reopen DuneTally for this to take effect.",
+        "开启后，内置服务器的 HTTPS 请求会同时信任符合条件的 macOS 钥匙串证书。证书和主机名校验仍然开启。已信任的检查代理可以读取它拦截到的流量中的服务商凭据和响应。请退出并重新打开 DuneTally 后生效。",
+        "開啟後，內建伺服器的 HTTPS 請求會同時信任符合條件的 macOS 鑰匙圈憑證。憑證和主機名稱校驗仍然開啟。已信任的檢查代理可以讀取它攔截到的流量中的服務商憑據和回應。請退出並重新打開 DuneTally 後生效。",
+        "有効にすると、バンドルされたサーバーの HTTPS リクエストは、条件を満たす macOS キーチェーンの証明書も信頼します。証明書とホスト名の検証は有効なままです。信頼済みの検査プロキシは、傍受した通信のプロバイダー資格情報と応答を読めます。反映するには DuneTally を終了して再起動してください。",
+        "켜면 번들 서버의 HTTPS 요청이 조건을 충족하는 macOS 키체인 인증서도 신뢰합니다. 인증서와 호스트 이름 검사는 계속 켜져 있습니다. 신뢰된 검사 프록시는 가로챈 트래픽의 제공자 자격 증명과 응답을 읽을 수 있습니다. 적용하려면 DuneTally를 종료한 뒤 다시 여세요.",
+        "Ajoute les certificats admissibles du trousseau macOS pour les requêtes HTTPS du serveur intégré. Les vérifications de certificat et de nom d'hôte restent actives. Un proxy d'inspection de confiance peut lire les identifiants et réponses des fournisseurs dans le trafic qu'il intercepte. Quitte et rouvre DuneTally pour appliquer ce réglage."
     ) }
     static var alertUseSystemCAConfirm: String { t("Enable", "开启", "開啟", "有効にする", "사용", "Activer") }
     static var alertUseSystemCACancel: String { t("Cancel", "取消", "取消", "キャンセル", "취소", "Annuler") }
-    static var alertUseSystemCAOffTitle: String { t("Quit and reopen TokenTracker", "请退出并重新打开 TokenTracker", "請退出並重新打開 TokenTracker", "TokenTracker を終了して再起動してください", "TokenTracker를 종료한 뒤 다시 여세요", "Quitte et rouvre TokenTracker") }
+    static var alertUseSystemCAOffTitle: String { t("Quit and reopen DuneTally", "请退出并重新打开 DuneTally", "請退出並重新打開 DuneTally", "DuneTally を終了して再起動してください", "DuneTally를 종료한 뒤 다시 여세요", "Quitte et rouvre DuneTally") }
     static var alertUseSystemCAOffMessage: String { t(
-        "The running server still uses the previous certificate trust until you quit and reopen TokenTracker.",
-        "当前正在运行的服务器仍使用之前的证书信任设置，需退出并重新打开 TokenTracker 后才会生效。",
-        "目前正在執行的伺服器仍使用先前的憑證信任設定，需退出並重新打開 TokenTracker 後才會生效。",
-        "実行中のサーバーは、TokenTracker を終了して再起動するまで以前の証明書信頼設定を使い続けます。",
-        "실행 중인 서버는 TokenTracker를 종료한 뒤 다시 열 때까지 이전 인증서 신뢰 설정을 계속 사용합니다.",
-        "Le serveur en cours d'exécution garde l'ancien réglage de confiance des certificats jusqu'à ce que tu quittes et rouvres TokenTracker."
+        "The running server still uses the previous certificate trust until you quit and reopen DuneTally.",
+        "当前正在运行的服务器仍使用之前的证书信任设置，需退出并重新打开 DuneTally 后才会生效。",
+        "目前正在執行的伺服器仍使用先前的憑證信任設定，需退出並重新打開 DuneTally 後才會生效。",
+        "実行中のサーバーは、DuneTally を終了して再起動するまで以前の証明書信頼設定を使い続けます。",
+        "실행 중인 서버는 DuneTally를 종료한 뒤 다시 열 때까지 이전 인증서 신뢰 설정을 계속 사용합니다.",
+        "Le serveur en cours d'exécution garde l'ancien réglage de confiance des certificats jusqu'à ce que tu quittes et rouvres DuneTally."
     ) }
     static var alertUseSystemCAOffConfirm: String { t("OK", "好", "好", "OK", "확인", "OK") }
     static var menuLaunchAtLogin: String { t("Launch at Login", "登录时启动", "登入時啟動", "ログイン時に起動", "로그인 시 실행", "Lancer à l'ouverture de session") }
@@ -433,7 +433,7 @@ enum Strings {
     static var alertHideIconConfirm: String { t("Hide Icon", "隐藏图标", "隱藏圖示", "アイコンを隠す", "아이콘 숨기기", "Masquer l'icône") }
     static var alertHideIconKeep: String { t("Keep Both", "两者都保留", "兩者都保留", "両方表示する", "둘 다 유지", "Garder les deux") }
     static var starButton: String { t("Star", "标星", "標星", "スター", "스타", "Étoile") }
-    static var openTokenTrackerWebsite: String { t("Open TokenTracker website", "打开 TokenTracker 官网", "開啟 TokenTracker 官網", "TokenTracker のサイトを開く", "TokenTracker 웹사이트 열기", "Ouvrir le site web de TokenTracker") }
+    static var openDuneTallyWebsite: String { t("Open DuneTally website", "打开 DuneTally 官网", "開啟 DuneTally 官網", "DuneTally のサイトを開く", "DuneTally 웹사이트 열기", "Ouvrir le site web de DuneTally") }
     static var menuMenuBarIcon: String { t("Menu Bar Icon", "菜单栏图标", "選單欄圖示", "メニューバーアイコン", "메뉴 막대 아이콘", "Icône de barre des menus") }
     static var iconStyleCat: String { t("Cat", "小猫", "小貓", "ネコ", "고양이", "Chat") }
     static var iconStyleMyPet: String { t("My Pet", "我的宠物", "我的寵物", "マイペット", "내 펫", "Mon compagnon") }
@@ -461,26 +461,26 @@ enum Strings {
     static var heatmapLegendMore: String { t("More", "多", "多", "多い", "많음", "Plus") }
     static var trendAccessibilityLabel: String { t("Token usage trend chart", "Token 使用趋势图", "Token 使用趨勢圖", "トークン使用量トレンドグラフ", "토큰 사용량 추세 차트", "Graphique de tendance des tokens") }
     static var syncUsageData: String { t("Sync usage data", "同步使用数据", "同步使用資料", "使用データを同期", "사용 데이터 동기화", "Synchroniser les données") }
-    static var addWidgetsTitle: String { t("Add TokenTracker widgets", "添加 TokenTracker 小组件", "新增 TokenTracker 小元件", "TokenTracker ウィジェットを追加", "TokenTracker 위젯 추가", "Ajouter les widgets TokenTracker") }
+    static var addWidgetsTitle: String { t("Add DuneTally widgets", "添加 DuneTally 小组件", "新增 DuneTally 小元件", "DuneTally ウィジェットを追加", "DuneTally 위젯 추가", "Ajouter les widgets DuneTally") }
     static var addWidgetsMessage: String {
         t(
-            "Right-click an empty area of your desktop, choose \"Edit Widgets\", then search for \"TokenTracker\" in the gallery.",
-            "右键点击桌面空白处，选择“编辑小组件”，然后在小组件库中搜索“TokenTracker”。",
-            "右鍵點選桌面空白處，選擇“編輯小元件”，然後在小元件庫中搜索“TokenTracker”。",
-            "デスクトップの空いている場所を右クリックし、「ウィジェットを編集」を選択して、ギャラリーで「TokenTracker」を検索してください。",
-            "바탕화면의 빈 공간을 마우스 오른쪽 버튼으로 클릭하고 \"위젯 편집\"을 선택한 다음 갤러리에서 \"TokenTracker\"를 검색하세요."
-        , "Faites un clic droit sur une zone vide du bureau, choisissez \"Modifier les widgets\", puis recherchez \"TokenTracker\" dans la galerie.")
+            "Right-click an empty area of your desktop, choose \"Edit Widgets\", then search for \"DuneTally\" in the gallery.",
+            "右键点击桌面空白处，选择“编辑小组件”，然后在小组件库中搜索“DuneTally”。",
+            "右鍵點選桌面空白處，選擇“編輯小元件”，然後在小元件庫中搜索“DuneTally”。",
+            "デスクトップの空いている場所を右クリックし、「ウィジェットを編集」を選択して、ギャラリーで「DuneTally」を検索してください。",
+            "바탕화면의 빈 공간을 마우스 오른쪽 버튼으로 클릭하고 \"위젯 편집\"을 선택한 다음 갤러리에서 \"DuneTally\"를 검색하세요."
+        , "Faites un clic droit sur une zone vide du bureau, choisissez \"Modifier les widgets\", puis recherchez \"DuneTally\" dans la galerie.")
     }
     static var gotItButton: String { t("Got it", "知道了", "知道了", "了解", "확인", "Compris") }
 
     static var serverNotAvailableMessage: String {
         t(
-            "TokenTracker server not available.\nPlease reinstall the app or install: npm install -g tokentracker-cli",
-            "TokenTracker 服务不可用。\n请重新安装应用，或运行：npm install -g tokentracker-cli",
-            "TokenTracker 服務不可用。\n請重新安裝應用，或執行：npm install -g tokentracker-cli",
-            "TokenTracker サーバーを利用できません。\nアプリを再インストールするか、次を実行してください：npm install -g tokentracker-cli",
-            "TokenTracker 서버를 사용할 수 없습니다.\n앱을 재설치하거나 다음을 설치하세요: npm install -g tokentracker-cli"
-        , "Serveur TokenTracker indisponible.\nVeuillez réinstaller l'application ou exécuter : npm install -g tokentracker-cli")
+            "DuneTally server not available.\nPlease reinstall the app or install: npm install -g tokentracker-cli",
+            "DuneTally 服务不可用。\n请重新安装应用，或运行：npm install -g tokentracker-cli",
+            "DuneTally 服務不可用。\n請重新安裝應用，或執行：npm install -g tokentracker-cli",
+            "DuneTally サーバーを利用できません。\nアプリを再インストールするか、次を実行してください：npm install -g tokentracker-cli",
+            "DuneTally 서버를 사용할 수 없습니다.\n앱을 재설치하거나 다음을 설치하세요: npm install -g tokentracker-cli"
+        , "Serveur DuneTally indisponible.\nVeuillez réinstaller l'application ou exécuter : npm install -g tokentracker-cli")
     }
     static func serverNotResponding(port: Int) -> String {
         t("Server started but not responding on port \(port).", "服务已启动，但端口 \(port) 无响应。", "服務已啟動，但埠 \(port) 無響應。", "サーバーは起動しましたが、ポート \(port) で応答がありません。", "서버가 시작되었지만 포트 \(port)에서 응답이 없습니다.", "Le serveur a démarré mais ne répond pas sur le port \(port).")
@@ -561,7 +561,7 @@ enum Strings {
     static var restarting: String { t("Restarting...", "正在重启...", "正在重啟...", "再起動中...", "재시작 중...", "Redémarrage...") }
     static var installationFailedTitle: String { t("Installation Failed", "安装失败", "安裝失敗", "インストールに失敗", "설치 실패", "Échec de l'installation") }
     static var manualInstallHint: String {
-        t("Please drag TokenTracker into Applications manually.", "请手动将 TokenTracker 拖入“应用程序”。", "請手動將 TokenTracker 拖入“應用程式”。", "TokenTracker を手動で「アプリケーション」にドラッグしてください。", "TokenTracker를 수동으로 응용 프로그램 폴더로 드래그하세요.", "Veuillez glisser TokenTracker dans Applications manuellement.")
+        t("Please drag DuneTally into Applications manually.", "请手动将 DuneTally 拖入“应用程序”。", "請手動將 DuneTally 拖入“應用程式”。", "DuneTally を手動で「アプリケーション」にドラッグしてください。", "DuneTally를 수동으로 응용 프로그램 폴더로 드래그하세요.", "Veuillez glisser DuneTally dans Applications manuellement.")
     }
     static var updateCompleteTitle: String { t("Update Complete", "更新完成", "更新完成", "アップデート完了", "업데이트 완료", "Mise à jour terminée") }
     static var updateCompleteMessage: String {

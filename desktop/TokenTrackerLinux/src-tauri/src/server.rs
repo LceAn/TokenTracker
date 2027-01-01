@@ -466,12 +466,12 @@ impl TokenTrackerServer {
             } = outcome;
             if port_recovered {
                 eprintln!(
-                    "[TokenTracker] stopped an orphaned server from an earlier run \
+                    "[DuneTally] stopped an orphaned server from an earlier run \
                      (pid {pid}, port {port} released)"
                 );
             } else {
                 eprintln!(
-                    "[TokenTracker] an orphaned server (pid {pid}) still holds port {port}; \
+                    "[DuneTally] an orphaned server (pid {pid}) still holds port {port}; \
                      this launch will fall back to a random port and OAuth sign-in may fail"
                 );
             }
@@ -491,7 +491,7 @@ impl TokenTrackerServer {
             .stdout(Stdio::null())
             .stderr(server_log_stdio())
             .spawn()
-            .map_err(|error| format!("failed to start TokenTracker server: {error}"))?;
+            .map_err(|error| format!("failed to start DuneTally server: {error}"))?;
         record_server(child.id(), port);
 
         wait_for_server_ready(port, READY_TIMEOUT).inspect_err(|_| {
@@ -732,13 +732,13 @@ fn run_background_sync(paths: &RuntimePaths, child_slot: &Mutex<Option<Child>>) 
         match current.try_wait() {
             Ok(Some(status)) => {
                 if !status.success() {
-                    eprintln!("[TokenTracker] background sync exited with {status}");
+                    eprintln!("[DuneTally] background sync exited with {status}");
                 }
                 *child = None;
             }
             Ok(None) => return,
             Err(error) => {
-                eprintln!("[TokenTracker] failed to inspect background sync: {error}");
+                eprintln!("[DuneTally] failed to inspect background sync: {error}");
                 stop_child(Some(current));
                 *child = None;
             }
@@ -756,7 +756,7 @@ fn run_background_sync(paths: &RuntimePaths, child_slot: &Mutex<Option<Child>>) 
         .spawn()
     {
         Ok(process) => *child = Some(process),
-        Err(error) => eprintln!("[TokenTracker] failed to start background sync: {error}"),
+        Err(error) => eprintln!("[DuneTally] failed to start background sync: {error}"),
     }
 }
 
@@ -818,7 +818,7 @@ pub fn wait_for_server_ready(port: u16, timeout: Duration) -> Result<(), String>
         thread::sleep(Duration::from_millis(100));
     }
     Err(format!(
-        "TokenTracker server did not become ready on port {port} within {timeout:?}"
+        "DuneTally server did not become ready on port {port} within {timeout:?}"
     ))
 }
 

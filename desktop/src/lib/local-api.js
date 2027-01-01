@@ -567,7 +567,7 @@ function buildCodexCategoryFallbackFromQueue(queueRows, { from, to, timeZoneCont
       tools_total: 0,
       privacy: {
         includes_inputs: false,
-        note: "Codex rollout sessions were unavailable; totals come from TokenTracker queue rows.",
+        note: "Codex rollout sessions were unavailable; totals come from DuneTally queue rows.",
       },
     },
     exec_command_breakdown: {
@@ -6055,12 +6055,12 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           !instanceFingerprint || fingerprintFor(runtime) !== fingerprintFor(readRuntimeSnapshot().runtime) ||
           (instanceFingerprint !== fingerprintFor(runtime) && !isOfficialCutover(runtime)) ||
           generation !== getCloudAccountSessionGeneration()) {
-        throw new Error("Confirm your active cloud account in TokenTracker before exporting.");
+        throw new Error("Confirm your active cloud account in DuneTally before exporting.");
       }
     }
     checkAccount();
     const refreshToken = getRefreshTokenForCloud();
-    if (!refreshToken) throw new Error("Sign in to TokenTracker to review all synced devices.");
+    if (!refreshToken) throw new Error("Sign in to DuneTally to review all synced devices.");
     const { baseUrl, anonKey } = runtime;
     const { fetchAccountFunction, decodeJwtSub } = require("./cloud-account");
     const session = await mintAccessToken({

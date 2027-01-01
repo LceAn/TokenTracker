@@ -85,8 +85,8 @@ async function cmdOllamaProxy(argv = []) {
   if (process.platform !== "darwin") {
     writeOllamaProxyConfig(trackerDir, { ...config, enabled: enable });
     out(enable
-      ? `Proxy enabled. Start Ollama with OLLAMA_HOST=${upstreamHost}; a running TokenTracker picks it up within 15 s.`
-      : "Proxy disabled. Start Ollama without OLLAMA_HOST once TokenTracker has released :11434 (within 15 s).");
+      ? `Proxy enabled. Start Ollama with OLLAMA_HOST=${upstreamHost}; a running DuneTally picks it up within 15 s.`
+      : "Proxy disabled. Start Ollama without OLLAMA_HOST once DuneTally has released :11434 (within 15 s).");
     return;
   }
 
@@ -108,13 +108,13 @@ async function cmdOllamaProxy(argv = []) {
     // A running TokenTracker releases :11434 on its next reconcile; relaunching
     // Ollama before that would leave it without its port.
     if (wasRunning && !(await waitForPortFree(11434, 20_000))) {
-      out("TokenTracker still holds :11434; start Ollama again in a few seconds.");
+      out("DuneTally still holds :11434; start Ollama again in a few seconds.");
       return;
     }
   }
   const restarted = wasRunning && run("/usr/bin/open", ["-a", "Ollama"]);
   out(enable
-    ? `Proxy enabled: TokenTracker listens on :11434 within 15 s (Ollama on ${upstreamHost}, or kept on *:11434 when exposed to the network).`
+    ? `Proxy enabled: DuneTally listens on :11434 within 15 s (Ollama on ${upstreamHost}, or kept on *:11434 when exposed to the network).`
     : "Proxy disabled: Ollama is back on :11434.");
   out(restarted ? "Ollama app restarted." : "Restart Ollama for the change to apply.");
 }

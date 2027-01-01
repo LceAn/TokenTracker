@@ -127,7 +127,7 @@ fn initial_ui_zoom() -> f64 {
 /// the bug this replaces.
 fn apply_ui_zoom(window: &WebviewWindow, zoom: f64) {
     if let Err(error) = window.set_zoom(zoom) {
-        eprintln!("[TokenTracker] failed to apply UI zoom {zoom}: {error}");
+        eprintln!("[DuneTally] failed to apply UI zoom {zoom}: {error}");
     }
 }
 
@@ -144,7 +144,7 @@ fn set_ui_zoom(window: WebviewWindow, value: f64) -> f64 {
 
     if let Some(path) = ui_zoom::default_zoom_path() {
         if let Err(error) = ui_zoom::store_zoom(&path, applied) {
-            eprintln!("[TokenTracker] failed to store UI zoom: {error}");
+            eprintln!("[DuneTally] failed to store UI zoom: {error}");
         }
     }
 
@@ -233,7 +233,7 @@ where
     F: FnOnce() + Send + 'static,
 {
     if let Err(error) = app.run_on_main_thread(action) {
-        eprintln!("[TokenTracker] failed to dispatch to the main thread: {error}");
+        eprintln!("[DuneTally] failed to dispatch to the main thread: {error}");
     }
 }
 
@@ -243,7 +243,7 @@ where
 /// Known boundary (spec §7): under Silent Start the window is hidden, so this
 /// failure surface is invisible too — accepted; the tray stays functional.
 fn report_startup_failure(app: &AppHandle, window: &WebviewWindow, error: &str) {
-    eprintln!("[TokenTracker] {error}");
+    eprintln!("[DuneTally] {error}");
     // Serialize through serde_json so the message is a JS string literal and
     // can never break out of the script.
     let Ok(detail) = serde_json::to_string(error) else {
@@ -317,7 +317,7 @@ fn start_dashboard(app: AppHandle, window: WebviewWindow, zoom: f64) {
     let navigate_window = window.clone();
     on_main_thread(&app, move || {
         if let Err(error) = navigate_window.navigate(url) {
-            eprintln!("[TokenTracker] failed to open the dashboard: {error}");
+            eprintln!("[DuneTally] failed to open the dashboard: {error}");
             return;
         }
         // The level belongs to the webview rather than to a document, but
@@ -376,7 +376,7 @@ fn start_health_monitor() {
 
             consecutive_failures += 1;
             eprintln!(
-                "[TokenTracker] health check failed ({}/{})",
+                "[DuneTally] health check failed ({}/{})",
                 consecutive_failures,
                 server::FAILURE_THRESHOLD
             );
@@ -387,7 +387,7 @@ fn start_health_monitor() {
 
             if restarts_since_recovery >= server::MAX_RESTARTS {
                 eprintln!(
-                    "[TokenTracker] server restarted {} times without recovering, backing off for {:?}",
+                    "[DuneTally] server restarted {} times without recovering, backing off for {:?}",
                     restarts_since_recovery,
                     server::RESTART_BACKOFF
                 );
@@ -399,7 +399,7 @@ fn start_health_monitor() {
 
             restarts_since_recovery += 1;
             eprintln!(
-                "[TokenTracker] restarting server (attempt {}/{})...",
+                "[DuneTally] restarting server (attempt {}/{})...",
                 restarts_since_recovery,
                 server::MAX_RESTARTS
             );
@@ -426,11 +426,11 @@ fn start_health_monitor() {
                 .and_then(|()| server::wait_for_server_ready(port, server::READY_TIMEOUT))
             {
                 Ok(()) => {
-                    eprintln!("[TokenTracker] server restarted successfully");
+                    eprintln!("[DuneTally] server restarted successfully");
                     consecutive_failures = 0;
                 }
                 Err(error) => {
-                    eprintln!("[TokenTracker] server restart failed: {error}");
+                    eprintln!("[DuneTally] server restart failed: {error}");
                 }
             }
         }
@@ -470,7 +470,7 @@ fn main() {
         }))
         .setup(move |app| {
             if let Err(error) = oauth::ensure_appimage_protocol_registration() {
-                eprintln!("[TokenTracker] AppImage OAuth callback registration failed: {error}");
+                eprintln!("[DuneTally] AppImage OAuth callback registration failed: {error}");
             }
             app.manage(pet::PetState::load(pet::settings_path(app.handle())));
             app.manage(pet::PetProcess::default());
@@ -517,7 +517,7 @@ fn main() {
                 external::open_in_browser(url);
                 false
             })
-            .title("TokenTracker")
+            .title("DuneTally")
             .inner_size(1180.0, 820.0)
             .min_inner_size(960.0, 640.0)
             // The app owns the zoom level: Tauri's built-in hotkeys cannot reach
@@ -541,7 +541,7 @@ fn main() {
             }
         })
         .build(context)
-        .expect("failed to build TokenTracker Linux client")
+        .expect("failed to build DuneTally Linux client")
         .run(|app, event| {
             if matches!(
                 event,

@@ -1,9 +1,10 @@
 {
   "name": "tokentracker-cli",
   "version": "1.5.77",
-  "description": "Local-first AI coding token usage and cost tracker for 49 tools, with a dashboard, desktop pet, widgets, achievements, and native macOS/Windows apps.",
+  "description": "DuneTally · Local-first AI coding token usage and cost tracker for 49 tools, with a dashboard, desktop pet, widgets, achievements, and native macOS/Windows apps.",
   "main": "src/cli.js",
   "bin": {
+    "dunetally": "bin/tracker.js",
     "tokentracker-cli": "bin/tracker.js",
     "tracker": "bin/tracker.js",
     "tokentracker": "bin/tracker.js",
@@ -12,6 +13,7 @@
   "files": [
     "bin/",
     "src/",
+    "FORK_VERSION",
     "dashboard/dist/",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -70,11 +72,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xiufengsun/TokenTracker.git"
+    "url": "git+https://github.com/LceAn/DuneTally.git"
   },
-  "homepage": "https://www.tokentracker.cc",
+  "homepage": "https://token.lcean.com",
   "bugs": {
-    "url": "https://github.com/xiufengsun/TokenTracker/issues"
+    "url": "https://github.com/LceAn/DuneTally/issues"
   },
   "keywords": [
     "token",

@@ -17,7 +17,7 @@ Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
 
 // The Linux app pins its embedded server to this port (see server.rs).
 const BASE_URL = 'http://127.0.0.1:17680';
-const DESKTOP_ID = 'TokenTracker.desktop';
+const DESKTOP_ID = 'DuneTally.desktop';
 // With account=1, a signed-in user's summary read goes through to the cloud,
 // so the background poll matches the macOS app. Opening the menu fetches
 // right away.
@@ -790,7 +790,7 @@ const TrendChart = GObject.registerClass({
 const TokenTrackerIndicator = GObject.registerClass(
 class TokenTrackerIndicator extends PanelMenu.Button {
     _init(extension) {
-        super._init(0.5, 'TokenTracker');
+        super._init(0.5, 'DuneTally');
         this._extension = extension;
         this._session = new Soup.Session({timeout: 20});
         this._cancellable = new Gio.Cancellable();
@@ -974,7 +974,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
                 app.launch([], global.create_app_launch_context(0, -1));
                 return;
             } catch (e) {
-                console.warn(`TokenTracker: could not launch ${DESKTOP_ID}: ${e.message}`);
+                console.warn(`DuneTally: could not launch ${DESKTOP_ID}: ${e.message}`);
             }
         }
         Gio.AppInfo.launch_default_for_uri(`${BASE_URL}/dashboard`, null);
@@ -1039,7 +1039,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
             });
         } catch (e) {
             if (!isCancelled(e))
-                console.warn(`TokenTracker: sync failed: ${e}`);
+                console.warn(`DuneTally: sync failed: ${e}`);
         }
         this._syncing = false;
         // Disabling the extension mid-sync destroys the icon under us.
@@ -1129,7 +1129,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
             dropdown = {totalSummary, daily, heatmap, ...periodData};
         } catch (e) {
             if (isCancelled(e)) return;
-            console.warn(`TokenTracker: dashboard fetch failed: ${e}`);
+            console.warn(`DuneTally: dashboard fetch failed: ${e}`);
             // Keep an already rendered dashboard; the top bar is still live.
             if (!this._data)
                 this._renderMessage(LOAD_FAILED_MESSAGE);
@@ -1149,7 +1149,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
             this._limitsFetchedAt = Date.now();
         } catch (e) {
             if (isCancelled(e)) return;
-            console.warn(`TokenTracker: limits fetch failed: ${e}`);
+            console.warn(`DuneTally: limits fetch failed: ${e}`);
         }
         this._limitsLoading = false;
         if (this._data && this.menu.isOpen)
@@ -1164,7 +1164,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
     // The app is up, so stay on the normal poll and keep whatever the top bar
     // already shows rather than blanking it until the next read.
     _setServerError(error) {
-        console.warn(`TokenTracker: refresh failed: ${error}`);
+        console.warn(`DuneTally: refresh failed: ${error}`);
         this._setOnline();
         this._setStatsVisible(true);
         // A closed menu refetches when opened; don't leave an error to flash.
@@ -1174,7 +1174,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
 
     _setOffline(error) {
         if (!this._offline)
-            console.warn(`TokenTracker: refresh failed: ${error}\n${error.stack ?? ''}`);
+            console.warn(`DuneTally: refresh failed: ${error}\n${error.stack ?? ''}`);
         this._offline = true;
         this._data = null;
         this._clawd.opacity = 128;
@@ -1184,7 +1184,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
         // server error.
         this._tokensColumn.value.text = PLACEHOLDER;
         this._costColumn.value.text = PLACEHOLDER;
-        this._renderMessage('TokenTracker isn’t running. Open the app to start tracking.');
+        this._renderMessage('DuneTally isn’t running. Open the app to start tracking.');
     }
 
     async _setPeriod(period) {
@@ -1198,7 +1198,7 @@ class TokenTrackerIndicator extends PanelMenu.Button {
             this._renderDashboard();
         } catch (e) {
             if (!isCancelled(e))
-                console.warn(`TokenTracker: period fetch failed: ${e}`);
+                console.warn(`DuneTally: period fetch failed: ${e}`);
         }
     }
 

@@ -40,8 +40,8 @@ async function run(argv) {
   }
 
   if (command === "-v" || command === "--version") {
-    const pkg = require("../package.json");
-    console.log(`v${pkg.version}`);
+    const { productVersion } = require("./lib/product-version");
+    console.log(`v${productVersion()}`);
     return;
   }
 
@@ -52,25 +52,25 @@ async function run(argv) {
 }
 
 function printHelp() {
-  // Keep this short; npx users want quick guidance.
+  // All aliases run the same bundled command.
   process.stdout.write(
     [
-      "tokentracker",
+      "DuneTally CLI",
       "",
       "Usage:",
-      "  npx tokentracker                                         Open local dashboard",
-      "  npx tokentracker -v, --version                           Show version info",
-      "  npx tokentracker [--debug] serve [--port 7680] [--no-open] [--no-sync] [--local-host <host>]",
-      "  npx tokentracker [--debug] init [--yes] [--dry-run] [--no-open] [--link-code <code>]",
-      "  npx tokentracker [--debug] sync [--auto] [--drain] [--from-openclaw]",
-      "  npx tokentracker [--debug] status [--probe-keychain] [--probe-keychain-details]",
-      "  npx tokentracker [--debug] diagnostics [--out diagnostics.json]",
-      "  npx tokentracker [--debug] doctor [--json] [--out doctor.json] [--base-url <url>]",
-      "  npx tokentracker [--debug] uninstall [--purge]",
-      "  npx tokentracker [--debug] device-login [--json] [--base-url <url>]",
-      "  npx tokentracker-cli [--debug] wrapped [--year 2026] [--account | --local] [--json | --html [--out file.html] [--open] [--handle name] [--lang en|zh|zh-CN|zh-TW|ja|ko|de|fr] [--utc]]",
-      "  npx tokentracker ollama-proxy [enable|disable|status]   Count Ollama tokens via a local proxy",
-      "  npx tokentracker sessions [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--format json|csv] [--out file] [--refresh] [--no-git]",
+      "  dunetally                                                Open local dashboard",
+      "  dunetally -v, --version                                  Show version info",
+      "  dunetally [--debug] serve [--port 7680] [--no-open] [--no-sync] [--local-host <host>]",
+      "  dunetally [--debug] init [--yes] [--dry-run] [--no-open] [--link-code <code>]",
+      "  dunetally [--debug] sync [--auto] [--drain] [--from-openclaw]",
+      "  dunetally [--debug] status [--probe-keychain] [--probe-keychain-details]",
+      "  dunetally [--debug] diagnostics [--out diagnostics.json]",
+      "  dunetally [--debug] doctor [--json] [--out doctor.json] [--base-url <url>]",
+      "  dunetally [--debug] uninstall [--purge]",
+      "  dunetally [--debug] device-login [--json] [--base-url <url>]",
+      "  dunetally [--debug] wrapped [--year 2026] [--account | --local] [--json | --html [--out file.html] [--open] [--handle name] [--lang en|zh|zh-CN|zh-TW|ja|ko|de|fr] [--utc]]",
+      "  dunetally ollama-proxy [enable|disable|status]   Count Ollama tokens via a local proxy",
+      "  dunetally sessions [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--format json|csv] [--out file] [--refresh] [--no-git]",
       "",
       "Notes:",
       "  - init: consent first, local setup next, browser sign-in last.",

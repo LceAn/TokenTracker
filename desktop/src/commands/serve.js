@@ -280,7 +280,7 @@ async function cmdServe(argv) {
   // runs inline (including first sync) so the dashboard fills in, but native
   // hosts can mark the server Running without racing that sync (#961).
   if (needsFirstRunSetup) {
-    process.stdout.write("First time? Setting up Token Tracker...\n\n");
+    process.stdout.write("First time? Setting up DuneTally...\n\n");
     try {
       const { cmdInit } = require("./init");
       await cmdInit(["--yes"]);
@@ -644,7 +644,7 @@ async function isHealthySameInstallation(port, currentPackageRoot = CURRENT_PACK
 
 function writeHealthyDuplicateNotice(port) {
   process.stdout.write(
-    `TokenTracker is already active and healthy on port ${port}. Exiting duplicate server smoothly.\n`,
+    `DuneTally is already active and healthy on port ${port}. Exiting duplicate server smoothly.\n`,
   );
 }
 

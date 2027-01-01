@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=TokenTracker
+Name=DuneTally
 Comment=Local AI token usage tracker
 Exec=tokentracker-linux %u
 Icon=tokentracker-linux

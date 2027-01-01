@@ -11,13 +11,14 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const dashboard = "EmbeddedServer/tokentracker/dashboard/";
 const runtimeManifest = "TokenTracker.runtime.json";
 const hostManifest = "TokenTracker.host.json";
+const productVersion = "EmbeddedServer/tokentracker/FORK_VERSION";
 const npmLock = "EmbeddedServer/tokentracker/node_modules/.package-lock.json";
 
 function partition(name) {
   if (name.startsWith(dashboard + "dist/")) return "dashboard";
   // npm writes the CLI version here even if every installed dependency is identical.
   // Ship this one file with the CLI and verify it in the host manifest.
-  if (name === npmLock) return "app";
+  if (name === npmLock || name === productVersion) return "app";
   if (/^DuneTally\.(exe|dll|pdb|deps\.json|runtimeconfig\.json)$/.test(name)
     || name.startsWith("assets/")
     || /^EmbeddedServer\/tokentracker\/(bin\/|src\/|package(-lock)?\.json$)/.test(name)) return "app";
@@ -65,7 +66,9 @@ function prepare(publish, lite, nativeInputs, previousRuntime) {
   // Recompiling with the next fork version changes the PE resources and PDB
   // even for a UI-only release. Use the tracked host inputs for compatibility,
   // but still check the installed binary bytes against that build's own list.
-  const stableApp = Object.entries(app).filter(([name]) => !/^DuneTally\.(exe|dll|pdb)$/.test(name));
+  // The CLI version is part of the installed host like its executable version.
+  // A dashboard-only update leaves them together at the installed version.
+  const stableApp = Object.entries(app).filter(([name]) => name !== productVersion && !/^DuneTally\.(exe|dll|pdb)$/.test(name));
   const hostKey = hash(JSON.stringify([1, runtimeKey, nativeInputs, stableApp]));
   fs.writeFileSync(path.join(publish, runtimeManifest), runtimeJson);
   fs.writeFileSync(path.join(publish, hostManifest), JSON.stringify({ Key: hostKey, RuntimeKey: runtimeKey, Files: app }));

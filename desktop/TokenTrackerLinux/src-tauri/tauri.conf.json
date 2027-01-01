@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TokenTracker",
+  "productName": "DuneTally",
   "version": "1.5.77",
   "identifier": "cc.tokentracker.linux",
   "build": {

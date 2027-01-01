@@ -12,7 +12,7 @@ test("tracker serve binds before first-run init (#961)", () => {
 
   const needsIdx = source.indexOf("const needsFirstRunSetup");
   const listenIdx = source.indexOf("port = await listenOnAvailablePort");
-  const initAfterListenIdx = source.indexOf("First time? Setting up Token Tracker");
+  const initAfterListenIdx = source.indexOf("First time? Setting up DuneTally");
   assert.ok(needsIdx > 0, "needsFirstRunSetup flag must exist");
   assert.ok(listenIdx > needsIdx, "listener setup must follow the first-run flag");
   assert.ok(initAfterListenIdx > listenIdx, "first-run init must run after listenOnAvailablePort");

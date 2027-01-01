@@ -3,6 +3,7 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const fssync = require("node:fs");
 const pkg = require("../../package.json");
+const { productVersion } = require("../lib/product-version");
 const { resolveDumateDbPaths } = require("../lib/dumate");
 
 const { readJson } = require("../lib/fs");
@@ -1442,7 +1443,7 @@ async function cmdStatus(argv = []) {
 
   process.stdout.write(
     [
-      `TokenTracker v${pkg.version}`,
+      `DuneTally CLI v${productVersion()} (Core v${pkg.version})`,
       "Status:",
       `- Base URL: ${config?.baseUrl || "unset"}`,
       `- Device token: ${deviceTokenPresence.set ? "set" : "unset"}`,
