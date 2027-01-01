@@ -257,6 +257,7 @@ html[data-tt-surfaces="on"][data-tt-backdrop="dunes"]:not([data-theme]) #app-mai
   [data-nav-icon="skills"] { --icon-hue: #7954d2; }
   [data-nav-icon="widgets"] { --icon-hue: #418cce; }
   [data-nav-icon="pet"] { --icon-hue: #d64970; }
+  [data-nav-icon="reset-radar"] { --icon-hue: #158876; }
   [data-nav-icon="ip-check"] { --icon-hue: #4976b9; }
   [data-nav-icon="service-status"] { --icon-hue: #288f83; }
 }

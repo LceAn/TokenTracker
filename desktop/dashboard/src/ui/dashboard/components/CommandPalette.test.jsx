@@ -18,6 +18,7 @@ const LABELS = {
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
   "nav.pet": "Desktop pet",
+  "tools.nav.reset_radar": "Reset Radar",
   "nav.skills": "Skills",
   "nav.ip_check": "IP check",
   "nav.service_status": "Service status",
@@ -111,7 +112,7 @@ describe("CommandPalette pages", () => {
     // Tools leads, as chosen; the pages not placed follow the ones that were,
     // in their own groups; Skills and Widgets are hidden, Settings never is.
     expect(pagesOf(listbox)).toEqual([
-      "Desktop pet", "Usage", "IP check", "Service status",
+      "Desktop pet", "Usage", "Reset Radar", "IP check", "Service status",
       "Limits", "Sessions", "Leaderboard",
       "Settings", "Account page", "Achievements",
     ]);

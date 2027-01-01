@@ -5,7 +5,7 @@ import auth from "../../migrations/0003_account_auth.sql?raw";
 import deletion from "../../migrations/0059_account_deletion.sql?raw";
 import shares from "../../migrations/0077_wrapped_shares.sql?raw";
 import shareDeletion from "../../migrations/0078_wrapped_share_deletion.sql?raw";
-import { parseWrappedSnapshot } from "../../../src/lib/wrapped-share-schema.mjs";
+import { parseWrappedSnapshot } from "../../../../desktop/src/lib/wrapped-share-schema.mjs";
 import { issueSession, jsonInput, nonce } from "../src/auth";
 import api from "../src/index";
 

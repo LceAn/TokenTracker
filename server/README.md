@@ -87,7 +87,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-安装文件带事务和安装锁，成功后输出 `COMMIT`。本版完整安装记录共 26 项，包括按日期命名的步骤和 `25-self-host-community`。以清单的完整步骤名为准。
+安装文件带事务和安装锁，成功后输出 `COMMIT`。本版完整安装记录共 28 项，包括按日期命名的步骤和 `25-self-host-community`。以清单的完整步骤名为准。
 
 核对已经安装的步骤名称和时间。
 

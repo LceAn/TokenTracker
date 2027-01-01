@@ -10,6 +10,52 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [未发布]
 
+## [2.2.13] — 2027-01-01 · 上游 v1.5.77
+
+发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.13
+
+### 这一版有什么
+
+#### 新增
+
+- 新增美团 LongCat-2.5、腾讯混元 Hy4.1 Flash、Grok 5 Beta 和 Grok 5 Beta 576k 的计价。
+- 在侧栏或快捷命令中打开「重置雷达」，查看 Codex、Claude 和 Antigravity 的额度重置信号。三种侧栏布局均保留原有排序和隐藏设置。
+
+#### 改进
+
+- 多个来源接力同步时，程序会复用格式正确的用量记录键，减少没有新增记录时的处理时间。旧格式记录仍可正常读取。
+- Windows 本次更新包含本地服务。通过 GitHub 更新时，兼容的 2.2.11 和 2.2.12 会优先下载小型更新包，点击「重启以更新」后生效。手动安装请选择 `TokenTracker-Setup.exe`。
+
+#### 修复
+
+- 腾讯混元 Hy4 和 Hy4-Agent 的五折价格延续至北京时间 2027 年 3 月 31 日结束。跨过调价时间的会话按实际用量时间计算，包括使用模型别名时的缓存写入费用。
+- Gemini 3.6、3.7、3.8 Flash 按用量发生时间计价。跨越 2027 年 1 月 1 日零时（UTC）的会话分段计算，使用自定义别名或倍率时也保留历史价格。
+- Pi 的上下文压缩、分支摘要和额外用量记录计入统计。没有周额度的 Kimi 套餐现在显示月额度。
+- 切换自建服务账号时，优先使用当前账号的排行榜昵称。服务没有昵称接口时使用个人资料名称或邮箱前缀。
+- macOS 仪表盘在内容显示后结束加载，菜单栏和灵动岛加入渐进式玻璃效果。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- Added rates for Meituan LongCat-2.5, Tencent Hunyuan Hy4.1 Flash, Grok 5 Beta and Grok 5 Beta 576k.
+- Open Reset Radar from the sidebar or command palette to check reset signals for Codex, Claude and Antigravity. All three sidebar layouts keep saved page order and visibility.
+
+#### Improved
+
+- Syncs across multiple sources reuse existing usage keys to reduce processing time when nothing has changed. Older records remain readable.
+- This Windows update includes a new local service. Compatible 2.2.11 and 2.2.12 installations updating through GitHub prefer a smaller download. Choose “Restart to update” to apply it. For manual installation, use `TokenTracker-Setup.exe`.
+
+#### Fixed
+
+- Tencent Hy4 and Hy4-Agent keep their 50% discount through March 31, 2027 in Beijing time. Sessions spanning the change use the rate in effect for each usage period, including cache writes under model aliases.
+- Gemini 3.6, 3.7 and 3.8 Flash use the rates in effect at the time of usage. Sessions spanning midnight UTC on January 1, 2027 keep both rates, including for custom aliases and multipliers.
+- Pi usage includes context compaction, branch summaries and additional usage records. Kimi plans without a weekly quota show the monthly quota.
+- When switching accounts on a self-hosted instance, the new account's leaderboard name takes precedence. If the instance has no public name, the profile name or email prefix is shown.
+- On macOS the loading screen closes when dashboard content appears. The menu bar and Dynamic Island gain progressive glass effects.
+
 ## [2.2.12] — 2027-01-01 · 上游 v1.5.72
 
 发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.12

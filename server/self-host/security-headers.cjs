@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const statusOrigins = [
-  "status.claude.com", "status.openai.com", "status.cursor.com", "www.githubstatus.com",
+  "api.tokentracker.cc/functions/tokentracker-reset-radar", "status.claude.com", "status.openai.com", "status.cursor.com", "www.githubstatus.com",
   "www.google.com", "status.moonshot.cn", "status.minimaxi.com", "status.zed.dev",
   "www.devinstatus.com", "status.factory.ai", "status.deepseek.com", "status.opencode.ai",
 ];

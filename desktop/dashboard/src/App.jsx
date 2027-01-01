@@ -150,6 +150,9 @@ const WidgetsPage = lazy(() =>
 const PetPage = lazy(() =>
   import("./pages/PetPage.jsx").then((m) => ({ default: m.PetPage })),
 );
+const ResetRadarPage = lazy(() =>
+  import("./pages/ResetRadarPage.jsx").then((m) => ({ default: m.ResetRadarPage })),
+);
 
 export default function App() {
   // Subscribing to locale here makes App rerender on language switch, which
@@ -318,8 +321,9 @@ export default function App() {
   const isIpCheckPath = normalizedPath === "/ip-check";
   const isServiceStatusPath = normalizedPath === "/service-status";
   const isAchievementsPath = normalizedPath === "/achievements";
+  const isResetRadarPath = normalizedPath === "/reset-radar";
   const sitePage = isFeaturesPath || isThemesPath || isAboutPath || isCommunityPath || isSelfHostPath;
-  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || sitePage || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
+  if (isResetRadarPath || isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || sitePage || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
   if (profileUserId) {
@@ -358,13 +362,15 @@ export default function App() {
     PageComponent = ServiceStatusPage;
   } else if (isAchievementsPath) {
     PageComponent = AchievementsPage;
+  } else if (isResetRadarPath) {
+    PageComponent = ResetRadarPage;
   }
 
   // This fork: /features and /themes are pages of the site, with a header and
   // a footer of their own; they are not given the app's sidebar.
   const showSidebar =
     !sitePage && !publicMode &&
-    (!isAuthGateTriggered || (!hostedWeb && (isCloudPath || isCheckoutPath || isSelfHostPath))) &&
+    (!isAuthGateTriggered || (!hostedWeb && (isCloudPath || isCheckoutPath || isSelfHostPath || isResetRadarPath))) &&
     (normalizedPath === "/dashboard" ||
       normalizedPath === "/" ||
       isLeaderboardPath ||
@@ -379,7 +385,8 @@ export default function App() {
       isPetPath ||
       isIpCheckPath ||
       isServiceStatusPath ||
-      isAchievementsPath);
+      isAchievementsPath ||
+      isResetRadarPath);
 
   // Only pages displaying private account data need a session. The other
   // tools show public content or desktop previews and gate actions themselves.

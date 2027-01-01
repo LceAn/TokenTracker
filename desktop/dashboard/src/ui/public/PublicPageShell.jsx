@@ -130,6 +130,7 @@ function Footer({ share }) {
       </nav>
       <nav aria-label={copy("public.footer.service")}>
         <Link to="/service-status">{copy("home.status")}</Link>
+        <Link to="/reset-radar">{copy("tools.nav.reset_radar")}</Link>
         <Link to="/ip-check">{copy("home.network")}</Link>
         <a href="/privacy.html">{copy("landing.v2.nav.privacy")}</a>
         <a href="/terms.html">{copy("legal.nav.terms")}</a>

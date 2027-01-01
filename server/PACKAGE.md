@@ -66,7 +66,7 @@ psql -X -v ON_ERROR_STOP=1 -f themes/upgrade.sql
 node deploy-functions.cjs --api "$API" --key-file "$PRIVATE/admin-key" themes
 ```
 
-增量校验 `22-self-host-model-groups`，按需应用 `23-self-host-themes` 和 `25-self-host-community`，保留旧作品与编号。编号按完整步骤名识别。增量只更新主题函数，可以重复执行。校验不一致时停止，用原始版本和备份核对差异，保留历史摘要。其他旧版本先在副本验证完整的 `install.sql` 和函数更新。
+增量校验 `22-self-host-model-groups`，按需应用 `23-self-host-themes` 和 `25-self-host-community`，保留旧作品与编号。编号按完整步骤名识别。独立的 Gemini 和 HY4 计价步骤仅随完整安装应用。增量只更新主题函数，可以重复执行。校验不一致时停止，用原始版本和备份核对差异，保留历史摘要。其他旧版本先在副本验证完整的 `install.sql` 和函数更新。
 
 ## 5. 设置登录并生成网页
 

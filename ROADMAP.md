@@ -8,15 +8,14 @@
 
 ### 现在的版本
 
-当前版本为 2.2.12（2027-01-01），基于上游 v1.5.72。详见[更新日志](CHANGELOG.md)。
+当前版本为 2.2.13（2027-01-01），基于上游 v1.5.77。详见[更新日志](CHANGELOG.md)。
 
-### 下一个版本：2.2.13
+### 下一个版本：2.2.14
 
-接下来会继续跟进 Windows 更新体验、同步性能和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
+接下来会继续跟进 Windows 更新体验、大型数据库读取和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
-| 没有变化时同步更快 | 现在即使本地数据一点没变，一次同步也要花约 7 秒的处理器时间（已经量出来花在哪里）。这一项把它降下来 | 中 | 计划中 | — |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
 | 在线版能自己找回密码 | 在线版配置邮件服务或第三方登录之一：忘记密码的用户可以自己重置，或者换一种方式登录，不用等维护者 | 小 | 计划中 | [部署指南](server/README.md) |
@@ -51,15 +50,14 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-The current release is 2.2.12 (2027-01-01), based on upstream v1.5.72. See the [changelog](CHANGELOG.md).
+The current release is 2.2.13 (2027-01-01), based on upstream v1.5.77. See the [changelog](CHANGELOG.md).
 
-### Next version: 2.2.13
+### Next version: 2.2.14
 
-Work continues on Windows updates, sync performance and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
+Work continues on Windows updates, large database reads and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
-| A sync with nothing changed is faster | Even when not a byte of local data changed, a sync takes about 7 seconds of processor time (measured, and the places it goes are known). This brings it down | M | Planned | — |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
 | Passwords can be recovered on the hosted instance without the maintainer | The hosted instance gets a mail service or a connected account provider: someone who forgot a password resets it alone, or signs in another way, without waiting for the maintainer | S | Planned | [Deployment guide](server/README.en.md) |

@@ -160,7 +160,7 @@
   "limits.label.kiro_tracked_credits": "本機用量：{{credits}} 積分 · {{count}} 個回合",
   "limits.label.kimi_weekly": "周",
   "limits.label.kimi_5h": "5h",
-  "limits.label.kimi_total": "總量",
+  "limits.label.kimi_total": "月",
   "limits.label.kimi_parallel": "併發：{{count}}",
   "limits.explain.used": "{{label}}：已用 {{used}}%",
   "limits.explain.on_track": "{{label}}：節奏正常，預計用到 {{pct}}%",
@@ -1524,6 +1524,7 @@
   "settings.theme.style.material_hint": "窄版導覽，實色卡片",
   "settings.theme.style.paused": "玻璃和背景設定已保留，切回「標準」即可恢復。",
   "nav.rail.widgets": "小工具",
+  "nav.rail.radar": "雷達",
   "nav.rail.ip_check": "IP 檢查",
   "nav.rail.status": "狀態",
   "nav.rail.rank": "排行榜",
@@ -2033,5 +2034,7 @@
   "features.demo.compositionHint": "區分輸入、輸出和緩存讀取，理解費用差異。",
   "market.templates": "{{part}}模板",
   "market.docs": "查看主題包示例和接口",
-  "self_host.security": "安全與運維"
+  "self_host.security": "安全與運維",
+  "radar.site.notice": "載入后，瀏覽器會向 api.tokentracker.cc 請求公開的額度重置資訊。對方可以看到網路地址，本站不會發送你的登入憑證或用量。停留在此頁時每五分鐘刷新一次。",
+  "radar.site.load": "載入公開資訊"
 }

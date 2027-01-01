@@ -16,6 +16,7 @@ const LABELS = {
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
   "nav.pet": "Desktop pet",
+  "tools.nav.reset_radar": "Reset Radar",
   "nav.skills": "Skills",
   "nav.ip_check": "IP check",
   "nav.service_status": "Service status",
@@ -123,6 +124,7 @@ describe("AppLayout sidebar controls", () => {
       // Tools: what runs beside the dashboard.
       "Widgets",
       "Desktop pet",
+      "Reset Radar",
       "IP check",
       "Service status",
       // Account: the pages about you, then the two hubs.
@@ -186,10 +188,10 @@ describe("AppLayout sidebar controls", () => {
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
 
     // Settings is listed whatever the stored choice says about it; a page the
-    // choice never placed, Achievements, follows the ones it did. Groups keep
+    // choice never placed follows the ones it did. Groups keep
     // their chosen order too: Tools, then Account, then General.
     expect(linkNames(nav)).toEqual([
-      "Desktop pet", "Usage",
+      "Desktop pet", "Usage", "Reset Radar",
       "Settings", "Achievements",
       "Limits", "Leaderboard", "Widgets", "Sessions",
     ]);

@@ -351,49 +351,37 @@ export function InsforgeAuthProvider({ children }) {
     return token;
   }, [client, user?.id]);
 
-  // Unified display name: cloud custom name > OAuth provider name.
-  // Fetched once when user signs in; updated via refreshDisplayName().
-  const [cloudDisplayName, setCloudDisplayName] = useState(null);
-  const [displayNameResolved, setDisplayNameResolved] = useState(false);
-  const authDisplayName = useMemo(() => pickDisplayNameFromUser(user), [user]);
-
-  useEffect(() => {
-    // The name is asked of the server wherever an account is: the official
-    // cloud keeps one, and so does an instance of this fork, in the page of
-    // public settings the leaderboard reads. One that has no such page
-    // answers with an error, and the account's own name stands in.
-    if (!user || !client) {
-      setCloudDisplayName(null);
-      setDisplayNameResolved(false);
-      return;
-    }
-    let active = true;
-    (async () => {
-      try {
-        const token = await resolveInsforgeClientAccessToken(client);
-        if (!active || !token) { if (active) setDisplayNameResolved(true); return; }
-        const data = await getPublicVisibility({ accessToken: token });
-        if (active && data?.display_name) setCloudDisplayName(data.display_name);
-      } catch { /* ignore */ }
-      if (active) setDisplayNameResolved(true);
-    })();
-    return () => { active = false; };
-  }, [user, client]);
-
-  // Don't flash the OAuth name before cloud name resolves
-  const displayName = displayNameResolved
-    ? (cloudDisplayName || authDisplayName)
-    : "";
-
+  // Both the official service and community instances may have a leaderboard
+  // name. Resolve it for this account only, even during a direct account switch.
+  const [publicName, setPublicName] = useState(null);
+  const nameRequest = useRef(0);
   const refreshDisplayName = useCallback(async () => {
-    if (!client) return;
+    if (!client || !user) return;
+    const request = ++nameRequest.current;
+    let name = null;
     try {
       const token = await resolveInsforgeClientAccessToken(client);
-      if (!token) return;
-      const data = await getPublicVisibility({ accessToken: token });
-      if (data?.display_name) setCloudDisplayName(data.display_name);
-    } catch { /* ignore */ }
-  }, [client]);
+      if (request !== nameRequest.current) return;
+      if (token) {
+        const data = await getPublicVisibility({ accessToken: token });
+        name = data?.display_name || null;
+      }
+    } catch {
+      // Instances without public settings use the profile name or email prefix.
+    }
+    if (request === nameRequest.current) setPublicName({ user, client, name });
+  }, [client, user]);
+
+  useEffect(() => {
+    if (client && user) void refreshDisplayName();
+    else setPublicName(null);
+    return () => { nameRequest.current += 1; };
+  }, [client, user, refreshDisplayName]);
+
+  // Wait for the current account's lookup instead of briefly showing a stale name.
+  const displayName = publicName && publicName.user === user && publicName.client === client
+    ? (publicName.name || pickDisplayNameFromUser(user))
+    : "";
 
   const value = useMemo(() => {
     if (!isCloudInsforgeConfigured() || !client) {

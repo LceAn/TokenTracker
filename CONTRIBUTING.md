@@ -154,7 +154,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 ### 路线图和更新日志
 
-发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 里；[ROADMAP.md](../ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
+发布说明只写一次，写在仓库根目录的 [CHANGELOG.md](CHANGELOG.md) 里；[ROADMAP.md](ROADMAP.md) 说接下来要做什么。这两份文件随安装包内置，应用里的「更新内容」和「关于」读的就是它们。
 
 - **开始做一项之前**，在 `ROADMAP.md`「下一个版本」的表里记一行，状态写「进行中」；做完改成「已完成，等发布」。中文和英文两半都要改，状态只用这三种词。
 - **合入 `main` 的每一条用户看得见的改动**，都在 `CHANGELOG.md` 的「未发布」一节里记一笔，放在「新增 / 改进 / 修复」对应的组下面，中文一半和英文一半各一条。仪表盘的更新内容页按这三组归纳，没有分组的小标题时它只能按字面猜。
@@ -178,6 +178,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 ```
 
 脚本会跑测试和校验、构建界面、打包 Node 运行时和 CLI、发布、确认打出来的程序版本正确且带着分支的标识、生成压缩包、安装包和校验文件，放在 `TokenTrackerWin\installer\Output\<版本号>\`。它只负责构建，不打标签也不发布。需要本机装有 .NET 8 SDK 和 Inno Setup 6。
+
+2.2.13 把 npm 自动生成的 `node_modules/.package-lock.json` 放进小包，随本地服务更新。给 2.2.11 和 2.2.12 打这个过渡包时，从校验通过的 2.2.12 便携版中取出 `TokenTracker.runtime.json`，在构建命令后加 `-PreviousRuntimeManifest <该文件的路径>`。小包按旧清单命名，安装后写入新的清单。其余运行文件有任何增删或内容变化，构建就会停止。日常发布使用默认命令即可。
 
 推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，正文用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成。上传输出目录内全部五个文件，核对远端摘要后发布。追加其它平台的包时，保留 `SHA256SUMS` 中 Windows 的四条记录。
 
@@ -373,7 +375,7 @@ The fourth let one slip through, and only the macOS tests on GitHub reported it:
 
 ### Roadmap and changelog
 
-The release notes are written once, in [CHANGELOG.md](../CHANGELOG.md) at the repository root; [ROADMAP.md](../ROADMAP.md) says what comes next. Both ship inside the app, and its What's new page and its About page read them.
+The release notes are written once, in [CHANGELOG.md](CHANGELOG.md) at the repository root; [ROADMAP.md](ROADMAP.md) says what comes next. Both ship inside the app, and its What's new page and its About page read them.
 
 - **Before starting an item**, add a row to the "Next version" table in `ROADMAP.md` with the state In progress; when it is done, change it to Done, waiting for release. Change both halves, and use only those three states.
 - **Every change a user can see that lands on `main`** gets a line under Unreleased in `CHANGELOG.md`, in the group it belongs to (Added, Improved or Fixed), one in the Chinese half and one in the English half. The dashboard's What's new page summarizes by these three groups; without the group headings it can only guess from the wording.
@@ -397,6 +399,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 ```
 
 The script runs the tests and validators, builds the dashboard, bundles the Node runtime and the CLI, publishes, confirms that the built app reports the right version and carries the fork's marker, and writes the zip, the installer and the checksums to `TokenTrackerWin\installer\Output\<version>\`. It only builds: it does not tag or publish. It needs the .NET 8 SDK and Inno Setup 6.
+
+Starting with 2.2.13, npm’s generated `node_modules/.package-lock.json` ships with the CLI. To build the transition package for 2.2.11 and 2.2.12, extract `TokenTracker.runtime.json` from the verified 2.2.12 portable zip and pass `-PreviousRuntimeManifest <path>` to the build script. The installer targets the old manifest and writes the new one. The build stops if any other runtime file was added, removed or changed. Subsequent releases use the default command.
 
 Push `main` and the tag `v<version>`, create the GitHub Release with the body printed by `node scripts/ops/changelog.cjs release-body <version>`, upload all five files and check the remote digests before publishing. Preserve all four Windows entries in `SHA256SUMS` when adding other platforms.
 

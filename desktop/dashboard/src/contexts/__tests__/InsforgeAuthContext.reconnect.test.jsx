@@ -1,15 +1,16 @@
 /** @vitest-environment jsdom */
 /** @vitest-environment-options {"url":"http://localhost:7680/?app=1"} */
 import React from "react";
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InsforgeAuthProvider, useInsforgeAuth } from "../InsforgeAuthContext.jsx";
+import { getPublicVisibility } from "../../lib/api";
 
 const auth = vi.hoisted(() => ({
   getCurrentUser: vi.fn(), refreshSession: vi.fn(), signOut: vi.fn(),
   signInWithOAuth: vi.fn(), signInWithPassword: vi.fn(),
 }));
-const client = { auth };
+const client = { auth, tokenManager: { getAccessToken: vi.fn() } };
 vi.mock("../../lib/insforge-config", () => ({
   getOrCreateInsforgeClient: () => client,
   isCloudInsforgeConfigured: () => true, isOfficialInsforgeInstance: () => false,
@@ -24,6 +25,38 @@ const fail = statusCode => ({ data: { user: null }, error: { statusCode } });
 const tick = ms => act(async () => vi.advanceTimersByTimeAsync(ms));
 const mount = () => renderHook(() => useInsforgeAuth(), {
   wrapper: ({ children }) => <InsforgeAuthProvider>{children}</InsforgeAuthProvider>,
+});
+
+describe("self-hosted display name", () => {
+  beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); });
+  afterEach(cleanup);
+
+  it("keeps the leaderboard name on a fork instance, then falls back to the next account's own name", async () => {
+    client.tokenManager.getAccessToken.mockReturnValue("local-session");
+    auth.getCurrentUser.mockResolvedValue({ data: { user: { id: "first", email: "ada@example.test" } } });
+    getPublicVisibility.mockResolvedValueOnce({ display_name: "Community Ada" });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.displayName).toBe("Community Ada"));
+    expect(getPublicVisibility).toHaveBeenCalledWith({ accessToken: "local-session" });
+
+    getPublicVisibility.mockRejectedValueOnce(new Error("Visibility endpoint unavailable"));
+    auth.signInWithPassword.mockResolvedValueOnce({ data: { user: { id: "second", email: "ben@example.test" } } });
+    await act(async () => result.current.signInWithPassword({}));
+    expect(result.current.displayName).toBe("ben");
+  });
+
+  it.each([
+    ["the profile name", { id: "owner", email: "ada@example.test", profile: { name: "Ada Lovelace" } }, "Ada Lovelace"],
+    ["the email prefix", { id: "owner", email: "ada@example.test" }, "ada"],
+  ])("uses %s without a cloud lookup", async (_label, user, expected) => {
+    auth.getCurrentUser.mockResolvedValue({ data: { user }, error: null });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.signedIn).toBe(true));
+    expect(result.current.displayName).toBe(expected);
+    expect(getPublicVisibility).not.toHaveBeenCalled();
+    await act(async () => result.current.signOut());
+    expect(result.current.displayName).toBe("");
+  });
 });
 
 describe("desktop startup recovery", () => {

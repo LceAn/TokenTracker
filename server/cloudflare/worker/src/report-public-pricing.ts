@@ -1,6 +1,7 @@
 import {coveredRowCost,isFreeGrok} from "./report-cost-provenance";
 import {
   MODEL_PRICING,
+  getEffectivePricing,
   IFLYTEK_MAAS_MODEL_PRICING,
   ZERO_PRICING,
   normalizeIFlytekMaasModel,
@@ -52,7 +53,7 @@ for (const model of [
   "muse-spark-1.3-contributor",
 ])
   delete PUBLIC_MODEL_PRICING[model];
-function getModelPricing(model: string, source = "") {
+function getModelPricing(model: string, source = "", gemini2027 = false) {
   if (!model) return ZERO_PRICING;
   if (
     source.toLowerCase() === "workbuddy-ai" &&
@@ -69,6 +70,15 @@ function getModelPricing(model: string, source = "") {
   const exact = PUBLIC_MODEL_PRICING[model];
   if (exact) return exact;
   const lower = model.toLowerCase();
+  // Apply the schedule only to official aliases. All other Hy4 names keep
+  // the existing free/delivery guards and Preview-rate family fallback below.
+  const rawHy4 = model.trim().toLowerCase();
+  if (/(?:^|\/)hy4(?:-agent)?$/.test(rawHy4) &&
+      !/(?:^|\/)(?:local|unpriced|custom|cline-free|cline-pass|free)\//.test(rawHy4) &&
+      !lower.includes("cline-free/") && !lower.includes("cline-pass/") &&
+      !/(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawHy4)) {
+    return PUBLIC_MODEL_PRICING.hy4;
+  }
   // Kimi K3.2 Flash (kimi-k3.2-flash / Kimi Code k3.2-flash) and the OpenAI
   // Cyber models (gpt-6.2-cyber, gpt-6-cyber, gpt-5.6-cyber), official rates
   // verified 2026-12-22. Same raw-id rule as the local matcher. Without it
@@ -103,6 +113,34 @@ function getModelPricing(model: string, source = "") {
         /(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawNewId) ||
         rawNewId.endsWith("-free") ||
         rawNewId.endsWith(":free");
+      if (blockedRoute || !allowed.test(suffix)) return ZERO_PRICING;
+      return PUBLIC_MODEL_PRICING[key];
+    }
+  }
+  // xAI / Grok Build Grok 5 Beta (50% off list during beta, verified 2027-01-01):
+  // standard (<256k) $1/$0.10/$3, long-context 576k (>=256k) $2/$0.20/$6.
+  // Strict raw-id check mirrors matcher.js: allows provider prefixes, display
+  // names ("Grok 5 Beta" / "Grok 5 Beta 576k"), and effort suffixes while
+  // keeping unpublished SKUs (-fast, -preview, grok-5-betamax), -free,
+  // Batch/Flex, Cline free/pass gateways, and local routes at zero.
+  {
+    const rawGrok5Id = model.toLowerCase().trim();
+    const foldedGrok5Id = rawGrok5Id.replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
+    const grok5Sku = foldedGrok5Id.match(
+      /(?:^|[^a-z0-9])grok-5-beta(-576k)?(.*)$/,
+    );
+    if (grok5Sku) {
+      const key = grok5Sku[1] ? "grok-5-beta-576k" : "grok-5-beta";
+      const suffix = (grok5Sku[2] || "").replace(/-+$/, "");
+      const allowed = /^(?:-(?:thinking|minimal|low|medium|high|xhigh|max))*$/;
+      const blockedRoute =
+        /^(?:local|unpriced)\//.test(rawGrok5Id) ||
+        /(?:^|\/)cline-(?:free|pass)\//.test(rawGrok5Id) ||
+        /(?:^|[^a-z0-9])cline-(?:free|pass)[-/]/.test(lower) ||
+        /(?:^|[-/:_\s.(])(?:batch|flex)(?:$|[-/:_\s.)])/.test(rawGrok5Id) ||
+        /(?:^|-)free(?:-|$)/.test(suffix) ||
+        rawGrok5Id.endsWith("-free") ||
+        rawGrok5Id.endsWith(":free");
       if (blockedRoute || !allowed.test(suffix)) return ZERO_PRICING;
       return PUBLIC_MODEL_PRICING[key];
     }
@@ -283,6 +321,15 @@ function getModelPricing(model: string, source = "") {
   )
     return PUBLIC_MODEL_PRICING["muse-wonder-1.0"];
 
+  // Only eligible Standard usage from 2027 gets the new rate. Keep the
+  // historical public matcher (including previously priced unknown suffixes)
+  // intact for everything else. Free routes have already returned above.
+  if (gemini2027) {
+    const flash = lower.trim().match(/(?:^|[^a-z0-9])gemini-3[.-]([678])-flash(.*)$/);
+    if (flash && /^(?:-(?:control|tiered)(?:-(?:thinking|minimal|low|medium|high|xhigh|fast))*|(?:-(?:thinking|minimal|low|medium|high|xhigh|fast))+(?:-(?:control|tiered))?)?$/.test(flash[2])) {
+      return getEffectivePricing(MODEL_PRICING[`gemini-3.${flash[1]}-flash`], undefined, "gemini_2027");
+    }
+  }
   if (lower.includes("gemini-3") && lower.includes("pro"))
     return PUBLIC_MODEL_PRICING["gemini-3-pro-preview"];
   if (lower.includes("gemini-3"))
@@ -379,6 +426,7 @@ function getModelPricing(model: string, source = "") {
     return PUBLIC_MODEL_PRICING["qwen3.8-flash"];
   if (/(?:^|\/)qwen4-max(?:-\d{4}-\d{2}-\d{2})?$/.test(lower.trim()))
     return PUBLIC_MODEL_PRICING["qwen4-max"];
+  if (lower.includes("hy4-flash")) return PUBLIC_MODEL_PRICING["hy4-flash"];
   if (lower.includes("hy4")) return PUBLIC_MODEL_PRICING["hy4-preview"];
   if (lower.includes("composer-2.5") && lower.includes("fast"))
     return PUBLIC_MODEL_PRICING["composer-2.5-fast"];
@@ -391,6 +439,7 @@ function getModelPricing(model: string, source = "") {
     return PUBLIC_MODEL_PRICING["composer-1.5"];
   if (lower.includes("composer")) return PUBLIC_MODEL_PRICING["composer-1"];
   if (lower.includes("fugu")) return PUBLIC_MODEL_PRICING["sakana/fugu-ultra"];
+  if (lower.includes("longcat-2.5")) return PUBLIC_MODEL_PRICING["longcat-2.5"];
   if (lower.includes("longcat")) return PUBLIC_MODEL_PRICING["longcat-2.0"];
   if (/(?:^|\/)step-5-preview$/.test(lower.trim()))
     return PUBLIC_MODEL_PRICING["step-5-preview"];
@@ -408,8 +457,17 @@ function getRowPricing(row: {
   source?: string;
   pricing_tier?: string;
   hour_start?: string;
+  timestamp?: string;
 }) {
-  const pricing = getModelPricing(row.model || "", row.source);
+  // A valid usage timestamp wins over the aggregate tier. Missing/invalid
+  // dates require an explicit new-period tier; never reprice legacy totals
+  // from the current wall clock.
+  const at = Date.parse(row.hour_start || row.timestamp || "");
+  const gemini2027 = Number.isFinite(at)
+    ? at >= Date.parse("2027-01-01T00:00:00Z")
+    : row.pricing_tier === "gemini_2027";
+  const pricing = getEffectivePricing(getModelPricing(row.model || "", row.source, gemini2027),
+    row.hour_start || row.timestamp, row.pricing_tier || "peak");
   if ((row.source || "").toLowerCase() === "acode") return pricing;
   const lower = String(row.model || "").toLowerCase();
   if (

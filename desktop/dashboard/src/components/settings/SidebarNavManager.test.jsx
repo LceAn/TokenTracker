@@ -17,6 +17,7 @@ const LABELS = {
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
   "nav.pet": "Desktop pet",
+  "tools.nav.reset_radar": "Reset Radar",
   "nav.skills": "Skills",
   "nav.ip_check": "IP check",
   "nav.service_status": "Service status",
@@ -73,11 +74,11 @@ const STORAGE_KEY = "tt.sidebarNav.v1";
 const KEY = "settings.appearance.sidebar.";
 const DEFAULT_ROWS = [
   "usage", "sessions", "limits", "leaderboard", "skills",
-  "widgets", "pet", "ip-check", "service-status",
+  "widgets", "pet", "reset-radar", "ip-check", "service-status",
   "account", "achievements", "settings",
 ];
 // What the list has in the community edition's layout: the account's three pages stand in the account's menu there.
-const LISTED_ROWS = DEFAULT_ROWS.slice(0, 9);
+const LISTED_ROWS = DEFAULT_ROWS.slice(0, -3);
 
 function mount() {
   return render(<SidebarNavManager />);
@@ -143,10 +144,10 @@ describe("SidebarNavManager in the community edition's layout", () => {
     });
 
     expect(groupRows(container, "general")).toEqual(["usage", "sessions", "limits", "leaderboard", "widgets"]);
-    expect(groupRows(container, "tools")).toEqual(["skills", "pet", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["skills", "pet", "reset-radar", "ip-check", "service-status"]);
     expect(storedRows(stored())).toEqual([
       "usage", "sessions", "limits", "leaderboard", "widgets",
-      "skills", "pet", "ip-check", "service-status",
+      "skills", "pet", "reset-radar", "ip-check", "service-status",
       "account", "achievements", "settings",
     ]);
   });
@@ -162,12 +163,12 @@ describe("SidebarNavManager in the community edition's layout", () => {
 
     const { container } = mount();
 
-    expect(groupRows(container, "tools")).toEqual(["pet", "usage", "widgets", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["pet", "usage", "widgets", "reset-radar", "ip-check", "service-status"]);
     expect(groupRows(container, "general")).toEqual(["skills", "sessions", "limits", "leaderboard"]);
     expect(screen.queryByRole("group", { name: "Account" })).toBeNull();
     // What is stored keeps the account's pages, where the choice has them, and the rest where they start.
     expect(storedRows(stored())).toEqual([
-      "pet", "usage", "settings", "widgets", "ip-check", "service-status",
+      "pet", "usage", "settings", "widgets", "reset-radar", "ip-check", "service-status",
       "skills", "sessions", "limits", "leaderboard",
       "achievements", "account",
     ]);
@@ -228,10 +229,10 @@ describe("SidebarNavManager", () => {
     });
 
     expect(groupRows(container, "general")).toEqual(["usage", "sessions", "limits", "leaderboard", "widgets"]);
-    expect(groupRows(container, "tools")).toEqual(["skills", "pet", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["skills", "pet", "reset-radar", "ip-check", "service-status"]);
     expect(storedRows(stored())).toEqual([
       "usage", "sessions", "limits", "leaderboard", "widgets",
-      "skills", "pet", "ip-check", "service-status",
+      "skills", "pet", "reset-radar", "ip-check", "service-status",
       "account", "achievements", "settings",
     ]);
   });
@@ -282,7 +283,7 @@ describe("SidebarNavManager", () => {
       .toEqual(["account", "general", "tools"]);
     expect(groupRows(container, "account")).toEqual(["settings", "account", "achievements"]);
     expect(groupRows(container, "general")).toEqual(["skills", "usage", "sessions", "limits", "leaderboard"]);
-    expect(groupRows(container, "tools")).toEqual(["widgets", "pet", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["widgets", "pet", "reset-radar", "ip-check", "service-status"]);
     expect(screen.getByRole("switch", { name: `${KEY}showItem:{"item":"Achievements"}` })).toHaveAttribute("aria-checked", "false");
   });
 
@@ -321,8 +322,8 @@ describe("SidebarNavManager", () => {
     expect(stored()).toEqual({
       groups: [
         { id: "general", items: DEFAULT_ROWS.slice(0, 5) },
-        { id: "tools", items: DEFAULT_ROWS.slice(5, 9) },
-        { id: "account", items: DEFAULT_ROWS.slice(9) },
+        { id: "tools", items: DEFAULT_ROWS.slice(5, -3) },
+        { id: "account", items: DEFAULT_ROWS.slice(-3) },
       ],
       hidden: [],
     });
@@ -434,11 +435,11 @@ describe("SidebarNavManager drags", () => {
       release();
     });
     expect(groupRows(container, "general")).toEqual(["usage", "sessions", "limits", "leaderboard"]);
-    expect(groupRows(container, "tools")).toEqual(["widgets", "pet", "skills", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["widgets", "pet", "skills", "reset-radar", "ip-check", "service-status"]);
     expect(rowElement(container, "skills").style.transform).toBe("");
     expect(storedRows(stored())).toEqual([
       "usage", "sessions", "limits", "leaderboard",
-      "widgets", "pet", "skills", "ip-check", "service-status",
+      "widgets", "pet", "skills", "reset-radar", "ip-check", "service-status",
       "account", "achievements", "settings",
     ]);
   });
@@ -457,7 +458,7 @@ describe("SidebarNavManager drags", () => {
       release();
     });
     expect(groupRows(container, "general")).toEqual(["usage", "pet", "sessions", "limits", "leaderboard", "skills"]);
-    expect(groupRows(container, "tools")).toEqual(["widgets", "ip-check", "service-status"]);
+    expect(groupRows(container, "tools")).toEqual(["widgets", "reset-radar", "ip-check", "service-status"]);
   });
 
   it("lands next to the page it is dropped on within a group, the same two ways", () => {
@@ -483,7 +484,7 @@ describe("SidebarNavManager drags", () => {
       release();
     });
     expect(groupRows(container, "general")).toEqual(["sessions", "skills", "limits", "leaderboard", "usage"]);
-    expect(groupRows(container, "tools")).toEqual(DEFAULT_ROWS.slice(5, 9));
+    expect(groupRows(container, "tools")).toEqual(DEFAULT_ROWS.slice(5, -3));
   });
 
   it("puts a page first in a group when it is dropped on the heading", () => {
@@ -509,8 +510,8 @@ describe("SidebarNavManager drags", () => {
   it("drops a page into a group that was left empty", () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
       groups: [
-        { id: "general", items: DEFAULT_ROWS.slice(0, 5).concat(DEFAULT_ROWS.slice(5, 9)) },
-        { id: "account", items: DEFAULT_ROWS.slice(9) },
+        { id: "general", items: DEFAULT_ROWS.slice(0, 5).concat(DEFAULT_ROWS.slice(5, -3)) },
+        { id: "account", items: DEFAULT_ROWS.slice(-3) },
         { id: "tools", items: [] },
       ],
     }));

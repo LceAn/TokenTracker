@@ -11,6 +11,7 @@ import {
   Globe,
   Puzzle,
   Activity,
+  Radar,
   Settings as SettingsIcon,
   PanelLeft,
   Menu,
@@ -44,6 +45,11 @@ import { useSidebarNavPrefs } from "../../hooks/use-sidebar-nav-prefs.js";
 import { listSidebarNavGroups } from "../../lib/sidebar-nav.js";
 import { RELEASE_REPO } from "../../lib/release-repo";
 import { isNativeApp, isNativeEmbed, isNativeLinuxApp, isNativeWindowsApp } from "../../lib/native-bridge.js";
+import {
+  RADAR_CACHE_STORAGE_KEY,
+  RADAR_UPDATED_EVENT,
+  readCachedResetRadarSignalCount,
+} from "../../lib/reset-radar-alerts.js";
 
 const STORAGE_KEY = "tt.sidebarCollapsed";
 
@@ -73,6 +79,7 @@ export function getNavGroups() {
       items: [
         { id: "widgets", to: "/widgets", icon: LayoutGrid, label: copy("nav.widgets") },
         { id: "pet", to: "/pet-settings", icon: PawPrint, label: copy("nav.pet") },
+        { id: "reset-radar", to: "/reset-radar", icon: Radar, label: copy("tools.nav.reset_radar") },
         { id: "ip-check", to: "/ip-check", icon: Globe, label: copy("nav.ip_check") },
         { id: "service-status", to: "/service-status", icon: Activity, label: copy("nav.service_status") },
       ],
@@ -189,9 +196,34 @@ function NavGroupLabel({ label, collapsed, first }) {
   );
 }
 
+export function useRadarSignalCount() {
+  const [radarSignalCount, setRadarSignalCount] = useState(readCachedResetRadarSignalCount);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onRadarUpdate = (event) => {
+      const next = Number(event?.detail?.activeCount);
+      if (Number.isFinite(next)) setRadarSignalCount(next);
+    };
+    const onStorage = (e) => {
+      if (e.key !== RADAR_CACHE_STORAGE_KEY && e.key !== null) return;
+      setRadarSignalCount(readCachedResetRadarSignalCount());
+    };
+    window.addEventListener(RADAR_UPDATED_EVENT, onRadarUpdate);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(RADAR_UPDATED_EVENT, onRadarUpdate);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  return radarSignalCount;
+}
+
 function railLabel(item) {
   switch (item.id) {
     case "widgets": return copy("nav.rail.widgets");
+    case "reset-radar": return copy("nav.rail.radar");
     case "ip-check": return copy("nav.rail.ip_check");
     case "service-status": return copy("nav.rail.status");
     case "leaderboard": return copy("nav.rail.rank");
@@ -200,8 +232,10 @@ function railLabel(item) {
   }
 }
 
-function NavItem({ item, collapsed, active, onClick, rail = false }) {
+function NavItem({ item, collapsed, active, hasSignal = false, onClick, rail = false }) {
   const Icon = item.icon;
+  const showSignal = hasSignal && !active;
+  const signalAria = showSignal ? copy("radar.sidebar.active_aria") : "";
   return (
     <NavigationTab
       as={Link}
@@ -209,20 +243,39 @@ function NavItem({ item, collapsed, active, onClick, rail = false }) {
       to={item.to}
       onClick={onClick}
       title={collapsed || rail ? item.label : undefined}
-      aria-label={collapsed || rail ? item.label : undefined}
+      aria-label={collapsed || rail ? (showSignal ? `${item.label}, ${signalAria}` : item.label) : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] no-underline transition-colors",
+        "relative flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] no-underline transition-colors",
         collapsed && "justify-center px-0 py-2",
         active
           ? "bg-oai-gray-200/70 text-oai-black font-medium dark:bg-oai-gray-800 dark:text-white"
           : "text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/50 hover:text-oai-black dark:hover:bg-oai-gray-800/60 dark:hover:text-white",
       )}
     >
-      <span data-nav-icon={item.id} className="flex h-5 w-5 shrink-0 items-center justify-center">
+      <span data-nav-icon={item.id} className="relative flex h-5 w-5 shrink-0 items-center justify-center">
         <Icon className="h-[15px] w-[15px]" aria-hidden />
+        {(collapsed || rail) && showSignal ? (
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 flex h-2 w-2"
+          >
+            <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:hidden rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+        ) : null}
       </span>
-      {!collapsed && <span className="truncate">{rail ? railLabel(item) : item.label}</span>}
+      {!collapsed && <span className={cn("truncate", showSignal && !rail && "flex-1")}>{rail ? railLabel(item) : item.label}</span>}
+      {!collapsed && !rail && showSignal ? (
+        <span
+          aria-hidden="true"
+          className="relative flex h-2 w-2 shrink-0"
+        >
+          <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:hidden rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        </span>
+      ) : null}
+      {showSignal && !collapsed && !rail ? <span className="sr-only">{signalAria}</span> : null}
     </NavigationTab>
   );
 }
@@ -523,6 +576,7 @@ function SidebarBody({
   const pathname = location?.pathname || "/";
   const { theme, resolvedTheme, setTheme } = useTheme();
   const navGroups = useNavGroups();
+  const radarSignalCount = useRadarSignalCount();
 
   return (
     <>
@@ -575,6 +629,7 @@ function SidebarBody({
                       item={item}
                       collapsed={collapsed}
                       active={isActive(pathname, location?.search, item)}
+                      hasSignal={item.id === "reset-radar" && radarSignalCount > 0}
                       onClick={onItemClick}
                     />
                   ))}

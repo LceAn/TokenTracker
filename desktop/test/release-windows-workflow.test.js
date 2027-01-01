@@ -229,10 +229,13 @@ test("installer is per-user (no admin / UAC)", () => {
 
 test("installer bundles the self-contained publish output", () => {
   const iss = loadIss();
-  assert.ok(
-    /Source:\s*"\.\.\\publish\\\*"/.test(iss),
-    "should pack ..\\publish\\* (exe + runtime + EmbeddedServer)"
-  );
+  assert.match(iss, /#ifndef\s+PayloadDir\s+#define\s+PayloadDir\s+"\.\.\\publish"\s+#endif/i);
+  const files = iss.split(/^\[Files\][ \t]*\r?$/im)[1]?.split(/^\[/m)[0];
+  assert.ok(files, "installer has a [Files] section");
+  const source = files.split(/\r?\n/).find(line => /^\s*Source:\s*"\{#PayloadDir\}\\\*"/i.test(line));
+  assert.ok(source, "the installer should pack the configured payload");
+  assert.match(source, /DestDir:\s*"\{app\}"/i);
+  assert.match(source, /\brecursesubdirs\b/i, "include runtime and EmbeddedServer subdirectories");
 });
 
 test("installer output is parameterized by version", () => {

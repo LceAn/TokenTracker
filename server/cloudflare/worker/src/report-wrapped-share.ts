@@ -1,4 +1,4 @@
-import { parseWrappedSnapshot } from "../../../src/lib/wrapped-share-schema.mjs";
+import { parseWrappedSnapshot } from "../../../../desktop/src/lib/wrapped-share-schema.mjs";
 import { getAccountId, jsonInput, type AuthEnv } from "./auth";
 
 const shareCors = {

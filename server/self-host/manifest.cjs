@@ -151,6 +151,9 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // account. Appended like the seven before it.
     {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
     {id:"23-self-host-themes",sql:readOwn("themes.sql")},
+    // Append the UTC rate calendar without changing any installed step's checksum.
+    {id:"23-gemini-flash-time-pricing",sql:readMigration("migrations/20261229120000_gemini-flash-time-pricing.sql")},
+    {id:"24-hy4-discount-time-pricing",sql:readMigration("migrations/20261231070000_hy4-discount-time-pricing.sql")},
     {id:"25-self-host-community",sql:readOwn("community.sql")},
   ];
 }

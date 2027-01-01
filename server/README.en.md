@@ -87,7 +87,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The installer holds a transaction and an installation lock. A complete run ends with `COMMIT`. This release has 26 recorded steps, including dated migrations and `25-self-host-community`.
+The installer holds a transaction and an installation lock. A complete run ends with `COMMIT`. This release has 28 recorded steps, including dated migrations and `25-self-host-community`.
 
 Check the installed step names and timestamps.
 
