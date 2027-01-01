@@ -51,7 +51,13 @@ function renderSection() {
 beforeEach(() => {
   nativeSettingsMock.windows = false;
   nativeSettingsMock.available = true;
-  nativeSettingsMock.settings = { ...nativeSettingsMock.settings };
+  nativeSettingsMock.settings = {
+    ...nativeSettingsMock.settings,
+    launchAtLoginSupported: true,
+    launchSilentlySupported: true,
+    quitOnCloseSupported: false,
+    quitOnClose: false,
+  };
   nativeSettingsMock.setSetting.mockReset();
 });
 
@@ -108,6 +114,34 @@ describe("MenuBarSection", () => {
     renderSection();
 
     expect(screen.queryByRole("link", { name: "settings.menubar.appearanceLink" })).toBeNull();
+  });
+
+  it("exposes the tray close policy only when the host supports it", async () => {
+    const user = userEvent.setup();
+    nativeSettingsMock.windows = true;
+    nativeSettingsMock.settings.launchAtLoginSupported = false;
+    const first = renderSection();
+    expect(screen.queryByRole("switch", { name: "settings.menubar.quitOnClose" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "settings.menubar.launchAtLogin" })).toBeNull();
+    expect(screen.getByText("settings.menubar.silentStartWindows")).toBeVisible();
+    first.unmount();
+    nativeSettingsMock.settings.quitOnCloseSupported = true;
+    renderSection();
+    const quit = screen.getByRole("switch", { name: "settings.menubar.quitOnClose" });
+    expect(quit).toHaveAttribute("aria-checked", "false");
+    await user.click(quit);
+    expect(nativeSettingsMock.setSetting).toHaveBeenCalledWith("quitOnClose", true);
+    expect(nativeSettingsMock.runAction).not.toHaveBeenCalled();
+  });
+
+  it("only navigates to update preferences when opening the shortcut", async () => {
+    const onOpenUpdates = vi.fn();
+    const user = userEvent.setup();
+    render(<MemoryRouter><MenuBarSection onOpenUpdates={onOpenUpdates} /></MemoryRouter>);
+    await user.click(screen.getByRole("button", { name: "settings.menubar.updateSettings" }));
+    expect(onOpenUpdates).toHaveBeenCalledTimes(1);
+    expect(nativeSettingsMock.setSetting).not.toHaveBeenCalled();
+    expect(nativeSettingsMock.runAction).not.toHaveBeenCalled();
   });
 
   it("leaves updates, the refresh of usage and the reset effects to their own pages", () => {

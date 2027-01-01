@@ -514,7 +514,7 @@
   "settings.menubar.appearanceHint": "Les stats, les emplacements de métriques et l'icône animée se trouvent sur la page Barre des menus et widgets.",
   "settings.menubar.appearanceLink": "Ouvrir",
   "settings.menubar.launchAtLogin": "Lancer à l'ouverture de session",
-  "settings.menubar.launchAtLoginHint": "Démarrer TokenTrackerBar automatiquement à l'ouverture de votre session macOS.",
+  "settings.menubar.launchAtLoginHint": "Lancer automatiquement TokenTracker à la connexion.",
   "settings.menubar.silentStart": "Démarrage silencieux",
   "settings.menubar.silentStartHint": "Rester dans la barre des menus/zone de notification au prochain lancement, sans tableau de bord ni compagnon.",
   "settings.menubar.syncNow": "Synchroniser maintenant",
@@ -1463,7 +1463,7 @@
   "achievements.share.note_plain": "L'image ne porte que les badges : ni nom, ni adresse.",
   "limits.group.not_connected": "Non connectés · {{count}}",
   "settings.menubar.quitOnClose": "Quitter à la fermeture du tableau de bord",
-  "settings.menubar.quitOnCloseHint": "Quitter TokenTracker au lieu de le laisser dans la zone de notification. Le serveur intégré s’arrête également.",
+  "settings.menubar.quitOnCloseHint": "Fermer le tableau de bord quitte aussi TokenTracker et arrête son serveur intégré. Désactivez cette option pour le garder dans la zone de notification.",
   "limits.label.doubao_credits": "Crédits",
   "settings.usage.layout": "Disposition de la consommation",
   "settings.usage.classic": "Classique",
@@ -1507,5 +1507,12 @@
   "settings.model_groups.pick.clear": "Effacer la sélection",
   "settings.network.unsaved": "Modifications non enregistrées",
   "settings.network.discard": "Annuler les modifications",
-  "settings.network.test.connected": "Connexion réussie."
+  "settings.network.test.connected": "Connexion réussie.",
+  "settings.menubar.silentStartWindows": "Au prochain démarrage, rester dans la zone de notification sans ouvrir le tableau de bord ni afficher le compagnon.",
+  "settings.menubar.updateSettings": "Paramètres de mise à jour",
+  "settings.update.interface": "Mise à jour de l’interface",
+  "settings.update.application": "Mise à jour de l’application",
+  "settings.update.interface_hint": "Actualisez l’interface pour appliquer la mise à jour. L’icône de notification et le serveur restent actifs.",
+  "settings.update.application_hint": "L’application doit redémarrer pour appliquer cette mise à jour.",
+  "settings.update.notes_unavailable": "Impossible d’actualiser les notes de version."
 }

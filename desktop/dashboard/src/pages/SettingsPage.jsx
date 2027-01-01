@@ -156,7 +156,10 @@ function SettingsSections() {
       label: copy("settings.nav.group.general"),
       sections: [
         { id: ids.APPEARANCE, label: copy("settings.section.appearance"), Icon: Palette, content: <AppearanceSection /> },
-        native.available && { id: ids.NATIVE_APP, label: copy("settings.section.menubar"), Icon: Monitor, content: <MenuBarSection /> },
+        native.available && {
+          id: ids.NATIVE_APP, label: copy("settings.section.menubar"), Icon: Monitor,
+          content: <MenuBarSection onOpenUpdates={() => selectSection(ids.ABOUT, "updates", copy("settings.menubar.updates"))} />,
+        },
       ],
     },
     {

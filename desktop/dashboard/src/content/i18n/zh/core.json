@@ -520,7 +520,7 @@
   "settings.menubar.appearanceHint": "统计信息、指标位与动态图标在「菜单栏与小组件」页面配置。",
   "settings.menubar.appearanceLink": "前往",
   "settings.menubar.launchAtLogin": "登录时启动",
-  "settings.menubar.launchAtLoginHint": "登录 macOS 时自动启动 TokenTrackerBar。",
+  "settings.menubar.launchAtLoginHint": "登录系统时自动启动 TokenTracker。",
   "settings.menubar.silentStart": "静默启动",
   "settings.menubar.silentStartHint": "下次启动时仅驻留菜单栏（托盘），不自动打开仪表盘或桌宠。",
   "settings.menubar.syncNow": "立即刷新用量",
@@ -1786,7 +1786,7 @@
   "achievements.share.note_plain": "图上只有徽章，没有名字，也没有站点的地址。",
   "limits.group.not_connected": "未连接 · {{count}}",
   "settings.menubar.quitOnClose": "关闭仪表盘时退出",
-  "settings.menubar.quitOnCloseHint": "退出 TokenTracker，而不是让它继续在系统托盘中运行。内置服务也会停止。",
+  "settings.menubar.quitOnCloseHint": "开启后，关闭仪表盘会同时退出 TokenTracker 并停止内置服务。关闭此选项可保留托盘运行。",
   "limits.label.doubao_credits": "额度",
   "provider.display.openkodo": "OpenKodo",
   "limits.provider.openkodo": "OpenKodo",
@@ -1841,5 +1841,12 @@
   "settings.model_groups.pick.clear": "清空选择",
   "settings.network.unsaved": "有未保存的更改",
   "settings.network.discard": "放弃更改",
-  "settings.network.test.connected": "测试连接成功。"
+  "settings.network.test.connected": "测试连接成功。",
+  "settings.menubar.silentStartWindows": "下次启动时仅在系统托盘运行，不自动打开仪表盘或桌宠。",
+  "settings.menubar.updateSettings": "更新设置",
+  "settings.update.interface": "界面热更新",
+  "settings.update.application": "客户端更新",
+  "settings.update.interface_hint": "刷新界面即可生效，托盘和内置服务会继续运行。",
+  "settings.update.application_hint": "安装此更新需要重启客户端。",
+  "settings.update.notes_unavailable": "本次未能刷新更新说明。"
 }

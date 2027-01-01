@@ -877,11 +877,11 @@ settings.menubar.appearance,ui,SettingsPage,MenuBarSection,mb_appearance,"Menu b
 settings.menubar.appearanceHint,ui,SettingsPage,MenuBarSection,mb_appearance_hint,"Stats, metric slots, and the animated icon live on the Menu Bar & Widgets page.",,active
 settings.menubar.appearanceLink,ui,SettingsPage,MenuBarSection,mb_appearance_link,"Open",,active
 settings.menubar.launchAtLogin,ui,SettingsPage,SettingsPage,mb_login,"Launch at login",,active
-settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,"Start TokenTrackerBar automatically when you sign in to macOS.",,active
+settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,Start TokenTracker when you sign in.,,active
 settings.menubar.silentStart,ui,SettingsPage,SettingsPage,mb_silent_start,"Silent Start",,active
 settings.menubar.silentStartHint,ui,SettingsPage,SettingsPage,mb_silent_start_hint,"Stay in the menu bar/tray on next launch — no dashboard or pet.",,active
 settings.menubar.quitOnClose,ui,SettingsPage,SettingsPage,mb_quit_on_close,"Quit when closing the dashboard",,active
-settings.menubar.quitOnCloseHint,ui,SettingsPage,SettingsPage,mb_quit_on_close_hint,"Quit TokenTracker instead of keeping it in the system tray. This also stops the built-in server.",,active
+settings.menubar.quitOnCloseHint,ui,SettingsPage,SettingsPage,mb_quit_on_close_hint,Close the dashboard to quit TokenTracker and stop its built-in server. Leave this off to keep it in the tray.,,active
 settings.menubar.syncNow,ui,SettingsPage,SettingsPage,mb_sync_now,Refresh usage now,,active
 settings.menubar.syncNowHint,ui,SettingsPage,SettingsPage,mb_sync_now_hint,"Read this computer's AI tool logs again, so new usage shows without waiting for the next check.",,active
 settings.menubar.syncing,ui,SettingsPage,SettingsPage,mb_syncing,Refreshing…,,active
@@ -3464,3 +3464,10 @@ settings.model_groups.pick.clear,ui,SettingsPage,ModelGroupsCard,model_groups_pi
 settings.network.unsaved,ui,SettingsPage,NetworkSection,network_unsaved,Unsaved changes,,active
 settings.network.discard,ui,SettingsPage,NetworkSection,network_discard,Discard changes,,active
 settings.network.test.connected,ui,SettingsPage,NetworkSection,network_test_connected,Connection successful.,,active
+settings.menubar.silentStartWindows,ui,SettingsPage,MenuBarSection,menubar_silentStartWindows,Start in the system tray next time. The dashboard and desktop pet stay hidden.,,active
+settings.menubar.updateSettings,ui,SettingsPage,MenuBarSection,menubar_updateSettings,Update settings,,active
+settings.update.interface,ui,SettingsPage,UpdatesSettings,update_interface,Dashboard update,,active
+settings.update.application,ui,SettingsPage,UpdatesSettings,update_application,App update,,active
+settings.update.interface_hint,ui,SettingsPage,UpdatesSettings,update_interface_hint,Refresh the dashboard to apply this update. The tray and server keep running.,,active
+settings.update.application_hint,ui,SettingsPage,UpdatesSettings,update_application_hint,The app will restart to apply this update.,,active
+settings.update.notes_unavailable,ui,SettingsPage,UpdatesSettings,update_notes_unavailable,Could not refresh the release notes.,,active

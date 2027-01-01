@@ -476,7 +476,7 @@
   "settings.menubar.appearanceHint": "統計、スロット、アニメーションアイコンは「メニューバーとウィジェット」ページで設定します。",
   "settings.menubar.appearanceLink": "開く",
   "settings.menubar.launchAtLogin": "ログイン時に起動",
-  "settings.menubar.launchAtLoginHint": "macOS へのログイン時に TokenTrackerBar を自動的に起動します。",
+  "settings.menubar.launchAtLoginHint": "ログイン時に TokenTracker を自動で起動します。",
   "settings.menubar.silentStart": "サイレントスタート",
   "settings.menubar.silentStartHint": "次回の起動時はメニューバー（トレイ）にのみ留まり、ダッシュボードやデスクトップペットは開きません。",
   "settings.menubar.syncNow": "今すぐ使用量を更新",
@@ -1505,7 +1505,7 @@
   "limits.label.doubao_credits": "クレジット",
   "limits.group.not_connected": "未接続 · {{count}}",
   "settings.menubar.quitOnClose": "ダッシュボードを閉じたときに終了",
-  "settings.menubar.quitOnCloseHint": "システムトレイに常駐せず、TokenTracker を終了します。内蔵サーバーも停止します。",
+  "settings.menubar.quitOnCloseHint": "オンにすると、ダッシュボードを閉じたときに TokenTracker と内蔵サーバーを終了します。オフにするとトレイで動作を続けます。",
   "settings.usage.layout": "使用状況のレイアウト",
   "settings.usage.classic": "従来の表示",
   "settings.usage.classic_hint": "合計トークンのカード内で期間を選択します。",
@@ -1548,5 +1548,12 @@
   "settings.model_groups.pick.clear": "選択をすべて解除",
   "settings.network.unsaved": "未保存の変更あり",
   "settings.network.discard": "変更を破棄",
-  "settings.network.test.connected": "接続に成功しました。"
+  "settings.network.test.connected": "接続に成功しました。",
+  "settings.menubar.silentStartWindows": "次回はシステムトレイで起動し、ダッシュボードやデスクトップペットは表示しません。",
+  "settings.menubar.updateSettings": "アップデート設定",
+  "settings.update.interface": "ダッシュボード更新",
+  "settings.update.application": "アプリ更新",
+  "settings.update.interface_hint": "画面の再読み込みで反映されます。トレイと内蔵サーバーは動作を続けます。",
+  "settings.update.application_hint": "適用にはアプリの再起動が必要です。",
+  "settings.update.notes_unavailable": "リリースノートを再取得できませんでした。"
 }

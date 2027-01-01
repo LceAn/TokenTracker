@@ -381,7 +381,7 @@
   "settings.menubar.appearanceHint": "Statistiken, Slots und das animierte Icon werden auf der Seite „Menüleiste & Widgets“ konfiguriert.",
   "settings.menubar.appearanceLink": "Öffnen",
   "settings.menubar.launchAtLogin": "Beim Anmelden starten",
-  "settings.menubar.launchAtLoginHint": "Starte TokenTrackerBar automatisch beim Anmelden an macOS.",
+  "settings.menubar.launchAtLoginHint": "TokenTracker bei der Anmeldung automatisch starten.",
   "settings.menubar.silentStart": "Stiller Start",
   "settings.menubar.silentStartHint": "Beim nächsten Start nur in der Menüleiste bzw. im Tray bleiben – kein Dashboard und kein Haustier.",
   "settings.menubar.syncNow": "Nutzung jetzt aktualisieren",
@@ -1502,7 +1502,7 @@
   "achievements.share.note_plain": "Auf dem Bild stehen nur die Abzeichen: kein Name und keine Adresse.",
   "limits.group.not_connected": "Nicht verbunden · {{count}}",
   "settings.menubar.quitOnClose": "Beim Schließen des Dashboards beenden",
-  "settings.menubar.quitOnCloseHint": "TokenTracker beenden, statt es im Infobereich weiterlaufen zu lassen. Dadurch wird auch der integrierte Server beendet.",
+  "settings.menubar.quitOnCloseHint": "Beim Schließen des Dashboards auch TokenTracker und den integrierten Server beenden. Ausgeschaltet bleibt die App im Infobereich aktiv.",
   "limits.label.doubao_credits": "Credits",
   "settings.usage.layout": "Nutzungslayout",
   "settings.usage.classic": "Original",
@@ -1546,5 +1546,12 @@
   "settings.model_groups.pick.clear": "Auswahl aufheben",
   "settings.network.unsaved": "Ungespeicherte Änderungen",
   "settings.network.discard": "Änderungen verwerfen",
-  "settings.network.test.connected": "Verbindung erfolgreich."
+  "settings.network.test.connected": "Verbindung erfolgreich.",
+  "settings.menubar.silentStartWindows": "Beim nächsten Start nur im Infobereich ausführen. Dashboard und Desktop-Tier bleiben ausgeblendet.",
+  "settings.menubar.updateSettings": "Update-Einstellungen",
+  "settings.update.interface": "Dashboard-Update",
+  "settings.update.application": "App-Update",
+  "settings.update.interface_hint": "Das Dashboard zum Anwenden neu laden. Tray und Server laufen weiter.",
+  "settings.update.application_hint": "Für dieses Update muss die App neu gestartet werden.",
+  "settings.update.notes_unavailable": "Die Versionshinweise konnten nicht aktualisiert werden."
 }

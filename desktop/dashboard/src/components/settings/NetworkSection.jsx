@@ -134,12 +134,14 @@ export function NetworkSection({ proxySettings }) {
     }
   }
 
-  const changes = isDirty && !saving ? (
-    <span role="status" className="tt-network-unsaved">{copy("settings.network.unsaved")}</span>
-  ) : null;
-
   return (
-    <SectionCard title={copy("settings.section.network")} subtitle={effectiveHint} action={changes}>
+    <SectionCard
+      title={copy("settings.section.network")}
+      subtitle={effectiveHint}
+      action={isDirty && !saving && (
+        <span role="status" className="tt-network-unsaved">{copy("settings.network.unsaved")}</span>
+      )}
+    >
       {config.applyError ? (
         <p role="alert" className="mb-3 text-xs text-red-600 dark:text-red-400">
           {copy("settings.network.apply_error", { error: config.applyError })}

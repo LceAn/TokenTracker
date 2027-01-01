@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowUpRight } from "lucide-react";
+import { Activity, ArrowUpRight, ChevronRight } from "lucide-react";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
 import { STATUSPAGE_URL } from "../../lib/config";
@@ -15,16 +15,17 @@ import { Button } from "../../ui/components/Button.jsx";
  * limit-reset effects sit under Appearance, and reading this device's usage
  * again is under Data.
  */
-export function MenuBarSection() {
+export function MenuBarSection({ onOpenUpdates } = {}) {
   const { available, settings, setSetting } = useNativeSettings();
   if (!available) return null;
-  const isWindows = isNativeWindowsApp();
+  const isWindows = isNativeWindowsApp() || settings?.platform === "windows";
 
   // What the menu bar shows is set on the Widgets page, where it sits next to
   // the live preview; this page only leads there.
   const launchAtLogin = Boolean(settings?.launchAtLogin);
   const launchSilently = Boolean(settings?.launchSilently);
-  const launchAtLoginSupported = settings?.launchAtLoginSupported !== false;
+  const launchAtLoginSupported = settings?.launchAtLoginSupported ?? !isWindows;
+  const quitOnClose = Boolean(settings?.quitOnClose);
   const launchSilentlySupported = settings?.launchSilentlySupported !== false;
 
   return (
@@ -65,7 +66,7 @@ export function MenuBarSection() {
       {launchSilentlySupported ? (
         <SettingsRow
           label={copy("settings.menubar.silentStart")}
-          hint={copy("settings.menubar.silentStartHint")}
+          hint={isWindows ? copy("settings.menubar.silentStartWindows") : copy("settings.menubar.silentStartHint")}
           control={
             <ToggleSwitch
               checked={launchSilently}
@@ -75,6 +76,31 @@ export function MenuBarSection() {
           }
         />
       ) : null}
+      {settings?.quitOnCloseSupported === true && (
+        <SettingsRow
+          label={copy("settings.menubar.quitOnClose")}
+          hint={copy("settings.menubar.quitOnCloseHint")}
+          control={
+            <ToggleSwitch
+              checked={quitOnClose}
+              onChange={() => setSetting("quitOnClose", !quitOnClose)}
+              ariaLabel={copy("settings.menubar.quitOnClose")}
+            />
+          }
+        />
+      )}
+      {onOpenUpdates && (
+        <SettingsRow
+          label={copy("settings.menubar.updates")}
+          hint={settings?.updateStatus || (settings?.version && copy("updates.current", { version: settings.version }))}
+          control={
+            <Button type="button" variant="secondary" size="sm" onClick={onOpenUpdates} className="gap-1">
+              <span>{copy("settings.menubar.updateSettings")}</span>
+              <ChevronRight size={14} aria-hidden />
+            </Button>
+          }
+        />
+      )}
     </SectionCard>
   );
 }

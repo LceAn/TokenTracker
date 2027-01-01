@@ -3,6 +3,7 @@ import { Download, ExternalLink } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useUpdates } from "../../contexts/UpdatesContext.jsx";
+import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 import { RELEASES_URL } from "../../lib/release-repo";
 import { Button } from "../../ui/components/Button.jsx";
 import { UpdateAction } from "../updates/UpdateAction.jsx";
@@ -57,6 +58,10 @@ export function UpdatesSettings() {
   };
   const autoUpdateEnabled = settings.autoUpdateEnabled !== false;
   const updateStatus = settings.updateStatus || null;
+  // The tray can already have a package while release notes are still
+  // loading, offline, or following a different release channel.
+  const nativePackage = native.available && isNativeWindowsApp() &&
+    ["available", "downloading", "ready", "installing"].includes(settings.updateStage);
   const updateBusy = Boolean(settings.updateBusy);
   // Only a fork build offers a choice (updateChannelSupported); it follows its
   // own releases until the user picks another channel.
@@ -77,6 +82,25 @@ export function UpdatesSettings() {
   return (
     <div className="space-y-4">
       <SectionCard title={copy("settings.menubar.updates")}>
+        {nativePackage && (
+          <div className="tt-settings-package">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold">
+                {settings.updateHot ? copy("settings.update.interface") : copy("settings.update.application")}
+                {settings.updateVersion && <span className="ml-2 font-mono">{settings.updateVersion}</span>}
+              </h3>
+              <p className="mt-1 text-xs leading-5">
+                {settings.updateHot ? copy("settings.update.interface_hint") : copy("settings.update.application_hint")}
+              </p>
+              {settings.updateStage === "available" && updateStatus && (
+                <p className="mt-1 text-xs">{updateStatus}</p>
+              )}
+            </div>
+            <div className="tt-settings-package-action">
+              <UpdateAction update={update} native={native} />
+            </div>
+          </div>
+        )}
         <SettingsRow
           label={copy("settings.update.enabled.label")}
           hint={copy("settings.update.enabled.hint")}
@@ -198,7 +222,7 @@ export function UpdatesSettings() {
         ) : null}
         <SettingsRow
           label={copy("settings.menubar.checkUpdates")}
-          hint={native.available ? updateStatus || undefined : undefined}
+          hint={native.available && !nativePackage ? updateStatus || undefined : undefined}
           control={
             native.available ? (
               <Button
@@ -220,18 +244,23 @@ export function UpdatesSettings() {
             )
           }
         />
-        <div className="py-3">
-          <CheckStatus
-            loading={loading}
-            failed={failed}
-            update={update}
-            hasReleases={listed.length !== 0}
-            stale={listed.length !== 0}
-            action={<UpdateAction update={update} native={native} />}
-          />
-        </div>
+        {!nativePackage && (
+          <div className="py-3">
+            <CheckStatus
+              loading={loading}
+              failed={failed}
+              update={update}
+              hasReleases={listed.length !== 0}
+              stale={listed.length !== 0}
+              action={<UpdateAction update={update} native={native} />}
+            />
+          </div>
+        )}
       </SectionCard>
       <SectionCard title={copy("updates.title")} subtitle={copy("updates.current", { version: currentVersion || copy("updates.unknownVersion") })}>
+        {nativePackage && failed && (
+          <p role="status" className="pb-2 text-xs">{copy("settings.update.notes_unavailable")}</p>
+        )}
         <ReleaseHistory releases={shown} label={listLabel} />
         <div className={`mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-oai-gray-200 py-3 text-xs dark:border-oai-gray-800 ${MUTED_CLASS}`}>
           <span>

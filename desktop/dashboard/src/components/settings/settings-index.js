@@ -32,8 +32,9 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
     ],
     "native-app": [["", null,
       !windows && "settings.menubar.appearance",
-      native.settings?.launchAtLoginSupported !== false && "settings.menubar.launchAtLogin",
-      native.settings?.launchSilentlySupported !== false && "settings.menubar.silentStart"]],
+      (native.settings?.launchAtLoginSupported ?? !windows) && "settings.menubar.launchAtLogin",
+      native.settings?.launchSilentlySupported !== false && "settings.menubar.silentStart",
+      native.settings?.quitOnCloseSupported === true && "settings.menubar.quitOnClose"]],
     limits: [
       ["", "settings.limits.view.display", "limits.settings.display_mode_label",
         "settings.limits.showSubscriptions", "limits.settings.hideUnconnected"],
@@ -65,7 +66,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
         "settings.labs.island_hide_menubar.label"]],
     about: [
       ["", null],
-      ["updates", "settings.about.view.updates", "settings.update.enabled.label", "settings.update.auto.label",
+      ["updates", "settings.about.view.updates", native.available && "settings.menubar.updateSettings", "settings.update.enabled.label", "settings.update.auto.label",
         "settings.update.channel.label", "settings.update.interval.label", "settings.update.whatsNew.label",
         "settings.update.source.label", native.available && native.settings?.updateChannelSupported && "settings.menubar.updateChannel",
         native.available && native.settings?.openAfterUpdateSupported && "settings.menubar.openAfterUpdate",
@@ -80,6 +81,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
 // An option is searchable in its own words, but the landing point is
 // its row. Selecting a search result must never toggle the option.
 const rowFor = new Map([
+  ["settings.menubar.updates", ["settings.menubar.updateSettings"]],
   ["settings.prices.title", ["settings.prices.search"]],
   ["settings.model_groups.title", ["settings.model_groups.pick.search"]],
   ["settings.theme.look_title", ["settings.theme.look.restore"]],

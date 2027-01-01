@@ -666,3 +666,20 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
   .tt-settings-proxy .tt-setting-control:has(input, [role="combobox"]) { width: 100%; }
   .tt-settings-proxy .tt-settings-row:has(input, [role="combobox"]) > :first-child { flex-basis: 100%; }
 }
+
+.tt-settings-package {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  background: var(--settings-tint);
+  border-radius: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.tt-settings-package > :first-child { flex: 1 1 15rem; }
+.tt-settings-package-action { min-width: 0; max-width: 100%; }
+.tt-settings-package-action:has([role="progressbar"]) { flex: 1 1 12rem; }
+.tt-settings-package-action button { min-height: 2rem; height: auto; padding-block: 0.35rem; }

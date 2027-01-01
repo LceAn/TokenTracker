@@ -267,6 +267,37 @@ describe("UpdatesSettings acting on a newer release", () => {
     expect(state.native.runAction).toHaveBeenCalledWith("installUpdate");
   });
 
+  it("keeps a ready dashboard update actionable when release history is unavailable", async () => {
+    state.windows = true;
+    setNative({ ...FORK_SETTINGS, updateStage: "ready", updateHot: true, updateVersion: "2.1.1" });
+    state.updates = answers({ failed: true });
+    renderPage();
+    expect(screen.getByText("settings.update.interface")).toHaveTextContent("2.1.1");
+    expect(screen.getByText("settings.update.notes_unavailable")).toBeVisible();
+    expect(screen.queryByText("updates.restartToUpdate")).toBeNull();
+    expect(state.native.runAction).not.toHaveBeenCalled();
+    await clickOn("updates.refreshToUpdate");
+    expect(state.native.runAction).toHaveBeenCalledTimes(1);
+    expect(state.native.runAction).toHaveBeenCalledWith("installUpdate");
+  });
+
+  it("does not contradict the tray with cached or still-loading release metadata", () => {
+    state.windows = true;
+    setNative({ ...FORK_SETTINGS, updateStage: "available", updateVersion: "2.1.1", updateStatus: "channel change" });
+    state.updates = answers({ releases: [release("v2.0.0")] });
+    const page = renderPage();
+    expect(screen.queryByText("updates.upToDate")).toBeNull();
+    expect(screen.getByText("settings.update.application")).toHaveTextContent("2.1.1");
+    expect(screen.getByText("channel change")).toBeVisible();
+    state.native.settings.updateStage = "downloading";
+    state.native.settings.updateProgress = 62;
+    state.updates = answers({ loading: true });
+    page.rerender(<UpdatesSettings />);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "62");
+    expect(screen.queryByText("updates.checking")).toBeNull();
+    expect(state.native.runAction).not.toHaveBeenCalled();
+  });
+
   it("shows the download the tray reports, in progress", () => {
     state.windows = true;
     setNative({ ...FORK_SETTINGS, updateStage: "downloading", updateProgress: 37 });
