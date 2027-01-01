@@ -44,13 +44,17 @@ async function sha256Hex(input: string): Promise<string> {
 async function issueDeviceToken(client: ReturnType<typeof createClient>, userId: string,
   clientInfo: string | null, machineId: string | null, deviceCode: string) {
   const hostname = clientInfo?.match(/^\S+\s+(.+)$/)?.[1]?.trim();
-  const bare = `TokenTracker CLI${clientInfo ? ` (${clientInfo})` : ""}`.slice(0, 128);
-  const legacy = `${bare}${machineId ? ` #${machineId.slice(0, 8)}` : ""}`.slice(0, 128);
-  const deviceName = (hostname || legacy).slice(0, 128);
+  // A client without a hostname used to identify itself with a generated
+  // label. Offer both exact forms when adopting an existing device.
+  const label = (product: string) => (product + " CLI" + (clientInfo ? " (" + clientInfo + ")" : "")).slice(0, 128);
+  const withId = (base: string) => (base + (machineId ? " #" + machineId.slice(0, 8) : "")).slice(0, 128);
+  const current = label("DuneTally");
+  const prior = label("TokenTracker");
+  const deviceName = (hostname || withId(current)).slice(0, 128);
   const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
   const result = await cloudRpc(client, "cloud_issue_device_token", {
     p_user_id: userId, p_device_name: deviceName, p_platform: "cli-device-flow", p_machine_id: machineId,
-    p_legacy_names: Array.from(new Set([deviceName, legacy, bare])),
+    p_legacy_names: Array.from(new Set([deviceName, withId(current), current, withId(prior), prior])),
     p_token_id: crypto.randomUUID(), p_token_hash: await sha256Hex(token), p_rotate: true,
     p_device_code: deviceCode,
   });

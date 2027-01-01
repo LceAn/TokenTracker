@@ -166,9 +166,9 @@ if(require.main===module)(async()=>{
   const options={};const args=process.argv.slice(2);
   if (args.length===1 && ["--help","-h"].includes(args[0])) {
     console.log("DuneTally Server · GitHub, Google, Microsoft");
-    console.log("tt-signin --init PRIVATE_FILE");
-    console.log("tt-signin --api URL [--public-api URL] --dashboard-url URL [--key-file PRIVATE_FILE]");
-    console.log("          [--providers-file PRIVATE_FILE] [--minimum 15] [--plan | --check]");
+    console.log("dunetally-signin --init PRIVATE_FILE");
+    console.log("dunetally-signin --api URL [--public-api URL] --dashboard-url URL [--key-file PRIVATE_FILE]");
+    console.log("                 [--providers-file PRIVATE_FILE] [--minimum 15] [--plan | --check]");
     console.log("--plan  离线显示回调地址  Offline preview, no key required");
     console.log("--check  只读检查现有配置  Inspect existing settings without updates");
     console.log("省略两项时写入所选设置。Omit both flags to apply the supplied settings.");

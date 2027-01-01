@@ -365,16 +365,14 @@ async function poll(
       fail(410, "expired", { status: "expired" });
     if (row.status !== "approved" || !row.user_id) return { status: "pending" };
     if (blocked.has(row.user_id)) fail(403, "Account blocked");
-    const bare =
-      `TokenTracker CLI${row.client_info ? ` (${row.client_info})` : ""}`.slice(
-        0,
-        128,
-      );
-    const suffix = (
-      bare + (row.machine_id ? " #" + row.machine_id.slice(0, 8) : "")
-    ).slice(0, 128);
+    const label = (product: string) =>
+      (product + " CLI" + (row.client_info ? " (" + row.client_info + ")" : "")).slice(0, 128);
+    const withId = (base: string) =>
+      (base + (row.machine_id ? " #" + row.machine_id.slice(0, 8) : "")).slice(0, 128);
+    const current = label("DuneTally");
+    const prior = label("TokenTracker");
     const name = (
-      row.client_info?.match(/^\S+\s+(.+)$/)?.[1]?.trim() || suffix
+      row.client_info?.match(/^\S+\s+(.+)$/)?.[1]?.trim() || withId(current)
     ).slice(0, 128);
     const result = await issue(
       tx,
@@ -384,7 +382,7 @@ async function poll(
         deviceName: name,
         platform: "cli-device-flow",
         machineId: row.machine_id,
-        legacy: [name, suffix, bare],
+        legacy: [name, withId(current), current, withId(prior), prior],
       },
       true,
     );

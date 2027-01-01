@@ -4,7 +4,7 @@
 
 ## 1. 安装工具
 
-完整 Server 包已包含 `configure-signin.cjs`。在解压目录执行 `node configure-signin.cjs --help` 即可。下文的 `dunetally-signin` 可以直接替换为 `node configure-signin.cjs`。
+完整 Server 包已包含 `configure-signin.cjs`。在解压目录执行 `node configure-signin.cjs --help` 即可。旧脚本可继续使用兼容命令 `tt-signin`。下文的 `dunetally-signin` 可以直接替换为 `node configure-signin.cjs`。
 
 只管理登录时，可单独下载同版的 `DuneTally-Signin-*.tgz` 和 `.sha256` 到空目录。在受信任的机器上使用维护中的 Node.js 版本和 npm。工具最低支持 Node.js 20.11，推荐 24 LTS。以下命令在 Linux 或 macOS 上运行，安装不需要从 npm 拉取依赖。
 
@@ -13,7 +13,7 @@ sha256sum -c DuneTally-Signin-*.tgz.sha256
 npm install --global --prefix "$HOME/.local" --offline \
   --ignore-scripts --no-audit --no-fund ./DuneTally-Signin-*.tgz
 export PATH="$HOME/.local/bin:$PATH"
-tt-signin --help
+dunetally-signin --help
 ```
 
 macOS 没有 `sha256sum` 时使用 `shasum -a 256 -c`。Windows 可直接用完整包内的 Node 命令，并限制配置文件的 NTFS 访问权限。若从源码构建小包，在仓库根目录执行 `node server/self-host/package-signin.cjs ../dist-signin`。
@@ -25,7 +25,7 @@ macOS 没有 `sha256sum` 时使用 `shasum -a 256 -c`。Windows 可直接用完�
 ```sh
 API=https://api.example.com
 SITE=https://dashboard.example.com
-tt-signin --api "$API" --dashboard-url "$SITE" --minimum 15 --plan
+dunetally-signin --api "$API" --dashboard-url "$SITE" --minimum 15 --plan
 ```
 
 以下为社区站点登记用的完整地址。自部署时用上一步输出的值，保留协议、路径和大小写，末尾不加斜线。
@@ -49,7 +49,7 @@ umask 077
 PRIVATE="$HOME/.config/tokentracker"
 mkdir -p "$PRIVATE"
 chmod 700 "$PRIVATE"
-tt-signin --init "$PRIVATE/signin.env"
+dunetally-signin --init "$PRIVATE/signin.env"
 chmod 600 "$PRIVATE/admin-key" "$PRIVATE/signin.env"
 ```
 
@@ -70,7 +70,7 @@ MICROSOFT_CLIENT_SECRET=
 
 ```sh
 signin() {
-  tt-signin --api "$API" --dashboard-url "$SITE" \
+  dunetally-signin --api "$API" --dashboard-url "$SITE" \
     --key-file "$PRIVATE/admin-key" --providers-file "$PRIVATE/signin.env" \
     --minimum 15 "$@"
 }

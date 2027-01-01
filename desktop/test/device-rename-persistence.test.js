@@ -169,10 +169,17 @@ test("CLI flow forwards current hostname and every generated legacy name to the 
   } finally { globalThis.Deno=previousDeno; }
   assert.equal(calls[0].name,"cloud_issue_device_token");
   assert.equal(calls[0].args.p_device_name,"MacBook-Pro.local");
-  assert.deepEqual(calls[0].args.p_legacy_names,["MacBook-Pro.local","TokenTracker CLI (darwin-arm64 MacBook-Pro.local) #aaaaaaaa","TokenTracker CLI (darwin-arm64 MacBook-Pro.local)"]);
+  assert.deepEqual(calls[0].args.p_legacy_names,[
+    "MacBook-Pro.local",
+    "DuneTally CLI (darwin-arm64 MacBook-Pro.local) #aaaaaaaa","DuneTally CLI (darwin-arm64 MacBook-Pro.local)",
+    "TokenTracker CLI (darwin-arm64 MacBook-Pro.local) #aaaaaaaa","TokenTracker CLI (darwin-arm64 MacBook-Pro.local)"]);
   assert.equal(calls[0].args.p_device_code,"code-1");
   assert.equal(calls[0].args.p_environment,"live");
-  assert.equal(calls[1].args.p_device_name,"TokenTracker CLI (darwin-arm64) #cccccccc");
+  assert.equal(calls[1].args.p_device_name,"DuneTally CLI (darwin-arm64) #cccccccc");
+  assert.deepEqual(calls[1].args.p_legacy_names, [
+    "DuneTally CLI (darwin-arm64) #cccccccc", "DuneTally CLI (darwin-arm64)",
+    "TokenTracker CLI (darwin-arm64) #cccccccc", "TokenTracker CLI (darwin-arm64)",
+  ]);
 });
 
 test("dashboard issuance forwards its legacy labels and preserves structured admission denials",async()=>{
@@ -187,7 +194,10 @@ test("dashboard issuance forwards its legacy labels and preserves structured adm
     const response=await handler(new Request("https://cloud.example/functions/issue",{method:"POST",headers:{Authorization:"Bearer admin"},
       body:JSON.stringify({user_id:"user-1",device_name:"Office desktop",platform:"desktop",machine_id:"b".repeat(64)})}));
     assert.equal(response.status,403);assert.equal((await response.json()).code,"cloud_machine_paused");
-    assert.deepEqual(args.p_legacy_names,["Office desktop","Token Tracker (dashboard) #bbbbbbbb","Token Tracker (dashboard)","Token Tracker"]);
+    assert.deepEqual(args.p_legacy_names,[
+      "Office desktop","DuneTally (dashboard) #bbbbbbbb","Token Tracker (dashboard) #bbbbbbbb",
+      "DuneTally (dashboard)","DuneTally","Token Tracker (dashboard)","Token Tracker",
+    ]);
   } finally {globalThis.Deno=previousDeno;globalThis.__edgeTestClient=previousClient;}
 });
 

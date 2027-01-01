@@ -152,7 +152,7 @@ export default async function (req: Request): Promise<Response> {
   }
 
   const dataObj2 = body.data && typeof body.data === "object" ? (body.data as Record<string, unknown>) : undefined;
-  const deviceName = String(body.device_name ?? dataObj2?.device_name ?? "Token Tracker")
+  const deviceName = String(body.device_name ?? dataObj2?.device_name ?? "DuneTally")
     .slice(0, 128);
   const platform = String(body.platform ?? dataObj2?.platform ?? "web").slice(
     0,
@@ -169,7 +169,9 @@ export default async function (req: Request): Promise<Response> {
     const issued = await cloudRpc(dbClient, "cloud_issue_device_token", {
       p_user_id: userId, p_device_name: deviceName, p_platform: platform, p_machine_id: machineId,
       p_legacy_names: Array.from(new Set([deviceName,
-        ...(machineId ? [`Token Tracker (dashboard) #${machineId.slice(0, 8)}`] : []),
+        ...(machineId ? ["DuneTally (dashboard) #" + machineId.slice(0, 8),
+          "Token Tracker (dashboard) #" + machineId.slice(0, 8)] : []),
+        "DuneTally (dashboard)", "DuneTally",
         "Token Tracker (dashboard)", "Token Tracker"])),
       p_token_id: crypto.randomUUID(), p_token_hash: await sha256Hex(token), p_rotate: false,
     });
