@@ -12,7 +12,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
         "settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system",
         "settings.theme.accent", "settings.theme.hex", "settings.theme.tone", "settings.theme.custom_title",
         "settings.theme.import", "settings.theme.export", "settings.theme.io_title"],
-      ["glass", "settings.appearance.view.glass", "settings.theme.look.radius",
+      ["glass", "settings.appearance.view.glass", "settings.theme.look.radius", "settings.theme.look.restore",
         ...(material ? [] : ["settings.appearance.glass.label", "settings.theme.look.surfaces",
           "settings.theme.look.backdrop", "settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",
           "settings.theme.look.backdrop_image", "settings.theme.look.transparency", "settings.theme.look.blur",
@@ -75,6 +75,7 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
 // An option is searchable in its own words, but the landing point is
 // its row. Selecting a search result must never toggle the option.
 const rowFor = new Map([
+  ["settings.theme.look_title", ["settings.theme.look.restore"]],
   ["settings.theme.accent", ["settings.theme.hex"]],
   ["settings.theme.style.title", ["settings.theme.style.standard", "settings.theme.style.material"]],
   ["settings.theme.built_in", ["settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system"]],

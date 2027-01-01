@@ -330,6 +330,39 @@ describe("the glass and the corners on the Theme page (this fork)", () => {
   const slider = (name) => screen.getByRole("slider", { name });
   const move = (name, value) => fireEvent.change(slider(name), { target: { value } });
 
+  it("resets just the sliders and undoes that reset without replacing switches or the wallpaper", async () => {
+    const user = userEvent.setup({ delay: null });
+    mount();
+    const restore = copy("settings.theme.look.restore");
+    expect(card(restore)).toBeDisabled();
+    await user.click(card(copy("settings.theme.look.backdrop_aurora")));
+    await user.click(screen.getByRole("switch", { name: copy("settings.theme.look.surfaces") }));
+    move(copy("settings.theme.look.blur"), "35");
+    move(copy("settings.theme.look.radius"), "58");
+    move(copy("settings.theme.look.liquid"), "158");
+    const before = kept();
+    await user.click(card(restore));
+    expect(kept().glass).toMatchObject({ blur: 18, surfaces: false, refraction: 1 });
+    expect(kept().shape.radius).toBe(1);
+    expect(kept().backdrop).toEqual(before.backdrop);
+    await user.click(card(copy("settings.theme.look.undo")));
+    expect(kept()).toEqual(before);
+  });
+
+  it("keeps glass untouched in Material and returns directly to Standard", async () => {
+    const user = userEvent.setup({ delay: null });
+    mount();
+    move(copy("settings.theme.look.blur"), "33");
+    move(copy("settings.theme.look.radius"), "45");
+    await user.click(card("Material desktop"));
+    await user.click(card(copy("settings.theme.look.restore")));
+    expect(kept().glass.blur).toBe(33);
+    expect(kept().shape.radius).toBe(1);
+    await user.click(card(copy("settings.theme.style.resume")));
+    expect(slider(copy("settings.theme.look.blur"))).toHaveValue("33");
+    expect(document.documentElement.dataset.ttSurfaces).toBe("on");
+  });
+
   it("turns the glass of the cards off, and the root of the page says so", async () => {
     mount();
     const user = userEvent.setup();

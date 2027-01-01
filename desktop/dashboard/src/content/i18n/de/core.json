@@ -1518,5 +1518,8 @@
   "settings.theme.hex": "Akzentfarbe als Hexwert",
   "settings.theme.hex_invalid": "3 oder 6 Hex-Ziffern eingeben, z. B. #247AC8.",
   "settings.theme.look.number": "Wert für {{label}}",
-  "settings.theme.look.bounds": "Ganze Zahl von {{min}} bis {{max}} eingeben."
+  "settings.theme.look.bounds": "Ganze Zahl von {{min}} bis {{max}} eingeben.",
+  "settings.theme.look.restore": "Regler zurücksetzen",
+  "settings.theme.look.undo": "Zurücksetzen rückgängig machen",
+  "settings.theme.style.resume": "Zum Standard wechseln"
 }

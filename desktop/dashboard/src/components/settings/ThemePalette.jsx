@@ -12,12 +12,12 @@
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own.
 import React, { useId, useMemo, useRef, useState } from "react";
-import { Check, Lock, Pipette } from "lucide-react";
+import { Check, Lock, Pipette, RotateCcw, Undo2 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { MAX_IMAGE, parseTheme, serializeTheme } from "../../lib/theme/schema";
 import { parseHex, toHex } from "../../lib/theme/color";
-import { liquidOf, withLiquid } from "../../lib/theme/look";
+import { liquidOf, lookOf, withLiquid } from "../../lib/theme/look";
 import { ACCENT_PRESETS, CUSTOM_THEME_ID, previewOf, themeFromAccent, toneOf } from "../../lib/theme/tokens";
 import { BUILT_IN_THEMES, DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
 import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
@@ -519,7 +519,14 @@ function LookSettings({ material }) {
   return (
     <>
       {material ? (
-        <p className="py-3 text-xs leading-5 text-oai-gray-600 dark:text-oai-gray-300">{copy("settings.theme.style.paused")}</p>
+        <SettingsRow
+          label={copy("settings.theme.style.paused")}
+          control={
+            <Control type="button" className={BUTTON_CLASS} onClick={() => setMaterialDesktop(false)}>
+              {copy("settings.theme.style.resume")}
+            </Control>
+          }
+        />
       ) : <GlassSettings />}
       <SettingsRow
         label={copy("settings.theme.look.radius")}
@@ -639,10 +646,45 @@ export function ThemePalette({ modeControl }) {
   );
 }
 
+// Restore exactly what the visible sliders edit. A saved background,
+// hidden glass switches and an imported palette must survive either action.
+function sliderValues(look, material) {
+  const { transparency, blur, refraction, rim, light, dispersion } = look.glass;
+  return {
+    shape: { radius: look.shape.radius },
+    ...(!material && { glass: { transparency, blur, refraction, rim, light, dispersion } }),
+  };
+}
+
+function RestoreSliders({ material }) {
+  const { look, theme, setLook } = useThemeSchema();
+  const [previous, setPrevious] = useState(null);
+  const initial = sliderValues(lookOf(theme), material);
+  const current = sliderValues(look, material);
+  const changed = JSON.stringify(initial) !== JSON.stringify(current);
+  const canUndo = !changed && previous && previous.theme === theme;
+  const Icon = canUndo ? Undo2 : RotateCcw;
+
+  return (
+    <Control type="button" className={cn(BUTTON_CLASS, "gap-1.5")} disabled={!changed && !canUndo}
+      onClick={() => {
+        setLook(canUndo ? previous.values : initial);
+        setPrevious(canUndo ? null : { theme, values: current });
+      }}>
+      <Icon size={14} aria-hidden />
+      {canUndo ? copy("settings.theme.look.undo") : copy("settings.theme.look.restore")}
+    </Control>
+  );
+}
+
 export function GlassSettingsPage() {
   const material = useMaterialDesktop();
   return (
-    <SectionCard title={copy("settings.theme.look_title")} subtitle={material ? undefined : copy("settings.theme.look_hint")}>
+    <SectionCard
+      title={copy("settings.theme.look_title")}
+      subtitle={material ? undefined : copy("settings.theme.look_hint")}
+      action={<RestoreSliders key={String(material)} material={material} />}
+    >
       <LookSettings material={material} />
     </SectionCard>
   );
