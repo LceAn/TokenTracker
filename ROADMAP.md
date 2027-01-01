@@ -8,17 +8,14 @@
 
 ### 现在的版本
 
-当前版本为 2.2.12（2027-01-01），基于上游 v1.5.72。详见[更新日志](CHANGELOG.md)。
+当前版本为 2.2.13（2027-01-01），基于上游 v1.5.77。详见[更新日志](CHANGELOG.md)。
 
-### 下一个版本：2.2.13
+### 下一个版本：2.2.14
 
-接下来会继续跟进 Windows 更新体验、同步性能和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
+接下来会继续跟进 Windows 更新体验、大型数据库读取和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
 
 | 项目 | 用户会看到什么 | 规模 | 状态 | 相关 |
 | --- | --- | --- | --- | --- |
-| 同步上游 v1.5.76 | 三种侧栏布局都能打开重置雷达，补齐 Pi 用量和 Kimi 月额度，保留社区版的外观和更新设置 | 中 | 已完成，等发布 | [上游版本](https://github.com/xiufengsun/TokenTracker/releases/tag/v1.5.76) |
-| 按时间计算历史费用 | 新增 LongCat-2.5 和混元 Hy4.1 Flash 价格，Gemini Flash 跨年用量保留各自的单价 | 中 | 已完成，等发布 | [上游 #1400](https://github.com/xiufengsun/TokenTracker/pull/1400)、[上游 #1402](https://github.com/xiufengsun/TokenTracker/pull/1402) |
-| 没有变化时同步更快 | 不同来源接力同步时，格式已经正确的用量记录直接沿用原来的键，少做拆分和拼接。旧数据仍走兼容处理 | 中 | 已完成，等发布 | [合成数据复测](desktop/scripts/acceptance/idle-sync-performance.cjs) |
 | Windows 后台更新的第一次实战 | 用户从旧版更新到新版时，安装包在后台下好，点「重启以更新」才安装；持续跟进它在真实环境里暴露的问题 | 小 | 进行中 | [更新日志](CHANGELOG.md) |
 | 桌面宠物的渲染线程出故障时不再退出 | 渲染出错后宠物自己恢复，程序和面板不受影响。现在遇到这种错误，整个程序会直接退出 | 中 | 计划中 | — |
 | 在线版能自己找回密码 | 在线版配置邮件服务或第三方登录之一：忘记密码的用户可以自己重置，或者换一种方式登录，不用等维护者 | 小 | 计划中 | [部署指南](server/README.md) |
@@ -53,17 +50,14 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-The current release is 2.2.12 (2027-01-01), based on upstream v1.5.72. See the [changelog](CHANGELOG.md).
+The current release is 2.2.13 (2027-01-01), based on upstream v1.5.77. See the [changelog](CHANGELOG.md).
 
-### Next version: 2.2.13
+### Next version: 2.2.14
 
-Work continues on Windows updates, sync performance and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
+Work continues on Windows updates, large database reads and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
 
 | Item | What you will see | Size | State | Related |
 | --- | --- | --- | --- | --- |
-| Sync upstream v1.5.76 | Reset Radar in all three sidebar layouts, more complete Pi usage and Kimi monthly limits, with community appearance and update settings preserved | Medium | Done, waiting for release | [Upstream release](https://github.com/xiufengsun/TokenTracker/releases/tag/v1.5.76) |
-| Historical pricing | LongCat-2.5 and Hy4.1 Flash rates and dated Gemini Flash costs across the new year | Medium | Done, waiting for release | [Upstream #1400](https://github.com/xiufengsun/TokenTracker/pull/1400), [#1402](https://github.com/xiufengsun/TokenTracker/pull/1402) |
-| A sync with nothing changed is faster | Successive providers reuse well-formed usage keys instead of splitting and rebuilding them. Older data still goes through migration | M | Done, waiting for release | [Synthetic benchmark](desktop/scripts/acceptance/idle-sync-performance.cjs) |
 | The first real run of background updates on Windows | When upgrading to newer releases, packages download in the background and install on "Restart to update"; track and fix any issues surfaced in real use | S | In progress | [Changelog](CHANGELOG.md) |
 | The desktop pet survives a failed render thread | After a rendering error the pet recovers by itself, and the app and the dashboard carry on. Today an error of that kind quits the whole app | M | Planned | — |
 | Passwords can be recovered on the hosted instance without the maintainer | The hosted instance gets a mail service or a connected account provider: someone who forgot a password resets it alone, or signs in another way, without waiting for the maintainer | S | Planned | [Deployment guide](server/README.en.md) |
