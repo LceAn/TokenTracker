@@ -79,3 +79,50 @@ it("persists typography and card style even without a custom palette, and resets
   expect(document.documentElement.dataset.ttScale).toBeUndefined();
   expect(palette.modules.pet.character).toBe("sprout");
 });
+
+it("lets a signed-in visitor star, filter, unstar and submit a private report on a public design",async () => {
+  let starred = false;
+  request.mockImplementation(async (_token, body) => {
+    if (body?.action === "star" || body?.action === "unstar") {
+      starred = body.action === "star";
+      return { starred, stars:starred ? 1 : 0 };
+    }
+    if (body?.action === "report") return { ok:true };
+    return {items:[{ id:42, pack, starred, stars:starred ? 1 : 0, mine:false }], more:false};
+  });
+  mount(true);
+  await screen.findByText(pack.name);
+  const action = key => screen.getByRole("button",{ name:copy("market."+key) });
+  fireEvent.click(screen.getByTitle(copy("market.star")));
+  const undo = await screen.findByTitle(copy("market.unstar"));
+  expect(undo).toHaveAttribute("aria-pressed","true");
+  expect(request).toHaveBeenCalledWith("account",{ action:"star",id:42 },undefined);
+  fireEvent.click(action("report"));
+  fireEvent.change(screen.getByLabelText(copy("market.reason")),{target:{value:"rights"}});
+  fireEvent.click(action("send"));
+  await screen.findByText(copy("market.sent"));
+  expect(request).toHaveBeenCalledWith("account",{ action:"report",id:42,reason:"rights" },undefined);
+  fireEvent.change(screen.getByRole("combobox",{name:copy("studio.community")}),{target:{value:"starred"}});
+  expect(request).toHaveBeenCalled();
+  await waitFor(()=>expect(request).toHaveBeenCalledWith("account",undefined,undefined,{part:"",q:"",scope:"starred"}));
+  fireEvent.click(await screen.findByTitle(copy("market.unstar")));
+  await waitFor(()=>expect(screen.queryByText(pack.name)).toBeNull());
+  expect(request).toHaveBeenCalledWith("account",{ action:"unstar",id:42 },undefined);
+});
+
+it("discards a pending collection after a different user signs in",async () => {
+  let complete;
+  request.mockImplementationOnce(()=>new Promise(resolve=>{complete=resolve;}));
+  const session=auth;
+  session.user={ id:"before" };
+  try {
+    const view=mount(true);
+    await waitFor(()=>expect(request).toHaveBeenCalledTimes(1));
+    session.user={ id:"after" };
+    view.rerender(<ThemeSchemaProvider><Probe /><ThemeGallery /></ThemeSchemaProvider>);
+    await screen.findByText(pack.name);
+    await act(async()=>complete({items:[{id:41,pack:{...pack,name:"Previous user"},mine:true}],more:false}));
+    expect(screen.queryByText("Previous user")).not.toBeInTheDocument();
+    expect(screen.getByText(pack.name)).toBeVisible();
+  } finally { delete session.user; }
+});

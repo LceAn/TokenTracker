@@ -446,9 +446,10 @@ async function fetchInsforgeFunction(slug: string, options: {
 }
 
 // Only an explicit publish sends a pack to the instance. Browsing is public.
-export function themeGallery(accessToken: string | undefined, body?: unknown, before?: number) {
+export function themeGallery(accessToken: string | undefined, body?: unknown, before?: number,
+  filter?: { q?: string; part?: string; scope?: string; id?: number }) {
   return fetchInsforgeFunction("tokentracker-themes", {
-    method: body ? "POST" : "GET", accessToken, body, params: { before }, cache: "no-store",
+    method: body ? "POST" : "GET", accessToken, body, params: { before, ...filter }, cache: "no-store",
   });
 }
 

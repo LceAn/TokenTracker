@@ -50,6 +50,9 @@ it.each([
   "/billing/checkout?sku=cloud_usd_monthly",
   "/billing/checkout?order=123e4567-e89b-12d3-a456-426614174000",
   "/cloud",
+  "/themes?pack=147",
+  "/themes?studio=1",
+  "/settings",
   "/wrapped?year=2026&from=dashboard&lang=zh-CN",
   "/wrapped?year=2026&scope=local&lang=en",
 ])("uses a fixed allowed OAuth callback and retains %s in the same session", async next => {
@@ -66,6 +69,9 @@ it("pins desktop OAuth to the exact native scheme", async () => {
 
 it.each([
   "//foreign.example/checkout",
+  "/themes?pack=0",
+  "/themes?pack=10&token=private",
+  "/themes?pack=9999999999",
   "/wrapped?next=//evil.example",
   "/wrapped?year=2026&year=2025",
   "/wrapped?scope=other",

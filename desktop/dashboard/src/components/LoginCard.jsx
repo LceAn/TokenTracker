@@ -80,6 +80,7 @@ export function LoginCard({
   className = "",
   onSuccess,
   oauthReturnPath,
+  immediateEmail = false,
   hideTitle = false,
   hideLogo = false,
   initialMode = "signin",
@@ -124,10 +125,12 @@ export function LoginCard({
   // { line, detail, kind } from describeAuthError, or { line } with the
   // server's own words.
   const [error, setError] = useState(null);
-  const [signupOpen, setSignupOpen] = useState(true);
+  const [signupOpen, setSignupOpen] = useState(false);
   const [banner, setBanner] = useState(null);
   const [complete, setComplete] = useState(false);
   const [emailExpanded, setEmailExpanded] = useState(initialMode !== "signin" || initialEmail ? true : false);
+  const [configFailed, setConfigFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [configLoading, setConfigLoading] = useState(true);
   const [oauthProviders, setOauthProviders] = useState([]);
   const [passwordMinLength, setPasswordMinLength] = useState(8);
@@ -149,36 +152,44 @@ export function LoginCard({
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    let timeout;
     setConfigLoading(true);
-    (async () => {
-      const { data, error: cfgErr } = await getPublicAuthConfig();
+    setConfigFailed(false);
+    setOauthProviders([]);
+    const failed = () => {
       if (!active) return;
-      const validConfig = data && typeof data === "object" && !Array.isArray(data) &&
-        Array.isArray(data.oAuthProviders) && data.oAuthProviders.every((provider) => typeof provider === "string" && provider.length > 0) &&
-        (data.customOAuthProviders === undefined || (Array.isArray(data.customOAuthProviders) &&
-          data.customOAuthProviders.every((provider) => typeof provider === "string" && provider.length > 0)));
-      // A missing dev proxy can return a successful HTML SPA response. Treat
-      // that as unavailable config rather than an intentional empty provider list.
-      if (cfgErr || !validConfig) {
-        setOauthProviders(["google", "github"]);
-        setSignupOpen(true);
-      } else {
-        const providers = data.oAuthProviders;
-        const custom = Array.isArray(data.customOAuthProviders) ? data.customOAuthProviders : [];
-        setOauthProviders([...providers, ...custom]);
-        if (typeof data.passwordMinLength === "number" && data.passwordMinLength > 0) {
-          setPasswordMinLength(data.passwordMinLength);
-        }
-        // A server that takes no new accounts does not get the tab for it.
-        setSignupOpen(data.disableSignup !== true);
-        if (data.disableSignup === true) setMode((current) => (current === "signup" ? "signin" : current));
-      }
+      setOauthProviders([]);
+      setSignupOpen(false);
+      setMode(current => current === "signup" ? "signin" : current);
+      setConfigFailed(true);
       setConfigLoading(false);
-    })();
+    };
+    const fallback = new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error("configuration timeout")), 10000);
+    });
+    async function readConfig() {
+      const {data, error} = await Promise.race([getPublicAuthConfig(), fallback]);
+      if (!active) return;
+      const custom = data?.customOAuthProviders ?? [];
+      if (error || !Array.isArray(data?.oAuthProviders) || !Array.isArray(custom)) return failed();
+      const ids = [...data.oAuthProviders, ...custom];
+      const valid = ids.every(key => typeof key === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(key)
+        && !Object.hasOwn(Object.prototype, key));
+      if (!valid || ids.length > 32) return failed();
+      setOauthProviders([...new Set(ids)]);
+      if (Number.isInteger(data.passwordMinLength) && data.passwordMinLength > 0) {
+        setPasswordMinLength(data.passwordMinLength);
+      }
+      setSignupOpen(data.disableSignup !== true);
+      if (data.disableSignup === true) setMode(current => current === "signup" ? "signin" : current);
+      setConfigLoading(false);
+    }
+    readConfig().catch(failed).finally(() => clearTimeout(timeout));
     return () => {
       active = false;
+      clearTimeout(timeout);
     };
-  }, [enabled, getPublicAuthConfig]);
+  }, [enabled, getPublicAuthConfig, attempt]);
 
   // Handle successful login
   useEffect(() => {
@@ -211,7 +222,9 @@ export function LoginCard({
         try { window.sessionStorage.setItem("tt.cloud.return", next); } catch { /* Sign-in can still finish without a saved return. */ }
       }
       const { error: err } = await signInWithOAuth(provider, oauthRedirectUrl());
-      if (err) setError({ line: err.message || String(err) });
+      if (err) setError({ line: copy("login.oauth.startError") });
+    } catch {
+      setError({ line: copy("login.oauth.startError") });
     } finally {
       setBusy(false);
     }
@@ -542,11 +555,15 @@ export function LoginCard({
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={8}
+                minLength={passwordMinLength}
+                aria-describedby="card-reset-hint"
                 value={password}
                 onValueChange={setPassword}
                 className="w-full h-10 rounded-lg border border-oai-gray-200 dark:border-oai-gray-800 bg-oai-gray-50 dark:bg-oai-gray-900 px-3 text-sm text-oai-black dark:text-white placeholder-oai-gray-400 dark:placeholder-oai-gray-600 focus:outline-none focus:ring-2 focus:ring-oai-brand-500"
               />
+              <p id="card-reset-hint" className="mt-1 text-xs text-oai-gray-500">
+                {copy("login.password_hint", { min:String(passwordMinLength) })}
+              </p>
             </div>
             <div>
               <label htmlFor="card-reset-password-confirm" className="block text-xs font-medium text-oai-gray-500 mb-1">
@@ -557,7 +574,7 @@ export function LoginCard({
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={8}
+                minLength={passwordMinLength}
                 value={confirmPassword}
                 onValueChange={setConfirmPassword}
                 className="w-full h-10 rounded-lg border border-oai-gray-200 dark:border-oai-gray-800 bg-oai-gray-50 dark:bg-oai-gray-900 px-3 text-sm text-oai-black dark:text-white placeholder-oai-gray-400 dark:placeholder-oai-gray-600 focus:outline-none focus:ring-2 focus:ring-oai-brand-500"
@@ -577,6 +594,14 @@ export function LoginCard({
       {/* Render normal signin/signup flows */}
       {!isResetMode && (
         <GlassScope active={false}>
+          {configFailed && (
+            <div className="mb-4 text-sm leading-6 text-oai-gray-600 dark:text-oai-gray-300" role="status">
+              {copy("login.oauth.unavailable")}{" "}
+              <button type="button" className="underline underline-offset-4" onClick={() => setAttempt(n => n + 1)}>
+                {copy("login.oauth.retry")}
+              </button>
+            </div>
+          )}
           {/* OAuth buttons */}
           {showOAuthChoices ? <div className="space-y-2.5 mb-5">
             {configLoading ? (
@@ -605,7 +630,7 @@ export function LoginCard({
           </div> : null}
 
           {/* Email section */}
-          {!emailExpanded ? (
+          {!emailExpanded && !(immediateEmail && !showOAuthChoices) ? (
             <>
               {showOAuthChoices ? <div className="relative mb-5">
                 <div className="absolute inset-0 flex items-center">

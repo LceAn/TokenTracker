@@ -151,6 +151,7 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // account. Appended like the seven before it.
     {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
     {id:"23-self-host-themes",sql:readOwn("themes.sql")},
+    {id:"25-self-host-community",sql:readOwn("community.sql")},
   ];
 }
 // The twelve achievements the official cloud works out. Upstream defines and

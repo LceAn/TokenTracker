@@ -2,7 +2,7 @@ import React from "react";
 import { BarChart3, CalendarDays, Layers, Moon, Settings2, Sun } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
-import { ClawdAnimated } from "../../ui/foundation/ClawdAnimated.jsx";
+import { WidgetFace, PackCompanion } from "../../ui/theme/PortableParts.jsx";
 
 const bars = [28,44,30,62,46,33,40,73,84,48,62,54,40,78,65,89,72,55,77,100,85,72,88,58];
 const sizes = { small: 66, medium: 86, large: 105 };
@@ -23,7 +23,7 @@ export function Landscape() {
 
 function SampleDashboard({ dashboard }) {
   return (
-    <div className="tw-window" data-depth={dashboard.cards}>
+    <div className="tw-window" data-depth={dashboard.cards} data-edge={dashboard.edge}>
       <div className="tw-window-bar"><i /><i /><i /><span>{"Token Tracker"}</span></div>
       <div className="tw-window-body">
         <div className="tw-rail">
@@ -44,9 +44,7 @@ function SampleDashboard({ dashboard }) {
 function SampleWidget({ widget }) {
   return (
     <div className="tw-meter" data-bar={widget.bar}>
-      <div><span>{copy("quota.remaining")}</span><strong>{"72%"}</strong></div>
-      <div className="tw-track"><i /></div>
-      {widget.showReset !== false && <small>{copy("widgets.preview.reset_hours_minutes", { hours: 2, minutes: 35 })}</small>}
+      <WidgetFace widget={widget} />
     </div>
   );
 }
@@ -86,7 +84,7 @@ export function WorkshopPreview({ pack, mode, onMode }) {
         {widget && <SampleWidget widget={widget} />}
         {pet && (
           <div className="tw-companion">
-            <ClawdAnimated state="idle-living" size={sizes[pet.size]} character={pet.character} botColor={pet.botColor} />
+            <PackCompanion pet={pet} size={sizes[pet.size]} />
           </div>
         )}
       </div>

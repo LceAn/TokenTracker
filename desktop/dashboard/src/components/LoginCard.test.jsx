@@ -323,3 +323,16 @@ describe("LoginCard offers the accounts the server takes", () => {
     expect(buttons[2].querySelectorAll("svg rect").length).toBe(4);
   });
 });
+
+it("handles a failed configuration request and retries with distinct configured buttons", async () => {
+  auth.getPublicAuthConfig.mockRejectedValueOnce(new Error("unavailable"))
+    .mockResolvedValueOnce({ data: {oAuthProviders:["microsoft", "github", "microsoft"]} });
+  renderCard();
+  const retry = await screen.findByRole("button", {name:"login.oauth.retry"});
+  expect(screen.queryByRole("button", {name:/login.oauth.continue/})).toBeNull();
+  fireEvent.click(retry);
+  const choices = await screen.findAllByRole("button", {name:/login.oauth.continue/});
+  expect(choices).toHaveLength(2);
+  expect(choices[0]).toHaveTextContent("Microsoft");
+  expect(choices[1]).toHaveTextContent("GitHub");
+});

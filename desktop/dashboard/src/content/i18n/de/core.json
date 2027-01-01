@@ -1391,8 +1391,8 @@
   "settings.theme.look.radius_hint": "Wie rund die Ecken der Oberfläche sind.",
   "public.nav.label": "Seite",
   "public.nav.leaderboard": "Bestenliste",
-  "public.nav.features": "Vergleich",
-  "public.nav.themes": "Themen",
+  "public.nav.features": "Produkt",
+  "public.nav.themes": "Designs",
   "public.nav.selfhost": "Selbst hosten",
   "public.nav.download": "Herunterladen",
   "public.nav.login": "Anmelden",
@@ -1554,7 +1554,7 @@
   "studio.custom": "Mein Design",
   "studio.author": "Name (optional)",
   "studio.dashboard": "Oberfläche",
-  "studio.widget": "Kontingent-Widget",
+  "studio.widget": "Widget",
   "studio.pet": "Begleiter",
   "studio.accent": "Akzent",
   "studio.font": "Schrift",
@@ -1616,5 +1616,9 @@
   "home.leaderboard": "Öffentliche Ranglisten für Woche, Monat und Gesamtzeit ansehen.",
   "home.selfhost": "Konten und Nutzungsdaten auf dem eigenen Server verwalten.",
   "home.status": "Dienststatus",
-  "home.network": "IP prüfen"
+  "home.network": "IP prüfen",
+  "public.nav.skip": "Zum Inhalt",
+  "public.nav.language": "Sprache",
+  "public.nav.community": "Community",
+  "public.nav.dashboard": "Übersicht"
 }

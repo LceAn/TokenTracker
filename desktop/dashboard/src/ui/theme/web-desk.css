@@ -1,0 +1,11 @@
+.tt-web-desk {position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:18px;max-width:calc(100vw - 36px);z-index:32;background:var(--background,#fff);color:#173530;border:1px solid #9aaba96b;border-radius:18px;box-shadow:0 8px 36px #062c2821;font-size:13px;padding:5px}
+.dark .tt-web-desk {background:#15241f;color:#ecf8f3}
+.tt-web-desk[data-side=left] {right:auto;left:18px}
+.tt-desk-row {display:flex;justify-content:flex-end;align-items:center;gap:3px}
+.tt-desk-row button {min-width:32px;min-height:32px;display:inline-flex;align-items:center;gap:6px;justify-content:center;border-radius:11px;color:inherit}
+.tt-desk-row button:hover,.tt-desk-meter button {background:color-mix(in srgb,currentColor 8%,transparent)}
+.tt-desk-pet {display:grid;place-items:center;padding:7px}
+.tt-desk-meter {width:180px;padding:7px 10px 10px;max-width:100%}
+.tt-desk-meter .tt-desk-row {margin-top:12px;gap:6px}
+.tt-desk-meter button:first-child {flex:1}
+@media (max-width:520px) {.tt-web-desk {bottom:10px;right:10px}.tt-desk-row button{min-height:36px;min-width:36px}}

@@ -113,6 +113,7 @@ export function ThemeSchemaProvider({ children }) {
     const root = document.documentElement;
     root.dataset.ttFont = layout.font;
     root.dataset.ttCards = layout.cards;
+    root.dataset.ttEdge = layout.edge ?? "plain";
     if (layout.scale !== 100) {
       root.dataset.ttScale = String(layout.scale);
       root.style.setProperty("--tt-type-scale", layout.scale + "%");
@@ -120,6 +121,7 @@ export function ThemeSchemaProvider({ children }) {
     return () => {
       delete root.dataset.ttFont;
       delete root.dataset.ttCards;
+      delete root.dataset.ttEdge;
       delete root.dataset.ttScale;
       root.style.removeProperty("--tt-type-scale");
     };
@@ -238,11 +240,12 @@ export function ThemeSchemaProvider({ children }) {
     }
     if (pack.widget) {
       next.widget = pack.widget;
-      setNativeSetting("widgetTheme", JSON.stringify(pack.widget));
+      const { accent, bar, showReset } = pack.widget;
+      setNativeSetting("widgetTheme", JSON.stringify({ accent, bar, showReset }));
     }
     if (pack.pet) {
       next.pet = pack.pet;
-      for (const [key, value] of Object.entries(pack.pet)) setNativePetSetting(key, value);
+      for (const key of ["character", "size", "botColor"]) setNativePetSetting(key, pack.pet[key]);
     }
     setModules(next);
     saveModules(next);

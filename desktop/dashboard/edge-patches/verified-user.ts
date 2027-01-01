@@ -8,7 +8,8 @@ function b64urlToBytes(s: string): Uint8Array {
 }
 
 export async function verifiedUserIdFromJwt(authHeader: string | null, requireAccount = false): Promise<string | null> {
-  if (!authHeader) return null;
+  if (!authHeader || authHeader.length > 8192) return null;
+  if (requireAccount && !/^Bearer\s+\S+$/i.test(authHeader)) return null;
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
   if (!token) return null;
   const parts = token.split(".");
@@ -33,7 +34,13 @@ export async function verifiedUserIdFromJwt(authHeader: string | null, requireAc
     if (!ok) return null;
     const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1]))) as Record<string, unknown>;
     if (requireAccount && (payload.role !== "authenticated" || typeof payload.exp !== "number")) return null;
-    if (typeof payload.exp === "number" && Date.now() / 1000 > payload.exp) return null;
+    const now = Date.now() / 1000;
+    if (typeof payload.exp === "number" && (!Number.isFinite(payload.exp) || now >= payload.exp)) return null;
+    if (payload.nbf !== undefined && (typeof payload.nbf !== "number" || payload.nbf > now)) return null;
+    if (requireAccount) {
+      const id = payload.sub ?? payload.user_id;
+      return typeof id === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) ? id : null;
+    }
     const sub = payload.sub;
     if (typeof sub === "string" && sub.length > 0) return sub;
     const uid = payload.user_id;

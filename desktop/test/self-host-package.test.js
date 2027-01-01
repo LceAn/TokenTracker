@@ -54,3 +54,36 @@ test("portable web config validates public keys, rewrites imports and refuses to
   assert.ok(fs.existsSync(path.join(dest,"assets",other)));
   await assert.rejects(configure(src,dest,env),/EEXIST/);
 });
+
+test("upgrade from the existing theme service retains identities, original works and old client reads", async () => {
+  const db = await platform();
+  try {
+    const all = buildSql();
+    const start = all.indexOf("DO $install$", all.indexOf("23-self-host-themes"));
+    assert.ok(start>0 && all.slice(start).includes("25-self-host-community"));
+    await db.exec(all.slice(0,start)+"COMMIT;");
+    const owner = "3e6d5628-be63-4ba0-8d85-64ab6b0c72aa";
+    const original = {schema:"tt-pack/v1",name:"Snow",widget:{accent:"auto",bar:"round"}};
+    await db.query("INSERT INTO auth.users(id) VALUES ($1)",[owner]);
+    const call = async (user,action,id,pack) => (await db.query(
+      "SELECT public.self_host_themes($1,$2,$3,$4) AS payload",[user,action,id,pack])).rows[0].payload;
+    const {id} = await call(owner,"publish",null,original);
+    const prior = (await call(null,"list",null,null)).items;
+    assert.equal(prior.length,1);
+    await db.exec("BEGIN; UPDATE public.tokentracker_self_host_installations SET checksum='drift' WHERE step='23-self-host-themes'; COMMIT;");
+    const upgrade=buildThemeUpgradeSql();
+    await assert.rejects(db.exec(upgrade),/Installed step has changed.*23-self-host-themes/);
+    await db.exec("ROLLBACK;");
+    const step = require("../../server/self-host/manifest.cjs").steps().find(s=>s.id==="23-self-host-themes");
+    const hash = require("node:crypto").createHash("sha256").update(step.sql).digest("hex");
+    await db.query("UPDATE public.tokentracker_self_host_installations SET checksum=$1 WHERE step=$2",[hash,step.id]);
+    await db.exec(upgrade);
+    await db.exec(upgrade);
+    const current=(await call(null,"list",null,null)).items;
+    assert.deepEqual(current,[{...prior[0],stars:0,starred:false}]);
+    assert.equal((await call(owner,"get",id,null)).items[0].mine,true);
+    assert.deepEqual((await call(null,"get",id,null)).items[0].pack,original);
+    await db.exec(all);
+    assert.deepEqual((await call(null,"list",null,null)).items,current);
+  } finally { await db.close(); }
+});

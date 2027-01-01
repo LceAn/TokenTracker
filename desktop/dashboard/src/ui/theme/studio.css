@@ -33,12 +33,7 @@
 }
 .tt-scene[data-dashboard="true"] .tt-scene-meter {top:75%;left:56%;width:min(50%, 155px)}
 .tt-scene[data-dashboard="false"][data-pet="true"] .tt-scene-meter {left:38%;width:53%}
-.tt-scene-meter > div:first-child {display:flex;gap:6px;justify-content:space-between}
 .tt-scene-meter span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tt-scene-track {margin-top:7px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--scene-widget) 16%, transparent)}
-.tt-scene-track i {display:block;width:72%;height:100%;border-radius:inherit;background:var(--scene-widget)}
-.tt-scene-meter[data-bar="square"] .tt-scene-track {border-radius:0}
-.tt-scene-meter[data-bar="slim"] .tt-scene-track {height:2px}
 .tt-scene-pet {position:absolute;display:grid;place-items:center;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 4px #0002)}
 .tt-scene:is([data-dashboard="true"],[data-widget="true"]) .tt-scene-pet {left:80%;top:45%}
 .tt-studio {color:inherit;font-size:13px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
@@ -74,3 +69,6 @@
   .tt-studio-editor {grid-template-columns:1fr;gap:12px}
   .tt-studio-panel {padding:12px}
 }
+.tt-scene-meter {--meter-color:var(--scene-widget)}
+.tt-scene-window[data-edge=outline] {outline:2px solid var(--scene-accent)}
+.tt-scene-window[data-edge=stripe] {border-inline-start:5px solid var(--scene-accent)}

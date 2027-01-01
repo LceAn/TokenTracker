@@ -1393,7 +1393,7 @@
   "settings.theme.look.radius_hint": "화면 모서리의 둥글기입니다.",
   "public.nav.label": "사이트",
   "public.nav.leaderboard": "리더보드",
-  "public.nav.features": "기능 비교",
+  "public.nav.features": "제품",
   "public.nav.themes": "테마",
   "public.nav.selfhost": "셀프 호스팅",
   "public.nav.download": "다운로드",
@@ -1556,7 +1556,7 @@
   "studio.custom": "내 테마",
   "studio.author": "이름 표기 (선택)",
   "studio.dashboard": "화면",
-  "studio.widget": "한도 위젯",
+  "studio.widget": "위젯",
   "studio.pet": "데스크톱 펫",
   "studio.accent": "강조색",
   "studio.font": "글꼴",
@@ -1618,5 +1618,9 @@
   "home.leaderboard": "공개된 사용량의 주간, 월간, 누적 순위를 확인하세요.",
   "home.selfhost": "내 서버에서 계정과 사용량을 직접 관리하세요.",
   "home.status": "서비스 상태",
-  "home.network": "IP 확인"
+  "home.network": "IP 확인",
+  "public.nav.skip": "본문으로 건너뛰기",
+  "public.nav.language": "언어",
+  "public.nav.community": "커뮤니티",
+  "public.nav.dashboard": "대시보드"
 }

@@ -1,7 +1,6 @@
 import React from "react";
-import { copy } from "../../lib/copy";
 import { DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
-import { ClawdAnimated } from "../foundation/ClawdAnimated.jsx";
+import { WidgetFace, PackCompanion } from "./PortableParts.jsx";
 import "./studio.css";
 
 const series = [22, 38, 27, 48, 61, 45, 58, 86, 72, 100, 88, 64, 78, 96];
@@ -24,7 +23,7 @@ export function PackPreview({ pack, mode }) {
   return (
     <div className="tt-scene" data-dashboard={!!dashboard} data-widget={!!widget} data-pet={!!pet} style={style} aria-hidden>
       {dashboard && (
-        <div className="tt-scene-window" data-card={dashboard.cards}>
+        <div className="tt-scene-window" data-card={dashboard.cards} data-edge={dashboard.edge}>
           <div className="tt-scene-dots"><i /><i /><i /></div>
           <strong>{"12.8M"}</strong>
           <div className="tt-scene-chart">
@@ -34,14 +33,12 @@ export function PackPreview({ pack, mode }) {
       )}
       {widget && (
         <div className="tt-scene-meter" data-bar={widget.bar}>
-          <div><span>{copy("quota.remaining")}</span><strong>{"72%"}</strong></div>
-          <div className="tt-scene-track"><i /></div>
-          {widget.showReset !== false && <small>{copy("widgets.preview.reset_hours_minutes", { hours: 2, minutes: 35 })}</small>}
+          <WidgetFace widget={widget} />
         </div>
       )}
       {pet && (
         <div className="tt-scene-pet">
-          <ClawdAnimated state="idle-living" size={sizes[pet.size]} character={pet.character} botColor={pet.botColor} />
+          <PackCompanion pet={pet} size={sizes[pet.size]} />
         </div>
       )}
     </div>

@@ -27,7 +27,7 @@ const button = key => screen.getByRole("button", { name:copy(key) });
 const checked = id => screen.getByRole("checkbox", { name:copy(`studio.${id}`) });
 const input = key => screen.getByLabelText(copy(key));
 async function mount() {
-  const view = render(<ThemeSchemaProvider><ThemeGallery /></ThemeSchemaProvider>);
+  const view = render(<ThemeSchemaProvider><ThemeGallery studio /></ThemeSchemaProvider>);
   await screen.findByText(copy("studio.empty"));
   return view;
 }

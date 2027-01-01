@@ -22,6 +22,7 @@ function buildThemeUpgradeSql() {
   const steps=manifest.steps();
   const previous=steps.find(s=>s.id==="22-self-host-model-groups");
   const themes=steps.find(s=>s.id==="23-self-host-themes");
+  const community=steps.find(s=>s.id==="25-self-host-community");
   return `BEGIN;
 SET LOCAL lock_timeout = '10s';
 SELECT pg_advisory_xact_lock(hashtextextended('tokentracker:self-host-install',0));
@@ -32,6 +33,7 @@ DO $check$ BEGIN
   END IF;
 END $check$;
 ${installStep(themes)}
+${installStep(community)}
 DO $verify$ DECLARE rpc regprocedure := 'public.self_host_themes(uuid,text,integer,jsonb)'::regprocedure; BEGIN
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.tokentracker_themes'::regclass)
     OR NOT has_function_privilege('project_admin',rpc,'EXECUTE')
@@ -41,6 +43,13 @@ DO $verify$ DECLARE rpc regprocedure := 'public.self_host_themes(uuid,text,integ
     OR has_table_privilege('authenticated','public.tokentracker_themes','SELECT,INSERT,UPDATE,DELETE') THEN
     RAISE EXCEPTION 'Unexpected theme permissions';
   END IF;
+  IF EXISTS (
+    SELECT FROM pg_class
+    WHERE oid IN ('public.tokentracker_theme_stars'::regclass,'public.tokentracker_theme_reports'::regclass,
+                  'public.tokentracker_theme_activity'::regclass)
+    AND (NOT relrowsecurity OR has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE')
+      OR has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE'))
+  ) THEN RAISE EXCEPTION 'Unexpected social permissions'; END IF;
 END $verify$;
 NOTIFY pgrst,'reload schema';
 COMMIT;`;

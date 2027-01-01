@@ -1,6 +1,6 @@
-import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Download, LayoutDashboard, Palette, Server, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, LayoutDashboard, BookOpen, Brush, Monitor, Palette, Server, Trophy, UsersRound } from "lucide-react";
 import { copy } from "../lib/copy";
 import { LATEST_RELEASE_URL } from "../lib/release-repo";
 import { PublicPageShell } from "../ui/public/PublicPageShell.jsx";
@@ -8,12 +8,24 @@ import "./community-home.css";
 
 // A self-contained example, never a query for a visitor's usage.
 const days = [3, 6, 5, 10, 7, 12, 9, 18, 15, 12, 20, 17, 13, 8, 15, 22, 14, 18, 27, 20, 23, 14, 8, 15, 21, 14, 26, 18, 32, 24];
+const tools = ["Claude Code", "Codex", "Gemini CLI"];
+const samples = days.map((day, i) => {
+  const claude = day * (31 + i * 7 % 29);
+  const codex = day * (23 + i * 11 % 18);
+  return [claude, codex, day * 100 - claude - codex];
+});
+const millions = n => (n / 1000).toFixed(1);
+
 function UsageSample() {
   const [period, setPeriod] = useState(7);
   const gradient = useId();
-  const series = days.slice(-period);
+  const [source, setSource] = useState(-1);
+  const from = samples.slice(-period);
+  const totals = tools.map((_, index) => from.reduce((sum, row) => sum + row[index], 0));
+  const overall = totals.reduce((n, v) => n + v, 0);
+  const series = from.map(row => source === -1 ? row.reduce((n,v) => n + v, 0) : row[source]);
   const total = series.reduce((n, value) => n + value, 0);
-  const points = series.map((v, i) => [i * 420 / (period - 1), 148 - v * 4]);
+  const points = series.map((v, i) => [i * 420 / (period - 1), 148 - v * 128 / Math.max(...series)]);
   const line = points.map(([x, y], i) => {
     if (i === 0) return "M0 " + y;
     const [a, b] = points[i - 1];
@@ -31,7 +43,9 @@ function UsageSample() {
         ))}</div>
       </div>
       <div className="tt-demo-number" aria-live="polite">
-        <strong>{(total / 10).toFixed(1)}{"M"}</strong><span>{"Tokens"}</span>
+        <strong>{millions(total)}{"M"}</strong>
+        <span>{"Tokens"}<br />{tools[source] || copy("home.all")}</span>
+        <div><span>{copy("home.peak")}</span><b>{millions(Math.max(...series))}{"M"}</b></div>
       </div>
       <svg viewBox="0 0 420 156" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -51,9 +65,65 @@ function UsageSample() {
         })}
       </svg>
       <div className="tt-demo-split">
-        {["Claude Code", "Codex", "Gemini CLI"].map((source, i) => (
-          <div key={source}><span>{source}</span><b>{(period === 7 ? [48,34,18] : [39,37,24])[i]}{"%"}</b></div>
+        {tools.map((name, i) => (
+          <button key={name} type="button" aria-pressed={source === i} onClick={() => setSource(source === i ? -1 : i)}>
+            <span>{name}</span><b>{(totals[i] * 100 / overall).toFixed(1)}{"%"}</b>
+          </button>
         ))}
+      </div>
+      <p className="tt-demo-note">{copy("home.source")}</p>
+    </section>
+  );
+}
+
+const guides = [
+  ["local", Monitor, LATEST_RELEASE_URL],
+  ["sync", Server, "/self-host"],
+  ["create", Brush, "/themes?studio=1"],
+];
+
+function Steps() {
+  return (
+    <section className="tt-home-story" aria-labelledby="tt-start-heading">
+      <div>
+        <span className="tt-home-kicker">{copy("home.guide")}</span>
+        <h2 id="tt-start-heading">{copy("home.why")}</h2>
+      </div>
+      <ol>
+        {guides.map(([id, Icon, to], i) => (
+          <li key={id}>
+            <span className="tt-home-mark"><Icon size={20} aria-hidden /></span>
+            <div>
+              <h3>{copy(`home.${id}.title`)}</h3>
+              <p>{copy(`home.${id}.body`)}</p>
+              {i === 0 ? (
+                <a href={to} target="_blank" rel="noopener noreferrer">{copy("home.local.action")}<ArrowUpRight size={15} /></a>
+              ) : (
+                <Link to={to}>{copy(`home.${id}.action`)}<ArrowRight size={15} /></Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Questions() {
+  return (
+    <section className="tt-home-story tt-home-faq" aria-labelledby="tt-faq-heading">
+      <div>
+        <span className="tt-home-kicker">{copy("home.privacy")}</span>
+        <h2 id="tt-faq-heading">{copy("home.faq")}</h2>
+      </div>
+      <div>
+        {[["account","local"], ["public","data"], ["fee","free"]].map(([question, answer]) => (
+          <details key={question}>
+            <summary>{copy(`home.faq.${question}`)}</summary>
+            <p>{copy(`home.faq.${answer}`)}</p>
+          </details>
+        ))}
+        <Link to="/about"><BookOpen size={16} />{copy("about.title")}<ArrowRight size={15} /></Link>
       </div>
     </section>
   );
@@ -62,18 +132,16 @@ function UsageSample() {
 const places = () => [
   ["/themes", Palette, "public.nav.themes", copy("home.themes")],
   ["/leaderboard", Trophy, "public.nav.leaderboard", copy("home.leaderboard")],
-  ["/self-host", Server, "public.nav.selfhost", copy("home.selfhost")],
+  ["/community", UsersRound, "public.nav.community", copy("home.together")],
 ];
 
 export default function CommunityHome() {
-  const intro = useRef(null);
-  useLayoutEffect(() => { intro.current?.scrollIntoView?.({block:"start"}); }, []);
   return (
-    <div ref={intro}>
-      <PublicPageShell active="home" wide>
+    <PublicPageShell active="home" wide>
         <div className="tt-home">
           <section className="tt-home-hero">
             <div className="tt-home-copy">
+              <div className="tt-home-kicker">{copy("home.label")}</div>
               <h1>{copy("home.head")}<span>{copy("home.emphasis")}</span></h1>
               <p>{copy("home.intro")}</p>
               <div className="tt-home-actions">
@@ -84,6 +152,8 @@ export default function CommunityHome() {
             </div>
             <UsageSample />
           </section>
+          <Steps />
+          <h2 className="tt-home-join">{copy("home.more")}</h2>
           <div className="tt-home-links">
             {places().map(([to,Icon,label,body]) => (
               <Link key={to} to={to}>
@@ -92,12 +162,8 @@ export default function CommunityHome() {
               </Link>
             ))}
           </div>
-          <div className="tt-home-tools">
-            <Link to="/service-status">{copy("home.status")}</Link>
-            <Link to="/ip-check">{copy("home.network")}</Link>
-          </div>
+          <Questions />
         </div>
-      </PublicPageShell>
-    </div>
+    </PublicPageShell>
   );
 }

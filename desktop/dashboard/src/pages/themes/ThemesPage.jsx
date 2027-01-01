@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ThemeGallery } from "./ThemeGallery.jsx";
 import { DEFAULT_LAYOUT, PACK_SCHEMA, parsePack } from "../../lib/theme/pack";
 import { ArrowUpRight, ChevronDown, Clipboard, ExternalLink, Lock } from "lucide-react";
@@ -109,24 +110,28 @@ function WorkshopHelp() {
           <dt><code>{"tt-theme/v1"}</code></dt><dd>{copy("themes.how.palette")}</dd>
         </dl>
         <p>{copy("themes.how.unlock")}</p>
+        {import.meta.env.VITE_SERVER_VERSION && <a className="tw-link" href="/docs/design.html" target="_blank" rel="noopener noreferrer">
+          {copy("market.docs")}<ExternalLink size={14} />
+        </a>}
       </details>
     </section>
   );
 }
 
 export function ThemesPage() {
+  const { search } = useLocation();
+  const query = new URLSearchParams(search);
+  const raw = Number(query.get("pack"));
+  const packId = Number.isInteger(raw) && raw <= 2147483647 && raw > 0 ? raw : undefined;
   const pageRef = useRef(null);
   useLayoutEffect(() => {
     const scroller = pageRef.current?.parentElement;
     if (scroller) scroller.scrollTop = 0;
-    const title = document.title;
-    document.title = copy("themes.title") + " · Token Tracker";
-    return () => { document.title = title; };
   }, []);
   return (
     <div ref={pageRef}>
       <PublicPageShell active="themes" share={siteUrl("/themes")} wide>
-        <ThemeGallery>
+        <ThemeGallery key={search} studio={query.get("studio") === "1"} starter={query.get("starter")} packId={packId}>
           {open => <><ThemeShowcase open={open} /><WorkshopHelp /></>}
         </ThemeGallery>
       </PublicPageShell>

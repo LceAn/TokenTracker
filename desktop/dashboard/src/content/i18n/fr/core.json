@@ -1352,7 +1352,7 @@
   "settings.theme.look.radius_hint": "L'arrondi des coins de l'interface.",
   "public.nav.label": "Site",
   "public.nav.leaderboard": "Classement",
-  "public.nav.features": "Comparatif",
+  "public.nav.features": "Produit",
   "public.nav.themes": "Thèmes",
   "public.nav.selfhost": "Auto-hébergement",
   "public.nav.download": "Télécharger",
@@ -1515,7 +1515,7 @@
   "studio.custom": "Mon thème",
   "studio.author": "Signature (facultative)",
   "studio.dashboard": "Interface",
-  "studio.widget": "Widget de quota",
+  "studio.widget": "Widget",
   "studio.pet": "Compagnon",
   "studio.accent": "Accent",
   "studio.font": "Police",
@@ -1577,5 +1577,9 @@
   "home.leaderboard": "Consultez les classements hebdomadaires, mensuels et cumulés des participants.",
   "home.selfhost": "Gérez les comptes et les données sur votre propre serveur.",
   "home.status": "État des services",
-  "home.network": "Vérifier l’IP"
+  "home.network": "Vérifier l’IP",
+  "public.nav.skip": "Aller au contenu",
+  "public.nav.language": "Langue",
+  "public.nav.community": "Communauté",
+  "public.nav.dashboard": "Tableau de bord"
 }

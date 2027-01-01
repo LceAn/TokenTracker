@@ -5,6 +5,9 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { root, steps } = require("./manifest.cjs");
+const { prepareSite } = require("./prepare-site.cjs");
+const { packageSignin } = require("./package-signin.cjs");
+const { prepareDocs } = require("./site-docs.cjs");
 const { buildFunctions } = require("./build-functions.cjs");
 const { buildSql, buildThemeUpgradeSql } = require("./install.cjs");
 const { template } = require("./configure-web.cjs");
@@ -30,11 +33,14 @@ async function pack(destination) {
     Object.assign(env, {
       VITE_INSFORGE_BASE_URL:template.api, VITE_INSFORGE_ANON_KEY:template.key,
       VITE_TOKENTRACKER_SITE_URL:template.site, VITE_RELEASE_REPO:"LceAn/TokenTracker",
+      VITE_SERVER_VERSION:version,
       VITE_APP_VERSION:fs.readFileSync(path.join(root,"FORK_VERSION"),"utf8").trim(),
     });
-    for (const args of [["scripts/gen-model-prices.cjs"],["node_modules/vite/bin/vite.js","build","--outDir",web]]) {
+    for (const args of [["scripts/gen-model-prices.cjs"],[path.join(__dirname,"build-web.mjs"),web]]) {
       execFileSync(process.execPath,args,{cwd:dashboard,env,stdio:"inherit"});
     }
+    prepareSite(web, template.site, version);
+    prepareDocs(web, server, version);
     const copy = (src, out) => fs.copyFileSync(src,path.join(pkg,out));
     const write = (file,text) => fs.writeFileSync(path.join(pkg,file),text+"\n");
     const json = (file,value) => write(file,JSON.stringify(value,null,2));
@@ -46,12 +52,25 @@ async function pack(destination) {
     json("themes/functions.json",{...manifest,functions:theme});
     write("themes/upgrade.sql",buildThemeUpgradeSql());
     write("install.sql",buildSql());
-    for (const file of ["deploy-functions.cjs","configure-web.cjs"]) copy(path.join(__dirname,file),file);
+    for (const file of ["deploy-functions.cjs","configure-web.cjs","configure-signin.cjs","admin-request.cjs","signin.env.example","security-headers.cjs"]) copy(path.join(__dirname,file),file);
     copy(path.join(dashboard,"src/lib/insforge-deployment-config.mjs"),"insforge-deployment-config.mjs");
-    copy(path.join(server,"PACKAGE.md"),"README.md");
-    copy(path.join(server,"README.md"),"platform.md");
-    copy(path.join(server,"README.en.md"),"platform.en.md");
-    copy(path.join(server,"../docs/theme-packs.md"),"theme-packs.md");
+    copy(path.join(server,"../LICENSE"),"LICENSE");
+    // Keep relative guide links usable from a standalone archive.
+    function manual(source, out) {
+      const body=fs.readFileSync(path.join(server,source),"utf8")
+        .replaceAll("](README.en.md)","](platform.en.md)").replaceAll("](README.md)","](platform.md)")
+        .replaceAll("](PACKAGE.en.md)","](README.en.md)").replaceAll("](PACKAGE.md)","](README.md)")
+        .replaceAll("](../docs/theme-packs.md)","](theme-packs.md)")
+        .replaceAll("](../server/","](").replaceAll("](docs/","](https://github.com/LceAn/TokenTracker/blob/main/server/docs/")
+        .replaceAll("](../desktop/","](https://github.com/LceAn/TokenTracker/tree/main/desktop/");
+      write(out,body.replaceAll("](PACKAGE.md)","](README.md)").trimEnd());
+    }
+    manual("PACKAGE.md","README.md");
+    manual("PACKAGE.en.md","README.en.md");
+    for (const file of ["SECURITY.md","SIGNIN.md"]) copy(path.join(server,file),file);
+    manual("README.md","platform.md");
+    manual("README.en.md","platform.en.md");
+    manual("../docs/theme-packs.md","theme-packs.md");
     const revision=execFileSync("git",["rev-parse","HEAD"],{cwd:server,encoding:"utf8"}).trim();
     json("server.json",{version,revision,webVersion:env.VITE_APP_VERSION,
       schema:steps().at(-1).id,functions:manifest.functions.map(f=>f.slug),themes:"tt-pack/v1"});
@@ -65,6 +84,7 @@ async function pack(destination) {
     write("SHA256SUMS",sums.join("\n"));
     execFileSync("tar",["-czf",archive,"-C",scratch,name]);
     fs.writeFileSync(archive+".sha256",sha(archive)+"  "+path.basename(archive)+"\n");
+    packageSignin(destination);
     console.log("Built",archive,"with",manifest.functions.length,"functions");
   } finally {
     fs.rmSync(scratch,{recursive:true,force:true});

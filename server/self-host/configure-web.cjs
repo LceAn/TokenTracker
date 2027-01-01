@@ -19,7 +19,9 @@ function origin(value) {
 }
 
 async function configure(directory, output, env) {
-  const { isPublicAnonKey } = await import("./insforge-deployment-config.mjs");
+  const { isPublicAnonKey } = fs.existsSync(path.join(__dirname,"insforge-deployment-config.mjs"))
+    ? await import("./insforge-deployment-config.mjs")
+    : await import("../../desktop/dashboard/src/lib/insforge-deployment-config.mjs");
   const site = origin(env.VITE_TOKENTRACKER_SITE_URL);
   const api = origin(env.VITE_INSFORGE_BASE_URL);
   const key = (env.VITE_INSFORGE_ANON_KEY || "").trim();

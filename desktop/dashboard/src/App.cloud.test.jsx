@@ -16,6 +16,7 @@ const labels = {
   selfHost: "Self-host deployment guidance",
   features: "What the community edition adds",
   themes: "Themes for Token Tracker",
+  community: "Community projects",
   about: "About the community edition",
   dashboard: "Account dashboard",
   shell: "App shell",
@@ -74,6 +75,7 @@ vi.mock("./pages/SelfHostPage.jsx", () => ({
 vi.mock("./pages/FeaturesPage.jsx", () => ({
   FeaturesPage: () => <h1>{labels.features}</h1>,
 }));
+vi.mock("./pages/CommunityPage.jsx", () => ({ default: () => <h1>{labels.community}</h1> }));
 vi.mock("./pages/themes/ThemesPage.jsx", () => ({
   ThemesPage: () => <h1>{labels.themes}</h1>,
 }));
@@ -124,7 +126,7 @@ describe("Cloud public routing", () => {
   });
 
   it.each([
-    ["/themes", labels.themes], ["/self-host", labels.selfHost], ["/features", labels.features],
+    ["/community", labels.community], ["/themes", labels.themes], ["/self-host", labels.selfHost], ["/features", labels.features],
     ["/about", labels.about], ["/service-status", "Service status"], ["/ip-check", "IP check"],
     ["/leaderboard", "/leaderboard"], ["/landing", "Community home"],
   ])("keeps hosted %s outside the private workspace", async (route, title) => {
@@ -179,7 +181,7 @@ describe("Cloud public routing", () => {
   it.each([
     ["/cloud", labels.cloud, true],
     ["/billing/checkout?sku=cloud_usd_yearly", labels.checkout, true],
-    ["/self-host", labels.selfHost, true],
+    ["/self-host", labels.selfHost, false],
     ["/features", labels.features, false],
     ["/themes", labels.themes, false],
     ["/about", labels.about, false],

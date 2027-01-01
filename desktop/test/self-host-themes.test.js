@@ -32,7 +32,12 @@ test("theme gallery publishes a validated pack, pages anonymously and restricts 
     assert.equal((await host.request(slug, undefined, a)).data.items[0].mine, true);
     const remove = { action: "remove", id };
     assert.equal((await host.request(slug, remove, b)).response.status, 404);
+    // Advance only the isolated fixture clock between batches.
     for (let i = 1; i < 30; i++) {
+      if (i % 8 === 0) {
+        assert.equal((await host.request(slug, publish, a)).data.error, "rate");
+        await host.db.exec("UPDATE public.tokentracker_theme_activity SET started_at=started_at-interval '2 hours'");
+      }
       assert.equal((await host.request(slug, publish, a)).response.status, 201);
     }
     assert.equal((await host.request(slug, publish, a)).response.status, 429);
@@ -49,4 +54,56 @@ test("theme gallery publishes a validated pack, pages anonymously and restricts 
   } finally {
     await host.close();
   }
+});
+
+test("permalinks, search, personal shelves and a private abuse queue", async () => {
+  const host = await fixture();
+  try {
+    const slug = "tokentracker-themes";
+    const view = (query, who) => host.request(slug + "?" + query, undefined, who);
+    const owner = await host.user(), guest = await host.user();
+    const pack = { schema: "tt-pack/v1", name:"Quiet Rain", author:"Hills", widget:{accent:"auto",bar:"round"} };
+    const request = { action:"publish", pack };
+    const {data:{id}} = await host.request(slug,request,owner);
+    assert.ok(Number.isInteger(id));
+    for (const query of ["part=widget&q=RaIN", "q=hills", "id="+id]) {
+      const {data} = await view(query);
+      assert.equal(data.items[0].id,id);
+      assert.equal(data.items[0].stars,0);
+    }
+    for (const query of ["part=pet", "q=none", "q=%25", "q=_"]) assert.deepEqual((await view(query)).data.items,[]);
+    assert.equal((await view("scope=mine")).response.status,401);
+    assert.equal((await view("scope=mine",owner)).data.items[0].mine,true);
+    assert.deepEqual((await view("scope=mine",guest)).data.items,[]);
+    for (const query of ["part=invalid", "id=0", "id=1&before=3","q="+"x".repeat(65)]) {
+      assert.equal((await view(query)).response.status,400);
+    }
+    const act = (action, who, reason) => host.request(slug, {action,id,reason},who);
+    for (const action of ["report","star","unstar"]) assert.equal((await act(action)).response.status,401);
+    for (let n=0;n<2;n++) assert.deepEqual((await act("star",guest)).data,{starred:true,stars:1});
+    assert.equal((await view("scope=starred",guest)).data.items[0].id,id);
+    assert.equal((await view("scope=starred",owner)).data.items.length,0);
+    assert.equal((await act("report",guest,"invalid")).response.status,400);
+    for (let n=0;n<2;n++) assert.equal((await act("report",guest,"rights")).data.ok,true);
+    const publicItem = (await view("id="+id)).data.items[0];
+    assert.equal(publicItem.starred,false);
+    assert.equal(publicItem.stars,1);
+    for (const privateValue of [owner,guest,"rights","report"]) assert.ok(!JSON.stringify(publicItem).includes(privateValue));
+    assert.equal((await act("unstar",guest)).data.stars,0);
+    const rows = (await host.db.query("SELECT * FROM public.tokentracker_theme_reports")).rows;
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].user_id,guest);
+    await host.db.exec("UPDATE public.tokentracker_themes SET hidden_at=now()");
+    assert.equal((await view("id="+id)).response.status,404);
+    assert.equal((await view("q=Rain")).data.items.length,0);
+    assert.equal((await act("star",owner)).response.status,404);
+    for (const role of ["anon","authenticated"]) {
+      for (const table of ["stars","reports","activity"]) {
+        await assert.rejects(host.db.exec("BEGIN; SET LOCAL ROLE "+role+"; SELECT * FROM public.tokentracker_theme_"+table),/permission denied/);
+        await host.db.exec("ROLLBACK");
+      }
+    }
+    assert.equal((await act("remove",owner)).data.ok,true);
+    assert.equal((await host.db.query("SELECT * FROM public.tokentracker_theme_reports")).rows.length,0);
+  } finally { await host.close(); }
 });

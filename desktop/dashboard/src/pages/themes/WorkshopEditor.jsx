@@ -2,13 +2,17 @@ import React, { useState } from "react";
 import { Check, Clipboard, Download, Monitor, Palette, PanelTop, PawPrint, Pipette, RotateCcw, Share2 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { safeWriteClipboard } from "../../lib/safe-browser";
-import { BARS, BOT_COLORS, CARDS, CHARACTERS, FONTS, MODULES, SIZES } from "../../lib/theme/pack";
+import { CARD_EDGES, WIDGET_KINDS, BARS, BOT_COLORS, CARDS, CHARACTERS, FONTS, MODULES, SIZES } from "../../lib/theme/pack";
 import { ACCENT_PRESETS, themeFromAccent } from "../../lib/theme/tokens";
 import { parseTheme, serializeTheme } from "../../lib/theme/schema";
 import { DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
 import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
 import { ClawdAnimated } from "../../ui/foundation/ClawdAnimated.jsx";
 import { usePackDraft } from "../../ui/theme/PackEditor.jsx";
+import { Pin } from "lucide-react";
+import { PixelEditor } from "./PixelEditor.jsx";
+import { pinDesk } from "../../ui/theme/web-desk.js";
+import { SiteContext } from "../../ui/public/SiteContext.jsx";
 import { WorkshopPreview } from "./WorkshopPreview.jsx";
 import { PaletteTools, unreadableMode } from "./PaletteTools.jsx";
 
@@ -101,6 +105,7 @@ function DashboardTools({ part, change, fine, onFine, mode, onMode }) {
   }
   return (
     <>
+      <Choice title={label("edge")} value={part.edge ?? "plain"} options={CARD_EDGES} onChange={edge => change({ edge })} />
       <Swatches value={accent} onChange={recolor} onTune={() => onFine(true)} />
       <div className="tw-pair">
         <Choice title={label("font")} value={part.font} options={FONTS} onChange={font => change({ font })} />
@@ -128,16 +133,26 @@ function WidgetTools({ part, dashboard, change, mode }) {
   const accent = dashboard?.theme?.colors[mode].accent ?? DEFAULT_PREVIEW[mode].accent;
   return (
     <>
+      <div className="tw-pair">
+        <Choice title={label("kind")} value={part.kind ?? "quota"} options={WIDGET_KINDS} onChange={kind => change({ kind })} />
+        <Choice title={label("face")} value={!part.face || part.face === "bar" ? "line" : part.face}
+          options={["line","ring","segments"]} onChange={face => change({ face: face === "line" ? "bar" : face })} />
+      </div>
+      <label className="tw-caption"><span>{label("caption")}</span>
+        <input maxLength={24} value={part.caption ?? ""} onChange={event => change({ caption:event.target.value })} />
+      </label>
+      {part.kind === "focus" && <Slider title={label("minutes")} min={5} max={90} step={1}
+        value={part.minutes ?? 25} output={part.minutes ?? 25} onChange={minutes => change({ minutes })} />}
       <Swatches value={part.accent === "auto" ? accent : part.accent} onChange={color => change({ accent: color })} />
       <label className="tw-check">
         <input type="checkbox" checked={part.accent === "auto"} onChange={e => change({ accent: e.target.checked ? "auto" : accent })} />
         {copy("themes.follow")}
       </label>
-      <Choice title={label("bar")} value={part.bar} options={BARS} onChange={bar => change({ bar })} />
-      <label className="tw-check">
+      {part.face !== "ring" && <Choice title={label("bar")} value={part.bar} options={BARS} onChange={bar => change({ bar })} />}
+      {(!part.kind || part.kind === "quota") && <label className="tw-check">
         <input type="checkbox" checked={part.showReset !== false} onChange={e => change({ showReset: e.target.checked })} />
         {label("showReset")}
-      </label>
+      </label>}
     </>
   );
 }
@@ -145,7 +160,8 @@ function WidgetTools({ part, dashboard, change, mode }) {
 function PetTools({ part, change }) {
   return (
     <>
-      <div className="tw-characters" role="group" aria-label={label("character")}>
+      <PixelEditor sprite={part.sprite} onChange={sprite => change({ sprite })} />
+      {!part.sprite && <div className="tw-characters" role="group" aria-label={label("character")}>
         {CHARACTERS.map(id => (
           <button key={id} type="button" aria-pressed={part.character === id}
             title={copy(`pet.character.${id}`)} onClick={() => change({ character: id })}>
@@ -153,9 +169,9 @@ function PetTools({ part, change }) {
             <span>{copy(`pet.character.${id}`)}</span>
           </button>
         ))}
-      </div>
+      </div>}
       <Choice title={label("size")} value={part.size} options={SIZES} prefix="pet.size." onChange={size => change({ size })} />
-      {part.character === "bot" && <Choice title={label("body")} value={part.botColor} options={BOT_COLORS}
+      {!part.sprite && part.character === "bot" && <Choice title={label("body")} value={part.botColor} options={BOT_COLORS}
         prefix="pet.bot.color." onChange={botColor => change({ botColor })} />}
     </>
   );
@@ -163,16 +179,20 @@ function PetTools({ part, change }) {
 
 const controls = { dashboard: DashboardTools, widget: WidgetTools, pet: PetTools };
 
-export function WorkshopEditor({ initial, onReset, onPublish, onSignIn, busy, signedIn }) {
+export function WorkshopEditor({ dirty, initial, onReset, onPublish, onSignIn, busy, signedIn }) {
   const { draft, preview, parts, pack, shareable, selected, text, edit, toggle, updatePart,
     mode, applyPack, confirm, message, setMessage, publish, clear } = usePackDraft(initial, onPublish);
+  const first = React.useRef(text);
+  React.useEffect(() => { if (dirty) dirty.current = text !== first.current; }, [dirty, text]);
+  const { hosted } = React.useContext(SiteContext);
   const [previewMode, setPreviewMode] = useState(null);
   const [fine, setFine] = useState(false);
   const [tab, setTab] = useState(selected[0] ?? "dashboard");
   const Tools = controls[tab];
   const enabled = selected.includes(tab);
   const weak = !pack && unreadableMode(preview.dashboard?.theme);
-  const problems = weak ? copy("themes.colour.weak", { mode: copy(`settings.appearance.theme.${weak}`) })
+  const blank = preview.pet?.sprite && !preview.pet.sprite.rows.some(row => /[1-4]/.test(row));
+  const problems = blank ? label("emptyArt") : weak ? copy("themes.colour.weak", { mode: copy(`settings.appearance.theme.${weak}`) })
     : !pack ? label("required") : !shareable ? label("private") : null;
   const save = () => downloadBlobAsFile(new Blob([text], { type: "application/json" }), "tt-pack.json");
   const colorFile = paletteFile(pack);
@@ -218,6 +238,21 @@ export function WorkshopEditor({ initial, onReset, onPublish, onSignIn, busy, si
           </div>
         </div>
       </div>
+      <details className="tw-meta">
+        <summary>{label("info")}</summary>
+        <div className="tw-names">
+          <label><span>{label("description")}</span><input maxLength={140} value={draft.description ?? ""} onChange={e => edit({ description:e.target.value })} /></label>
+          <label><span>{label("credit")}</span><input maxLength={100} value={draft.credit ?? ""} onChange={e => edit({ credit:e.target.value })} /></label>
+        </div>
+      </details>
+      {hosted && (preview.pet || preview.widget) && (
+        <div className="tw-desk-option">
+          <p>{label("portable")}</p>
+          <button type="button" className="tw-button" disabled={!pack} onClick={() => {
+            clear(); pinDesk(pack); setMessage("pinned");
+          }}><Pin size={15} />{label("pin")}</button>
+        </div>
+      )}
       <div className="tw-footer">
         <div className="tw-names">
           <label><span>{label("name")}</span><input maxLength={40} value={draft.name} onChange={e => edit({ name: e.target.value })} /></label>

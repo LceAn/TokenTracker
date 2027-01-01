@@ -1393,7 +1393,7 @@
   "settings.theme.look.radius_hint": "画面の角の丸みです。",
   "public.nav.label": "サイト",
   "public.nav.leaderboard": "ランキング",
-  "public.nav.features": "機能比較",
+  "public.nav.features": "製品",
   "public.nav.themes": "テーマ",
   "public.nav.selfhost": "セルフホスト",
   "public.nav.download": "ダウンロード",
@@ -1556,7 +1556,7 @@
   "studio.custom": "マイテーマ",
   "studio.author": "作者（任意）",
   "studio.dashboard": "画面",
-  "studio.widget": "残量ウィジェット",
+  "studio.widget": "ウィジェット",
   "studio.pet": "デスクトップペット",
   "studio.accent": "アクセント",
   "studio.font": "フォント",
@@ -1618,5 +1618,9 @@
   "home.leaderboard": "公開された利用量の週間・月間・累計ランキングを確認。",
   "home.selfhost": "自分のサーバーでアカウントと利用データを管理。",
   "home.status": "稼働状況",
-  "home.network": "IP チェック"
+  "home.network": "IP チェック",
+  "public.nav.skip": "本文に移動",
+  "public.nav.language": "言語",
+  "public.nav.community": "コミュニティ",
+  "public.nav.dashboard": "ダッシュボード"
 }

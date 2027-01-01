@@ -5,3 +5,11 @@ html[data-tt-cards="flat"] [data-tt-card] { box-shadow: none !important; }
 html[data-tt-cards="raised"] [data-tt-card] {
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 12px 26px -10px rgb(0 0 0 / 24%) !important;
 }
+
+html[data-tt-edge="outline"] [data-tt-card] {
+  outline: 1px solid color-mix(in srgb, var(--brand-primary, currentColor) 52%, transparent);
+  outline-offset: -1px;
+}
+html[data-tt-edge="stripe"] [data-tt-card] {
+  border-inline-start: 4px solid var(--brand-primary, currentColor);
+}

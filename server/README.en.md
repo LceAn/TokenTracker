@@ -1,14 +1,12 @@
-# Server: deploy the community edition's cloud
-
-The [standalone Server package](PACKAGE.md) includes prebuilt web assets, functions and an incremental themes upgrade. The steps below also support source builds.
+# Token Tracker community server
 
 [简体中文](README.md) · **English**
 
-This guide is about running a cloud for the TokenTracker community edition: accounts, device pairing, usage sync, and the web dashboard you use in a browser. **This fork's hosted instance, [token.lcean.com](https://token.lcean.com), is deployed the way described here.**
+Use the [installation and upgrade guide](PACKAGE.en.md) for the prebuilt site, database installer and function bundles. You can also use the [standalone sign-in tool](SIGNIN.md). Review [operations and access](SECURITY.md) before exposing a new installation.
 
-The community edition's server has nothing to do with the original project's official cloud: no payments, no subscriptions, no official accounts, and no data sent to the official service. What you deploy is **your own** instance, and its accounts and data are yours.
+The server provides public product information, a design market, community pages and optional account sync. Personal usage stays behind sign-in. Each instance manages its users and its own data. Desktop updates and Server releases are independent.
 
-Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, except where a step says otherwise. That was done in Docker Desktop on Windows, not on a real Linux server; the two nginx configurations were checked for syntax and for what they forward, using throwaway certificates.
+The original platform rehearsal used InsForge v2.3.3. Verify your current image, environment and authentication settings against a test instance before upgrading.
 
 ## What you end up with
 
@@ -18,7 +16,7 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | TokenTracker's application part | installed into InsForge | Tables, permissions and 24 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
-The Themes page supports community sharing. Run the installer through step 23, deploy the functions and update the web build. See the [pack format and API](../docs/theme-packs.md) (Chinese).
+The community upgrade accepts steps 22 and 23 and installs step 25. See the [pack guide](../docs/theme-packs.md).
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
 - Accounts are separate: nothing is shared with the official accounts or the official public leaderboard, and no data goes to the official backend. The instance has a leaderboard of its own; see "The leaderboard and profile pages".
@@ -29,19 +27,20 @@ If you only want to sync from the desktop app or the command line, you can skip 
 ## What you need
 
 - **A server.** Linux with Docker Engine and Compose v2; two domain names; an HTTPS reverse proxy (nginx, Caddy, Nginx Proxy Manager and Cloudflare all work).
-- **A build machine.** Node.js 20 or newer. Your own computer will do.
+- Node.js 24 LTS for builds. The packaged tools work with Node.js 20.11 or newer.
 - **About half an hour.** Most of it is pulling images.
 
 In the commands below, replace `api.example.com` with your API domain and `dashboard.example.com` with your dashboard domain.
 
 ## Step 1: install the InsForge platform
 
-On the server, install the way InsForge's own instructions say, pinned to v2.3.3, the version upstream verified:
+Choose a reviewed, compatible image and pin its version. The following example shows the original v2.3.3 setup. Review the [current deployment instructions](https://github.com/InsForge/InsForge#self-hosted-docker-compose) and inspect the downloaded script before running it.
 
 ```bash
 mkdir -p ~/insforge && cd ~/insforge
-curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/setup.sh \
-  | INSFORGE_REF=v2.3.3 INSFORGE_NO_GIT=1 sh -s .
+curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/setup.sh -o setup.sh
+less setup.sh
+INSFORGE_REF=v2.3.3 INSFORGE_NO_GIT=1 sh setup.sh .
 ```
 
 The script only downloads files and writes a `.env`; it starts nothing. That file has 79 settings, and these are the ones to touch:
@@ -50,7 +49,9 @@ The script only downloads files and writes a `.env`; it starts nothing. That fil
 2. **Pin the platform version.** In this release's `deploy/docker-compose/docker-compose.yml` the platform image is `insforge-oss:latest`, which does not follow the repository version. Change it to `ghcr.io/insforge/insforge-oss:v2.3.3`.
 3. **Administrator.** `ROOT_ADMIN_USERNAME` and `ROOT_ADMIN_PASSWORD` are the login for the management UI (`https://api.example.com/dashboard`). Change the defaults.
 
-The other secrets were generated randomly by the script; leave them on the server. Leave the six OAuth entries in `.env` (`GITHUB_CLIENT_ID` and the others) empty for now: once the instance has started, changing them has no effect, and how sign-in with those accounts is registered is in "Signing in with a GitHub, Google or Microsoft account" below.
+Keep the generated secrets private. Use the [sign-in guide](SIGNIN.md) for OAuth after platform setup.
+
+**Keep port 7130 on the machine itself.** This compose file publishes the application port `7130` on every network interface, which lets anyone bypass HTTPS and reach the sign-in API without going through your domain. The database, PostgREST and the function runtime listen on the machine only, so they do not have this problem. Block 7130 in the firewall, or change `"${APP_PORT:-7130}:7130"` in the compose file to `"127.0.0.1:${APP_PORT:-7130}:7130"`, so that only the reverse proxy can reach it.
 
 Start it and check:
 
@@ -61,7 +62,7 @@ curl https://api.example.com/api/health
 
 The answer should contain `"status":"ok"` and `"version":"2.3.3"`. If pulling an image fails with an `EOF` or similar, the registry connection is flaky: run `docker compose up -d` again; what has already been pulled is kept.
 
-**Keep port 7130 on the machine itself.** This compose file publishes the application port `7130` on every network interface, which lets anyone bypass HTTPS and reach the sign-in API without going through your domain. The database, PostgREST and the function runtime listen on the machine only, so they do not have this problem. Block 7130 in the firewall, or change `"${APP_PORT:-7130}:7130"` in the compose file to `"127.0.0.1:${APP_PORT:-7130}:7130"`, so that only the reverse proxy can reach it.
+
 
 Two values from `.env` are used later:
 
@@ -86,9 +87,9 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 25 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last nine are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice"); `20-self-host-usage-badges`, the tables and functions behind the twelve achievements worked out from uploaded usage (see "The achievements worked out from usage"); `21-self-host-badge-profile`, the badge a user wears as a title, the ones shown first on their profile page, and the rule that a place is a badge only on a board large enough (see "A badge worn as a title, and a badge for a README" and "A place is a badge on a board large enough"), `22-self-host-model-groups` for model groups and `23-self-host-themes` for community themes.
+The installer holds a transaction and an installation lock. A complete run ends with `COMMIT`. This release has 26 recorded steps, including dated migrations and `25-self-host-community`.
 
-Check the installation ledger, which should have 23 rows:
+Check the installed step names and timestamps.
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d insforge \
@@ -122,78 +123,15 @@ It has to be HTTPS. If you skip the web dashboard and only use the desktop app, 
 
 Then upload everything with the deploy script. It sets the secrets first, then uploads the functions one by one, reading each back to confirm that the code on the instance matches the file.
 
-The admin key does not go on a command line: on the server, save it to a file of its own, then copy that file to the build machine.
-
-```bash
-# on the server
-grep '^ACCESS_API_KEY=' ~/insforge/.env | cut -d= -f2- > admin-key && chmod 600 admin-key
-
-# in the root of the repository, on the build machine
-node server/self-host/deploy-functions.cjs \
-  --api https://api.example.com --key-file ./admin-key --env-file ./tokentracker.env \
-  "$(pwd)/tokentracker-functions"
-```
+Deploy using the prebuilt server tools on the host. Keep the key in an owner-only file, protect the dedicated functions environment file and upload only the application artifacts. The [release guide](PACKAGE.en.md) covers both fresh and incremental installations.
 
 When it prints `24 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 24 overrun one window by nine: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
-## Step 4: deploy the web dashboard (optional)
+## Step 4. Publish the website
 
-In the root of the repository on the build machine, build with your API address, the public anon key and your dashboard origin:
-
-```bash
-npm --prefix desktop/dashboard ci
-cd desktop
-VITE_INSFORGE_BASE_URL=https://api.example.com \
-VITE_INSFORGE_ANON_KEY=anon_your-public-anon-key \
-VITE_TOKENTRACKER_SITE_URL=https://dashboard.example.com \
-npm --prefix dashboard run build
-```
-
-`VITE_TOKENTRACKER_SITE_URL` decides every absolute URL the page emits: canonical, Open Graph, `sitemap.xml`, `robots.txt`, share links and the watermark on share cards. Without it the build falls back to this fork's hosted instance, so a self-hosted deployment must set its own origin — otherwise search engines treat your pages as a copy of somebody else's. It must be a full `https://` URL; only the origin is used.
-
-The output is in `desktop/dashboard/dist/`: about 270 files, 10 MB. The build checks the anon key. An admin key, a service-role key or a user credential makes it fail right away, and it does not print the value you typed in.
-
-Copy the whole directory to the root of your web server, then take care of two things:
-
-1. **Unknown paths fall back to `index.html`.** The app has its own router, and there is no file for `/dashboard` or `/device` on the server.
-2. **It has to be HTTPS.** On sign-in, InsForge sets a refresh-token cookie marked `Secure`, which browsers only keep over HTTPS. Over HTTP, you are signed out as soon as the page reloads.
-
-Here is the nginx configuration, for nginx running on the server itself with Let's Encrypt certificates:
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name dashboard.example.com;
-    ssl_certificate     /etc/letsencrypt/live/dashboard.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/dashboard.example.com/privkey.pem;
-    root /var/www/tokentracker;
-    index index.html;
-
-    # The app has its own router: unknown paths get the page; a missing asset is a 404 as usual.
-    location /assets/ { try_files $uri =404; }
-    location / { try_files $uri $uri/ /index.html; }
-}
-
-server {
-    listen 443 ssl;
-    server_name api.example.com;
-    ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
-
-    location / {
-        proxy_pass http://127.0.0.1:7130;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
-}
-```
-
-If nginx runs in a container too, replace `127.0.0.1:7130` with the InsForge container's address on the network, `http://insforge:7130`.
-
-InsForge allows cross-origin requests from any origin with credentials by default, so using two domains for the web page and the API needs no extra CORS configuration.
+Use the [packaged site instructions](PACKAGE.en.md). The Server build creates public page metadata and guides, and generates the security headers for each configured instance. Publish the contents of `web-ready` and keep credentials, functions and SQL outside the document root.
 
 ## Step 5: connect clients
 
@@ -210,10 +148,8 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 24:
-   ```bash
-   curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
-   ```
+2. Check that the deployment tool has read back each listed function and reports it active.
+
 3. **The pairing link points at your own web page.**
    ```bash
    curl -s -X POST https://api.example.com/functions/tokentracker-device-flow-authorize \
@@ -315,107 +251,13 @@ A machine that was renamed or re-identified, or whose history was imported from 
 - **Afterwards.** The old record is retired, not deleted, and its upload tokens move to the record kept: a client still holding one goes on uploading into the record that remains instead of signing in as a third. A name the account chose for the old record is taken by the record kept, unless that one carries a chosen name already.
 - **It cannot be undone, and it is on record.** Each merge leaves a row in `tokentracker_device_merges`: the two records, the counts, and the rows that were not counted again (`dropped`, kept whole), from which an administrator can put a merge back. No client role can read the table.
 
-## Day-to-day maintenance
+## Operations and sign-in
 
-- **Backups.** Keep a database dump, `.env` and the file storage together in one backup, stored away from the server, and actually rehearse a restore. The PostgreSQL tools inside the image may not match the database version; use a `pg_dump` and `pg_restore` of the same version for both.
-- **Upgrades.** Back up first and note the repository commit and the InsForge version you are on. Then generate and run the install file again (steps whose content is unchanged are skipped; a step that was changed after it was installed stops with an error instead of being overwritten), rebuild and redeploy the functions, and rebuild the web page last.
-- **Upgrading an instance from before 2.1.0.** It has 16 steps and 14 functions. All three parts of the upgrade above are needed: the installer adds steps `15-cloud-order-columns`, which the billing function reads, and `16-official-account-links`; the deploy brings the fifteenth function, `tokentracker-official-link`, which serves the account card; and the rebuilt dashboard carries the Account page that uses it. Until an instance has had all three, linking an official cloud account there fails with an error and nothing else is affected. This fork's own hosted instance has to take this upgrade before the card works on it.
-- **Upgrading an instance from 2.1.2 or earlier.** The install file gains step 17: the tables, the view and the two database functions the leaderboard uses, and an index by time on the usage table (on a very large table, that step holds writes for a moment). Three functions are added: `tokentracker-public-visibility`, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`. The rebuilt dashboard carries the leaderboard page and the "Public profile" card. Accounts that already exist need nothing done: after the upgrade they are on the board, and whoever does not want to be turns it off; see "The leaderboard and profile pages".
-- **Upgrading an instance that has step 17.** The install file gains step 18, `18-self-host-device-badges`: the table the device-computed badges are shared through, and the function that merges them. The deploy brings the nineteenth function, `tokentracker-device-badges`. The rebuilt dashboard carries the achievements page that uses it. Until all three are there, those three badges stay on each device alone, and nothing else is affected; see "The badges a device computes".
-- **Upgrading an instance that has step 18.** The install file gains step 19, `19-self-host-device-merge`: the table that records each merge, and the database function that folds one device record into another. The deploy brings the twentieth function, `tokentracker-device-merge`. The rebuilt dashboard carries the merge action in the device card. Until all three are there, the card shows no merge icon and nothing else is affected; see "Merging a device record that is registered twice".
-- **Upgrading an instance that has step 19 to 2.2.5.** The install file and the database are unchanged. The deploy replaces two functions, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, whose answers take the shape of upstream v1.5.56: the board's answer carries a list of tools (`tools`, each with its users and its tokens) and each entry carries its usage by tool (`tool_tokens`, only with `tools=1`), and with `agent=<tool>` the board is ranked by that tool. The `sources` and `by_source` that the 2.2.4 web page reads are still there, so with the functions alone replaced that page shows its own column-for-each-tool board as before. The rebuilt web page draws tool rankings from them, and carries the filter by time, the Analysis table, accounts on this device, the two new posters, the update mark and the fourth badge. The two can go in either order. See "The leaderboard and profile pages".
-- **Upgrading an instance that has step 19 to 2.2.6 (one already on 2.2.5 too).** The install file gains two steps. Step 20, `20-self-host-usage-badges`: the three tables and the four functions behind the twelve achievements. Step 21, `21-self-host-badge-profile`: the badge a user wears as a title, the ones shown first on their profile page, and the rule that a place is a badge only on a board large enough. The deploy replaces three functions — the two leaderboard functions again, `tokentracker-leaderboard` and `tokentracker-leaderboard-profile`, and `tokentracker-public-visibility` — and adds two, `tokentracker-badge-svg` and `tokentracker-embed-svg`: an instance has twenty-two functions where it had twenty. Three more functions that sum up usage (`tokentracker-account-summary`, `tokentracker-account-daily` and `tokentracker-account-model-breakdown`) differ from the 2.2.5 bundle as well: with upstream v1.5.59, FreePi's reasoning tokens are not charged twice. The rebuilt web page carries what the comparison says now, the switches for the title and the showcase, the README badge, the share image of the achievements wall, and the three themes that a badge opens. Until all three are there, this part is as in 2.2.5 (locked) and nothing else is affected; run the install file first and deploy the functions after it. See "The achievements worked out from usage", "A badge worn as a title, and a badge for a README" and "A badge in a README, and a card on a page".
-- **The fourth badge, Model Devotion (2.2.5).** The install file and the database are unchanged: the table has a row per badge and takes a badge of any name. The deploy replaces `tokentracker-device-badges`, the one place that lists the badges a report may carry. Until an instance has it, the desktop app reports the other three there, and this one shows what each device computed by itself.
-- **The price table (2.2.5).** Deploying the functions again also replaces the three that work out what an account's usage comes to on the instance — `tokentracker-account-summary`, `tokentracker-account-daily` and `tokentracker-account-model-breakdown` — whose price table gains the models new in this version (MiniMax-M4-Highspeed, GPT-6.3 Astra and its Healthcare edition, GPT-6.1 Terra Healthcare, GPT-6 Luna Healthcare and several Antigravity variants). Until an instance has them, the account-wide cost of these models is worked out with the old table; what one device's own usage comes to is worked out in the desktop app and does not change.
-- **Changing secrets.** After changing a secret in `.env`, update the value the functions use, in the management UI or with the deploy script's `--env-file`. Changing the database password in `.env` after the first start has no effect.
-- **Capacity.** How large an upload gets depends on usage. Reverse proxies cap the request body (nginx at 1 MB by default); raise it if uploads start failing with 413.
-
-## Someone forgot a password and the instance has no mail service
-
-Accounts are kept per server, and so are passwords. Without a mail service, "Forgot password" in the app cannot work: the server answers `No email provider is configured.` From 2.1.2 on, the sign-in window says so when it gets that answer and sends the person to the instance's administrator. "Wrong email or password" at sign-in usually means the account is fine and the password typed is not the one it was opened with.
-
-Either of these settles it:
-
-- **Let people reset it themselves.** Give InsForge a mail service (SMTP or Resend); "Forgot password" then works, and nobody has to step in again.
-- **Have the administrator set a new password.** InsForge v2.3.5 has no administrator API for a user's password, so it is written to the database directly. Run this on the instance's server, with your own container names (the ones with `insforge` and `postgres` in `docker ps`):
-
-  ```bash
-  EMAIL='user@example.com'
-  # The new password is read from the keyboard only: not in the command history, not in a file.
-  read -rs -p "New password: " NEW_PASSWORD; echo
-  # The hash is made inside the InsForge container, by the same library and at the same
-  # strength as when the account was opened (bcrypt, cost 10).
-  HASH=$(printf %s "$NEW_PASSWORD" | docker exec -i tokentracker-insforge-1 node -e '
-    const bcrypt = require("bcryptjs");
-    let password = "";
-    process.stdin.on("data", (chunk) => { password += chunk; });
-    process.stdin.on("end", () => process.stdout.write(bcrypt.hashSync(password, 10)));
-  ')
-  # Back the row up first. The file holds the old password hash; keep it for the administrator only.
-  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -At -F ' | ' \
-    -c "select id, email, password from auth.users where lower(email) = lower('$EMAIL')" > auth-user-before.txt
-  chmod 600 auth-user-before.txt
-  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -v ON_ERROR_STOP=1 \
-    -c "update auth.users set password = '$HASH', updated_at = now() where lower(email) = lower('$EMAIL')"
-  unset NEW_PASSWORD HASH
-  ```
-
-  Checked on 2026-12-06 on this fork's hosted instance (InsForge v2.3.5) with a test account: after setting a new password it signed in and the old one was refused; after writing the original password's hash back with the same `update`, the original worked again. The usage records under the account were not affected. To undo, write the old hash from the third column of the backup file back into `password`.
-
-## Signing in with a GitHub, Google or Microsoft account
-
-By default an instance takes an email and a password only. The InsForge platform itself can also register and sign in with a GitHub, Google or Microsoft account, and the web page and this fork's desktop app show a button for each way the instance lists — that part is there on both, with nothing to deploy and no web build to make. One thing is left: register an application with each provider, then register it with the instance.
-
-**Register an application with each provider first.** The callback address is the instance's own API domain for all three. It is made from `API_BASE_URL`, changed in step 1, and is not the web page's domain:
-
-| Way | Where to register | Callback address |
-| --- | --- | --- |
-| GitHub | Avatar → Settings → Developer settings → OAuth Apps → New OAuth App | `https://api.example.com/api/auth/oauth/github/callback` |
-| Google | Google Cloud console → APIs & Services → Credentials → Create credentials → OAuth client ID, type Web application | `https://api.example.com/api/auth/oauth/google/callback` |
-| Microsoft | Microsoft Entra admin center → App registrations → New registration → Authentication → Add a platform → Web | `https://api.example.com/api/auth/oauth/microsoft/callback` |
-
-For Microsoft, "Supported account types" has to be the one that includes personal Microsoft accounts for those to be able to sign in: the sign-in request InsForge sends Microsoft goes to `login.microsoftonline.com/common`. Note down each application's client id and client secret.
-
-**Then register it with the instance.** InsForge keeps these settings in its database. Its `.env` has six entries for them, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`, but reads them once, when it starts, and only writes them to the database while the way is not configured yet: filled in after the instance is up, changing the file and restarting does nothing. So they are registered through the management API, which works at any time and needs no restart.
-
-Put the client ids and secrets into a small file, `signin.env`, with only the ways you registered, readable by you alone:
-
-```dotenv
-GITHUB_CLIENT_ID=…
-GITHUB_CLIENT_SECRET=…
-GOOGLE_CLIENT_ID=…
-GOOGLE_CLIENT_SECRET=…
-MICROSOFT_CLIENT_ID=…
-MICROSOFT_CLIENT_SECRET=…
-```
-
-Run this in the root of the repository, on the machine that has the `admin-key` file (see step 3 for it):
-
-```bash
-chmod 600 signin.env
-node server/self-host/configure-signin.cjs --api https://api.example.com --key-file ./admin-key \
-  --providers-file ./signin.env --dashboard-url https://dashboard.example.com
-```
-
-The script does three things, and prints the names of the ways and what came of them, never a key:
-
-- **Registers.** A way the instance does not have yet is added; one it has is updated — a changed secret is registered again the same way. A way the file does not name is left alone, and so is one already on the instance: nothing is removed.
-- **Tightens where a sign-in may return to.** It puts the web page's `https://dashboard.example.com` and the desktop app's `tokentracker://auth/callback` on the instance's list of allowed addresses. If the list was empty, it goes from "any address" to these two. Leaving it empty is not a small matter: with the address unrestricted, someone can start a sign-in and have it end on a page of their own, and whoever they bring there to complete it ends up with the account in someone else's hands. So pass `--dashboard-url` along when registering these ways.
-- **Checks.** For each way and each return address it asks the instance to start a sign-in, up to the address it sends people to — nothing goes to GitHub, Google or Microsoft. The callback address the instance sends the provider is printed too: when it differs from the one you registered, `API_BASE_URL` is not the address you reach the instance by; change the provider's registration to the one printed.
-
-Without `--providers-file` and `--dashboard-url` the script only checks and changes nothing. To see which ways the instance offers now, no administrator key is needed:
-
-```bash
-curl -s https://api.example.com/api/auth/public-config
-```
-
-`oAuthProviders` lists the buttons the sign-in page shows, `["github","google","microsoft"]` for example. To change or remove a way you can also use InsForge's management UI (`https://api.example.com/dashboard`, signed in with the administrator from step 1; Authentication in the sidebar).
-
-**How accounts match up.** On a sign-in with one of these accounts the instance looks for an account by email: when an existing account's email is the one the provider returned, the way is linked to that account and the usage stays where it was, with no second account made; only when there is none is an account created. So anyone who already has an account on the instance and signs in with a GitHub, Google or Microsoft account of the same email lands in their own.
-
-**One thing to know.** When it links, the instance does not check whether the existing account's email was ever verified by its owner. On an instance open to sign-up that does not ask for a verified email — the default in InsForge — someone can register with an address that is not theirs, and when the owner of that address first signs in with one of these accounts, they land in the account the other person set the password of, and what is synced to it from then on is there for that person to read. People who already have an account on the instance are not affected; those who sign in for the first time after that are. An instance that is not open to sign-up does not have this problem; on one that is, it is how the InsForge platform behaves at present (v2.3.5 and its source since), and this fork cannot change it.
-
-This section was written from the source of InsForge v2.3.5: the routes the script calls, the status codes and the shapes of the answers all come from it, and the script has its own tests against a stand-in instance with the same routes. On 2026-12-13 this fork's hosted instance was confirmed to answer the same way as the source for the three ways and the two return addresses (no application was registered at the time, so every answer was "not configured"). A complete sign-in with a real application has not yet been gone through from the start on any instance.
+- [Installation and upgrades](PACKAGE.en.md) covers the database, functions, website, release versions and rollback.
+- [Authentication](SIGNIN.md) covers the offline plan, GitHub, Google and Microsoft registration, OAuth callbacks, checks and rotation.
+- [Security and operations](SECURITY.md) covers access control, moderation, backups and private reporting.
+- For account recovery, use the instance's verified password-reset flow. Set up mail before relying on email recovery. Verify the requester privately and keep account information and credentials out of public issues.
+- Test model pricing changes and platform upgrades in a copy before production. The theme-only upgrade leaves pricing and other functions untouched.
 
 ## Making the instance yours
 
@@ -424,9 +266,9 @@ The deployed dashboard already presents itself as the community edition: links p
 | What you want to change | Where |
 | --- | --- |
 | Repository, download and issue links | `REPO_URL` and `ISSUES_URL` in `desktop/dashboard/src/lib/config.ts`, plus the downloads derived from `RELEASES_URL` |
-| Site name and SEO copy | `landing.meta.*` and `share.meta.*` in `desktop/dashboard/src/content/copy.csv`; per language in `src/content/i18n/<locale>/marketing.json` |
+| Public page metadata | `server/self-host/prepare-site.cjs` and `desktop/dashboard/src/content/` |
 | Pricing, terms, privacy | `desktop/dashboard/public/pricing.html`, `terms.html`, `privacy.html` |
-| Sitemap, robots, llms.txt, feed | The same names under `desktop/dashboard/public/`; their `__TOKENTRACKER_SITE_ORIGIN__` is replaced at build time with `VITE_TOKENTRACKER_SITE_URL` |
+| Discovery files | `server/self-host/prepare-site.cjs` and `desktop/dashboard/public/` |
 
 **About analytics.** A web build ships no third-party product analytics by default: with no `VITE_POSTHOG_KEY` it sends no events and loads no analytics script. Pass your own key at build time to use your own project. The desktop app's built-in anonymous analytics is controlled separately by `TOKENTRACKER_NO_TELEMETRY=1`.
 

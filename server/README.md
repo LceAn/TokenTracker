@@ -1,14 +1,12 @@
-# 服务端：部署社区版自己的云端
+# Token Tracker 社区版服务端
 
 **简体中文** · [English](README.en.md)
 
-有独立的 Server 发布包时，可直接按[安装与增量升级说明](PACKAGE.md)部署预构建网页和函数。下文也保留了从源码构建的步骤。
+部署请先看[安装与增量升级](PACKAGE.md)，单独开通 GitHub、Google 或 Microsoft 请看[登录指南](SIGNIN.md)。上线前按[安全与运维](SECURITY.md)核对入口、权限和备份。
 
-这份指南讲怎样部署一套 TokenTracker 社区版的云端：账号、设备配对、用量同步，以及在浏览器里看的网页仪表盘。**本分支的在线版 [token.lcean.com](https://token.lcean.com) 就是用这份指南的方法部署的。**
+[社区在线站](https://token.lcean.com)提供公开的产品介绍、主题市场、社区与排行榜。登录后可以查看个人仪表盘、同步设备、发布和管理作品。实例独立维护账号与数据，用户可以选择只在本机使用。服务端与桌面端分别发版。
 
-社区版的服务端和原项目的官方云没有关系：它不接支付、没有订阅、不连官方账号，也不往官方服务发数据。部署出来的是**你自己的**实例，账号和数据都归你。
-
-文中的每一步都在 2026-11-29 用 InsForge v2.3.3 在一套全新的容器环境里从头走过一遍，除了单独注明的地方。那是在 Windows 的 Docker Desktop 里做的，不是一台真正的 Linux 服务器；nginx 的两段配置用临时证书检查过语法和实际转发。
+下文保留平台配置与专项运维细节。最初的平台演练使用 InsForge v2.3.3。升级时请用自己的镜像版本、环境与认证设置在隔离实例核验。
 
 ## 装好之后是什么样
 
@@ -18,7 +16,7 @@
 | TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 24 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
 
-网站的「主题」页随此版本增加社区分享。升级时运行增量安装到第 23 步，再部署函数和网页。详见[主题包格式和接口](../docs/theme-packs.md)。
+已有步骤 22 或 23 的实例可以直接升级至 25-self-host-community。详见[主题包与接口](../docs/theme-packs.md)。
 
 - 客户端（桌面程序、命令行、网页）只和 `api.example.com` 说话，走 HTTPS。其余端口不对外开放，7130 的处理见第 1 步。
 - 账号体系是独立的：和官方账号、官方的公开排行榜都没有关系，数据不会流向官方。实例自己有一个排行榜，见「排行榜和公开主页」一节。
@@ -29,19 +27,20 @@
 ## 需要准备什么
 
 - **一台服务器。** Linux，装好 Docker Engine 和 Compose v2；两个域名；HTTPS 反向代理（nginx、Caddy、Nginx Proxy Manager、Cloudflare 都可以）。
-- **一台构建机。** 装 Node.js 20 或更高版本，可以就是你自己电脑。
+- 源码构建推荐 Node.js 24 LTS。安装包中的工具最低支持 Node.js 20.11。
 - **大约半小时。** 其中大半是拉镜像。
 
 下面的命令里，`api.example.com` 换成你的接口域名，`dashboard.example.com` 换成网页域名。
 
 ## 第 1 步：安装 InsForge 平台
 
-在服务器上，按 InsForge 官方的方法安装，并锁定到上游验证过的 v2.3.3：
+锁定经过验证的平台镜像版本。以下以最初联调的 v2.3.3 为例。部署时请先核对 [InsForge 部署说明](https://github.com/InsForge/InsForge#self-hosted-docker-compose)和选定版本的安装脚本。
 
 ```bash
 mkdir -p ~/insforge && cd ~/insforge
-curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/setup.sh \
-  | INSFORGE_REF=v2.3.3 INSFORGE_NO_GIT=1 sh -s .
+curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/setup.sh -o setup.sh
+less setup.sh
+INSFORGE_REF=v2.3.3 INSFORGE_NO_GIT=1 sh setup.sh .
 ```
 
 脚本只下载文件并生成 `.env`，不会启动任何东西。`.env` 里有 79 项设置，需要动的只有这几处：
@@ -50,7 +49,9 @@ curl -fsSL https://raw.githubusercontent.com/InsForge/InsForge/v2.3.3/deploy/set
 2. **锁定平台版本。** 这个版本的 `deploy/docker-compose/docker-compose.yml` 里，平台镜像写的是 `insforge-oss:latest`，不会跟着仓库版本走。把它改成 `ghcr.io/insforge/insforge-oss:v2.3.3`。
 3. **管理员。** `ROOT_ADMIN_USERNAME`、`ROOT_ADMIN_PASSWORD` 是管理界面（`https://api.example.com/dashboard`）的登录账号，默认值要改掉。
 
-其余密钥脚本已经随机生成，留在服务器上就行。`.env` 里 OAuth 的六项（`GITHUB_CLIENT_ID` 这些）先留空：实例启动之后再改它们是不生效的，第三方登录怎么登记见后面的「用 GitHub、Google 或微软账号登录」。
+请妥善保管平台自动生成的密钥。启动后按[第三方登录指南](SIGNIN.md)配置 OAuth。
+
+**把 7130 端口收回到本机。** 这套 compose 把应用端口 `7130` 发布在所有网卡上，等于让别人可以绕过 HTTPS、不经你的域名直接访问登录接口。数据库、PostgREST 和函数运行时只监听本机，没有这个问题。在防火墙上挡掉 7130，或者把 compose 里的 `"${APP_PORT:-7130}:7130"` 改成 `"127.0.0.1:${APP_PORT:-7130}:7130"`，只让反向代理访问它。
 
 启动并确认：
 
@@ -61,7 +62,7 @@ curl https://api.example.com/api/health
 
 返回里应该有 `"status":"ok"` 和 `"version":"2.3.3"`。拉镜像时如果遇到 `EOF` 之类的失败，是镜像仓库连接不稳，重跑 `docker compose up -d` 即可，已经拉下的部分不会重来。
 
-**把 7130 端口收回到本机。** 这套 compose 把应用端口 `7130` 发布在所有网卡上，等于让别人可以绕过 HTTPS、不经你的域名直接访问登录接口。数据库、PostgREST 和函数运行时只监听本机，没有这个问题。在防火墙上挡掉 7130，或者把 compose 里的 `"${APP_PORT:-7130}:7130"` 改成 `"127.0.0.1:${APP_PORT:-7130}:7130"`，只让反向代理访问它。
+
 
 之后会用到 `.env` 里的两个值：
 
@@ -86,9 +87,9 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 25 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后九步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）、`19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）、`20-self-host-usage-badges`（按上传用量算出的十二枚成就所用的表和函数，见「按用量算出的成就」）、`21-self-host-badge-profile`（用户设为称号的徽章、个人主页上优先展示的几枚，以及「名次要榜够大才算徽章」的规则，见「把徽章设为称号，以及放进 README 的徽章」和「名次要榜够大才算徽章」）、`22-self-host-model-groups`（模型分组）和 `23-self-host-themes`（社区主题）。
+安装文件带事务和安装锁，成功后输出 `COMMIT`。本版完整安装记录共 26 项，包括按日期命名的步骤和 `25-self-host-community`。以清单的完整步骤名为准。
 
-确认一下安装记录，应该有 23 行：
+核对已经安装的步骤名称和时间。
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d insforge \
@@ -122,78 +123,15 @@ TOKENTRACKER_DASHBOARD_URL=https://dashboard.example.com
 
 然后用部署脚本一次性传上去。它先设置密钥，再逐个上传函数，每个都回读一遍，确认实例上的代码和文件一致。
 
-管理员 key 不走命令行：先在服务器上把它单独存成文件，再传到构建机。
-
-```bash
-# 在服务器上
-grep '^ACCESS_API_KEY=' ~/insforge/.env | cut -d= -f2- > admin-key && chmod 600 admin-key
-
-# 在构建机的仓库根目录
-node server/self-host/deploy-functions.cjs \
-  --api https://api.example.com --key-file ./admin-key --env-file ./tokentracker.env \
-  "$(pwd)/tokentracker-functions"
-```
+在服务器上运行部署工具。管理员凭据和函数专用配置文件仅限所有者读写。将编译好的应用包传至主机即可。具体命令见[安装与增量升级](PACKAGE.md)。
 
 看到 `24 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 默认每 5 分钟只允许 15 次函数写入（创建、更新、删除都算），24 个会超出一格（多出 9 个）：脚本传到第 16 个时会被挡住，按实例给出的等待时间停一会儿（最多 5 分钟），窗口一过自动接着传，不需要盯着。刚部署完就重跑也会这样被限流。实例如果调高了这个限制，就不受影响。
 
 关于密钥，只需要上面那一个。InsForge 自己已经给函数提供了 `INSFORGE_BASE_URL`、`ANON_KEY`、`API_KEY` 和签名公钥，部署脚本遇到这些平台自带的会自动跳过。
 
-## 第 4 步：部署网页仪表盘（可选）
+## 第 4 步　发布网页
 
-在构建机的仓库根目录，用你的接口地址、公开的 anon key 和网页域名构建：
-
-```bash
-npm --prefix desktop/dashboard ci
-cd desktop
-VITE_INSFORGE_BASE_URL=https://api.example.com \
-VITE_INSFORGE_ANON_KEY=anon_your-public-anon-key \
-VITE_TOKENTRACKER_SITE_URL=https://dashboard.example.com \
-npm --prefix dashboard run build
-```
-
-`VITE_TOKENTRACKER_SITE_URL` 决定网页里的绝对地址：canonical、Open Graph、`sitemap.xml`、`robots.txt`、分享链接和水印都用它。不填会退回到本分支的在线实例地址，所以自部署时**一定要填你自己的网页域名**，否则搜索引擎会把你的页面当成别人的副本。它必须是完整的 `https://` 地址，只取 origin 部分。
-
-产物在 `desktop/dashboard/dist/`，大约 270 个文件、10 MB。构建会检查 anon key：填成管理员 key、service-role key 或用户凭证会直接报错退出，而且不会把你填的值打印出来。
-
-把整个目录传到网页服务器的根目录，然后做两件事：
-
-1. **未知路径回退到 `index.html`。** 这个网页有自己的路由，直接打开 `/dashboard`、`/device` 时服务器上并没有对应的文件。
-2. **必须用 HTTPS。** 登录成功时 InsForge 会下发一个带 `Secure` 标记的刷新令牌 Cookie，浏览器只在 HTTPS 下保存它；用 HTTP 访问的话，一刷新页面就会掉登录。
-
-nginx 的写法如下，按 nginx 直接运行在服务器上、证书用 Let's Encrypt 的情况：
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name dashboard.example.com;
-    ssl_certificate     /etc/letsencrypt/live/dashboard.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/dashboard.example.com/privkey.pem;
-    root /var/www/tokentracker;
-    index index.html;
-
-    # 程序自己的路由：找不到的路径给首页；缺失的资源照常返回 404。
-    location /assets/ { try_files $uri =404; }
-    location / { try_files $uri $uri/ /index.html; }
-}
-
-server {
-    listen 443 ssl;
-    server_name api.example.com;
-    ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
-
-    location / {
-        proxy_pass http://127.0.0.1:7130;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
-}
-```
-
-如果 nginx 也跑在容器里，把 `127.0.0.1:7130` 换成 InsForge 容器在网络里的地址 `http://insforge:7130`。
-
-InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网页和接口用两个域名不需要额外的跨域配置。
+按[发布网页与验收](PACKAGE.md)配置域名、公开密钥、安全响应头和路由。Server 构建会生成各公共页面的标题、说明、站点地图和配套文档。只将生成的 `web-ready` 内容发布到网站根目录。保留上个版本的目录、配置和哈希资源以便回退。
 
 ## 第 5 步：连接客户端
 
@@ -210,10 +148,8 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 在服务器的真实 HTTPS 地址上逐条确认：
 
 1. **平台在线。** `curl https://api.example.com/api/health` 返回 `"status":"ok"`。
-2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 24 个 `"active"`：
-   ```bash
-   curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
-   ```
+2. **函数状态。** 部署工具会逐项读回已部署的代码并确认状态。对照 server.json 查验数量。
+
 3. **配对链接指向你自己的网页。**
    ```bash
    curl -s -X POST https://api.example.com/functions/tokentracker-device-flow-authorize \
@@ -315,106 +251,12 @@ https://api.example.com/functions/tokentracker-embed-svg?user_id=<用户 ID>&the
 - **之后。** 旧记录作废（不删除），它的上传令牌转给保留的那条：还拿着旧令牌的客户端会继续上传到保留下来的记录里，不会再登记出第三条。旧记录的名字如果是账号自己改过的，而保留的那条没有改过名字，保留的那条会沿用这个名字。
 - **不能撤销，但留有记录。** 每次合并在 `tokentracker_device_merges` 里留一行：两条记录、各项数量，以及没有再计一遍的那些行（`dropped`，原样保存），管理员可以据此把一次合并改回去。客户端角色不能读这张表。
 
-## 日常维护
+## 日常维护与登录
 
-- **备份。** 把数据库导出、`.env` 和文件存储放在一起备份，和服务器分开保存，并且实际演练一次恢复。镜像里 PostgreSQL 自带的工具版本可能和数据库版本不一致，导出和恢复要用同一个版本的 `pg_dump` 和 `pg_restore`。
-- **升级。** 先备份，并记下当时的仓库提交和 InsForge 版本。然后重新生成并执行安装文件（内容没变的步骤会自动跳过，已安装的步骤如果被改过会报错，而不是悄悄覆盖），再重新构建、部署函数，最后重新构建网页。
-- **把 2.1.0 之前装的实例升上来。** 这样的实例是 16 步、14 个函数，上面升级的三个部分都要做：安装文件补上 `15-cloud-order-columns`（计费函数要读的列）和 `16-official-account-links` 两步；部署函数会多出第 15 个，`tokentracker-official-link`，账号卡片靠它；重新构建的网页带上使用它的账号页面。三样没做齐之前，在实例上绑定官方云账号会报错，其他功能不受影响。本分支自己的在线版也要先完成这次升级，卡片才能用。
-- **把 2.1.2 及之前装的实例升上来。** 安装文件多出第 17 步：排行榜用的表、视图和两个数据库函数，以及在用量表上建的一个按时间的索引（用量表很大时这一步会短暂挡住写入）。函数多出三个：`tokentracker-public-visibility`、`tokentracker-leaderboard`、`tokentracker-leaderboard-profile`。重新构建的网页带上排行榜页面和「公开主页」卡片。已有的账号不用做任何事，升级后就在榜上；不想上榜的账号自己关掉即可，见「排行榜和公开主页」。
-- **把已有第 17 步的实例升上来。** 安装文件多出第 18 步 `18-self-host-device-badges`：设备徽章借以在账号各设备间共享的表，以及合并它们的函数。部署函数会多出第 19 个，`tokentracker-device-badges`。重新构建的网页带上使用它的成就页面。三样没做齐之前，这三个徽章仍只留在各自的设备上，其他功能不受影响；见「设备上计算的徽章」。
-- **把已有第 18 步的实例升上来。** 安装文件多出第 19 步 `19-self-host-device-merge`：记录每次合并的表，以及把一条设备记录并入另一条的数据库函数。部署函数会多出第 20 个，`tokentracker-device-merge`。重新构建的网页带上设备卡片里的合并操作。三样没做齐之前，卡片上没有合并的图标，其他功能不受影响；见「合并重复的设备记录」。
-- **把已有第 19 步的实例升到 2.2.5。** 安装文件和数据库都没有变化。重新部署函数会换掉两个排行榜函数：`tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，它们的回应改成上游 v1.5.56 的形状：榜单的回应带一份工具清单（`tools`，每个工具有人数和 Token），每个人的条目带按工具的用量（`tool_tokens`，带上 `tools=1` 时才有），带 `agent=<工具>` 时是按这个工具的用量排的榜。2.2.4 的网页要读的 `sources` 和 `by_source` 还在，所以只换函数不换网页时，旧网页照旧显示它那一版按工具分列的榜。重新构建的网页据此画出工具榜，以及按时刻筛选、分析表、本机额度账号、两张新海报、更新标志和第四枚徽章。两样先后无所谓。见「排行榜和公开主页」。
-- **把已有第 19 步的实例升到 2.2.6（已经升到 2.2.5 的也一样）。** 安装文件多出两步。第 20 步 `20-self-host-usage-badges`：十二枚成就所用的三张表和四个函数。第 21 步 `21-self-host-badge-profile`：用户设为称号的徽章、个人主页上优先展示的几枚，以及「名次要榜够大才算徽章」的规则。重新部署函数会换掉三个——再换一次两个排行榜函数 `tokentracker-leaderboard` 和 `tokentracker-leaderboard-profile`，以及 `tokentracker-public-visibility`——并新增两个，`tokentracker-badge-svg` 和 `tokentracker-embed-svg`：实例从 20 个函数变成 22 个。另外三个带用量汇总的函数（`tokentracker-account-summary`、`tokentracker-account-daily`、`tokentracker-account-model-breakdown`）也和 2.2.5 的包不一样：随上游 v1.5.59，FreePi 的推理 Token 不再重复计费。重新构建的网页带上「功能对比」里的新说法、称号和展示的开关、README 徽章、成就墙的分享图，以及靠成就解锁的三款主题。三样没做齐之前，这一块和 2.2.5 一样（锁着），其他功能不受影响；先执行安装文件，再部署函数；见「按用量算出的成就」「把徽章设为称号，以及放进 README 的徽章」和「放进 README 的徽章，和嵌在网页上的卡片」。
-- **第四枚徽章「专情模型」（2.2.5）。** 安装文件和数据库都没有变化：那张表每个徽章一行，徽章叫什么名字都放得下。重新部署函数会换掉 `tokentracker-device-badges`，只有它列着一份报告里可以有哪些徽章。实例还没有换之前，桌面程序在那里只报另外三枚，这一枚只显示每台设备自己算出来的。
-- **价格表（2.2.5）。** 重新部署函数还会换掉三个在实例上算账号金额的函数：`tokentracker-account-summary`、`tokentracker-account-daily` 和 `tokentracker-account-model-breakdown`，它们带的价格表多了这一版新增的模型（MiniMax-M4-Highspeed、GPT-6.3 Astra 和它的 Healthcare 版、GPT-6.1 Terra Healthcare、GPT-6 Luna Healthcare、Antigravity 的几个变体）。实例还没有换之前，账号口径（各台设备合计）的金额里，这些模型按旧价格表算；本机口径的金额由桌面程序自己算，不受影响。
-- **换密钥。** 改了 `.env` 里的密钥后，在管理界面或用部署脚本的 `--env-file` 更新函数用到的值。数据库密码在首次初始化之后改 `.env` 是不生效的。
-- **容量。** 用量上传每次多大取决于使用情况。反向代理对请求体都有上限（nginx 默认 1 MB），上传报 413 的时候把它调大。
-
-## 有人忘记密码，而实例没有配置邮件服务
-
-每台服务器的账号是分开的，密码也是。实例没有配置邮件服务时，应用里的「忘记密码」走不通：服务器回答 `No email provider is configured.`。从 2.1.2 起，登录窗口遇到这种回答会直接说明这一点，并请用户来找实例的管理员。登录时看到「邮箱或密码不对」，账号本身通常没有问题，只是输入的密码和注册时存下的不一致。
-
-两种做法任选其一：
-
-- **让用户自己重置。** 给 InsForge 配置邮件服务（SMTP 或 Resend），「忘记密码」就能用，以后也不用管理员插手。
-- **由管理员设一个新密码。** InsForge v2.3.5 没有给管理员设置用户密码的接口，要直接写数据库。在实例的服务器上执行，容器名换成自己的（`docker ps` 里带 `insforge` 和 `postgres` 的那两个）：
-
-  ```bash
-  EMAIL='user@example.com'
-  # 新密码只从键盘读入：不进命令历史，也不写进文件。
-  read -rs -p "New password: " NEW_PASSWORD; echo
-  # 在 InsForge 的容器里生成哈希：和用户注册时用的是同一个库、同样的强度（bcrypt，10 轮）。
-  HASH=$(printf %s "$NEW_PASSWORD" | docker exec -i tokentracker-insforge-1 node -e '
-    const bcrypt = require("bcryptjs");
-    let password = "";
-    process.stdin.on("data", (chunk) => { password += chunk; });
-    process.stdin.on("end", () => process.stdout.write(bcrypt.hashSync(password, 10)));
-  ')
-  # 先把这一行备份下来。文件里是旧的密码哈希，只给管理员读。
-  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -At -F ' | ' \
-    -c "select id, email, password from auth.users where lower(email) = lower('$EMAIL')" > auth-user-before.txt
-  chmod 600 auth-user-before.txt
-  docker exec tokentracker-postgres-1 psql -U postgres -d insforge -v ON_ERROR_STOP=1 \
-    -c "update auth.users set password = '$HASH', updated_at = now() where lower(email) = lower('$EMAIL')"
-  unset NEW_PASSWORD HASH
-  ```
-
-  2026-12-06 在本分支的在线版（InsForge v2.3.5）上用一个测试账号核对过这套命令：设成新密码后，新密码能登录、旧密码被拒；用同样的 `update` 写回原密码的哈希后，原密码恢复有效。账号下的用量记录不受影响。要撤销，把备份文件里第三栏的旧哈希写回 `password` 即可。
-
-## 用 GitHub、Google 或微软账号登录
-
-实例默认只用邮箱和密码。InsForge 平台自己还能用 GitHub、Google 和微软的账号来注册和登录，网页和本分支的桌面程序在实例列出哪种方式时就会显示对应的按钮——这部分两边都是现成的，不用部署任何东西，也不用重新构建网页。要做的只有一件：在每个平台登记一个应用，再把它登记到实例上。
-
-**先在各平台登记应用。** 回调地址三种方式都填实例自己的接口域名。它由第 1 步里改过的 `API_BASE_URL` 拼出来，不是网页的域名：
-
-| 方式 | 在哪里登记 | 回调地址 |
-| --- | --- | --- |
-| GitHub | 头像 → Settings → Developer settings → OAuth Apps → New OAuth App | `https://api.example.com/api/auth/oauth/github/callback` |
-| Google | Google Cloud 控制台 → APIs & Services → Credentials → Create credentials → OAuth client ID，类型选 Web application | `https://api.example.com/api/auth/oauth/google/callback` |
-| 微软 | Microsoft Entra 管理中心 → App registrations → New registration → Authentication → Add a platform → Web | `https://api.example.com/api/auth/oauth/microsoft/callback` |
-
-微软那一步的「支持的账户类型」要选同时包含个人 Microsoft 账户的那一项，个人账户才登得进来：InsForge 发给微软的登录请求用的是 `login.microsoftonline.com/common`。登记后记下每个应用的 client id 和 client secret。
-
-**再登记到实例上。** InsForge 把这些设置存在数据库里。它的 `.env` 里有 `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、`MICROSOFT_CLIENT_ID`、`MICROSOFT_CLIENT_SECRET` 六项，但只在启动时读一次，而且只在该方式还没有配置时才写进数据库：实例跑起来之后再填，改文件、重启都不生效。所以用管理接口来登记，随时可用，不用重启。
-
-把 client id 和 secret 写进一个小文件 `signin.env`，只写登记了的那些方式，并且只让自己能读：
-
-```dotenv
-GITHUB_CLIENT_ID=…
-GITHUB_CLIENT_SECRET=…
-GOOGLE_CLIENT_ID=…
-GOOGLE_CLIENT_SECRET=…
-MICROSOFT_CLIENT_ID=…
-MICROSOFT_CLIENT_SECRET=…
-```
-
-在有 `admin-key` 文件的机器上、仓库根目录里运行（`admin-key` 的做法见第 3 步）：
-
-```bash
-chmod 600 signin.env
-node server/self-host/configure-signin.cjs --api https://api.example.com --key-file ./admin-key \
-  --providers-file ./signin.env --dashboard-url https://dashboard.example.com
-```
-
-脚本做三件事，打印出来的只有方式的名字和结果，不打印任何密钥：
-
-- **登记。** 实例上还没有的方式添加，已有的更新——换了 secret 也这样再登记一次。文件里没写的方式不动，已经登记在实例上的也不会被删。
-- **收紧登录后回到哪里。** 把网页的 `https://dashboard.example.com` 和桌面程序的 `tokentracker://auth/callback` 放进实例的允许清单。清单原来是空的话，就从“任何地址都可以”变成只有这两个。空着不是小事：地址不受限时，别人可以发起一个登录、让它结束后落在自己的页面上，被引来完成登录的人，账号就落进别人手里。所以登记第三方登录时，把 `--dashboard-url` 一并传上。
-- **检查。** 对每种方式、每个回到地址，请实例起一个登录，到给出跳转地址为止，不会真的连到 GitHub、Google 或微软。实例发给平台的回调地址也会打印出来：它和你登记的不一样时，说明 `API_BASE_URL` 和你访问实例用的地址不一致，照打印出来的那个去平台改。
-
-不带 `--providers-file` 和 `--dashboard-url` 时脚本只检查，不改任何东西。只想看实例现在提供哪些方式的话，不需要管理员 key：
-
-```bash
-curl -s https://api.example.com/api/auth/public-config
-```
-
-`oAuthProviders` 列出的就是登录页上会出现的按钮，例如 `["github","google","microsoft"]`。要改或去掉某种方式，也可以在 InsForge 的管理界面里做（`https://api.example.com/dashboard`，用第 1 步里的管理员账号登录，左侧的 Authentication）。
-
-**账号怎么对应。** 用 GitHub、Google 或微软账号登录时，实例按邮箱找已有的账号：已有账号的邮箱和平台返回的一致，就并到那个账号上，用量都在原来那里，不多出一个新账号；没有才新建。所以已经在实例上有账号的人，用同一个邮箱的第三方账号登录，进的就是自己的账号。
-
-**要知道的一点。** 并账号时，实例不检查已有账号的邮箱是不是本人验证过的。实例开放注册、又不要求验证邮箱时（InsForge 的默认设置就是这样），别人可以先用一个不属于他的邮箱注册，等邮箱的主人第一次用第三方账号登录，进的就是这个别人设了密码的账号，之后同步上来的用量他也看得到。已经在实例上有账号的人不受影响，受影响的是此后才第一次登录的人。不开放注册的实例没有这个问题；开放的实例上，这是 InsForge 平台目前的行为（v2.3.5 和它此后的源码都是如此），本分支改不了。
-
-这一节是照 InsForge v2.3.5 的源码写的：脚本走的路由、状态码和回答的形状都来自源码，脚本自带一个照同样路由写的假实例来测。2026-12-13 在本分支的在线版上确认过，实例对三种方式、两个回到地址的回答和源码一致（那时还没有登记任何应用，所以回答都是“尚未配置”）。带真实应用的完整登录还没有在任何实例上从头走过一遍。
+- [安装与增量升级](PACKAGE.md)说明数据库、函数、网页、版本与回滚的操作顺序。模型价格表与平台镜像的更新要单独在副本验证，主题增量不会更新价格或其他函数。
+- [第三方登录](SIGNIN.md)提供 GitHub、Google 和 Microsoft 应用登记、离线计划、回调验证和密钥轮换步骤。
+- [安全与运维](SECURITY.md)列出访问控制、举报审核、日志和备份要求。
+- 忘记密码时使用实例的身份验证和邮件找回流程。尚未配置邮件服务时，先私下核对身份，再按平台支持的恢复流程操作。请保护用户资料和凭据，避免在公开讨论或脚本历史中留下敏感内容。
 
 ## 换成你自己的品牌和链接
 
@@ -423,9 +265,9 @@ curl -s https://api.example.com/api/auth/public-config
 | 想改的东西 | 位置 |
 | --- | --- |
 | 仓库、下载、Issue 链接 | `desktop/dashboard/src/lib/config.ts` 里的 `REPO_URL`、`ISSUES_URL`，以及 `RELEASES_URL` 派生出的下载地址 |
-| 站点名称、SEO 描述 | `desktop/dashboard/src/content/copy.csv` 的 `landing.meta.*`、`share.meta.*`；各语言在 `src/content/i18n/<locale>/marketing.json` |
+| 站点名称与页面说明 | `server/self-host/prepare-site.cjs` 和 `desktop/dashboard/src/content/` |
 | 价格、条款、隐私 | `desktop/dashboard/public/pricing.html`、`terms.html`、`privacy.html` |
-| 站点地图、robots、llms.txt、feed | `desktop/dashboard/public/` 下的同名文件，里面的 `__TOKENTRACKER_SITE_ORIGIN__` 由构建替换成 `VITE_TOKENTRACKER_SITE_URL` |
+| 站点地图与发现文件 | `server/self-host/prepare-site.cjs` 和 `desktop/dashboard/public/` |
 
 **关于统计。** 网页构建默认不接第三方行为分析：没有设置 `VITE_POSTHOG_KEY` 时不发送任何事件，也不加载分析脚本。想接自己的分析就构建时传这个变量；桌面程序内置的匿名统计由 `TOKENTRACKER_NO_TELEMETRY=1` 控制，两者互不影响。
 

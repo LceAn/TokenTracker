@@ -1,3 +1,4 @@
+import { SiteContext } from "../ui/public/SiteContext.jsx";
 import { Control } from "../ui/components/GlassControls.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { copy } from "../lib/copy";
@@ -169,8 +170,30 @@ const TAG_CLASSES = {
 };
 
 export default function IpCheckPage() {
+  const { hosted } = React.useContext(SiteContext);
+  const [started, setStarted] = useState(false);
+  const [rtc, setRtc] = useState(false);
+  if (hosted && !started) {
+    return (
+      <main className="mx-auto w-full max-w-2xl px-5 py-12 text-oai-black dark:text-white">
+        <h1 className="text-3xl font-semibold">{copy("ipcheck.page.title")}</h1>
+        <h2 className="mt-8 text-lg font-semibold">{copy("ipcheck.before")}</h2>
+        <p className="mt-3 text-sm leading-7 text-oai-gray-600 dark:text-oai-gray-300">{copy("ipcheck.disclosure")}</p>
+        <label className="my-6 flex items-start gap-3 text-sm leading-6">
+          <input className="mt-1" type="checkbox" checked={rtc} onChange={event => setRtc(event.target.checked)} />
+          {copy("ipcheck.rtc.opt")}
+        </label>
+        <button type="button" className="rounded-xl bg-oai-brand-700 px-5 py-3 text-sm font-medium text-white"
+          onClick={() => setStarted(true)}>{copy("ipcheck.begin")}</button>
+      </main>
+    );
+  }
+  return <IpResult hosted={!!hosted} rtc={rtc || !hosted} />;
+}
+
+function IpResult({ hosted, rtc }) {
   const containerRef = useRef(null);
-  const [maskOn, setMaskOn] = useState(false);
+  const [maskOn, setMaskOn] = useState(hosted);
 
   useEffect(() => {
     const root = containerRef.current;
@@ -393,7 +416,7 @@ export default function IpCheckPage() {
     // ─── Mask handling ────────────────────────────────────────────────────
     // Closure-scoped flag — no window globals, no third-party script
     // tampering, no StrictMode double-mount interference.
-    let maskOn = false;
+    let maskOn = hosted;
     function applyMaskTo(el) {
       if (!el) return;
       if (!el.dataset.realText) el.dataset.realText = (el.textContent || "").trim();
@@ -1076,12 +1099,14 @@ export default function IpCheckPage() {
       await Promise.allSettled(tasks);
       if (aborted) return;
       render();
-      Promise.allSettled([detectDNSLeak(), detectWebRTCLeak(), detectClaudeAvail()]);
+      // A DNS pixel on a plain HTTP subdomain is unavailable on an HTTPS site.
+      // Never interpret a blocked request as evidence of encrypted DNS.
+      if (hosted && $("dnsLeakContent")) $("dnsLeakContent").textContent = copy("ipcheck.localDNS");
+      if (!rtc && $("udpLeakContent")) $("udpLeakContent").textContent = copy("ipcheck.skipped");
+      Promise.allSettled([!hosted && detectDNSLeak(), rtc && detectWebRTCLeak(), detectClaudeAvail()]);
       renderDeviceInfo();
       saveAndRenderIPHistory();
-      // No /api/session telemetry: the upstream collects all three IPs for
-      // its own sharing analytics. Token Tracker stays local-first — token
-      // counts only, never user IPs to third parties.
+      // Keep the result history in this browser. No session telemetry.
     }
     main();
 

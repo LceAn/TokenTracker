@@ -2,22 +2,26 @@ import React from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { copy, setCopyLocale } from "../lib/copy";
 import { SelfHostPage } from "./SelfHostPage.jsx";
 
 beforeEach(() => setCopyLocale("en"));
 afterEach(cleanup);
 
-it("explains the preview boundary and links to existing backend sources", () => {
+vi.mock("../hooks/useTheme.js", () => ({ useTheme: () => ({resolvedTheme:"light",setTheme:vi.fn()}) }));
+
+it("documents the standalone package and switches between install and upgrade", async () => {
   render(<MemoryRouter><SelfHostPage /></MemoryRouter>);
-  expect(screen.getByRole("heading", { name: "Run your own backend." })).toBeInTheDocument();
-  expect(screen.getByText("Technical preview")).toBeInTheDocument();
-  expect(screen.getByText(/clean TokenTracker schema bootstrap/)).toHaveTextContent(/verification are still pending/);
-  expect(screen.getByText(/Released desktop apps currently/)).toHaveTextContent(/requires a client build/);
-  expect(screen.getByText(/private instance has its own accounts/)).toHaveTextContent(/does not feed the official public leaderboard/);
-  expect(screen.getByRole("link", { name: "Backend source" })).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/tree/main/desktop/dashboard/edge-patches");
-  expect(screen.getByRole("link", { name: "View Cloud plans" })).toHaveAttribute("href", "/cloud");
+  expect(screen.getByRole("heading", { name: "Run your own Token Tracker" })).toBeInTheDocument();
+  expect(screen.getByText(/Node.js 20.11/)).toBeInTheDocument();
+  expect(screen.getByText("sha256sum -c SHA256SUMS")).toBeInTheDocument();
+  expect(screen.getByText(/install.sql/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Server source" })).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/tree/main/server");
+  expect(screen.queryByRole("link", { name: /Cloud plans/ })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Existing instance" }));
+  expect(screen.getByText(/theme upgrade/)).toBeInTheDocument();
+  expect(screen.queryByText(/install.sql/)).toBeNull();
 });
 
 it("opens the deployment guide at the top after following a link below the pricing fold",async()=>{
@@ -28,6 +32,6 @@ it("opens the deployment guide at the top after following a link below the prici
   const scroller=screen.getByTestId("page-scroller");
   scroller.scrollTop=795;
   await act(async () => { await userEvent.click(screen.getByRole("link",{name:"Read deployment guidance"})); });
-  expect(await screen.findByRole("heading",{name:"Run your own backend."})).toBeInTheDocument();
+  expect(await screen.findByRole("heading",{name:"Run your own Token Tracker"})).toBeInTheDocument();
   expect(scroller.scrollTop).toBe(0);
 });

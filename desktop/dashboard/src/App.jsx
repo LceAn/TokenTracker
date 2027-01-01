@@ -22,6 +22,7 @@ import { useNavigationRequests } from "./hooks/use-navigation-requests.js";
 import { CloudContextualPrompt } from "./components/cloud/CloudContextualPrompt.jsx";
 import { clearCloudPromptIntent } from "./lib/cloud-prompt-policy.js";
 import { AppLayout } from "./ui/components/Sidebar.jsx";
+import { SiteContext } from "./ui/public/SiteContext.jsx";
 import { LegalLinks } from "./ui/components/LegalLinks.jsx";
 import { ToastProvider } from "./ui/components/Toast.jsx";
 import {
@@ -90,6 +91,8 @@ const DashboardPage = lazy(() =>
 const IpCheckPage = lazy(() => import("./pages/IpCheckPage.jsx"));
 const ServiceStatusPage = lazy(() => import("./pages/ServiceStatusPage.jsx"));
 const AchievementsPage = lazy(() => import("./pages/AchievementsPage.jsx"));
+const WebDesk = lazy(() => import("./ui/theme/WebDesk.jsx"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage.jsx"));
 const CommunityHome = lazy(() => import("./pages/CommunityHome.jsx"));
 const PublicHeader = lazy(() => import("./ui/public/PublicPageShell.jsx").then(m => ({ default: m.PublicHeader })));
 const LandingPage = lazy(() =>
@@ -152,7 +155,8 @@ export default function App() {
   // Subscribing to locale here makes App rerender on language switch, which
   // rebuilds every child element reference and triggers copy() re-evaluation
   // across the tree — without unmounting lazy-loaded pages.
-  const { resolvedLocale } = useLocale();
+  const siteLocale = useLocale();
+  const { resolvedLocale } = siteLocale;
   const location = useLocation();
   const navigate = useNavigate();
   const insforge = useInsforgeAuth();
@@ -301,6 +305,7 @@ export default function App() {
   const isCloudPath = normalizedPath === "/cloud";
   const isCheckoutPath = normalizedPath === "/billing/checkout";
   const isSelfHostPath = normalizedPath === "/self-host";
+  const isCommunityPath = normalizedPath === "/community";
   const isFeaturesPath = normalizedPath === "/features";
   // This fork: the site's themes page, public as /features is.
   const isThemesPath = normalizedPath === "/themes";
@@ -313,7 +318,8 @@ export default function App() {
   const isIpCheckPath = normalizedPath === "/ip-check";
   const isServiceStatusPath = normalizedPath === "/service-status";
   const isAchievementsPath = normalizedPath === "/achievements";
-  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath || isThemesPath || isAboutPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
+  const sitePage = isFeaturesPath || isThemesPath || isAboutPath || isCommunityPath || isSelfHostPath;
+  if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || sitePage || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
   if (profileUserId) {
@@ -330,6 +336,8 @@ export default function App() {
     PageComponent = CloudCheckoutPage;
   } else if (isSelfHostPath) {
     PageComponent = SelfHostPage;
+  } else if (isCommunityPath) {
+    PageComponent = CommunityPage;
   } else if (isFeaturesPath) {
     PageComponent = FeaturesPage;
   } else if (isThemesPath) {
@@ -355,7 +363,7 @@ export default function App() {
   // This fork: /features and /themes are pages of the site, with a header and
   // a footer of their own; they are not given the app's sidebar.
   const showSidebar =
-    !publicMode &&
+    !sitePage && !publicMode &&
     (!isAuthGateTriggered || (!hostedWeb && (isCloudPath || isCheckoutPath || isSelfHostPath))) &&
     (normalizedPath === "/dashboard" ||
       normalizedPath === "/" ||
@@ -405,7 +413,7 @@ export default function App() {
     content = <WrappedPage />;
   } else if (gate === "landing") {
     content = hostedWeb ? <CommunityHome key={resolvedLocale} /> : <LandingPage signInUrl="/login" signUpUrl="/login" />;
-    hasLandingFooter = !hostedWeb;
+    hasLandingFooter = true;
   } else {
     const pageNode = (<>
       {isDashboardDefaultPath && cloudAuthSignedIn && !publicMode && !mockEnabled && !screenshotMode && (
@@ -441,7 +449,7 @@ export default function App() {
         </AppLayout>
       );
     } else {
-      const siteNav = visitorHome && !isFeaturesPath && !isThemesPath && !isAboutPath;
+      const siteNav = visitorHome && !sitePage;
       content = siteNav ? (
         <>
           <PublicHeader active={isLeaderboardPath ? "leaderboard" : isSelfHostPath ? "selfhost" : ""} wide />
@@ -458,12 +466,15 @@ export default function App() {
           <UpdatesProvider>
             <LoginModalProvider>
               <Suspense fallback={isLeaderboardPath || profileUserId ? <div aria-hidden className="min-h-screen" /> : null}>
-                {content}
+                <SiteContext.Provider value={{ hosted: hostedWeb, signedIn: cloudAuthSignedIn, ...siteLocale }}>
+                  {content}
+                </SiteContext.Provider>
               </Suspense>
-              {!isLocalMode && !showSidebar && !hasLandingFooter && (
+              {!isLocalMode && !showSidebar && !sitePage && !hasLandingFooter && (
                 <footer className="px-4 py-6"><LegalLinks /></footer>
               )}
               <Suspense fallback={null}>
+                {hostedWeb && !["/login","/reset-password","/device","/auth/callback","/auth/native-callback"].includes(normalizedPath) && <WebDesk />}
                 {showSidebar ? <CommandPalette /> : null}
                 <InstanceSwitchSignIn />
                 <LoginModal />
