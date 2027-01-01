@@ -4,11 +4,53 @@
 
 One section per release, newest first. A section is bilingual: Chinese first, a line holding only `---`, then English. `node desktop/scripts/ops/changelog.cjs release-body <version>` prints a section as the GitHub Release body, and the dashboard's What's new page reads this file too, so a version's changes go under "这一版有什么" / "Changes in this release", grouped as 新增 / 改进 / 修复 (Added / Improved / Fixed). How to maintain it is in [CONTRIBUTING.md](CONTRIBUTING.md); what comes next is in [ROADMAP.md](ROADMAP.md).
 
-本分支基于 [TokenTracker](https://github.com/xiufengsun/TokenTracker) by [@xiufengsun](https://github.com/xiufengsun)，MIT License，上游的版权声明完整保留。
-
-This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker) by [@xiufengsun](https://github.com/xiufengsun). MIT License, with the upstream copyright notice preserved in full.
+DuneTally（砂记）基于 [@xiufengsun 的 TokenTracker](https://github.com/xiufengsun/TokenTracker) 二次开发，遵循 [MIT](LICENSE) 许可。
 
 ## [未发布]
+
+## [3.0.0] — 2027-01-02 · 上游 v1.5.77
+
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v3.0.0
+
+### 这一版有什么
+
+#### 新增
+
+- 桌面应用更名为 DuneTally（砂记）。沙丘和落日组成的新图标会出现在安装器、桌面、托盘和网页中。桌面端与 DuneTally Server 从 3.0.0 起分别维护版本。
+- Windows 可以从托盘打开悬浮小组件，在用量、费用、额度、热力图、时钟、周历和专注计时等视图间切换。支持调整尺寸、配色、点击行为和额度重置提醒。
+- 模型卡片支持实时预览，可以只保留工具图标，也可以分别调整信息密度、数值、占比和用量条。侧边栏新增聚焦、图标栏和网格等布局。
+
+#### 改进
+
+- 在「设置 → 外观」分别选择界面风格、玻璃材质和背景。Material 桌面也能搭配暖砂背景和半透明面板。
+- 重新整理菜单栏与小组件、排行榜和设置页面。用量页的时间范围统一控制热力图和每日明细，设备和模型都可命名、合并。
+- 网页工作坊支持组合界面、菜单栏、小组件和桌宠，在浏览器里预览、固定、分享和改作。自建服务保留已有安装步骤、作品与收藏。
+
+#### 修复
+
+- 修正窄窗口下每日明细和小组件的内容对齐。切换侧边栏布局、背景和卡片样式时保留各自设置。
+- Windows 沿用旧版数据目录和更新识别方式。首次从 2.x 升级需要更新桌面程序，手动安装请选择 DuneTally-Setup.exe。
+
+---
+
+### Changes in this release
+
+#### Added
+
+- DuneTally brings a new sunset and dune icon to the installer, desktop, tray and web. DuneTally Desktop and DuneTally Server start at 3.0.0 and can ship independently.
+- Open a floating widget from the Windows tray. Switch between usage, cost, limits, heatmap, clock, calendar and focus views. Choose a size, palette, click action and reset alerts.
+- Preview model cards as you edit them. Keep tool icons only or choose the density, values, shares and bars to display. New sidebar options include focus, icon rail and grid layouts.
+
+#### Improved
+
+- Choose the interface style, glass and background independently in Settings → Appearance. Material desktop works with translucent panels and the warm sand backdrop.
+- Refreshed the menu bar and widgets page, leaderboard and settings. One date range controls both the heatmap and daily details. Models and devices can be renamed and grouped.
+- Combine interface styles, menu bars, widgets and pets in the web studio. Preview, pin, share and remix designs. Server upgrades retain existing installation steps, designs and favorites.
+
+#### Fixed
+
+- Corrected alignment in daily details and widgets at small sizes. Sidebar, background and model card preferences are retained when switching layouts.
+- Windows keeps existing data and recognizes previous installations. The first update from 2.x includes the desktop host. For a manual installation use DuneTally-Setup.exe.
 
 ## [2.2.13] — 2027-01-01 · 上游 v1.5.77
 

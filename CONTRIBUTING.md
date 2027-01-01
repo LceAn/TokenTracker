@@ -98,6 +98,8 @@ anon key 是实例的公开访问凭据，本来就在网页源码里，不是�
 
 ### 每周同步上游
 
+「官方原版」导航只同步侧边栏视图。获取基础项目的源提交后，在 `desktop/` 下执行 `node scripts/sync-official-sidebar.cjs <源提交>`，再加 `--check` 校验。图标、更新地址、页面权限和显示偏好由砂记独立维护。
+
 假设 `upstream` 指向原仓库，`origin` 指向本分支：
 
 ```bash
@@ -163,7 +165,7 @@ dotnet test TokenTrackerWin.Tests/TokenTrackerWin.Tests.csproj -c Release
 
 ### 发布 Windows 版
 
-版本号由本分支自己编，写在 `desktop/FORK_VERSION`（`x.y.z`），从 `2.0.0` 起：修复和小步的功能升末位，有一批需要单独介绍的大功能时升中位，有不兼容的改动升首位。它和上游的版本号没有对应关系。上游的版本号文件原样保留，所以同步时不会在版本号上冲突；每次同步的提交标题和更新日志的标题里写明基于上游哪个版本。
+DuneTally（砂记）自 3.0.0 起使用独立品牌。应用版本取自 `desktop/FORK_VERSION`，服务端独立读取 `server/VERSION` 和 `server/RELEASE_DATE`。两边使用三段式版本号，各自按变更范围递增。`desktop/package.json` 和同步管理的文件记录基础引擎版本，便于跟进维护更新。
 
 **版本号按顺序走，不跳号。** 发布时用紧接着上一个已发布版本的号码：末位加 1，按上面的规则该升中位或首位时就进位。一个号码哪怕已经打过测试包，或者只部署过在线版，也照它发布，不因为测试包先用过这个号码就跳到下一个；测试包比正式版旧时，持有人装上正式版就好。要跳过某个号码，由仓库的主人决定，发版时不自行定。（2026-12-14 定下：此前 2.2.3 只出过测试包，发布时把 2.2.3 和之后的改动并成了一版 v2.2.4，号码从 v2.2.2 直接跳到了 v2.2.4。）
 
@@ -181,14 +183,15 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 2.2.13 把 npm 自动生成的 `node_modules/.package-lock.json` 放进小包，随本地服务更新。给 2.2.11 和 2.2.12 打这个过渡包时，从校验通过的 2.2.12 便携版中取出 `TokenTracker.runtime.json`，在构建命令后加 `-PreviousRuntimeManifest <该文件的路径>`。小包按旧清单命名，安装后写入新的清单。其余运行文件有任何增删或内容变化，构建就会停止。日常发布使用默认命令即可。
 
-推送 `main` 和标签 `v<版本号>`，在 GitHub 上建 Release，正文用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成。上传输出目录内全部五个文件，核对远端摘要后发布。追加其它平台的包时，保留 `SHA256SUMS` 中 Windows 的四条记录。
+推送 `main` 和标签 `v<版本号>`，用 `node scripts/ops/changelog.cjs release-body <版本号>` 生成发布说明。将 Windows 输出目录内 5 个安装或更新文件及 `SHA256SUMS` 一并上传，核对远端摘要后发布。追加其他平台的包时，保留 Windows 的 5 条记录。
 
 | Windows 文件 | 用途 |
 | --- | --- |
-| `TokenTracker-Setup.exe` 和 `TokenTracker-win-x64.zip` | 完整安装和便携版，旧版更新器仍取前者 |
+| `DuneTally-Setup.exe` 和 `DuneTally-win-x64.zip` | 桌面安装程序与便携版 |
+| `TokenTracker-Setup.exe` | 与安装程序逐字节一致，供已安装的 2.x 更新器识别 |
 | `TokenTracker-Dashboard-<host>.zip` | 托盘、CLI 和运行环境兼容时，只换网页资源。用户确认后刷新仪表盘、宠物和额度窗口 |
 | `TokenTracker-Update-<runtime>.exe` | 已安装的运行环境一致时，更新桌面程序、CLI 和网页，仍须重启。只供更新器使用 |
-| `SHA256SUMS` | 四个文件的校验值，也是小包的发现入口。文件名里的摘要用于匹配兼容性，保留原名 |
+| `SHA256SUMS` | 5 个文件的校验值。更新器按原始文件名发现兼容包 |
 
 首次升级到支持小包的版本，仍需完整安装一次。之后 Windows 社区版从 GitHub 同一渠道更新，按上表匹配，不依赖上一版的压缩包。打包脚本按实际文件生成运行环境清单，按桌面程序源码、CLI 和运行环境生成界面兼容标识。更新器在下载前和应用前校验要复用的本机文件。切换渠道、使用镜像或缺少匹配的小包时取完整安装包。
 
@@ -199,6 +202,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 弹窗会先给说明做摘要：一个版本的变化写在「这一版有什么」一节里，用「新增 / 改进 / 修复」三个小标题分组（英文是 Added / Improved / Fixed），弹窗就照这三组归纳，每组最多十条。没有这些小标题时，弹窗只取这一节里的条目，按字面意思粗略归类。
 
 ### 发布 macOS 和 Linux 版
+
+使用 `DuneTally.dmg` 和 `DuneTally-linux-x86_64.{AppImage,deb,rpm}`。同时保留旧版更新所需的 `TokenTrackerBar.dmg` 副本，校验表中列出两份 DMG 的相同摘要。
 
 这两个平台需要 macOS/Xcode 和 Linux 的工具链，本机没有，所以在 GitHub 上构建：`.github/workflows/fork-build-mac-linux.yml` 从**已有的发布标签**取源码（标签处的 `desktop/FORK_VERSION` 必须和标签一致），不改任何源码。构建时把分支的版本号传进去（macOS 用 `MARKETING_VERSION`，Linux 用合并进 Tauri 的配置），并让网页面板指向本分支的发布。上游的版本号文件原样保留。
 
@@ -319,6 +324,8 @@ A theme is one piece of `tt-theme/v1` JSON. The fields and their ranges are what
 
 ### Weekly sync from upstream
 
+Refresh the original navigation view from `desktop/` with `node scripts/sync-official-sidebar.cjs <upstream-commit>` after fetching that commit. Repeat with `--check` to verify. The brand, update endpoints, page permissions and local preferences stay in the DuneTally shell.
+
 Assuming `upstream` is the original repository and `origin` is this fork:
 
 ```bash
@@ -384,7 +391,7 @@ The release notes are written once, in [CHANGELOG.md](CHANGELOG.md) at the repos
 
 ### Releasing the Windows build
 
-The fork numbers its releases itself. The version lives in `desktop/FORK_VERSION` (`x.y.z`) and starts at `2.0.0`: bump the last part for a fix or a small feature, the middle part when a batch of features deserves an introduction of its own, and the first part for a change that is not backwards compatible. The numbers do not correspond to upstream's. Upstream's version files stay identical to upstream, so a sync never conflicts on a version number; the sync commit's title and the changelog's headings name the upstream version a build carries.
+DuneTally starts at 3.0.0. The desktop reads `desktop/FORK_VERSION`. DuneTally Server reads `server/VERSION` and `server/RELEASE_DATE`. These application versions advance independently. The synchronized engine files, including `desktop/package.json`, retain the base engine version for maintenance merges.
 
 **The numbers go in order, and none is skipped.** A release takes the number right after the last one published: the last part plus one, carried into the middle or first part where the rule above says so. A number is published as itself even when a test build, or only the hosted web page, has worn it before; it is not jumped over for that, and whoever holds the older test build installs the release. Skipping a number is the owner of the repository's decision, and is not made at release time. (Set down on 2026-12-14: until then 2.2.3 had been a test build only, and the release folded 2.2.3 and what came after into v2.2.4, so the number went from v2.2.2 straight to v2.2.4.)
 
@@ -402,9 +409,9 @@ The script runs the tests and validators, builds the dashboard, bundles the Node
 
 Starting with 2.2.13, npm’s generated `node_modules/.package-lock.json` ships with the CLI. To build the transition package for 2.2.11 and 2.2.12, extract `TokenTracker.runtime.json` from the verified 2.2.12 portable zip and pass `-PreviousRuntimeManifest <path>` to the build script. The installer targets the old manifest and writes the new one. The build stops if any other runtime file was added, removed or changed. Subsequent releases use the default command.
 
-Push `main` and the tag `v<version>`, create the GitHub Release with the body printed by `node scripts/ops/changelog.cjs release-body <version>`, upload all five files and check the remote digests before publishing. Preserve all four Windows entries in `SHA256SUMS` when adding other platforms.
+Push `main` and `v<version>`. Generate notes with `node scripts/ops/changelog.cjs release-body <version>`. Upload the five Windows artifacts and `SHA256SUMS` together and verify the remote digests before publishing. Retain all five Windows checksum entries when adding other platforms.
 
-Keep the full installer and portable zip for new and older clients. The two additional assets are for the Windows community updater. Keep their names intact. It looks them up in `SHA256SUMS` on the same GitHub channel and checks the installed files before downloading and applying them.
+Publish `DuneTally-Setup.exe` and `DuneTally-win-x64.zip` for manual downloads. Preserve the identical `TokenTracker-Setup.exe` alias for installed 2.x clients. The updater verifies both of the following packages against `SHA256SUMS` and the installed files.
 
 - `TokenTracker-Dashboard-<host>.zip` refreshes the dashboard, pet and quota views when the native sources, CLI and runtimes match. The updater extracts a fresh directory under `EmbeddedServer/tokentracker/dashboard/hot/` and atomically switches `dashboard/active.json`. To restore the bundled UI, quit, move that pointer aside and reopen. The native binary and Windows installation record keep their original version until the next installer runs.
 - `TokenTracker-Update-<runtime>.exe` replaces the native app, CLI and dashboard on restart when the installed runtimes match. The first upgrade to an updater with these manifests, a mirror, a channel switch or an incompatible runtime uses the full installer. Skipping versions needs no intermediate packages.
@@ -414,6 +421,8 @@ The release notes have a fixed shape, because the dashboard reads them: Chinese 
 The dialog summarizes the notes first: a version's changes go in one section, grouped under 新增 / 改进 / 修复 (Added / Improved / Fixed), and the dialog follows those three groups, ten items each at most. Without those headings it takes that section's bullets and sorts them roughly by their wording.
 
 ### Releasing the macOS and Linux builds
+
+Use `DuneTally.dmg` and `DuneTally-linux-x86_64.{AppImage,deb,rpm}`. Keep the identical `TokenTrackerBar.dmg` alias for earlier updates and list both disk images in the checksums.
 
 These two platforms need toolchains this machine does not have (macOS with Xcode, and Linux), so they are built on GitHub: `.github/workflows/fork-build-mac-linux.yml` checks out **an existing release tag** (`desktop/FORK_VERSION` at the tag must match it) and changes no source. The build passes the fork's version in (through `MARKETING_VERSION` on macOS and the merged Tauri config on Linux) and points the dashboard at the fork's releases. Upstream's version files stay as they are.
 

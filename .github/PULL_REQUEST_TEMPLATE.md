@@ -4,16 +4,18 @@
 
 ## Scope
 
-- [ ] CLI (`src/`)
-- [ ] Dashboard (`dashboard/`)
-- [ ] macOS app (`TokenTrackerBar/`)
-- [ ] Windows app (`TokenTrackerWin/`)
+- [ ] CLI (`desktop/src/`)
+- [ ] Dashboard (`desktop/dashboard/`)
+- [ ] macOS app (`desktop/TokenTrackerBar/`)
+- [ ] Windows app (`desktop/TokenTrackerWin/`)
+- [ ] Linux app (`desktop/TokenTrackerLinux/`)
+- [ ] DuneTally Server (`server/`)
 - [ ] Docs / CI / config
 
 ## Checklist
 
 - [ ] `npm test` passes
-- [ ] New user-facing strings go through `dashboard/src/content/copy.csv` (no hardcoded UI text)
+- [ ] New user-facing strings go through `desktop/dashboard/src/content/copy.csv` (no hardcoded UI text)
 - [ ] Commits follow conventional style (`feat:` / `fix:` / `refactor:` / `docs:` / `chore:` / `test:` / `ci:`)
 - [ ] PR description explains *why*, not just *what*
 

@@ -175,7 +175,36 @@ function promoteHeadings(text) {
   }).join('\n');
 }
 
+// Render 2.x notes with their original asset names. A desktop version no
+// longer implies a matching server release or a server asset on that tag.
+function duneDownloads(language) {
+  const zh = language === 'zh';
+  const downloads = [
+    ['DuneTally-Setup.exe', 'Windows 安装程序', 'Windows installer'],
+    ['DuneTally-win-x64.zip', 'Windows 便携版', 'Windows portable app'],
+    ['DuneTally.dmg', 'macOS 通用版（{{DMG_MB}}）', 'macOS universal ({{DMG_MB}})'],
+    ['DuneTally-linux-x86_64.AppImage', 'Linux 免安装版（{{APPIMAGE_MB}}）', 'Linux portable app ({{APPIMAGE_MB}})'],
+    ['DuneTally-linux-x86_64.deb', 'Debian / Ubuntu（{{DEB_MB}}）', 'Debian / Ubuntu ({{DEB_MB}})'],
+    ['DuneTally-linux-x86_64.rpm', 'Fedora / RHEL（{{RPM_MB}}）', 'Fedora / RHEL ({{RPM_MB}})'],
+    ['SHA256SUMS', '文件校验值', 'File checksums'],
+  ];
+  const server = 'https://github.com/LceAn/DuneTally/tree/main/server';
+  return [
+    zh ? '## 下载' : '## Download',
+    '',
+    zh ? '| 文件 | 用途 |' : '| File | Use |',
+    '| --- | --- |',
+    ...downloads.map(row => '| `' + row[0] + '` | ' + row[zh ? 1 : 2] + ' |'),
+    '',
+    zh ? 'macOS 包采用临时签名。旧名称的兼容文件供 2.x 自动更新使用。'
+      : 'The macOS build is ad-hoc signed. Assets with legacy names support automatic updates from 2.x.',
+    '',
+    zh ? '[DuneTally Server 另行发布](' + server + ')。' : '[DuneTally Server ships separately](' + server + ').',
+  ].join('\n');
+}
+
 function downloadSection(version) {
+  if (compareVersions(version, '3.0.0') >= 0) return duneDownloads('zh');
   return [
     '## 下载',
     '',
@@ -197,6 +226,7 @@ function downloadSection(version) {
 }
 
 function downloadSectionEn(version) {
+  if (compareVersions(version, '3.0.0') >= 0) return duneDownloads('en');
   return [
     '## Download',
     '',
@@ -234,6 +264,7 @@ const THANKS_EN = [
 // the files) and the credit.
 function releaseBody(entry, { version, upstream } = {}) {
   const name = version || entry.version;
+  const dune = compareVersions(name, '3.0.0') >= 0;
   const base = upstream || entry.upstream;
   if (!base) throw new Error(`## [${entry.version}] does not name the upstream version`);
   if (entry.empty) throw new Error(`## [${entry.version}] is empty`);
@@ -242,23 +273,23 @@ function releaseBody(entry, { version, upstream } = {}) {
     '> **中英双语，中文在前，英文见分割线之后。**',
     '> **Bilingual post: Chinese first, English below the divider.**',
     '',
-    `${lead} 基于上游 ${base}。`,
+    dune ? 'DuneTally · 砂记 ' + lead : `${lead} 基于上游 ${base}。`,
     '',
     promoteHeadings(entry.zh),
     '',
     downloadSection(name),
     '',
-    THANKS,
+    dune ? '基于 [@xiufengsun 的 TokenTracker](https://github.com/xiufengsun/TokenTracker) 二次开发，遵循 MIT 许可。' : THANKS,
     '',
     '---',
     '',
-    `${lead} is based on upstream ${base}.`,
+    dune ? 'DuneTally ' + lead : `${lead} is based on upstream ${base}.`,
     '',
     promoteHeadings(entry.en),
     '',
     downloadSectionEn(name),
     '',
-    THANKS_EN,
+    dune ? 'Based on [TokenTracker by @xiufengsun](https://github.com/xiufengsun/TokenTracker) under the MIT license.' : THANKS_EN,
     '',
   ].join('\n');
 }

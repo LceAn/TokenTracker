@@ -1,111 +1,103 @@
-# Token Tracker Community Edition
-
-[简体中文](README.md) · **English**　｜　[Product tour](https://token.lcean.com/features) · [Download](https://github.com/LceAn/TokenTracker/releases/latest) · [Theme market](https://token.lcean.com/themes) · [Community](https://token.lcean.com/community) · [Self-host](server/PACKAGE.en.md)
-
-**How many tokens did Claude Code and Codex use this month? Which project cost the most?** Token Tracker reads usage records on your computer from tools such as Claude Code, Codex, Cursor and Gemini CLI. One dashboard shows usage and estimated cost by tool, model and time period.
-
-Start on one computer without an account. To sync devices, choose the [community site](https://token.lcean.com) or run your own server. You can also open the studio in your browser and design a focus timer, a menu bar or a little pixel cat.
-
-[Desktop v2.2.13](https://github.com/LceAn/TokenTracker/releases/tag/v2.2.13)　·　[Server 2027.01.01.2](server/VERSION)　·　[MIT](LICENSE)
+<div align="center">
+  <img src="desktop/dashboard/public/app-icon.png" width="94" height="94" alt="DuneTally sunset and dune icon">
+  <h1>DuneTally</h1>
+  <p><strong>See what your AI coding tools use and what that usage costs, right on your desktop.</strong></p>
+  <p><a href="README.md">简体中文</a> · English</p>
+  <p><a href="https://github.com/LceAn/DuneTally/releases/latest"><strong>Download</strong></a>　·　<a href="https://token.lcean.com">Web app</a>　·　<a href="https://token.lcean.com/themes">Theme studio</a>　·　<a href="server/PACKAGE.en.md">Self-host</a>　·　<a href="CHANGELOG.md">Changelog</a></p>
+</div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/en/dashboard-dark.png">
-  <img src="docs/readme/en/dashboard-light.png" alt="Community desktop dashboard with the model breakdown and activity heatmap on the left and monthly tokens, estimated cost and daily usage on the right.">
+  <img src="docs/readme/en/dashboard-light.png" width="100%" alt="DuneTally 3.0.0 with the Warm Sand backdrop, model cards, daily totals, activity heatmap and trend.">
 </picture>
 
-*Desktop v2.2.13 with sample data. Estimates use recorded activity and reference prices. Check the provider’s invoice for actual charges.*
+<p align="center"><sub>Warm Sand · Demo data　/　Desktop source <a href="desktop/FORK_VERSION">3.0.0</a>　/　Server source <a href="server/VERSION">3.0.0</a>　/　<a href="LICENSE">MIT</a></sub></p>
 
-## Start on one computer
+How many tokens did you spend in Claude Code and Codex this month? Which project drove yesterday’s spike? DuneTally brings together local usage records from Claude Code, Codex, Cursor, Gemini CLI and other coding tools. Choose a date range and trace the total back to a tool, a model or a day’s input, output, cache and reasoning tokens.
 
-1. Install the community build for your platform. Launch it and use your AI tools as usual.
-2. Open the lightning icon in the system tray or macOS menu bar. In **Tokens**, pick a day, week, month, year, all time or a custom range.
-3. Find a busy day in the daily breakdown. Check project usage to see where the tokens went, then compare cache hit rates across tools and models in the analysis view.
+**Local tracking works without an account.** To combine computers, connect to a hosted instance or your own DuneTally Server. Costs are estimates based on usage and reference prices. Check your provider’s bill for actual charges.
 
-| Platform | Downloads | Which one to use |
-| --- | --- | --- |
-| Windows x64 | [Installer](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTracker-Setup.exe) · [Portable ZIP](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTracker-win-x64.zip) | Use `TokenTracker-Setup.exe` for a per-user installation |
-| macOS | [TokenTrackerBar.dmg](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTrackerBar.dmg) | Universal build for Apple silicon and Intel. Drag the app to Applications. The community build is ad hoc signed |
-| Linux x86_64 | [AppImage](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTracker-linux-x86_64.AppImage) · [DEB](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTracker-linux-x86_64.deb) · [RPM](https://github.com/LceAn/TokenTracker/releases/latest/download/TokenTracker-linux-x86_64.rpm) | Make the AppImage executable, or use the package for your distribution |
+## Install and update
 
-[All releases](https://github.com/LceAn/TokenTracker/releases) · [Latest SHA256SUMS](https://github.com/LceAn/TokenTracker/releases/latest/download/SHA256SUMS). The built-in updater selects `TokenTracker-Dashboard-*` and `TokenTracker-Update-*` automatically. The upstream project maintains the npm and Homebrew distributions.
+[Latest published builds](https://github.com/LceAn/DuneTally/releases/latest) · [All releases](https://github.com/LceAn/DuneTally/releases) · [SHA256SUMS](https://github.com/LceAn/DuneTally/releases/latest/download/SHA256SUMS)
 
-<details>
-<summary>Updates, pricing and troubleshooting</summary>
+The screenshots show the current source tree. Check the release page for the available version. These filenames apply from 3.0 onward. Earlier releases retain their original names.
 
-- **What’s new?** v2.2.13 adds Reset Radar to navigation, updates time-based Gemini Flash and Hunyuan prices, and fixes missing Pi usage. See the [changelog](CHANGELOG.md).
-- **How do I update?** On Windows, check Settings → About → Updates and keep the community channel selected. macOS supports in-app updates. For 2.2.0 and earlier, install the latest DMG manually once. Linux packages are available on the release page.
-- **Why does my estimate differ from my bill?** Check the date range, model aliases and cached tokens. Model pricing in Settings lets you review prices and set local rates or multipliers. Subscriptions and negotiated rates can change the final charge.
-- **Different names for one model?** Group aliases in model pricing. Expand the combined row to inspect the usage from each source.
-- **No records yet?** Check that the tool has written a usage record and that the current date range includes it. The web dashboard only shows records synced or imported into the selected instance.
-
-</details>
-
-## Design your workspace
-
-Pick a category in the [theme market](https://token.lcean.com/themes) to edit one component. Check other components under the preview to include them in the same design. **Try a preset** changes only the active component. Anyone can browse, edit, download and share links.
-
-[![The theme market with a window cat, a timer, component filters and starter designs.](docs/readme/en/market.png)](https://token.lcean.com/themes)
-
-| Open a starter | What you can change |
+| Platform | Package |
 | --- | --- |
-| [Interface · Fern garden](https://token.lcean.com/themes?starter=garden&part=dashboard) | Light and dark palettes, type, scale, card depth, borders, corners, glass and backdrop |
-| [Widget · Lilac postcard](https://token.lcean.com/themes?starter=postcard&part=widget) | A week calendar, local clock with optional seconds, focus timer or quota sample. Choose a wide or square layout, material and progress style |
-| [Menu bar · Window cat](https://token.lcean.com/themes?starter=window-cat&part=menubar) | Two display slots, icon, alignment, separator and material. Choose one to four site shortcuts in your preferred order |
-| [Pet · Blue orbit](https://token.lcean.com/themes?starter=orbit&part=pet) | Pick a built-in character or draw on a 12 × 12 grid. Set four colors, size and motion |
+| Windows x64 | Install `DuneTally-Setup.exe` for the current user or unpack `DuneTally-win-x64.zip` and run `DuneTally.exe` |
+| macOS | Open `DuneTally.dmg` and drag the app to Applications. The universal build for Apple silicon and Intel is ad-hoc signed |
+| Linux x86_64 | Choose AppImage, DEB for Debian / Ubuntu, or RPM for Fedora / RHEL |
 
-**Combine two designs.** Open the [cat menu bar](https://token.lcean.com/themes?starter=window-cat&part=menubar), check **Widget**, choose **Warm embers** and set the focus duration to 35 minutes. Select **Pin to site** to start the timer. Pins stay in this browser. Reloading resets the timer. The clock and calendar use local time. Usage, quota and cost in the web previews are examples.
+Upgrading from 2.x keeps the data directory and update channel. On Windows, go to Settings → About → Updates. The first upgrade to 3.0 requires a restart of the desktop app. The updater also uses compatibility files under legacy names. For manual installation, choose one package from the table.
+
+## Follow usage from a trend to a single day
+
+- **Find a spike.** Switch between daily, weekly, monthly, yearly and custom ranges. Read the 2D or 3D heatmap, open a tool’s model breakdown, then check daily details, projects and analytics.
+- **Organize records.** Rename devices and models, preview a group and merge multiple labels for the same device or model.
+- **Make it yours.** In Settings → Appearance, preview six navigation layouts and combine Standard or Material with your choice of background and glass. Keep just the tool logos or add percentages, tokens, costs and bars.
 
 <details>
-<summary>See the menu bar and calendar editors</summary>
+<summary>Preview tool cards and navigation layouts</summary>
 
-![A menu bar preview with three shortcuts, two display slots and icon settings](docs/readme/en/menu.png)
+![Live tool card preview with logos only and controls for individual metrics](docs/readme/en/logos.png)
 
-![A square calendar widget in the live editor](docs/readme/en/widget.png)
+![Six sidebar layout previews and icon color choices](docs/readme/en/sidebar.png)
 
 </details>
 
-- **Send it to a friend.** Select **Share via link**. Recipients can preview, remix or download the design. Anyone with the link can read the included components, description and credits. A JSON file also works.
-- **Publish to the community.** Sign in and confirm publication. People can search, save, download and remix with attribution. Authors can withdraw a listing. Independent links and downloaded files remain usable.
-- **Use it on desktop.** The web studio combines four components in `tt-pack/v1`. For desktop v2.2.13, select **Download colors only** and import the `tt-theme/v1` file in Settings → Appearance → Theme. Pinned web tools and shortcut menus run in the browser.
+## Keep a metric on your desktop
 
-[Five importable examples and API reference (Chinese)](docs/theme-packs.md) · [Complete Window cat JSON](desktop/dashboard/src/content/themes/window-cat.json) · [Sharing guidelines](https://token.lcean.com/community#guidelines)
+Open a floating widget from the Windows system tray. Choose limits, summary, trends, heatmap, top models, active days, clock, calendar or a focus timer. Compact, standard, wide and square sizes are available. Set tray metrics, click behavior and reset notifications separately. On macOS, start from the menu bar.
 
-## Accounts, sync and visibility
+![Windows tray and widget settings with a wide Warm Sand heatmap of the past 90 days](docs/readme/en/widgets.png)
+
+Try a [garden palette](https://token.lcean.com/themes?starter=garden&part=dashboard), [weekly calendar](https://token.lcean.com/themes?starter=postcard&part=widget), [window cat menu bar](https://token.lcean.com/themes?starter=window-cat&part=menubar) or [orbital pet](https://token.lcean.com/themes?starter=orbit&part=pet) in the [theme studio](https://token.lcean.com/themes). Combine templates, pin a preview in the browser, export JSON or share a remix link. A link includes the design, description and attribution, so review them before sharing.
+
+[Theme format and examples](docs/theme-packs.md) · [Window cat pack](desktop/dashboard/src/content/themes/window-cat.json) · [Community](https://token.lcean.com/community)
+
+## Sync and leaderboards
 
 | Goal | Where to start |
 | --- | --- |
-| Track one computer | Use the desktop app locally without an account |
-| Sync several devices | Choose the same instance under Settings → Cloud on each device, sign in with the same account and open the [personal dashboard](https://token.lcean.com/dashboard) |
-| Bring existing history | Import from the original cloud or an export file under Settings → Account. Review the merge preview for duplicate devices |
-| Share progress | Manage visibility and anonymity under public profile settings. View the [public leaderboard](https://token.lcean.com/leaderboard) |
-| Manage your own data | Deploy Server and enter its API address and public anon key in the client |
+| Combine computers | Choose the same instance in Settings → Cloud. Sign in to one account, enable sync and open the [dashboard](https://token.lcean.com/dashboard) |
+| Move existing history | Import from a previous instance or export file in Settings → Account. Check duplicate devices and the merge preview before confirming |
+| Join the [leaderboard](https://token.lcean.com/leaderboard) | Choose public visibility and anonymity in account settings. Filter by period and tool, customize columns and row density, or enter presentation mode |
 
-The [product tour](https://token.lcean.com/features), [about page](https://token.lcean.com/about), theme market, community, public leaderboard and [self-hosting guide](https://token.lcean.com/self-host) are open to visitors. The personal dashboard, syncing, publishing and saving favorites require sign-in. Each instance manages its own accounts and data. Sign in again when switching instances.
+<details>
+<summary>See the tool and developer rankings in Warm Sand</summary>
 
-Usage records are parsed locally. With sync enabled, your selected instance receives usage data such as timestamps, tools, models, token counts and cost. Usage sync excludes conversation text. Check the author, description and credit fields for private information before sharing. [Privacy](https://token.lcean.com/privacy.html)
+![Filtered leaderboard with compact rows and relative usage bars](docs/readme/en/ranking.png)
 
-## Run your own Server
+</details>
 
-Server has its own version and upgrade path. It includes the public website, personal dashboard, 24 backend functions, database installation and migration scripts, and a separately installable sign-in tool. You need an InsForge instance and HTTPS endpoints. Email sign-in follows your instance settings. Site owners can register Google, GitHub and Microsoft apps and configure their callbacks.
+When sync is enabled, the selected instance receives usage records such as timestamps, tools, models, token counts and costs. Usage sync excludes conversation text. Each instance manages accounts and data separately. Sign in again after switching instances. [Privacy](https://token.lcean.com/privacy.html)
 
-**To get the current studio**, build from this repository’s main branch. The `TokenTracker-server-2.2.13.zip` attached to desktop v2.2.13 contains the server code from that release. Start from a clean checkout with Git and Node.js 24.
+## DuneTally Server
+
+The server ships independently. It includes the web app, dashboard, theme marketplace, leaderboard, backend functions and database upgrade scripts. Deployment requires an InsForge instance and HTTPS. Existing installations can upgrade incrementally and retain designs, favorites and links.
+
+<details>
+<summary>Build the server and sign-in tool from source</summary>
+
+With Git and Node.js 24 installed, run these commands in a fresh working directory.
 
 ```sh
-git clone https://github.com/LceAn/TokenTracker.git
-cd TokenTracker
+git clone https://github.com/LceAn/DuneTally.git
+cd DuneTally
 npm --prefix desktop ci
 npm --prefix desktop/dashboard ci
 node server/self-host/package.cjs ../dist-server
 ```
 
-The build writes `TokenTracker-Server-*.tar.gz`, `TokenTracker-Signin-*.tgz` and matching SHA-256 files to `../dist-server`. Use the full installation for a new instance. Instances at step 22, 23 or 25 can upgrade the theme service separately while preserving designs, favorites and links.
+The `../dist-server` directory will contain `DuneTally-Server-*.tar.gz`, `DuneTally-Signin-*.tgz` and their SHA-256 checksums. Instance owners can configure GitHub, Google and Microsoft sign-in as needed.
 
-[Installation and upgrades](server/PACKAGE.en.md) · [Platform setup](server/README.en.md) · [Third-party sign-in](server/SIGNIN.md) · [Security and recovery](server/SECURITY.md)
+</details>
+
+[Install or upgrade](server/PACKAGE.en.md) · [Platform setup](server/README.en.md) · [Sign-in](server/SIGNIN.md) · [Security and backups](server/SECURITY.md)
 
 ## Contribute
 
-This free community fork is maintained by [@LceAn](https://github.com/LceAn). It builds on [TokenTracker by @xiufengsun](https://github.com/xiufengsun/TokenTracker), including the local collectors, dashboard and cross-platform clients. This branch focuses on a choice of sync services, self-hosting and a shared design studio. It builds and releases independently.
+[Issues](https://github.com/LceAn/DuneTally/issues) · [Development guide](CONTRIBUTING.md#english) · [Roadmap](ROADMAP.md#english) · [Vector logo](desktop/dashboard/public/brand-mark.svg)
 
-- [Report an issue](https://github.com/LceAn/TokenTracker/issues) with your OS, version, reproduction steps and redacted screenshots. Keep tokens, keys and session records private.
-- [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Desktop source](desktop/) · [Server source](server/) · [About this fork](FORK.md)
-- [MIT license](LICENSE) · [Third-party notices](desktop/THIRD_PARTY_NOTICES.md). The upstream copyright notice is preserved.
+Maintained by [@LceAn](https://github.com/LceAn), DuneTally builds on [TokenTracker by @xiufengsun](https://github.com/xiufengsun/TokenTracker) under the [MIT license](LICENSE).

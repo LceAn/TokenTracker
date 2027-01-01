@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions / showcase / general discussion
-    url: https://github.com/xiufengsun/TokenTracker/discussions
-    about: Use Discussions for questions, ideas, and showing off how you use TokenTracker.
+  - name: DuneTally community
+    url: https://token.lcean.com/community
+    about: Explore DuneTally projects and community resources.
   - name: Security report
-    url: https://github.com/xiufengsun/TokenTracker/security/advisories/new
-    about: Report a security vulnerability privately. Please don't open a public issue for these.
+    url: https://github.com/LceAn/DuneTally/blob/main/SECURITY.md
+    about: Read the reporting instructions before sharing sensitive details.

@@ -8,9 +8,9 @@
 
 ### 现在的版本
 
-当前版本为 2.2.13（2027-01-01），基于上游 v1.5.77。详见[更新日志](CHANGELOG.md)。
+DuneTally 当前开发版本为 3.0.0（2027-01-02）。详见[更新日志](CHANGELOG.md)。
 
-### 下一个版本：2.2.14
+### 下一个版本：3.0.1
 
 接下来会继续跟进 Windows 更新体验、大型数据库读取和第三方账号登录。下表列出计划和进度，实际发布内容以更新日志为准。
 
@@ -50,9 +50,9 @@ This file says what comes next. Once a version is released, everything marked **
 
 ### Current version
 
-The current release is 2.2.13 (2027-01-01), based on upstream v1.5.77. See the [changelog](CHANGELOG.md).
+The current DuneTally development version is 3.0.0 (2027-01-02). See the [changelog](CHANGELOG.md).
 
-### Next version: 2.2.14
+### Next version: 3.0.1
 
 Work continues on Windows updates, large database reads and sign-in with connected accounts. The table tracks plans and progress. See the changelog for what ships.
 
