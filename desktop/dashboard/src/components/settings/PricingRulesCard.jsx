@@ -239,6 +239,7 @@ export function PricingRulesCard({ active = true }) {
               {copy("settings.prices.rules.form.kind")}
             </div>
             <SegmentedControl
+              ariaLabel={copy("settings.prices.rules.form.kind")}
               options={kindOptions}
               value={draft.kind}
               onChange={(kind) => edit("kind", kind)}

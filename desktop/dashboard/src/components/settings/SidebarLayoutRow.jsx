@@ -16,6 +16,7 @@ export function SidebarLayoutRow() {
       hint={copy("settings.appearance.sidebar_layout.hint")}
       control={
         <SegmentedControl
+          ariaLabel={copy("settings.appearance.sidebar_layout.label")}
           options={[
             { value: COMMUNITY_LAYOUT, label: copy("settings.appearance.sidebar_layout.community") },
             { value: COMMUNITY_V1_LAYOUT, label: copy("settings.appearance.sidebar_layout.communityV1") },
