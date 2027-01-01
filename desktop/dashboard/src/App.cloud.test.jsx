@@ -8,11 +8,15 @@ import App from "./App.jsx";
 import { clearCloudPromptBackendState, publishCloudPromptBilling } from "./lib/cloud-prompt-policy.js";
 
 const labels = {
+  status: "Service status",
+  ip: "IP check",
+  home: "Community home",
   cloud: "Public Cloud plans",
   checkout: "Owned Cloud checkout",
   selfHost: "Self-host deployment guidance",
   features: "What the community edition adds",
   themes: "Themes for Token Tracker",
+  community: "Community projects",
   about: "About the community edition",
   dashboard: "Account dashboard",
   shell: "App shell",
@@ -71,6 +75,7 @@ vi.mock("./pages/SelfHostPage.jsx", () => ({
 vi.mock("./pages/FeaturesPage.jsx", () => ({
   FeaturesPage: () => <h1>{labels.features}</h1>,
 }));
+vi.mock("./pages/CommunityPage.jsx", () => ({ default: () => <h1>{labels.community}</h1> }));
 vi.mock("./pages/themes/ThemesPage.jsx", () => ({
   ThemesPage: () => <h1>{labels.themes}</h1>,
 }));
@@ -82,6 +87,10 @@ vi.mock("./pages/DashboardPage.jsx", () => ({
 }));
 // React 19 may pre-render the public landing route while the redirect
 // commits. Keep this routing test independent of the GSAP/WebGL renderer.
+vi.mock("./pages/CommunityHome.jsx", () => ({ default: () => <h1>{labels.home}</h1> }));
+vi.mock("./ui/public/PublicPageShell.jsx", () => ({ PublicHeader: () => <nav aria-label="Public" /> }));
+vi.mock("./pages/IpCheckPage.jsx", () => ({ default: () => <h1>{labels.ip}</h1> }));
+vi.mock("./pages/ServiceStatusPage.jsx", () => ({ default: () => <h1>{labels.status}</h1> }));
 vi.mock("./pages/LandingPage.jsx", () => ({ LandingPage: () => null }));
 vi.mock("./pages/LoginPage.jsx", () => ({
   LoginPage: () => <h1>{useLocation().pathname + useLocation().search}</h1>,
@@ -104,16 +113,33 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 
 describe("Cloud public routing", () => {
-  it("opens a self-hosted site on sign-in or its own dashboard, not on the official landing page", async () => {
+  it("shows a public home to visitors and keeps the signed-in overview", async () => {
     vi.stubEnv("VITE_INSFORGE_BASE_URL", "https://tokens.example.org");
     vi.stubEnv("VITE_INSFORGE_ANON_KEY", `h.${btoa(JSON.stringify({ role: "anon" }))}.s`);
     render(<MemoryRouter initialEntries={["/"]}><App /></MemoryRouter>);
-    expect(await screen.findByRole("heading", { name: "/login?next=%2F" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Community home" })).toBeInTheDocument();
     cleanup();
     auth.signedIn = true;
     auth.user = { id: "account-1" };
     render(<MemoryRouter initialEntries={["/"]}><App /></MemoryRouter>);
     expect(await screen.findByRole("heading", { name: labels.dashboard })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["/community", labels.community], ["/themes", labels.themes], ["/self-host", labels.selfHost], ["/features", labels.features],
+    ["/about", labels.about], ["/service-status", "Service status"], ["/ip-check", "IP check"],
+    ["/leaderboard", "/leaderboard"], ["/landing", "Community home"],
+  ])("keeps hosted %s outside the private workspace", async (route, title) => {
+    vi.stubEnv("VITE_INSFORGE_BASE_URL", "https://tokens.example.org");
+    vi.stubEnv("VITE_INSFORGE_ANON_KEY", "anon_" + "a".repeat(40));
+    render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.queryByLabelText(labels.shell)).toBeNull();
+  });
+
+  it.each(["/dashboard", "/settings", "/sessions", "/wrapped"])("keeps %s private", async route => {
+    render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "/login?next=" + encodeURIComponent(route) })).toBeInTheDocument();
   });
 
   it("keeps the device approval link and its code on a self-hosted site", async () => {
@@ -155,7 +181,7 @@ describe("Cloud public routing", () => {
   it.each([
     ["/cloud", labels.cloud, true],
     ["/billing/checkout?sku=cloud_usd_yearly", labels.checkout, true],
-    ["/self-host", labels.selfHost, true],
+    ["/self-host", labels.selfHost, false],
     ["/features", labels.features, false],
     ["/themes", labels.themes, false],
     ["/about", labels.about, false],

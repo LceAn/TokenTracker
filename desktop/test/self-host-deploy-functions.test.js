@@ -222,3 +222,30 @@ test("upsertSecrets refuses names and values the platform would reject or misrea
   assert.deepEqual(parseEnvFile("A=1\n\n# c\n  B = 'two'  \nC=a=b\n"), { A: "1", B: "two", C: "a=b" });
   assert.throws(() => parseEnvFile("NO_EQUALS_SIGN"), /Not a KEY=value line/);
 });
+
+test("deployment validates every entry before transmitting anything", async t=>{
+  const target=await instance(t);
+  const file=path.join(target.directory,"functions.json");
+  const original=JSON.parse(await fs.readFile(file,"utf8"));
+  const last=original.functions.at(-1);
+  for (const entry of [{...last,file:"../other.js"},{...last,file:"unrelated.js"},original.functions[0]]) {
+    await fs.writeFile(file,JSON.stringify({...original, functions:[...original.functions,entry]}));
+    await assert.rejects(deployFunctions({ api: target.api, key: target.admin, directory: target.directory }), /Invalid or duplicate/);
+  }
+  await fs.writeFile(file,JSON.stringify(original));
+  await assert.rejects(deployFunctions({api:"http://api.example.test",key:target.admin,directory:target.directory}),/HTTPS/);
+  await assert.rejects(upsertSecrets({api:target.api,key:target.admin,secrets:{FIRST:"ok",ACCESS_API_KEY:"private"}}),/dedicated/);
+  assert.equal(target.calls.length,0);
+});
+test("the deployment client refuses redirects and never repeats a service error body", async t=>{
+  const target=await instance(t);
+  for (const status of [302,500]) {
+    let redirects;
+    const fetchImpl=async (_,options)=>{ redirects=options.redirect; return new Response("private-response",{status}); };
+    await assert.rejects(deployFunctions({api:target.api,key:target.admin,directory:target.directory,fetchImpl}),err=>{
+      assert.doesNotMatch(err.message,/private-response/);
+      return true;
+    });
+    assert.equal(redirects,"error");
+  }
+});

@@ -17,6 +17,7 @@ export function problemText(problem) {
   const { path, reason } = problem;
   const at = { path };
   // Said without a place, since it is in the field's own name.
+  if (reason === "pack") return copy("studio.invalid");
   if (reason === "schema") return copy("settings.theme.problem.schema");
   if (reason === "id") return copy("settings.theme.problem.id");
   if (reason === "name") return copy("settings.theme.problem.name");

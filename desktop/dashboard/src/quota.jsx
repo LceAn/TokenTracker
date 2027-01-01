@@ -3,10 +3,11 @@ import { createRoot } from "react-dom/client";
 import { Check } from "lucide-react";
 import { CompactLimits, WidgetFace } from "./components/widgets/WidgetFace.jsx";
 import { WidgetShell } from "./components/widgets/WidgetShell.jsx";
-import { WIDGET_DEFAULTS } from "./components/widgets/widget-data.js";
+import { isInstrument, WIDGET_DEFAULTS } from "./components/widgets/widget-data.js";
 import { copy, isCopyLocaleLoaded, loadCopyLocale, setCopyLocale } from "./lib/copy";
 import { desktopQuotaRows, selectQuotaRows, mergeQuotaSnapshot, quotaPeriodLabel, quotaResetCountdown, quotaRunout } from "./lib/desktop-quota.js";
 import { limitProviderName } from "./lib/limits-providers.js";
+import { parseWidget } from "./lib/theme/pack";
 import "./quota.css";
 
 function send(message) { window.chrome?.webview?.postMessage(message); }
@@ -68,6 +69,8 @@ export function QuotaWidget() {
   };
   const options = { ...WIDGET_DEFAULTS, ...context.options };
   const quota = options.view === "quota";
+  const legacySkin = parseWidget(context.theme);
+  if (legacySkin && !options.design) options.design = JSON.stringify(legacySkin);
   const limits = compact.map(row => ({
     id: row.id,
     label: limitProviderName(row.provider),
@@ -80,7 +83,7 @@ export function QuotaWidget() {
   const empty = copy(stale ? "quota.stale" : context.limits ? rows.length ? "quota.unavailable" : "quota.empty" : "quota.loading");
   return (
     <WidgetShell options={options} light={context.light} onSend={send} toggle={toggle}
-      expanded={expanded} stale={quota ? stale : context.usageFailed} saveFailed={context.saveFailed}
+      expanded={expanded} stale={quota ? stale : !isInstrument(options.view) && context.usageFailed} saveFailed={context.saveFailed}
       picking={settings} onPick={() => setSettings(value => !value)}>
       {!quota && (
         <WidgetFace options={options} usage={context.usage} failed={context.usageFailed} expanded={expanded} />

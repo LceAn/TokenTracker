@@ -3,6 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext.jsx";
 import { LoginCard } from "../components/LoginCard.jsx";
 import { cloudLoginNextPath } from "../lib/login-return-path.js";
+import { ArrowRight, ChevronLeft } from "lucide-react";
+import { SiteContext } from "../ui/public/SiteContext.jsx";
+import "./login-site.css";
 import { copy } from "../lib/copy";
 
 /** @param {string} search */
@@ -15,6 +18,7 @@ function parseNext(search) {
 }
 
 export function LoginPage() {
+  const { hosted } = React.useContext(SiteContext);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
@@ -46,7 +50,7 @@ export function LoginPage() {
     if (status === "success" && type === "verify_email") {
       setBanner(copy("login.verify_email_success"));
     } else if (status === "error" && type === "verify_email" && err) {
-      setBanner(copy("shared.error.prefix", { error: err }));
+      setBanner(copy("login.oauth.verifyError"));
     }
   }, [searchParams]);
 
@@ -98,9 +102,9 @@ export function LoginPage() {
 
   if (!enabled) {
     return (
-      <div className="min-h-screen bg-oai-gray-950 text-oai-white font-oai antialiased dark flex flex-col">
-        <header className="border-b border-oai-gray-900 px-4 sm:px-6 py-4">
-          <Link to="/" className="text-sm font-medium text-oai-gray-400 hover:text-white no-underline">
+      <div className="tt-auth-page font-oai antialiased flex flex-1 flex-col">
+        <header className="border-b border-oai-gray-200 dark:border-oai-gray-800 px-4 sm:px-6 py-4">
+          <Link to="/" className="text-sm font-medium text-oai-gray-600 dark:text-oai-gray-300 hover:underline">
             {copy("login.back_home")}
           </Link>
         </header>
@@ -114,17 +118,26 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-oai-gray-950 text-oai-white font-oai antialiased dark flex flex-col">
-      <header className="border-b border-oai-gray-900 px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="tt-auth-page font-oai antialiased flex flex-1 flex-col">
+      <header className="border-b border-oai-gray-200 dark:border-oai-gray-800 px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link
           to={cloudLogin ? "/cloud" : "/"}
-          className="text-sm font-medium text-oai-gray-400 hover:text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 rounded"
+          className="text-sm font-medium text-oai-gray-600 dark:text-oai-gray-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500 rounded"
         >
-          {copy(cloudLogin ? "cloud.checkout.back" : "login.back_home")}
+          <ChevronLeft className="inline-block mr-1" size={15} />{copy(cloudLogin ? "cloud.checkout.back" : "login.back_home")}
         </Link>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
+      <main className="tt-auth-main" data-community={hosted && !cloudLogin}>
+        {hosted && !cloudLogin && (
+          <section className="tt-auth-copy">
+            <img src="/icon-192.png" alt="" width="54" height="54" />
+            <h1>{copy("login.hero")}</h1>
+            <p>{copy("login.why")}</p>
+            <p>{copy("login.guest")}</p>
+            <Link to="/community">{copy("login.browse")}<ArrowRight size={15} /></Link>
+          </section>
+        )}
         <div className="w-full max-w-md space-y-6">
           {banner ? (
             <div
@@ -142,13 +155,15 @@ export function LoginPage() {
             </div>
           ) : null}
 
-          <div className="border border-oai-gray-900 bg-oai-gray-950 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="tt-auth-card">
             <LoginCard
               hideLogo
+              immediateEmail={hosted}
+              oauthReturnPath={nextPath}
               reauth={requiresReauth}
               title={copy("login.title")}
-              subtitle={copy(cloudLogin ? trialLogin ? "cloud.login.trial_context" : "cloud.login.purchase_context" : "login.subtitle")}
-              className="p-8 bg-transparent"
+              subtitle={copy(cloudLogin ? trialLogin ? "cloud.login.trial_context" : "cloud.login.purchase_context" : hosted ? "login.notice" : "login.subtitle")}
+              className="p-5 sm:p-8 bg-transparent"
               onSuccess={() => {
                 if (isNativeLogin) {
                   window.location.href = "/auth/native-callback";

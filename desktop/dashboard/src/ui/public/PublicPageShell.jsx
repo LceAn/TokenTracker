@@ -1,87 +1,87 @@
-// This fork: the frame of a public page of the site — /features, /themes,
-// /about — a page anyone can be sent to, signed in or not: a header with the
-// places in it, the page in a column of its own, and a footer that says what
-// the project is and where its notes are. It has no sidebar: a visitor sent
-// here for one page is not being given the app.
-//
-// The validator that counts raw text in a JSX file takes anything between a
-// closing angle bracket and the next opening one for words, so every block of
-// markup here sits directly inside a function of its own, and every word of
-// the page comes from the copy registry.
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowUpRight, Languages, Menu, X } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
-import { CHANGELOG_URL, LATEST_RELEASE_URL, REPO_URL, ROADMAP_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
+import { CHANGELOG_URL, LATEST_RELEASE_URL, REPO_URL, ROADMAP_URL, UPSTREAM_REPO_URL, ISSUES_URL } from "../../lib/release-repo";
 import { safeWriteClipboard } from "../../lib/safe-browser";
 import { SiteThemeButton } from "./SiteThemeButton.jsx";
+import { SiteContext } from "./SiteContext.jsx";
 import "./public-page.css";
 
-// Where the header's links go: the pages of this app by their path, the rest by their address.
 const PLACES = [
-  { id: "leaderboard", to: "/leaderboard", label: "public.nav.leaderboard" },
-  { id: "about", to: "/about", label: "public.nav.about" },
-  { id: "features", to: "/features", label: "public.nav.features" },
-  { id: "themes", to: "/themes", label: "public.nav.themes" },
-  { id: "selfhost", to: "/self-host", label: "public.nav.selfhost" },
-  { id: "download", href: LATEST_RELEASE_URL, label: "public.nav.download", leaves: true },
-  { id: "login", to: "/login", label: "public.nav.login" },
+  ["features", "/features"], ["themes", "/themes"], ["community", "/community"],
+  ["leaderboard", "/leaderboard"], ["selfhost", "/self-host"], ["about", "/about"],
 ];
 
 function Brand() {
+  const { signedIn, hosted } = useContext(SiteContext);
   return (
-    <Link to="/" className="flex min-h-10 items-center gap-2 rounded-lg text-oai-black no-underline dark:text-oai-white">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-oai-brand-600 text-sm font-bold text-white dark:bg-oai-brand-500 dark:text-oai-gray-950">
-        {"T"}
-      </span>
-      <span className="text-sm font-semibold">{"Token Tracker"}</span>
-      <span className="rounded-full border border-oai-brand-500/40 px-2 py-0.5 text-[11px] font-medium text-oai-brand-700 dark:text-oai-brand-300">
-        {copy("features.web.badge")}
-      </span>
+    <Link to={signedIn && hosted ? "/landing" : "/"} className="tt-pub-brand">
+      <img src="/favicon-32.png" width="28" height="28" alt="" />
+      <span>{"Token Tracker"}</span>
     </Link>
   );
 }
 
-// The header lies across the whole width, so that what scrolls under it is
-// covered; what it holds is set in the page's own column, over the page's edge.
-function Header({ active, wide }) {
+const languages = [
+  ["zh", "简体中文"], ["zh-TW", "繁體中文"], ["en", "English"],
+  ["ja", "日本語"], ["ko", "한국어"], ["fr", "Français"], ["de", "Deutsch"],
+];
+
+function LanguageMenu() {
+  const { setLocale, resolvedLocale } = useContext(SiteContext);
+  if (!setLocale) return null;
   return (
-    <header className="tt-public-header z-20 border-b border-oai-gray-200 bg-oai-white/90 backdrop-blur-md dark:border-oai-gray-800 dark:bg-oai-gray-950/90">
-      <div className={cn("mx-auto flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6", wide ? "max-w-6xl" : "max-w-5xl")}>
+    <label className="tt-pub-language">
+      <Languages aria-hidden size={17} />
+      <select aria-label={copy("public.nav.language")} value={resolvedLocale} onChange={event => setLocale(event.target.value)}>
+        {languages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function PublicHeader({ active }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef(null);
+  const { signedIn } = useContext(SiteContext);
+  const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname]);
+  function close(event) {
+    if (open && event.key === "Escape") {
+      setOpen(false);
+      button.current?.focus();
+    }
+  }
+  return (
+    <header className="tt-public-header tt-site" onKeyDown={close}>
+      <div className="tt-public-row">
         <Brand />
-        <nav aria-label={copy("public.nav.label")}>
-          <ul className="flex flex-wrap items-center gap-1">
-            {PLACES.map((place) => {
-              const current = place.id === active;
-              const linkClass = cn(
-                "inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500",
-                current
-                  ? "bg-oai-gray-100 text-oai-black dark:bg-oai-gray-800 dark:text-white"
-                  : "text-oai-gray-600 hover:bg-oai-gray-100 hover:text-oai-black dark:text-oai-gray-400 dark:hover:bg-oai-gray-800 dark:hover:text-white",
-              );
-              if (place.href) {
-                return (
-                  <li key={place.id}>
-                    <a href={place.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                      {copy(place.label)}
-                    </a>
-                  </li>
-                );
-              }
-              return (
-                <li key={place.id}>
-                  <Link to={place.to} className={linkClass} aria-current={current ? "page" : undefined}>
-                    {copy(place.label)}
-                  </Link>
-                </li>
-              );
-            })}
-            {/* This fork: the site's light/dark switch — these pages have no sidebar to keep one. */}
-            <li>
-              <SiteThemeButton />
-            </li>
+        <button ref={button} className="tt-public-toggle" type="button" aria-label={copy("public.nav.label")}
+          aria-controls="site-places" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? <X size={19} /> : <Menu size={19} />}
+        </button>
+        <nav className="tt-public-menu" id="site-places" data-open={open} aria-label={copy("public.nav.label")}
+          onClick={event => { if (event.target.closest("a")) setOpen(false); }}>
+          <ul>
+            {PLACES.map(([id,to]) => (
+              <li key={id}>
+                <Link to={to} aria-current={active === id || pathname === to ? "page" : undefined}>
+                  {copy(`public.nav.${id}`)}
+                </Link>
+              </li>
+            ))}
+            <li><a href={LATEST_RELEASE_URL} target="_blank" rel="noopener noreferrer">{copy("public.nav.download")}<ArrowUpRight size={13} aria-hidden /></a></li>
           </ul>
         </nav>
+        <div className="tt-pub-controls">
+          <LanguageMenu />
+          <SiteThemeButton />
+          <Link className="tt-pub-sign" to={signedIn ? "/dashboard" : "/login"}>
+            {signedIn ? copy("public.nav.dashboard") : copy("public.nav.login")}
+          </Link>
+        </div>
       </div>
     </header>
   );
@@ -108,51 +108,68 @@ export function ShareLink({ url }) {
   );
 }
 
+
+const resources = [
+  [REPO_URL, "public.footer.source"], [ISSUES_URL, "public.footer.feedback"],
+  [CHANGELOG_URL, "public.footer.notes"], [ROADMAP_URL, "public.footer.roadmap"],
+  [UPSTREAM_REPO_URL, "public.footer.upstream"],
+];
+
 function Footer({ share }) {
   return (
-    <footer className="mt-12 border-t border-oai-gray-200 pt-6 dark:border-oai-gray-800">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-xl text-xs leading-5 text-oai-gray-500 dark:text-oai-gray-400">{copy("public.footer.made")}</p>
+    <footer className="tt-pub-footer">
+      <div className="tt-pub-info">
+        <Brand />
+        <p>{copy("public.footer.made")}</p>
         {share ? <ShareLink url={share} /> : null}
       </div>
       <nav aria-label={copy("public.footer.label")}>
-        <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-          <li>
-            <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer" className="text-oai-gray-600 underline-offset-2 hover:underline dark:text-oai-gray-400">
-              {copy("public.footer.notes")}
-            </a>
-          </li>
-          <li>
-            <a href={ROADMAP_URL} target="_blank" rel="noopener noreferrer" className="text-oai-gray-600 underline-offset-2 hover:underline dark:text-oai-gray-400">
-              {copy("public.footer.roadmap")}
-            </a>
-          </li>
-          <li>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="text-oai-gray-600 underline-offset-2 hover:underline dark:text-oai-gray-400">
-              {copy("public.footer.source")}
-            </a>
-          </li>
-          <li>
-            <a href={UPSTREAM_REPO_URL} target="_blank" rel="noopener noreferrer" className="text-oai-gray-500 underline-offset-2 hover:underline dark:text-oai-gray-500">
-              {copy("public.footer.upstream")}
-            </a>
-          </li>
-        </ul>
+        {resources.map(([href,label]) => (
+          <a key={href} target="_blank" rel="noopener noreferrer" href={href}>{copy(label)}</a>
+        ))}
+      </nav>
+      <nav aria-label={copy("public.footer.service")}>
+        <Link to="/service-status">{copy("home.status")}</Link>
+        <Link to="/reset-radar">{copy("tools.nav.reset_radar")}</Link>
+        <Link to="/ip-check">{copy("home.network")}</Link>
+        <a href="/privacy.html">{copy("landing.v2.nav.privacy")}</a>
+        <a href="/terms.html">{copy("legal.nav.terms")}</a>
+        <a href="/pricing.html">{copy("legal.nav.pricing")}</a>
       </nav>
     </footer>
   );
 }
 
-/**
- * `active` is the place of the header that is the page in hand; `share` is the
- * address the footer offers to copy, where the page has one.
- */
 export function PublicPageShell({ active, share, wide = false, children }) {
+  const page = useRef(null);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!active) return;
+    const link = document.querySelector('link[rel="canonical"]');
+    const oldUrl = link?.href;
+    const oldTitle = document.title;
+    const label = active === "home" ? copy("home.label") : copy(`public.nav.${active}`);
+    document.title = label + " · Token Tracker";
+    if (link) link.href = window.location.origin + (active === "home" ? "/" : pathname);
+    return () => {
+      document.title = oldTitle;
+      if (link && oldUrl) link.href = oldUrl;
+    };
+  }, [active, pathname]);
+  useEffect(() => {
+    const section = hash && document.getElementById(hash.slice(1));
+    if (section) section.scrollIntoView?.({ block: "start" });
+    else if (page.current) {
+      if (page.current.parentElement) page.current.parentElement.scrollTop = 0;
+      page.current.scrollIntoView?.({ block: "start" });
+    }
+  }, [pathname, hash]);
   return (
-    <div className="flex flex-1 flex-col font-oai text-oai-black dark:text-oai-white">
-      <Header active={active} wide={wide} />
-      <main className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-12", wide ? "max-w-6xl" : "max-w-5xl")}>{children}</main>
-      <div className={cn("mx-auto w-full px-4 pb-8 sm:px-6", wide ? "max-w-6xl" : "max-w-5xl")}>
+    <div ref={page} className="tt-site flex flex-1 flex-col font-oai text-oai-black dark:text-oai-white">
+      <a href="#site-main" className="tt-pub-skip">{copy("public.nav.skip")}</a>
+      <PublicHeader active={active} />
+      <main id="site-main" tabIndex={-1} className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-12", wide ? "max-w-6xl" : "max-w-5xl")}>{children}</main>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
         <Footer share={share} />
       </div>
     </div>

@@ -26,6 +26,9 @@ describe("SiteNav (this fork)", () => {
     const about = screen.getAllByRole("link", { name: "public.nav.about" });
     expect(about.length).toBe(2);
     for (const link of about) expect(link.getAttribute("href")).toBe("/about");
+    const themes = screen.getAllByRole("link", { name: "public.nav.themes" });
+    expect(themes.length).toBe(2);
+    for (const link of themes) expect(link.getAttribute("href")).toBe("/themes");
     // Once in the header and once in the footer.
     const comparison = screen.getAllByRole("link", { name: "public.nav.features" });
     expect(comparison.length).toBe(2);

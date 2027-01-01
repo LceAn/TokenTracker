@@ -22,6 +22,7 @@ import { useNavigationRequests } from "./hooks/use-navigation-requests.js";
 import { CloudContextualPrompt } from "./components/cloud/CloudContextualPrompt.jsx";
 import { clearCloudPromptIntent } from "./lib/cloud-prompt-policy.js";
 import { AppLayout } from "./ui/components/Sidebar.jsx";
+import { SiteContext } from "./ui/public/SiteContext.jsx";
 import { LegalLinks } from "./ui/components/LegalLinks.jsx";
 import { ToastProvider } from "./ui/components/Toast.jsx";
 import {
@@ -90,6 +91,10 @@ const DashboardPage = lazy(() =>
 const IpCheckPage = lazy(() => import("./pages/IpCheckPage.jsx"));
 const ServiceStatusPage = lazy(() => import("./pages/ServiceStatusPage.jsx"));
 const AchievementsPage = lazy(() => import("./pages/AchievementsPage.jsx"));
+const WebDesk = lazy(() => import("./ui/theme/WebDesk.jsx"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage.jsx"));
+const CommunityHome = lazy(() => import("./pages/CommunityHome.jsx"));
+const PublicHeader = lazy(() => import("./ui/public/PublicPageShell.jsx").then(m => ({ default: m.PublicHeader })));
 const LandingPage = lazy(() =>
   import("./pages/LandingPage.jsx").then((m) => ({ default: m.LandingPage })),
 );
@@ -153,7 +158,8 @@ export default function App() {
   // Subscribing to locale here makes App rerender on language switch, which
   // rebuilds every child element reference and triggers copy() re-evaluation
   // across the tree — without unmounting lazy-loaded pages.
-  const { resolvedLocale } = useLocale();
+  const siteLocale = useLocale();
+  const { resolvedLocale } = siteLocale;
   const location = useLocation();
   const navigate = useNavigate();
   const insforge = useInsforgeAuth();
@@ -286,10 +292,12 @@ export default function App() {
     };
   }, [cloudAuthSignedIn, insforge]);
 
-  // The landing page presents the official service. A self-hosted web
-  // dashboard opens on its own data, or on sign-in, instead.
+  // The hosted edition has a public product page of its own. Keep the
+  // local app, authenticated overview, and shared reports on their own routes.
   const selfHosted = Boolean(getInsforgeConnectionHost());
-  let gate = isLocalMode || mockEnabled || screenshotMode || selfHosted ? "dashboard" : "landing";
+  const hostedWeb = selfHosted && !isLocalMode && !mockEnabled && !screenshotMode && !publicMode;
+  const visitorHome = hostedWeb && !cloudAuthSignedIn;
+  let gate = isLocalMode || mockEnabled || screenshotMode || publicMode || (selfHosted && cloudAuthSignedIn) ? "dashboard" : "landing";
   if (normalizedPath === "/landing") gate = "landing";
   if (normalizedPath === "/dashboard" || normalizedPath === "/wrapped") gate = "dashboard";
   if (isLeaderboardPath) gate = "dashboard";
@@ -300,6 +308,7 @@ export default function App() {
   const isCloudPath = normalizedPath === "/cloud";
   const isCheckoutPath = normalizedPath === "/billing/checkout";
   const isSelfHostPath = normalizedPath === "/self-host";
+  const isCommunityPath = normalizedPath === "/community";
   const isFeaturesPath = normalizedPath === "/features";
   // This fork: the site's themes page, public as /features is.
   const isThemesPath = normalizedPath === "/themes";
@@ -313,7 +322,8 @@ export default function App() {
   const isServiceStatusPath = normalizedPath === "/service-status";
   const isAchievementsPath = normalizedPath === "/achievements";
   const isResetRadarPath = normalizedPath === "/reset-radar";
-  if (isResetRadarPath || isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isFeaturesPath || isThemesPath || isAboutPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
+  const sitePage = isFeaturesPath || isThemesPath || isAboutPath || isCommunityPath || isSelfHostPath;
+  if (isResetRadarPath || isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || sitePage || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
   if (profileUserId) {
@@ -330,6 +340,8 @@ export default function App() {
     PageComponent = CloudCheckoutPage;
   } else if (isSelfHostPath) {
     PageComponent = SelfHostPage;
+  } else if (isCommunityPath) {
+    PageComponent = CommunityPage;
   } else if (isFeaturesPath) {
     PageComponent = FeaturesPage;
   } else if (isThemesPath) {
@@ -357,8 +369,8 @@ export default function App() {
   // This fork: /features and /themes are pages of the site, with a header and
   // a footer of their own; they are not given the app's sidebar.
   const showSidebar =
-    !publicMode &&
-    (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath || isResetRadarPath) &&
+    !sitePage && !publicMode &&
+    (!isAuthGateTriggered || (!hostedWeb && (isCloudPath || isCheckoutPath || isSelfHostPath || isResetRadarPath))) &&
     (normalizedPath === "/dashboard" ||
       normalizedPath === "/" ||
       isLeaderboardPath ||
@@ -376,36 +388,12 @@ export default function App() {
       isAchievementsPath ||
       isResetRadarPath);
 
-  // Public-host gating: on www.tokentracker.cc et al. there is no local
-  // CLI :7680 to fall back to, so dashboard / settings / etc. require a
-  // signed-in user. publicMode (shared link) and the loading state are
-  // exceptions that handle themselves.
-  const publicHostNeedsLogin =
-    !isLocalMode &&
-    !cloudAuthSignedIn &&
-    !publicMode &&
-    !insforge.loading &&
-    gate === "dashboard" &&
-    // Public-readable routes must stay reachable for signed-out visitors:
-    // /leaderboard and /u/:userId profiles are deliberate no-auth reads
-    // (see api.ts getLeaderboard + LeaderboardProfilePage). Without these
-    // exclusions the gate would bounce anonymous share-link traffic to /login.
-    !isLeaderboardPath &&
-    !isCloudPath &&
-    !isCheckoutPath &&
-    !isSelfHostPath &&
-    !isResetRadarPath &&
-    !isFeaturesPath &&
-    !isThemesPath &&
-    !isAboutPath &&
-    !profileUserId &&
-    // DevicePage signs visitors in itself and keeps the approval code.
-    normalizedPath !== "/device" &&
-    normalizedPath !== "/login" &&
-    normalizedPath !== "/reset-password" &&
-    normalizedPath !== "/landing" &&
-    normalizedPath !== "/auth/callback" &&
-    normalizedPath !== "/auth/native-callback";
+  // Only pages displaying private account data need a session. The other
+  // tools show public content or desktop previews and gate actions themselves.
+  const privatePage = normalizedPath === "/dashboard" || normalizedPath === "/wrapped"
+    || isSettingsPath || isSessionsPath;
+  const publicHostNeedsLogin = !isLocalMode && !cloudAuthSignedIn && !publicMode && privatePage;
+  if (publicHostNeedsLogin && insforge.loading) return null;
   if (publicHostNeedsLogin) {
     const params = new URLSearchParams(location.search);
     for (const key of ["insforge_code", "code", "state", "access_token", "refresh_token"]) params.delete(key);
@@ -431,7 +419,7 @@ export default function App() {
     // Private annual recap. Published snapshots have a separate anonymous reader.
     content = <WrappedPage />;
   } else if (gate === "landing") {
-    content = <LandingPage signInUrl="/login" signUpUrl="/login" />;
+    content = hostedWeb ? <CommunityHome key={resolvedLocale} /> : <LandingPage signInUrl="/login" signUpUrl="/login" />;
     hasLandingFooter = true;
   } else {
     const pageNode = (<>
@@ -468,7 +456,13 @@ export default function App() {
         </AppLayout>
       );
     } else {
-      content = pageNode;
+      const siteNav = visitorHome && !sitePage;
+      content = siteNav ? (
+        <>
+          <PublicHeader active={isLeaderboardPath ? "leaderboard" : isSelfHostPath ? "selfhost" : ""} wide />
+          {pageNode}
+        </>
+      ) : pageNode;
     }
   }
 
@@ -479,12 +473,15 @@ export default function App() {
           <UpdatesProvider>
             <LoginModalProvider>
               <Suspense fallback={isLeaderboardPath || profileUserId ? <div aria-hidden className="min-h-screen" /> : null}>
-                {content}
+                <SiteContext.Provider value={{ hosted: hostedWeb, signedIn: cloudAuthSignedIn, ...siteLocale }}>
+                  {content}
+                </SiteContext.Provider>
               </Suspense>
-              {!isLocalMode && !showSidebar && !hasLandingFooter && (
+              {!isLocalMode && !showSidebar && !sitePage && !hasLandingFooter && (
                 <footer className="px-4 py-6"><LegalLinks /></footer>
               )}
               <Suspense fallback={null}>
+                {hostedWeb && !["/login","/reset-password","/device","/auth/callback","/auth/native-callback"].includes(normalizedPath) && <WebDesk />}
                 {showSidebar ? <CommandPalette /> : null}
                 <InstanceSwitchSignIn />
                 <LoginModal />

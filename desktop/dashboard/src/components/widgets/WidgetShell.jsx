@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp, CircleAlert, GripHorizontal, LockKeyhole, PanelsTopLeft, RefreshCw, Settings2, X } from "lucide-react";
 import { copy } from "../../lib/copy";
-import { WIDGET_VIEWS } from "./widget-data.js";
+import { isInstrument, readWidgetDesign, WIDGET_VIEWS } from "./widget-data.js";
 import { widgetPeriodText } from "./WidgetFace.jsx";
 
 function Action({ label, icon: Icon, onClick, ...props }) {
@@ -18,14 +18,19 @@ export function WidgetShell({
   const drag = useRef(null);
   const { locked, view, surface, size } = options;
   const quota = view === "quota";
-  const title = copy(WIDGET_VIEWS[view]);
+  const design = readWidgetDesign(options);
+  const title = design?.caption || copy(WIDGET_VIEWS[view]);
+  const style = design?.accent && design.accent !== "auto"
+    ? { "--accent-start": design.accent, "--wf-accent": design.accent, "--wf-second": design.accent } : undefined;
   const period = widgetPeriodText(options);
   const warning = saveFailed ? copy("widgets.win.save_failed") : stale ? copy("quota.stale") : null;
   const expandText = copy(expanded ? "quota.collapse" : quota ? "quota.expand" : "widgets.win.expand");
-  const Body = expanded || !onSend ? "div" : "button";
+  const Root = onSend ? "main" : "div";
+  const Body = expanded || !onSend || isInstrument(view) ? "div" : "button";
   const dragText = copy(locked ? "widgets.win.locked" : "quota.drag");
   return (
-    <div className="tt-wf" data-light={light} data-size={size} data-surface={surface} data-expanded={!!expanded}>
+    <Root className="tt-wf" style={style} data-reset={design?.showReset === false ? "hidden" : undefined}
+      data-bar={design?.bar} data-face={design?.face} data-ink={design?.skin} data-light={light} data-size={size} data-surface={surface} data-expanded={!!expanded}>
       <div className="tt-wf-bar">
         {warning && (
           <span role="status" className="tt-wf-stale" aria-label={warning} title={warning}><CircleAlert size={13} aria-hidden /></span>
@@ -71,6 +76,6 @@ export function WidgetShell({
           <Action label={copy("quota.dashboard")} icon={ArrowUpRight} onClick={() => onSend("quota:dashboard")} />
         </div>
       )}
-    </div>
+    </Root>
   );
 }

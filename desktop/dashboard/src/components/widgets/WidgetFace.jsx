@@ -1,7 +1,8 @@
 import React, { useId } from "react";
 import { copy } from "../../lib/copy";
 import { formatTokensCompact } from "../../lib/format-tokens.js";
-import { hasPeriod, metricPairs, widgetSeries, widgetStatus } from "./widget-data.js";
+import { RunningWidget } from "../../ui/theme/RunningWidget.jsx";
+import { hasPeriod, isInstrument, metricPairs, readWidgetDesign, widgetSeries, widgetStatus } from "./widget-data.js";
 import "./widget-face.css";
 
 function Trend({ cells, peak }) {
@@ -111,7 +112,7 @@ export function CompactLimits({ limits, empty }) {
           <span>{label}</span>
           <strong>{reading}<small>{copy("quota.percent")}</small></strong>
           <span title={details}>{reset}</span>
-          <span className="tt-wf-track"><span style={{ width: remaining + "%" }} /></span>
+          <span className="tt-wf-track" style={{ "--wf-progress": remaining + "%" }}><span style={{ width: remaining + "%" }} /></span>
         </span>
       ))}
     </span>
@@ -120,6 +121,15 @@ export function CompactLimits({ limits, empty }) {
 
 export function WidgetFace({ options, usage, failed, expanded = false }) {
   const { view, period, size, primary, secondary } = options;
+  if (isInstrument(view)) {
+    const design = readWidgetDesign(options);
+    const widget = { bar: "round", accent: "auto", ...design, kind: view, layout: size === "square" ? "square" : "wide" };
+    return (
+      <div className="tt-wf-instrument">
+        <RunningWidget key={view + "-" + (widget.minutes ?? 25)} widget={widget} />
+      </div>
+    );
+  }
   const status = widgetStatus(view, usage, failed);
   if (status) {
     return <span role="status" className="tt-wf-message">{copy(status)}</span>;

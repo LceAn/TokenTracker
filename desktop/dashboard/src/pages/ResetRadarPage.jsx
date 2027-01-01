@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { copy, getCopyLocale } from "../lib/copy";
 import { cn } from "../lib/cn";
+import { SiteContext } from "../ui/public/SiteContext.jsx";
 import { isLocalDashboardHost } from "../lib/host-mode";
 import { isNativeEmbed, postNativeMessage } from "../lib/native-bridge.js";
 import {
@@ -621,6 +622,20 @@ function HistoryEntryRow({ item }) {
 }
 
 export function ResetRadarPage() {
+  const { hosted } = React.useContext(SiteContext);
+  const [active, setActive] = useState(false);
+  if (!hosted || active) { return <RadarFeed />; }
+  return (
+    <main className="mx-auto w-full max-w-2xl px-5 py-12 text-oai-black dark:text-white">
+      <h1 className="text-3xl font-semibold">{copy("radar.page.title")}</h1>
+      <p className="my-6 leading-7">{copy("radar.site.notice")}</p>
+      <button type="button" className="rounded-xl bg-oai-black px-5 py-3 font-medium text-white dark:bg-white dark:text-oai-black"
+        onClick={() => setActive(true)}>{copy("radar.site.load")}</button>
+    </main>
+  );
+}
+
+function RadarFeed() {
   const { resolvedLocale } = useLocale();
   const [payload, setPayload] = useState(() => readCachedPayload());
   const [loading, setLoading] = useState(() => payload === null);
@@ -704,6 +719,7 @@ export function ResetRadarPage() {
       : `${PUBLIC_RADAR_FALLBACK_URL}${force ? "?refresh=1" : ""}`;
     try {
       const res = await fetch(endpoint, {
+        ...(isLocalDashboardHost() ? {} : { credentials:"omit", referrerPolicy:"no-referrer" }),
         headers: { Accept: "application/json" },
         signal: controller.signal,
       });

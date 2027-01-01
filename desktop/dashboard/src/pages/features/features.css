@@ -60,112 +60,29 @@ html.dark .tt-compare tbody tr:hover > * {
   background-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.5);
 }
 
-/* ---- The picture of a window in the hero ---- */
-/* The dashboard as a visitor meets it: a sheet of glass over an aurora in the
-   theme's colours, with the sidebar's items and three tiles drawn as shapes. */
-.tt-mock {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229));
-  background:
-    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.55), transparent 75%),
-    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.4), transparent 75%),
-    rgb(var(--tt-rgb-oai-gray-100, 245 245 245));
-  padding: 0.75rem;
-  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.35);
+
+.tt-product-head {display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;gap:6%;padding-block:18px 22px}
+.tt-product-head>div:first-child>span {color:var(--site-accent);font-size:14px;font-weight:590}
+.tt-product-head h1 {font-size:clamp(32px,3.4vw,46px);font-weight:660;letter-spacing:-.04em;line-height:1.25;margin:14px 0;text-wrap:balance}
+.tt-product-head>div>p {font-size:16px;line-height:1.9;color:var(--site-quiet);max-width:32em}
+.tt-analysis {padding:clamp(19px,2.5vw,30px);border:1px solid var(--site-edge);background:var(--site-bg);border-radius:22px;box-shadow:0 18px 46px -36px #0b302b50}
+.tt-analysis-period,.tt-analysis-row {display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.tt-analysis-period span,.tt-analysis p {font-size:13px;color:var(--site-quiet)}
+.tt-analysis-period strong {font-size:24px;letter-spacing:-.035em}
+.tt-analysis-switch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:11px;padding:4px;background:var(--site-panel);margin:16px 0 20px}
+.tt-analysis-switch button {min-height:36px;font-size:13px;font-weight:540;border-radius:9px}
+.tt-analysis-switch button[aria-pressed=true] {color:var(--site-accent);background:var(--site-bg);box-shadow:0 1px 4px #122c2320}
+.tt-analysis-row {margin-top:12px}
+.tt-analysis-row span {width:8em;font-size:13px}
+.tt-analysis-row div {flex:1;border-radius:5px;background:var(--site-panel);height:10px}
+.tt-analysis-row i {display:block;height:100%;background:var(--site-accent);border-radius:inherit;transition:width .22s}
+.tt-analysis-row strong {font-size:13px;font-family:var(--site-mono)}
+.tt-analysis p {margin-top:21px;line-height:1.75}
+.tt-site #tt-feature-highlights,.tt-site #tt-feature-choices,.tt-site #tt-features-ways {font-size:23px;font-weight:630;margin-bottom:20px}
+.tt-site section[aria-labelledby=tt-feature-highlights] li {border-radius:16px;padding:20px}
+.tt-site section[aria-labelledby=tt-feature-highlights] h3 {font-size:16px}
+.tt-site section[aria-labelledby=tt-feature-highlights] li p:first-of-type {font-size:14px;line-height:1.8;color:var(--site-quiet)}
+@media(max-width:830px) {
+  .tt-product-head {grid-template-columns:minmax(0,1fr);gap:28px;padding-block:0}
+  .tt-analysis-row {gap:8px}
 }
-html.dark .tt-mock {
-  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
-  background:
-    radial-gradient(55% 60% at 30% 30%, rgb(var(--tt-rgb-oai-brand-400, 52 211 153) / 0.4), transparent 75%),
-    radial-gradient(60% 65% at 70% 72%, rgb(var(--tt-rgb-oai-brand-600, 5 150 105) / 0.45), transparent 75%),
-    rgb(var(--tt-rgb-oai-gray-950, 10 10 10));
-}
-.tt-mock-window {
-  display: flex;
-  gap: 0.5rem;
-  height: 17rem;
-}
-.tt-mock-side {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  width: 5.5rem;
-  padding: 0.8rem 0.6rem;
-  border-radius: 0.9rem;
-  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.35);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-html.dark .tt-mock-side {
-  background: rgb(var(--tt-rgb-oai-gray-950, 10 10 10) / 0.35);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-.tt-mock-sheet {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.9rem;
-  border-radius: 0.9rem;
-  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.7);
-  background: rgb(var(--tt-rgb-oai-white, 250 250 250) / 0.65);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
-}
-html.dark .tt-mock-sheet {
-  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.8);
-  background: rgb(var(--tt-rgb-oai-gray-900, 23 23 23) / 0.65);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-.tt-mock-tile {
-  flex: 1;
-  border-radius: 0.6rem;
-  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.8);
-  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.7);
-}
-html.dark .tt-mock-tile {
-  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
-  background: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.4);
-}
-.tt-mock-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  height: 4.5rem;
-}
-.tt-mock-chart {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3rem;
-  padding: 0.6rem;
-  border-radius: 0.6rem;
-  border: 1px solid rgb(var(--tt-rgb-oai-gray-200, 229 229 229) / 0.8);
-  background: rgb(var(--tt-rgb-oai-gray-50, 250 250 250) / 0.7);
-}
-html.dark .tt-mock-chart {
-  border-color: rgb(var(--tt-rgb-oai-gray-800, 38 38 38));
-  background: rgb(var(--tt-rgb-oai-gray-800, 38 38 38) / 0.4);
-}
-.tt-mock-chart > span {
-  flex: 1;
-  border-radius: 0.2rem 0.2rem 0 0;
-  background: rgb(var(--tt-rgb-oai-brand-500, 16 185 129) / 0.75);
-}
-.tt-mock-chart > span:nth-child(3n) {
-  background: rgb(var(--tt-rgb-oai-brand-300, 110 231 183) / 0.8);
-}
-.tt-mock-chart > span:nth-child(1) { height: 35%; }
-.tt-mock-chart > span:nth-child(2) { height: 62%; }
-.tt-mock-chart > span:nth-child(3) { height: 48%; }
-.tt-mock-chart > span:nth-child(4) { height: 80%; }
-.tt-mock-chart > span:nth-child(5) { height: 55%; }
-.tt-mock-chart > span:nth-child(6) { height: 92%; }
-.tt-mock-chart > span:nth-child(7) { height: 70%; }
-.tt-mock-chart > span:nth-child(8) { height: 40%; }
-.tt-mock-chart > span:nth-child(9) { height: 58%; }
-.tt-mock-chart > span:nth-child(10) { height: 30%; }
-.tt-mock-chart > span:nth-child(11) { height: 66%; }
-.tt-mock-chart > span:nth-child(12) { height: 44%; }

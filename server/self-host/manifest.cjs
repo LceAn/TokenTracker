@@ -44,6 +44,7 @@ const privateFunctions = [
   // Last for the same reason: the spellings of one model the user merged
   // into one row, kept per account so every device shows the same rows.
   "tokentracker-model-groups",
+  "tokentracker-themes",
 ];
 // The browser calls these directly, with no server of its own in between: the
 // device sign-in's two, the board and its profile pages, read by anyone, the
@@ -51,7 +52,7 @@ const privateFunctions = [
 // an <img> asks for and so carry no key.
 const publicFunctions = ["tokentracker-device-flow-authorize","tokentracker-device-flow-poll",
   "tokentracker-public-visibility","tokentracker-leaderboard","tokentracker-leaderboard-profile",
-  "tokentracker-badge-svg","tokentracker-embed-svg"];
+  "tokentracker-badge-svg","tokentracker-embed-svg","tokentracker-themes"];
 // Upstream's profile function, everything before its handler: the pricing
 // above all, which the board's two functions price rows with as it does, and
 // the two images after them as well.
@@ -149,11 +150,25 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // The spellings of one model a user merged into one row, kept per
     // account. Appended like the seven before it.
     {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
+    {id:"23-self-host-themes",sql:readOwn("themes.sql")},
     // Append the UTC rate calendar without changing any installed step's checksum.
     {id:"23-gemini-flash-time-pricing",sql:readMigration("migrations/20261229120000_gemini-flash-time-pricing.sql")},
     {id:"24-hy4-discount-time-pricing",sql:readMigration("migrations/20261231070000_hy4-discount-time-pricing.sql")},
+    {id:"25-self-host-community",sql:readOwn("community.sql")},
+    {id:"26-self-host-menubar",sql:menuBarFilterSql()},
   ];
 }
+
+// Step 25 is immutable. Reuse only its original RPC and grants, never the
+// table DDL. Both the full and scoped installers record the same new hash.
+function menuBarFilterSql() {
+  const source = readOwn("community.sql");
+  const index = source.indexOf("CREATE OR REPLACE FUNCTION public.self_host_themes(");
+  const old = "part NOT IN ('','dashboard','widget','pet')";
+  if (index < 0 || source.slice(index).split(old).length !== 2) throw Error("Unexpected step 25 RPC");
+  return source.slice(index).replace(old, "part NOT IN ('','dashboard','widget','pet','menubar')");
+}
+
 // The twelve achievements the official cloud works out. Upstream defines and
 // evaluates them in one file, scripts/ops/user-badges.sql; their storage, their
 // arithmetic and their reads are taken from it as they are, each between two

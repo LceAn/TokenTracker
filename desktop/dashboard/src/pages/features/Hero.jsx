@@ -1,89 +1,59 @@
-// This fork: the first screen of the web page of what the community edition
-// adds (/features) — what it is in a line, the three things to do from here,
-// and, beside them, the dashboard as a visitor meets it.
-//
-// The validator that counts raw text in a JSX file takes anything between a
-// closing angle bracket and the next opening one for words, so every block of
-// markup here sits directly inside a function of its own, and every word of
-// the page comes from the copy registry.
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, Download } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { FORK_SITE_URL, LATEST_RELEASE_URL } from "../../lib/release-repo";
-import { Button } from "../../ui/components/Button.jsx";
 
-// The dashboard, drawn as shapes: a sidebar of items, three tiles and a chart,
-// on a sheet of glass over an aurora. Drawn by features.css; it says nothing.
-function WindowMock() {
+const by = {
+  projects: [["workbench",7.2],["docs-site",5.1],["cli",2.7]],
+  models: [["Claude Sonnet",6.5],["GPT",5.4],["Gemini",3.1]],
+  composition: [["input",5.3],["output",2.2],["cache",7.5]],
+};
+
+// The same 15M demonstration tokens as the seven-day series on the homepage.
+function UsageBreakdown() {
+  const [view, setView] = useState("projects");
   return (
-    <div className="tt-mock" aria-hidden="true">
-      <div className="tt-mock-window">
-        <div className="tt-mock-side">
-          <span className="h-2 w-8 rounded-full bg-oai-brand-500" />
-          <span className="h-1.5 w-12 rounded-full bg-oai-black/60 dark:bg-white/60" />
-          <span className="h-1.5 w-10 rounded-full bg-oai-black/60 dark:bg-white/60" />
-          <span className="h-1.5 w-11 rounded-full bg-oai-black/60 dark:bg-white/60" />
-          <span className="h-1.5 w-9 rounded-full bg-oai-black/60 dark:bg-white/60" />
-          <span className="h-1.5 w-12 rounded-full bg-oai-black/60 dark:bg-white/60" />
-        </div>
-        <div className="tt-mock-sheet">
-          <div className="tt-mock-tiles">
-            <span className="tt-mock-tile" />
-            <span className="tt-mock-tile" />
-            <span className="tt-mock-tile" />
-          </div>
-          <div className="tt-mock-chart">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
+    <section aria-label={copy("features.demo.label")} className="tt-analysis">
+      <div className="tt-analysis-period">
+        <span>{copy("features.demo.period")}</span>
+        <strong>{"15.0M"}</strong>
       </div>
-    </div>
-  );
-}
-
-function Actions() {
-  return (
-    <div className="mt-7 flex flex-wrap items-center gap-3">
-      <Button as="a" href={LATEST_RELEASE_URL} target="_blank" rel="noopener noreferrer" className="no-underline">
-        {copy("features.web.cta.download")}
-      </Button>
-      <Button as="a" href={FORK_SITE_URL} target="_blank" rel="noopener noreferrer" variant="secondary" className="no-underline">
-        {copy("features.web.cta.hosted")}
-      </Button>
-      <Button as={Link} to="/self-host" variant="secondary" className="no-underline">
-        {copy("features.web.cta.self")}
-      </Button>
-    </div>
+      <div className="tt-analysis-switch">
+        {Object.keys(by).map(id => (
+          <button key={id} type="button" aria-pressed={id === view} onClick={() => setView(id)}>
+            {copy(`features.demo.${id}`)}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {by[view].map(([name,n]) => (
+          <div key={name} className="tt-analysis-row">
+            <span>{view === "composition" ? copy(`features.demo.${name}`) : name}</span>
+            <div><i style={{width: (100*n/15) + "%"}} /></div>
+            <strong>{n.toFixed(1)}{"M"}</strong>
+          </div>
+        ))}
+        <p>{copy(`features.demo.${view}Hint`)}</p>
+      </div>
+    </section>
   );
 }
 
 export function Hero() {
   return (
-    <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-12">
+    <section className="tt-product-head">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-oai-brand-700 dark:text-oai-brand-300">
-          {copy("features.web.badge")}
-        </p>
-        <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          {copy("features.web.title")}
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-oai-gray-700 dark:text-oai-gray-300">
-          {copy("features.web.lead")}
-        </p>
-        <Actions />
+        <span>{copy("features.web.badge")}</span>
+        <h1>{copy("features.web.title")}</h1>
+        <p>{copy("features.web.lead")}</p>
+        <div className="tt-site-cta">
+          <a href={LATEST_RELEASE_URL} target="_blank" rel="noopener noreferrer"><Download size={16} />{copy("features.web.cta.download")}</a>
+          <a href={FORK_SITE_URL} target="_blank" rel="noopener noreferrer">{copy("features.web.cta.hosted")}<ArrowUpRight size={15} /></a>
+          <Link to="/self-host">{copy("features.web.cta.self")}</Link>
+        </div>
       </div>
-      <WindowMock />
+      <UsageBreakdown />
     </section>
   );
 }

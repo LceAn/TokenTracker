@@ -1682,33 +1682,33 @@ settings.about.view.about,ui,SettingsPage,AboutSection,view_about,About,,active
 settings.about.view.features,ui,SettingsPage,AboutSection,view_features,Compare,,active
 features.title,ui,FeaturesPage,FeatureGuide,title,What the community edition adds,,active
 features.intro,ui,FeaturesPage,FeatureGuide,intro,"Every basic ability of Token Tracker comes from the original project, and all of it is kept as it is. This fork adds what stands below: a cloud you can choose, an instance that is free, and the parts that make a server of your own worth running. All of it is free — there is no subscription.",,active
-features.highlights,ui,FeaturesPage,FeatureGuide,highlights,Highlights,,active
-features.highlight.pick.title,ui,FeaturesPage,FeatureGuide,hl_pick_title,Choose the cloud you talk to,,active
-features.highlight.pick.body,ui,FeaturesPage,FeatureGuide,hl_pick_body,"The official cloud, this fork's hosted instance, or a server of your own — picked from a list in Settings and switched back any time. A new install starts on the hosted instance.",,active
-features.highlight.hosted.title,ui,FeaturesPage,FeatureGuide,hl_hosted_title,A free hosted instance,,active
-features.highlight.hosted.body,ui,FeaturesPage,FeatureGuide,hl_hosted_body,"token.lcean.com is run by this fork: sync across devices and the dashboard in a browser, free, with no subscription and nothing to buy inside the app.",,active
-features.highlight.own.title,ui,FeaturesPage,FeatureGuide,hl_own_title,"Your own server, from an empty machine",,active
-features.highlight.own.body,ui,FeaturesPage,FeatureGuide,hl_own_body,"A package with every function and a guide that starts from nothing and has been walked through from zero. The instance gets accounts, sync, a leaderboard and public pages of its own.",,active
-features.highlight.badges.title,ui,FeaturesPage,FeatureGuide,hl_badges_title,Badges that follow the account,,active
-features.highlight.badges.body,ui,FeaturesPage,FeatureGuide,hl_badges_body,"Four badges are worked out on the device and follow the account: every device signed in with it shows the best result among them, and only the results are uploaded, never the usage behind them. The other twelve are worked out on the server from the usage already on it — by the official cloud there, and from 2.2.6 by this fork's instances themselves.",,active
-features.highlight.history.title,ui,FeaturesPage,FeatureGuide,hl_history_title,Bring your history along,,active
-features.highlight.history.body,ui,FeaturesPage,FeatureGuide,hl_history_body,"What the official cloud keeps for your devices, or a file the desktop app exported, can be imported into another server — so you do not start from zero when you move.",,active
-features.highlight.merge.title,ui,FeaturesPage,FeatureGuide,hl_merge_title,"One computer, one record",,active
-features.highlight.merge.body,ui,FeaturesPage,FeatureGuide,hl_merge_body,"A computer that was renamed, or a history that was imported, can be merged into one device record. The result is shown first, and nothing is counted twice afterwards.",,active
-features.highlight.updates.title,ui,FeaturesPage,FeatureGuide,hl_updates_title,Updates on your terms,,active
-features.highlight.updates.body,ui,FeaturesPage,FeatureGuide,hl_updates_body,"Turn checks off, say how often they run, follow stable or pre-releases, pull from GitHub or a mirror, and choose which project's releases to follow. Every version's notes are one click away.",,active
-features.highlight.prices.title,ui,FeaturesPage,FeatureGuide,hl_prices_title,Prices you can see and set,,active
-features.highlight.prices.body,ui,FeaturesPage,FeatureGuide,hl_prices_body,"A reference table with the rates of thousands of models, and rules for the ones it does not know: price a model as another, name four rates, or set a multiplier.",,active
-features.highlight.layout.title,ui,FeaturesPage,FeatureGuide,hl_layout_title,An interface you can arrange,,active
-features.highlight.layout.body,ui,FeaturesPage,FeatureGuide,hl_layout_body,"Settings in pages, a sidebar whose pages can be hidden and reordered, and three layouts to switch between: this fork's current one, its earlier one, and the original's.",,active
+features.highlights,ui,FeaturesPage,FeatureGuide,highlights,"Community features",,active
+features.highlight.pick.title,ui,FeaturesPage,FeatureGuide,hl_pick_title,"Choose an instance",,active
+features.highlight.pick.body,ui,FeaturesPage,FeatureGuide,hl_pick_body,"Choose the community service, your own instance or the upstream service in desktop settings. Accounts are separate.",,active
+features.highlight.hosted.title,ui,FeaturesPage,FeatureGuide,hl_hosted_title,"Sync devices",,active
+features.highlight.hosted.body,ui,FeaturesPage,FeatureGuide,hl_hosted_body,"Sign in on multiple devices and enable sync to see a combined dashboard in the browser.",,active
+features.highlight.own.title,ui,FeaturesPage,FeatureGuide,hl_own_title,"Self-host the service",,active
+features.highlight.own.body,ui,FeaturesPage,FeatureGuide,hl_own_body,"The Server package includes a built website, migrations and functions. Your instance has its own accounts, designs and leaderboard.",,active
+features.highlight.badges.title,ui,FeaturesPage,FeatureGuide,hl_badges_title,"Keep achievements",,active
+features.highlight.badges.body,ui,FeaturesPage,FeatureGuide,hl_badges_body,"Keep the highest badge tier earned across your devices and choose which achievements appear on your profile.",,active
+features.highlight.history.title,ui,FeaturesPage,FeatureGuide,hl_history_title,"Import history",,active
+features.highlight.history.body,ui,FeaturesPage,FeatureGuide,hl_history_body,"Bring your history to another instance from a supported cloud or desktop export.",,active
+features.highlight.merge.title,ui,FeaturesPage,FeatureGuide,hl_merge_title,"Merge duplicate devices",,active
+features.highlight.merge.body,ui,FeaturesPage,FeatureGuide,hl_merge_body,"Group entries from renames, reinstalls or imports to reduce duplicate reporting.",,active
+features.highlight.updates.title,ui,FeaturesPage,FeatureGuide,hl_updates_title,"Manage updates",,active
+features.highlight.updates.body,ui,FeaturesPage,FeatureGuide,hl_updates_body,"Choose how often to check for desktop updates. Operators can update the website and Server independently.",,active
+features.highlight.prices.title,ui,FeaturesPage,FeatureGuide,hl_prices_title,"Set model prices",,active
+features.highlight.prices.body,ui,FeaturesPage,FeatureGuide,hl_prices_body,"Inspect reference prices or match your own rates. Estimates can differ from your provider’s invoice.",,active
+features.highlight.layout.title,ui,FeaturesPage,FeatureGuide,hl_layout_title,"Personalize the workspace",,active
+features.highlight.layout.body,ui,FeaturesPage,FeatureGuide,hl_layout_body,"Pair custom type and cards with a widget, menu bar or pixel pet. Save a file or share your design in the market.",,active
 features.since,ui,FeaturesPage,FeatureGuide,since,Since {{version}},,active
-features.choose.title,ui,FeaturesPage,FeatureGuide,choose_title,Which one is for you,,active
-features.choose.local.title,ui,FeaturesPage,FeatureGuide,choose_local_title,Only on your devices,,active
-features.choose.local.body,ui,FeaturesPage,FeatureGuide,choose_local_body,"Install the app and you are done: no account, no server, and nothing leaves the machine.",,active
-features.choose.hosted.title,ui,FeaturesPage,FeatureGuide,choose_hosted_title,"Several devices, nothing to run",,active
-features.choose.hosted.body,ui,FeaturesPage,FeatureGuide,choose_hosted_body,"Sign in to the hosted instance from each device and turn sync on. It is free, and somebody else keeps it running.",,active
-features.choose.self.title,ui,FeaturesPage,FeatureGuide,choose_self_title,"Your server, your rules",,active
-features.choose.self.body,ui,FeaturesPage,FeatureGuide,choose_self_body,"Follow the guide on an empty machine. The instance is yours: accounts, data, and who may sign up.",,active
+features.choose.title,ui,FeaturesPage,FeatureGuide,choose_title,"Get started",,active
+features.choose.local.title,ui,FeaturesPage,FeatureGuide,choose_local_title,"On one computer",,active
+features.choose.local.body,ui,FeaturesPage,FeatureGuide,choose_local_body,"Install the app for your operating system and open your local dashboard.",,active
+features.choose.hosted.title,ui,FeaturesPage,FeatureGuide,choose_hosted_title,"Across devices",,active
+features.choose.hosted.body,ui,FeaturesPage,FeatureGuide,choose_hosted_body,"Select the same instance on each device, sign in and enable sync.",,active
+features.choose.self.title,ui,FeaturesPage,FeatureGuide,choose_self_title,"Operate an instance",,active
+features.choose.self.body,ui,FeaturesPage,FeatureGuide,choose_self_body,"Prepare a domain and host. Follow the guide to deploy the platform, API and website.",,active
 features.action.download,ui,FeaturesPage,FeatureGuide,action_download,Download the app,,active
 features.action.hosted,ui,FeaturesPage,FeatureGuide,action_hosted,Open token.lcean.com,,active
 features.action.selfHost,ui,FeaturesPage,FeatureGuide,action_self_host,Read the self-hosting guide,,active
@@ -2383,23 +2383,23 @@ cloud.features.title,cloud,CloudPage,CloudPage,features_title,What the community
 cloud.features.body,cloud,CloudPage,CloudPage,features_body,"The highlights, and what this fork's apps, its free instance and the original cloud each can do, side by side.",,active
 cloud.features.cta,cloud,CloudPage,CloudPage,features_cta,See what is added,,active
 self_host.back,cloud,*,Cloud,text,"Back to Cloud plans",,active
-self_host.status,cloud,*,Cloud,text,Technical preview,,active
-self_host.title,cloud,*,Cloud,text,Run your own backend.,,active
-self_host.subtitle,cloud,*,Cloud,text,TokenTracker is open source. You can build a private instance on your VPS using InsForge and the backend source. The software license is free; hosting and operations are yours.,,active
-self_host.preview_title,cloud,*,Cloud,text,The full deployment flow is still being verified,,active
-self_host.preview_body,cloud,*,Cloud,text,Backend TypeScript functions and SQL migrations are available. A clean TokenTracker schema bootstrap and fresh-VPS verification are still pending. Do not run every historical migration: some contain production-specific repairs.,,active
-self_host.steps_title,cloud,*,Cloud,text,What deployment involves,,active
-self_host.step.backend_title,cloud,*,Cloud,text,Deploy the InsForge stack,,active
-self_host.step.backend_body,cloud,*,Cloud,text,"Use the official Docker Compose configuration, with your own domain, HTTPS, database, and authentication settings. InsForge’s cloud management CLI does not manage self-hosted instances.",,active
-self_host.step.schema_title,cloud,*,Cloud,text,Install TokenTracker’s schema and functions,,active
-self_host.step.schema_body,cloud,*,Cloud,text,"Create the base tables, access policies, and aggregation functions before deploying the backend TypeScript. This bootstrap is still being prepared; historical patches alone are not an installer.",,active
-self_host.step.client_title,cloud,*,Cloud,text,Build clients for your own instance,,active
-self_host.step.client_body,cloud,*,Cloud,text,"Configure the dashboard, authentication callbacks, and sync endpoints for your instance. Released desktop apps currently use the official service by default; a private instance requires a client build and connection checks.",,active
-self_host.responsibility_title,cloud,*,Cloud,text,You operate the service,,active
-self_host.responsibility_body,cloud,*,Cloud,text,"You cover the VPS, domain, email delivery, backups, upgrades, and security. Free software does not include managed hosting or an uptime commitment.",,active
-self_host.community,cloud,*,Cloud,text,Your private instance has its own accounts and data. It does not feed the official public leaderboard.,,active
+self_host.status,cloud,*,Cloud,text,"Token Tracker Server · Standalone distribution",,active
+self_host.title,cloud,*,Cloud,text,"Run your own Token Tracker",,active
+self_host.subtitle,cloud,*,Cloud,text,"Run the dashboard, theme market and leaderboard under your own domain. You operate the service and keep accounts, usage records and published designs on your instance.",,active
+self_host.preview_title,cloud,*,Cloud,text,"Before installation",,active
+self_host.preview_body,cloud,*,Cloud,text,"Prepare a host running InsForge, HTTPS domains for the website and API, Node.js 20.11 or later and PostgreSQL client tools. The Server archive includes the web app, database scripts, backend functions and configuration tools.",,active
+self_host.steps_title,cloud,*,Cloud,text,"Installation order",,active
+self_host.step.backend_title,cloud,*,Cloud,text,"Prepare the platform and verify the archive",,active
+self_host.step.backend_body,cloud,*,Cloud,text,"Follow platform.md to prepare InsForge and database access. Check the archive against its checksum first, then verify individual files in the extracted directory. You can also build from the matching community source.",,active
+self_host.step.schema_title,cloud,*,Cloud,text,"Back up, install the schema and deploy functions",,active
+self_host.step.schema_body,cloud,*,Cloud,text,"Back up the database, functions and website. For a fresh instance use install.sql and the functions directory as described in README.md. For upgrades, check the recorded migrations and follow the matching upgrade path.",,active
+self_host.step.client_title,cloud,*,Cloud,text,"Configure the website and connect devices",,active
+self_host.step.client_body,cloud,*,Cloud,text,"Configure the site URL, API URL and public anonymous key. Publish only the contents of web-ready. Verify the gallery, then sign in with a test account to check sync.",,active
+self_host.responsibility_title,cloud,*,Cloud,text,"Operating your instance",,active
+self_host.responsibility_body,cloud,*,Cloud,text,"Keep administrator and provider secrets in restricted server files. Configure email, Google, GitHub or Microsoft as needed. Keep dependencies updated and practise restoring backups.",,active
+self_host.community,cloud,*,Cloud,text,"Review the operator’s data policy before signing up on another instance. Accounts, rankings and shared work are separate on each instance.",,active
 self_host.link.insforge,cloud,*,Cloud,text,InsForge deployment reference,,active
-self_host.link.source,cloud,*,Cloud,text,Backend source,,active
+self_host.link.source,cloud,*,Cloud,text,"Server source",,active
 self_host.managed_title,cloud,*,Cloud,text,Want us to handle the servers?,,active
 self_host.managed_body,cloud,*,Cloud,text,"TokenTracker Cloud includes cross-device analysis, hosted history, and synchronization on the official service. Your local app remains complete and free.",,active
 self_host.link.cloud,cloud,*,Cloud,text,"View Cloud plans",,active
@@ -2937,14 +2937,14 @@ settings.theme.export_none,ui,SettingsPage,ThemePalette,export_none,Choose a the
 settings.theme.export_file,ui,SettingsPage,ThemePalette,export_file,"Download the file",,active
 settings.theme.export_copy,ui,SettingsPage,ThemePalette,export_copy,"Copy the code",,active
 settings.theme.import,ui,SettingsPage,ThemePalette,import,"Import a theme",,active
-settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,Choose a tt-theme/v1 JSON file or paste its contents.,,active
+settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,Open or paste a tt-theme/v1 palette or a tt-pack/v1 pack. Choose parts of a pack before applying.,,active
 settings.theme.import_file,ui,SettingsPage,ThemePalette,import_file,"Choose a file",,active
 settings.theme.import_paste,ui,SettingsPage,ThemePalette,import_paste,"Paste code",,active
 settings.theme.paste_hint,ui,SettingsPage,ThemeImportDialog,paste_hint,"Paste a theme’s JSON here.",,active
 settings.theme.paste_area,ui,SettingsPage,ThemeImportDialog,paste_area,"Theme code",,active
 settings.theme.import_apply,ui,SettingsPage,ThemeImportDialog,import_apply,"Import",,active
 settings.theme.import_problem,ui,SettingsPage,ThemeImportDialog,import_problem,"This theme cannot be used:",,active
-settings.theme.problem.schema,ui,SettingsPage,ThemeImportDialog,problem_schema,"“schema” is not “tt-theme/v1”.",,active
+settings.theme.problem.schema,ui,SettingsPage,ThemeImportDialog,problem_schema,Expected tt-theme/v1 or tt-pack/v1.,,active
 settings.theme.problem.whole,ui,SettingsPage,ThemeImportDialog,problem_whole,"This is not a theme: it is not a JSON object.",,active
 settings.theme.problem.section,ui,SettingsPage,ThemeImportDialog,problem_section,"“{{path}}” is not a block of settings.",,active
 settings.theme.problem.id,ui,SettingsPage,ThemeImportDialog,problem_id,"“id” may only hold small letters, digits and hyphens.",,active
@@ -2974,73 +2974,72 @@ settings.theme.cancel,ui,SettingsPage,ThemeImportDialog,cancel,"Cancel",,active
 settings.theme.look_title,ui,SettingsPage,ThemePalette,look_title,"Glass, backdrop & corners",,active
 public.nav.label,ui,FeaturesPage,PublicPageShell,label,"Site",,active
 public.nav.leaderboard,ui,FeaturesPage,PublicPageShell,leaderboard,"Leaderboard",,active
-public.nav.features,ui,FeaturesPage,PublicPageShell,features,"Compare",,active
+public.nav.features,ui,FeaturesPage,PublicPageShell,features,"Product",,active
 public.nav.themes,ui,FeaturesPage,PublicPageShell,themes,"Themes",,active
 public.nav.selfhost,ui,FeaturesPage,PublicPageShell,selfhost,"Self-host",,active
 public.nav.download,ui,FeaturesPage,PublicPageShell,download,"Download",,active
 public.nav.login,ui,FeaturesPage,PublicPageShell,login,"Sign in",,active
 public.footer.label,ui,FeaturesPage,PublicPageShell,label,"About the project",,active
-public.footer.made,ui,FeaturesPage,PublicPageShell,made,"The community edition of Token Tracker: free, open source, under the MIT licence. It runs on your machine first; an account is optional.",,active
+public.footer.made,ui,FeaturesPage,PublicPageShell,made,"An open source usage tracker for AI coding. The community edition is maintained by LceAn and contributors under the MIT license.",,active
 public.footer.notes,ui,FeaturesPage,PublicPageShell,notes,"Changelog",,active
 public.footer.roadmap,ui,FeaturesPage,PublicPageShell,roadmap,"Roadmap",,active
-public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Source on GitHub",,active
-public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"A fork of Token Tracker, by its original author xiufengsun",,active
+public.footer.source,ui,FeaturesPage,PublicPageShell,source,"Community source",,active
+public.footer.upstream,ui,FeaturesPage,PublicPageShell,upstream,"Upstream project · xiufengsun",,active
 public.theme.toLight,ui,AboutPage,SiteThemeButton,to_light,"Switch to the light look",,active
 public.theme.toDark,ui,AboutPage,SiteThemeButton,to_dark,"Switch to the dark look",,active
 public.nav.about,ui,AboutPage,PublicPageShell,about,"About",,active
 public.footer.feedback,ui,AboutPage,AboutPage,feedback,"Report an issue",,active
-about.title,ui,AboutPage,AboutPage,title,"About the community edition",,active
-about.lead,ui,AboutPage,AboutPage,lead,"Token Tracker Community is a fork of Token Tracker, the free and open-source dashboard for AI coding usage and cost. It is the same local-first app — Claude Code, Codex, Cursor and more on one dashboard — with a hosted edition you can run yourself, devices merged into one account, and themes and glass over the whole interface. This page says which version is out and what it brings, and where it differs from the original project.",,active
+about.title,ui,AboutPage,AboutPage,title,"About Token Tracker",,active
+about.lead,ui,AboutPage,AboutPage,lead,"Changing coding assistants leaves another trail of logs. We want everyone who codes with AI to be able to read those records in one place, on their own computer, and choose what to share.",,active
 about.jump.label,ui,AboutPage,AboutPage,jump_label,"On this page",,active
-about.facts.version,ui,AboutPage,AboutPage,facts_version,"Version",,active
-about.facts.released,ui,AboutPage,AboutPage,facts_released,"Released",,active
+about.facts.version,ui,AboutPage,AboutPage,facts_version,"Desktop release",,active
+about.facts.released,ui,AboutPage,AboutPage,facts_released,"Desktop release date",,active
 about.facts.upstream,ui,AboutPage,AboutPage,facts_upstream,"Built on upstream",,active
 about.facts.license,ui,AboutPage,AboutPage,facts_license,"Licence",,active
-about.version.title,ui,AboutPage,AboutPage,version_title,"What this version brings",,active
+about.version.title,ui,AboutPage,AboutPage,version_title,"Desktop release notes",,active
 about.version.releasePage,ui,AboutPage,AboutPage,version_releasePage,"Release page",,active
-about.version.full,ui,AboutPage,AboutPage,version_full,"The whole changelog: how to upgrade, notes for those who run their own instance, and known limits.",,active
-about.diff.title,ui,AboutPage,AboutPage,diff_title,"How it differs from the original",,active
-about.diff.lead,ui,AboutPage,AboutPage,diff_lead,"The original project's app is here as it was. What the community edition adds is below: the nine things worth naming first, then the three ways to run it, then the comparison row by row — the same table the app shows under About.",,active
-about.diff.more,ui,AboutPage,AboutPage,diff_more,"The comparison page has the same table with filters and a search.",,active
-about.earlier.title,ui,AboutPage,AboutPage,earlier_title,"Earlier versions",,active
+about.version.full,ui,AboutPage,AboutPage,version_full,"Full changelog and known issues",,active
+about.diff.title,ui,AboutPage,AboutPage,diff_title,"Where this edition started",,active
+about.diff.lead,ui,AboutPage,AboutPage,diff_lead,"This edition grew from xiufengsun’s Token Tracker. We thank the original project for local tracking, analysis and the desktop experience. LceAn and community contributors maintain this fork independently, focusing on self-hosting, device sync and shareable designs.",,active
+about.diff.more,ui,AboutPage,AboutPage,diff_more,"Compare features and hosting options",,active
+about.earlier.title,ui,AboutPage,AboutPage,earlier_title,"Previous desktop releases",,active
 landing.site.label,ui,LandingPage,SiteNav,label,"The site",,active
 landing.site.product,ui,LandingPage,SiteNav,product,"Product",,active
 landing.site.community,ui,LandingPage,SiteNav,community,"Community",,active
 landing.site.project,ui,LandingPage,SiteNav,project,"Project",,active
 features.web.badge,ui,FeaturesPage,Hero,badge,"Community edition",,active
-features.web.title,ui,FeaturesPage,Hero,title,"What the community edition adds",,active
-features.web.lead,ui,FeaturesPage,Hero,lead,"The same local-first dashboard for AI coding usage — Claude Code, Codex, Cursor and more — with a hosted leaderboard you can run yourself, devices merged into one account, and themes and glass over the whole interface.",,active
+features.web.title,ui,FeaturesPage,Hero,title,"Understand your AI coding usage",,active
+features.web.lead,ui,FeaturesPage,Hero,lead,"Explore trends by date, project and model. Read local logs on desktop, connect devices through a shared instance or host an instance of your own.",,active
 features.web.cta.download,ui,FeaturesPage,Hero,download,"Download the app",,active
 features.web.cta.hosted,ui,FeaturesPage,Hero,hosted,"Open the hosted edition",,active
 features.web.cta.self,ui,FeaturesPage,Hero,self,"Self-hosting guide",,active
 features.web.cta.official,ui,FeaturesPage,EditionCards,official,"The original project’s cloud",,active
-features.web.ways,ui,FeaturesPage,EditionCards,ways,"Three ways to run it",,active
-features.web.waysHint,ui,FeaturesPage,EditionCards,waysHint,"The same dashboard — without an account, on this fork’s hosted instance, or on the original project’s cloud.",,active
-features.web.price.local,ui,FeaturesPage,EditionCards,local,"Free, no account",,active
-features.web.price.hosted,ui,FeaturesPage,EditionCards,hosted,"Free, with an account",,active
-features.web.price.official,ui,FeaturesPage,EditionCards,official,"Free or paid, as the original project sets it",,active
-features.web.for.local,ui,FeaturesPage,EditionCards,local,"For one computer, with nothing leaving it.",,active
-features.web.for.hosted,ui,FeaturesPage,EditionCards,hosted,"For the leaderboard and sync between devices, without running a server yourself.",,active
-features.web.for.official,ui,FeaturesPage,EditionCards,official,"For the original project’s own cloud.",,active
+features.web.ways,ui,FeaturesPage,EditionCards,ways,"Choose how to run it",,active
+features.web.waysHint,ui,FeaturesPage,EditionCards,waysHint,"Local tracking works on its own. Before enabling sync, check who operates the service and where your data goes.",,active
+features.web.price.local,ui,FeaturesPage,EditionCards,local,"Free · No account",,active
+features.web.price.hosted,ui,FeaturesPage,EditionCards,hosted,"Free · Sign in for sync",,active
+features.web.price.official,ui,FeaturesPage,EditionCards,official,"See current upstream terms",,active
+features.web.for.local,ui,FeaturesPage,EditionCards,local,"Analyze usage on one computer and keep records local.",,active
+features.web.for.hosted,ui,FeaturesPage,EditionCards,hosted,"Sync across devices and use the hosted dashboard and design gallery.",,active
+features.web.for.official,ui,FeaturesPage,EditionCards,official,"Continue with an existing upstream account and service.",,active
 features.web.filter.label,ui,FeaturesPage,CompareTable,label,"Show",,active
 features.web.filter.all,ui,FeaturesPage,CompareTable,all,"All",,active
-features.web.filter.differ,ui,FeaturesPage,CompareTable,differ,"What differs",,active
-features.web.filter.fork,ui,FeaturesPage,CompareTable,fork,"Community only",,active
-features.web.search,ui,FeaturesPage,CompareTable,search,"Search the table",,active
-features.web.searchNone,ui,FeaturesPage,CompareTable,searchNone,"No row of the table says that.",,active
-features.web.oneColumn,ui,FeaturesPage,CompareTable,oneColumn,"Showing one column at a time. Pick another above.",,active
+features.web.filter.differ,ui,FeaturesPage,CompareTable,differ,"Differences only",,active
+features.web.filter.fork,ui,FeaturesPage,CompareTable,fork,"Community features",,active
+features.web.search,ui,FeaturesPage,CompareTable,search,"Search features",,active
+features.web.searchNone,ui,FeaturesPage,CompareTable,searchNone,"No matching features.",,active
+features.web.oneColumn,ui,FeaturesPage,CompareTable,oneColumn,"Select an option above to change the comparison column.",,active
 features.web.view,ui,SettingsPage,FeatureGuide,view,"See it on the web",,active
-themes.title,ui,ThemesPage,ThemesPage,title,"Themes",,active
-themes.lead,ui,ThemesPage,ThemesPage,lead,"A theme is one piece of JSON: the colours of the interface, its glass and its corners. Copy a theme’s code and paste it under Settings → Appearance → Theme, and the whole interface follows.",,active
-themes.defaultHint,ui,ThemesPage,ThemesPage,defaultHint,"The look the app starts with. Nothing to paste.",,active
+themes.title,ui,ThemesPage,ThemesPage,title,"Theme market",,active
+themes.lead,ui,ThemesPage,ThemesPage,lead,"Style your dashboard, widgets, menu bar and pet. Start with a template and share a link, even without an account.",,active
 themes.copy,ui,ThemesPage,ThemesPage,copy,"Copy theme code",,active
 themes.copied,ui,ThemesPage,ThemesPage,copied,"Theme code copied. Paste it under Settings → Appearance → Theme.",,active
-themes.how.title,ui,ThemesPage,ThemesPage,title,"How a theme is made",,active
-themes.how.body,ui,ThemesPage,ThemesPage,body,"A theme is a JSON file. Its schema is tt-theme/v1; it has an id (lower-case letters, digits and dashes), a name, an author and a version. colors names six colours for light and six for dark, each as hex: accent, bg, surface, text, muted and border. glass is optional — controls and surfaces as switches, transparency 0–0.9, blur 0–40 px, saturation 0.5–2, refraction, rim and light 0–2, dispersion 0–0.5 — and so are shape (radius, 0–2) and backdrop (kind: none, aurora or image; an image as an https address or a data URL under 2 MB). A field left out takes its default. The words must stand out from their background: text too close in colour to bg or surface is refused on import.",,active
-themes.how.start,ui,ThemesPage,ThemesPage,start,"The quickest way is to start from one on this page: copy its code and change the colours. A theme whose words are hard to read on their background is refused when it is pasted, with the reason.",,active
-themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"unlock belongs to the themes that come with the app: the badge and the tier of it that open one of them. In a theme of your own it does nothing, and a theme brought in is worn as it is.",,active
-themes.share,ui,ThemesPage,ThemesPage,share,"Share a theme you made",,active
-themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Some of these open with an achievement: earn the badge and tier a card names, then choose the theme under Settings → Appearance → Theme.",,active
+themes.how.title,ui,ThemesPage,ThemesPage,title,"Using and sharing themes",,active
+themes.how.body,ui,ThemesPage,ThemesPage,body,"Pin widgets, menu bars and pets on this site. Desktop 2.2.13 accepts color files. Use Export colors for that version. Newer compatible apps can import a pack under Settings → Appearance.",,active
+themes.how.start,ui,ThemesPage,ThemesPage,start,"Choose a category to edit only that part. Select more parts below the preview to combine them. A preset changes the active tab only.",,active
+themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"Open a local file to validate it. Public designs only contain supported settings. External images and executable code are excluded.",,active
+themes.share,ui,ThemesPage,ThemesPage,share,"Suggest a built-in theme on GitHub",,active
+themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Earn the badge shown on a locked palette to use it.",,active
 settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,These adjustments are included when you export a theme.,,active
 settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
 settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active
@@ -3568,3 +3567,345 @@ widgets.win.bars,ui,WidgetsPage,WindowsWidgets,widgets_win_bars,"Bars",,active
 widgets.win.resetEffect,ui,WidgetsPage,WindowsWidgets,widgets_win_resetEffect,"Animate tray icon on reset",,active
 widgets.win.resetNote,ui,WidgetsPage,WindowsWidgets,widgets_win_resetNote,"If usage reached 80%, the icon briefly lights up when the limit resets. Follows Windows motion settings.",,active
 widgets.win.metrics_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_metrics_hint,"Limits show the percentage left. A dash means a reading isn’t available. Totals start at the beginning of the month 24 months ago.",,active
+themes.colour.edit,ui,ThemesPage,PaletteTools,edit,"Edit palette",,active
+themes.colour.bg,ui,ThemesPage,PaletteTools,bg,"Background",,active
+themes.colour.surface,ui,ThemesPage,PaletteTools,surface,"Cards",,active
+themes.colour.text,ui,ThemesPage,PaletteTools,text,"Text",,active
+themes.colour.muted,ui,ThemesPage,PaletteTools,muted,"Secondary text",,active
+themes.colour.border,ui,ThemesPage,PaletteTools,border,"Borders",,active
+themes.colour.contrast,ui,ThemesPage,PaletteTools,contrast,"Text contrast",,active
+themes.colour.fix,ui,ThemesPage,PaletteTools,fix,"Adjust text color",,active
+themes.colour.weak,ui,ThemesPage,PaletteTools,weak,"{{mode}} · Text blends into the background or cards. Adjust the colors to continue.",,active
+themes.preview,ui,ThemesPage,ThemesPage,preview,"Live preview",,active
+themes.choose,ui,ThemesPage,ThemesPage,choose,"Choose at least one part to preview.",,active
+themes.typeSize,ui,ThemesPage,ThemesPage,typeSize,"Text size",,active
+themes.follow,ui,ThemesPage,ThemesPage,follow,"Match the interface color",,active
+themes.includes,ui,ThemesPage,ThemesPage,includes,"Included in the pack",,active
+themes.reset,ui,ThemesPage,ThemesPage,reset,"Reset",,active
+themes.new,ui,ThemesPage,ThemesPage,new,"Create a design",,active
+themes.tools,ui,ThemesPage,ThemesPage,tools,"Theme editor",,active
+themes.include,ui,ThemesPage,ThemesPage,include,"Add {{part}}",,active
+themes.toShare,ui,ThemesPage,ThemesPage,toShare,"Create the first design",,active
+themes.palette,ui,ThemesPage,ThemesPage,palette,"Built-in palettes",,active
+themes.checking,ui,ThemesPage,ThemesPage,checking,"Checking badges…",,active
+themes.legacy,ui,ThemesPage,ThemesPage,legacy,"Using an older desktop version?",,active
+themes.exportColors,ui,ThemesPage,ThemesPage,exportColors,"Download colors only",,active
+themes.how.desktop,ui,ThemesPage,ThemesPage,desktop,"How do I use a theme on my desktop?",,active
+themes.how.part,ui,ThemesPage,ThemesPage,part,"Can I use a single part?",,active
+themes.how.community,ui,ThemesPage,ThemesPage,community,"Who can see a shared theme?",,active
+themes.how.publish,ui,ThemesPage,ThemesPage,publish,"Share a link directly or sign in to publish to the market. Check the preview and credits before confirming. Withdrawing a post leaves existing copies and direct links intact.",,active
+themes.how.files,ui,ThemesPage,ThemesPage,files,"Which file formats can I import?",,active
+themes.how.pack,ui,ThemesPage,ThemesPage,pack,"Combine any of the dashboard, widget, menu bar and pet in a theme pack.",,active
+themes.how.palette,ui,ThemesPage,ThemesPage,palette,"A color file contains light and dark palettes, glass settings, corners and background.",,active
+themes.lowContrast,ui,ThemesPage,ThemesPage,lowContrast,"The text blends into the background. Change the text or background color and try again.",,active
+themes.tooLarge,ui,ThemesPage,ThemesPage,tooLarge,"This file is too large. Use a smaller background image or remove it.",,active
+studio.title,ui,ThemesPage,ThemeStudio,title,Theme studio,,active
+studio.hint,ui,ThemesPage,ThemeStudio,hint,"Start from any design and choose the parts to keep.",,active
+studio.create,ui,ThemesPage,ThemeStudio,create,Create a pack,,active
+studio.import,ui,ThemesPage,ThemeStudio,import,Open a file,,active
+studio.invalid,ui,ThemesPage,ThemeStudio,invalid,"This file could not be opened. Choose a theme pack or a color file in JSON format.",,active
+studio.name,ui,ThemesPage,ThemeStudio,name,Pack name,,active
+studio.custom,ui,ThemesPage,ThemeStudio,custom,My theme,,active
+studio.author,ui,ThemesPage,ThemeStudio,author,Credit (optional),,active
+studio.dashboard,ui,ThemesPage,ThemeStudio,dashboard,Interface,,active
+studio.widget,ui,ThemesPage,ThemeStudio,widget,"Widget",,active
+studio.pet,ui,ThemesPage,ThemeStudio,pet,Desktop pet,,active
+studio.accent,ui,ThemesPage,ThemeStudio,accent,Accent,,active
+studio.font,ui,ThemesPage,ThemeStudio,font,Typeface,,active
+studio.system,ui,ThemesPage,ThemeStudio,system,System,,active
+studio.serif,ui,ThemesPage,ThemeStudio,serif,Serif,,active
+studio.mono,ui,ThemesPage,ThemeStudio,mono,Monospace,,active
+studio.scale,ui,ThemesPage,ThemeStudio,scale,Text {{n}}%,,active
+studio.cards,ui,ThemesPage,ThemeStudio,cards,Card depth,,active
+studio.default,ui,ThemesPage,ThemeStudio,default,Standard,,active
+studio.flat,ui,ThemesPage,ThemeStudio,flat,Flat,,active
+studio.raised,ui,ThemesPage,ThemeStudio,raised,Raised,,active
+studio.bar,ui,ThemesPage,ThemeStudio,bar,Progress bars,,active
+studio.round,ui,ThemesPage,ThemeStudio,round,Rounded,,active
+studio.square,ui,ThemesPage,ThemeStudio,square,Square,,active
+studio.slim,ui,ThemesPage,ThemeStudio,slim,Fine line,,active
+studio.auto,ui,ThemesPage,ThemeStudio,auto,Reset colour,,active
+studio.character,ui,ThemesPage,ThemeStudio,character,Character,,active
+studio.size,ui,ThemesPage,ThemeStudio,size,Size,,active
+studio.body,ui,ThemesPage,ThemeStudio,body,Body colour,,active
+studio.scope,ui,ThemesPage,ThemeStudio,scope,"Only checked parts are applied. Native menu bars use compatible icons and metrics. Web shortcuts stay in the browser.",,active
+studio.apply,ui,ThemesPage,ThemeStudio,apply,Apply selection,,active
+studio.download,ui,ThemesPage,ThemeStudio,download,Download pack,,active
+studio.copy,ui,ThemesPage,ThemeStudio,copy,Copy pack,,active
+studio.copied,ui,ThemesPage,ThemeStudio,copied,Pack copied.,,active
+studio.copyError,ui,ThemesPage,ThemeStudio,copyError,Clipboard unavailable. Download the pack instead.,,active
+studio.applied,ui,ThemesPage,ThemeStudio,applied,Selection saved on this device.,,active
+studio.locked,ui,ThemesPage,ThemeStudio,locked,Unlock this theme with its badge first.,,active
+studio.required,ui,ThemesPage,ThemeStudio,required,Enter a name and select at least one part.,,active
+studio.community,ui,ThemesPage,ThemeStudio,community,"Community designs",,active
+studio.starters,ui,ThemesPage,ThemeStudio,starters,"Starter kits",,active
+studio.garden,ui,ThemesPage,ThemeStudio,garden,Fern garden,,active
+studio.orbit,ui,ThemesPage,ThemeStudio,orbit,Blue orbit,,active
+studio.sunset,ui,ThemesPage,ThemeStudio,sunset,Warm embers,,active
+studio.edit,ui,ThemesPage,ThemeStudio,edit,"Edit",,active
+studio.loading,ui,ThemesPage,ThemeStudio,loading,Loading themes…,,active
+studio.empty,ui,ThemesPage,ThemeStudio,empty,"No public designs yet. Share the first one.",,active
+studio.offline,ui,ThemesPage,ThemeStudio,offline,Community themes are unavailable. You can still edit and download packs.,,active
+studio.retry,ui,ThemesPage,ThemeStudio,retry,Retry,,active
+studio.more,ui,ThemesPage,ThemeStudio,more,Load more,,active
+studio.publish,ui,ThemesPage,ThemeStudio,publish,Share publicly,,active
+studio.confirm,ui,ThemesPage,ThemeStudio,confirm,Confirm publication,,active
+studio.published,ui,ThemesPage,ThemeStudio,published,"Your design is now in the market.",,active
+studio.public,ui,ThemesPage,ThemeStudio,public,"Selected modules, title, author, description and source become public. Confirm you have the rights to share and allow downloads and remixes. Withdrawal cannot remove downloaded copies.",,active
+studio.private,ui,ThemesPage,ThemeStudio,private,Keep images and badge themes local. Deselect the interface to share the other parts.,,active
+studio.login,ui,ThemesPage,ThemeStudio,login,"Sign in to publish",,active
+studio.remove,ui,ThemesPage,ThemeStudio,remove,Withdraw,,active
+studio.removeConfirm,ui,ThemesPage,ThemeStudio,removeConfirm,Confirm withdrawal,,active
+studio.limit,ui,ThemesPage,ThemeStudio,limit,"Publishing limit reached. Each account can publish eight times an hour and keep up to 30 designs.",,active
+studio.failed,ui,ThemesPage,ThemeStudio,failed,Could not save. Check your sign-in and retry.,,active
+studio.showReset,ui,ThemesPage,ThemeStudio,showReset,"Show reset time",,active
+home.head,ui,CommunityHome,CommunityHome,head,"Where do your",,active
+home.emphasis,ui,CommunityHome,CommunityHome,emphasis,"tokens go?",,active
+home.intro,ui,CommunityHome,CommunityHome,intro,"Bring Claude Code, Codex and Gemini CLI together. Compare projects and estimate costs by model, starting with the logs already on your computer.",,active
+home.sample,ui,CommunityHome,CommunityHome,sample,"Usage demo · Sample data",,active
+home.days,ui,CommunityHome,CommunityHome,days,{{n}} days,,active
+home.download,ui,CommunityHome,CommunityHome,download,Download desktop app,,active
+home.dashboard,ui,CommunityHome,CommunityHome,dashboard,Open dashboard,,active
+home.compare,ui,CommunityHome,CommunityHome,compare,"Explore features and setup options",,active
+home.themes,ui,CommunityHome,CommunityHome,themes,"Style a dashboard, widget, menu bar or pet. Download just the parts you want.",,active
+home.leaderboard,ui,CommunityHome,CommunityHome,leaderboard,"Explore weekly, monthly and all-time rankings from people who share their usage.",,active
+home.selfhost,ui,CommunityHome,CommunityHome,selfhost,Run your own site and keep accounts and usage on your server.,,active
+home.status,ui,CommunityHome,CommunityHome,status,Service status,,active
+home.network,ui,CommunityHome,CommunityHome,network,IP check,,active
+public.nav.skip,ui,PublicSite,PublicSite,skip,"Skip to content",,active
+public.nav.language,ui,PublicSite,PublicSite,language,"Language",,active
+public.nav.community,ui,PublicSite,PublicSite,community,"Community",,active
+public.nav.dashboard,ui,PublicSite,PublicSite,dashboard,"Dashboard",,active
+public.footer.service,ui,PublicSite,PublicSite,service,"Tools and services",,active
+home.label,ui,CommunityHome,CommunityHome,label,"AI coding usage and costs · Community edition",,active
+home.source,ui,CommunityHome,CommunityHome,source,"Select a tool to filter the chart. Select it again to see all.",,active
+home.all,ui,CommunityHome,CommunityHome,all,"All tools",,active
+home.peak,ui,CommunityHome,CommunityHome,peak,"Peak day",,active
+home.guide,ui,CommunityHome,CommunityHome,guide,"Get started",,active
+home.why,ui,CommunityHome,CommunityHome,why,"Start locally. Connect when it helps.",,active
+home.local.title,ui,CommunityHome,CommunityHome,title,"Read local usage",,active
+home.local.body,ui,CommunityHome,CommunityHome,body,"Install the desktop app and pick a date range to see daily totals and a model breakdown. Estimates help compare trends. Check your provider for actual charges.",,active
+home.local.action,ui,CommunityHome,CommunityHome,action,"Find your installer",,active
+home.sync.title,ui,CommunityHome,CommunityHome,title,"Connect more devices",,active
+home.sync.body,ui,CommunityHome,CommunityHome,body,"Connect each computer to the same account on the same instance for a combined view. You can also run the service on your own server.",,active
+home.sync.action,ui,CommunityHome,CommunityHome,action,"Host your own instance",,active
+home.create.title,ui,CommunityHome,CommunityHome,title,"Build your own workspace",,active
+home.create.body,ui,CommunityHome,CommunityHome,body,"Build a focus timer, arrange a menu bar or draw a pixel pet. Send a link to a friend or publish your work to the community.",,active
+home.create.action,ui,CommunityHome,CommunityHome,action,"Open the studio",,active
+home.more,ui,CommunityHome,CommunityHome,more,"Built with the community",,active
+home.together,ui,CommunityHome,CommunityHome,together,"Explore community designs and help with feedback, testing or development.",,active
+home.privacy,ui,CommunityHome,CommunityHome,privacy,"Privacy and sync",,active
+home.faq,ui,CommunityHome,CommunityHome,faq,"Before you get started",,active
+home.faq.account,ui,CommunityHome,CommunityHome,account,"Do I need an account?",,active
+home.faq.local,ui,CommunityHome,CommunityHome,local,"Local tracking, browsing, editing and downloading designs work without an account. Sign in to sync, open your private web dashboard or publish your work.",,active
+home.faq.public,ui,CommunityHome,CommunityHome,public,"What can others see?",,active
+home.faq.data,ui,CommunityHome,CommunityHome,data,"Local use keeps your records off the community site. If you sync, review profile, leaderboard and sharing settings. Publishing a design has its own confirmation step.",,active
+home.faq.fee,ui,CommunityHome,CommunityHome,fee,"Does the community edition cost anything?",,active
+home.faq.free,ui,CommunityHome,CommunityHome,free,"The community edition is free and open source. Your AI provider bills you separately. Running your own instance may involve hosting and domain costs.",,active
+about.facts.server,ui,AboutPage,AboutPage,server,"Server build",,active
+about.values,ui,AboutPage,AboutPage,values,"What guides the project",,active
+about.local.title,ui,AboutPage,AboutPage,title,"Local analysis",,active
+about.local.body,ui,AboutPage,AboutPage,body,"Read usage from local logs without a community account. Choose a trusted instance when you need to combine devices.",,active
+about.open.title,ui,AboutPage,AboutPage,title,"Control over your tools",,active
+about.open.body,ui,AboutPage,AboutPage,body,"The community edition is free under the MIT license. Inspect the parsers, change the dashboard or host your own site. Each instance manages its own accounts and data.",,active
+about.create.title,ui,AboutPage,AboutPage,title,"Build on each other’s work",,active
+about.create.body,ui,AboutPage,AboutPage,body,"Interfaces, widgets, menu bars and pets share a readable file format. Credit the original creators when you remix their work.",,active
+about.join,ui,AboutPage,AboutPage,join,"Get involved",,active
+about.server.notes,ui,AboutPage,AboutPage,notes,"This website and API are updated independently. The notes below cover the desktop version paired with this build.",,active
+self_host.link.package,ui,SelfHostPage,SelfHostPage,package,"Browse releases",,active
+self_host.fresh,ui,SelfHostPage,SelfHostPage,fresh,"Fresh install",,active
+self_host.upgrade,ui,SelfHostPage,SelfHostPage,upgrade,"Existing instance",,active
+self_host.upgrade.body,ui,SelfHostPage,SelfHostPage,body,"Instances with the model groups or gallery migration can use the theme upgrade. Read the version requirements in README.md, back up, deploy the updated theme function and switch the web root last.",,active
+self_host.verify,ui,SelfHostPage,SelfHostPage,verify,"From the extracted Server directory",,active
+self_host.docs,ui,SelfHostPage,SelfHostPage,docs,"Install and upgrade guide",,active
+self_host.oauth,ui,SelfHostPage,SelfHostPage,oauth,"Sign-in setup",,active
+studio.draw,ui,WorkshopEditor,WorkshopEditor,draw,"Draw a pixel companion",,active
+studio.canvas,ui,WorkshopEditor,WorkshopEditor,canvas,"Pixel canvas · 12 × 12",,active
+studio.builtIn,ui,WorkshopEditor,WorkshopEditor,builtIn,"Use built-in character",,active
+studio.brush,ui,WorkshopEditor,WorkshopEditor,brush,"Brushes and tools",,active
+studio.cell,ui,WorkshopEditor,WorkshopEditor,cell,"Row {{y}}, column {{x}}, color {{value}}",,active
+studio.pen,ui,WorkshopEditor,WorkshopEditor,pen,"Brush {{n}}",,active
+studio.eraser,ui,WorkshopEditor,WorkshopEditor,eraser,"Eraser",,active
+studio.changePen,ui,WorkshopEditor,WorkshopEditor,changePen,"Change selected brush color",,active
+studio.undo,ui,WorkshopEditor,WorkshopEditor,undo,"Undo last change",,active
+studio.resetPixel,ui,WorkshopEditor,WorkshopEditor,resetPixel,"Restore starter drawing",,active
+studio.keyboard,ui,WorkshopEditor,WorkshopEditor,keyboard,"Drag to paint or use the arrow keys and Space. Color 0 is transparent.",,active
+studio.motion,ui,WorkshopEditor,WorkshopEditor,motion,"Motion",,active
+studio.float,ui,WorkshopEditor,WorkshopEditor,float,"Float",,active
+studio.hop,ui,WorkshopEditor,WorkshopEditor,hop,"Hop",,active
+studio.still,ui,WorkshopEditor,WorkshopEditor,still,"Still",,active
+studio.edge,ui,WorkshopEditor,WorkshopEditor,edge,"Card edges",,active
+studio.plain,ui,WorkshopEditor,WorkshopEditor,plain,"Plain",,active
+studio.outline,ui,WorkshopEditor,WorkshopEditor,outline,"Outline",,active
+studio.stripe,ui,WorkshopEditor,WorkshopEditor,stripe,"Accent stripe",,active
+studio.kind,ui,WorkshopEditor,WorkshopEditor,kind,"Widget content",,active
+studio.face,ui,WorkshopEditor,WorkshopEditor,face,"Progress style",,active
+studio.ring,ui,WorkshopEditor,WorkshopEditor,ring,"Ring",,active
+studio.segments,ui,WorkshopEditor,WorkshopEditor,segments,"Segments",,active
+studio.line,ui,WorkshopEditor,WorkshopEditor,line,"Continuous",,active
+studio.quota,ui,WorkshopEditor,WorkshopEditor,quota,"Sample quota",,active
+studio.focus,ui,WorkshopEditor,WorkshopEditor,focus,"Focus timer",,active
+studio.clock,ui,WorkshopEditor,WorkshopEditor,clock,"Local time",,active
+studio.minutes,ui,WorkshopEditor,WorkshopEditor,minutes,"Focus duration in minutes",,active
+studio.caption,ui,WorkshopEditor,WorkshopEditor,caption,"Widget caption (optional)",,active
+studio.description,ui,WorkshopEditor,WorkshopEditor,description,"Description (optional)",,active
+studio.credit,ui,WorkshopEditor,WorkshopEditor,credit,"Original work and credit (optional)",,active
+studio.info,ui,WorkshopEditor,WorkshopEditor,info,"Description and attribution",,active
+studio.demo,ui,WorkshopEditor,WorkshopEditor,demo,"Sample quota",,active
+studio.pin,ui,WorkshopEditor,WorkshopEditor,pin,"Pin to site",,active
+studio.pinned,ui,WorkshopEditor,WorkshopEditor,pinned,"Pinned in this browser. Close the panel to unpin everything.",,active
+studio.desk,ui,WorkshopEditor,WorkshopEditor,desk,"My web widgets",,active
+studio.unpin,ui,WorkshopEditor,WorkshopEditor,unpin,"Unpin from site",,active
+studio.collapse,ui,WorkshopEditor,WorkshopEditor,collapse,"Collapse panel",,active
+studio.restore,ui,WorkshopEditor,WorkshopEditor,restore,"Expand panel",,active
+studio.flip,ui,WorkshopEditor,WorkshopEditor,flip,"Switch sides",,active
+studio.start,ui,WorkshopEditor,WorkshopEditor,start,"Start",,active
+studio.pause,ui,WorkshopEditor,WorkshopEditor,pause,"Pause",,active
+studio.restart,ui,WorkshopEditor,WorkshopEditor,restart,"Reset timer",,active
+studio.complete,ui,WorkshopEditor,WorkshopEditor,complete,"Focus session complete",,active
+studio.portable,ui,WorkshopEditor,WorkshopEditor,portable,"Pin these tools in this browser. Other pinned items stay in place. Usage and quota figures are examples.",,active
+studio.emptyArt,ui,WorkshopEditor,WorkshopEditor,emptyArt,"Paint at least one pixel.",,active
+community.kicker,ui,CommunityPage,CommunityPage,kicker,"Token Tracker · Open community",,active
+community.title,ui,CommunityPage,CommunityPage,title,"Share your workspace",,active
+community.lead,ui,CommunityPage,CommunityPage,lead,"Start with an interface, widget, menu bar or pet. Browse, remix and share a link as a guest. Sign in to publish, save or withdraw your work.",,active
+community.create,ui,CommunityPage,CommunityPage,create,"Start creating",,active
+community.explore,ui,CommunityPage,CommunityPage,explore,"Explore the market",,active
+community.recent,ui,CommunityPage,CommunityPage,recent,"Recently published",,active
+community.recentEmpty,ui,CommunityPage,CommunityPage,recentEmpty,"No one has published here yet. Start with one of these examples and share the first design.",,active
+community.examples,ui,CommunityPage,CommunityPage,examples,"Starter designs",,active
+community.more,ui,CommunityPage,CommunityPage,more,"Browse all designs",,active
+community.help,ui,CommunityPage,CommunityPage,help,"Contribute to the project",,active
+community.helpIntro,ui,CommunityPage,CommunityPage,helpIntro,"Choose a way to help.",,active
+community.design.title,ui,CommunityPage,CommunityPage,title,"Share a design",,active
+community.design.body,ui,CommunityPage,CommunityPage,body,"Pick a module, adjust how it looks and behaves, test both color modes and keep an export before publishing.",,active
+community.design.link,ui,CommunityPage,CommunityPage,link,"Open studio",,active
+community.feedback.title,ui,CommunityPage,CommunityPage,title,"Report a problem",,active
+community.feedback.body,ui,CommunityPage,CommunityPage,body,"Include your version, system and steps to reproduce. Remove tokens, account details, file paths and personal information first.",,active
+community.feedback.link,ui,CommunityPage,CommunityPage,link,"GitHub issues",,active
+community.code.title,ui,CommunityPage,CommunityPage,title,"Contribute code and translations",,active
+community.code.body,ui,CommunityPage,CommunityPage,body,"Inspect parsers, polish translations or add tests for a new tool. Discuss the change in an issue first.",,active
+community.code.link,ui,CommunityPage,CommunityPage,link,"View repository",,active
+community.rules,ui,CommunityPage,CommunityPage,rules,"Sharing guidelines",,active
+community.rules.body,ui,CommunityPage,CommunityPage,body,"Share work you own or have permission to share. Credit creators when remixing. Others can download and adapt public designs. Withdrawal removes the site copy only. Use the report control to flag spam or rights concerns for the instance operator.",,active
+community.privacy,ui,CommunityPage,CommunityPage,privacy,"Public designs include their name, credit, description, source and selected modules. Leave out email addresses, secrets and conversations.",,active
+community.ranks,ui,CommunityPage,CommunityPage,ranks,"Open leaderboard",,active
+community.independent,ui,CommunityPage,CommunityPage,independent,"Designs and rankings are specific to this instance.",,active
+studio.missing,ui,ThemeGallery,ThemeGallery,missing,"This design is missing or has been withdrawn.",,active
+market.open,ui,ThemeGallery,ThemeGallery,open,"Open studio",,active
+market.close,ui,ThemeGallery,ThemeGallery,close,"Collapse studio",,active
+market.browse,ui,ThemeGallery,ThemeGallery,browse,"Back to market",,active
+market.studio,ui,ThemeGallery,ThemeGallery,studio,"Design studio",,active
+market.search,ui,ThemeGallery,ThemeGallery,search,"Search designs, authors or descriptions",,active
+market.filter,ui,ThemeGallery,ThemeGallery,filter,"Filter by module",,active
+market.all,ui,ThemeGallery,ThemeGallery,all,"All",,active
+market.my,ui,ThemeGallery,ThemeGallery,my,"My designs",,active
+market.stars,ui,ThemeGallery,ThemeGallery,stars,"Starred",,active
+market.star,ui,ThemeGallery,ThemeGallery,star,"Star design",,active
+market.unstar,ui,ThemeGallery,ThemeGallery,unstar,"Unstar design",,active
+market.copy,ui,ThemeGallery,ThemeGallery,copy,"Copy link",,active
+market.copied,ui,ThemeGallery,ThemeGallery,copied,"Link copied",,active
+market.credit,ui,ThemeGallery,ThemeGallery,credit,"Based on {{name}}",,active
+market.edit,ui,ThemeGallery,ThemeGallery,edit,"Remix",,active
+market.report,ui,ThemeGallery,ThemeGallery,report,"Report",,active
+market.reason,ui,ThemeGallery,ThemeGallery,reason,"Report reason",,active
+market.spam,ui,ThemeGallery,ThemeGallery,spam,"Spam",,active
+market.rights,ui,ThemeGallery,ThemeGallery,rights,"Rights concern",,active
+market.other,ui,ThemeGallery,ThemeGallery,other,"Other",,active
+market.send,ui,ThemeGallery,ThemeGallery,send,"Submit for review",,active
+market.sent,ui,ThemeGallery,ThemeGallery,sent,"Sent to this instance’s moderation queue.",,active
+market.failed,ui,ThemeGallery,ThemeGallery,failed,"The action did not complete. Try again later.",,active
+market.rate,ui,ThemeGallery,ThemeGallery,rate,"Too many requests. Please try again later.",,active
+market.noMatch,ui,ThemeGallery,ThemeGallery,noMatch,"No matching designs.",,active
+market.clear,ui,ThemeGallery,ThemeGallery,clear,"Clear filters",,active
+market.guide,ui,ThemeGallery,ThemeGallery,guide,"Sharing guidelines",,active
+market.link,ui,ThemeGallery,ThemeGallery,link,"View design",,active
+market.see,ui,ThemeGallery,ThemeGallery,see,"View my published design",,active
+market.cta,ui,ThemeGallery,ThemeGallery,cta,"Start with a template or import a design",,active
+market.published,ui,ThemeGallery,ThemeGallery,published,"Published {{date}}",,active
+market.changed,ui,ThemeGallery,ThemeGallery,changed,"Replace your current design? Unsaved edits will be lost.",,active
+login.oauth.unavailable,ui,LoginPage,LoginPage,unavailable,"Sign-in options are temporarily unavailable. You can still use an existing email account.",,active
+login.oauth.retry,ui,LoginPage,LoginPage,retry,"Reload options",,active
+login.oauth.startError,ui,LoginPage,LoginPage,startError,"Could not start provider sign-in. Try again or use email.",,active
+login.oauth.verifyError,ui,LoginPage,LoginPage,verifyError,"Email verification did not complete. Request a new verification.",,active
+login.hero,ui,LoginPage,LoginPage,hero,"Sign in to the community edition",,active
+login.why,ui,LoginPage,LoginPage,why,"Use one account to sync usage across devices, star designs and publish your work.",,active
+login.guest,ui,LoginPage,LoginPage,guest,"Explore designs, use the studio and browse public rankings without signing in.",,active
+login.browse,ui,LoginPage,LoginPage,browse,"Browse the community",,active
+login.notice,ui,LoginPage,LoginPage,notice,"Your account belongs to this instance. Check the service address below.",,active
+market.only,ui,LoginPage,LoginPage,only,"Filter designs with {{part}}",,active
+ipcheck.before,ui,IpCheckPage,IpCheckPage,before,"Before you start",,active
+ipcheck.disclosure,ui,IpCheckPage,IpCheckPage,disclosure,"Starting the check contacts Cloudflare, Claude, Anthropic, IP138, my.ip.cn and ip.net.coffee. They can see your public IP and may estimate its location and risk. Up to six results are kept in this browser and can be cleared.",,active
+ipcheck.rtc.opt,ui,IpCheckPage,IpCheckPage,opt,"Include WebRTC using Google and Cloudflare STUN services.",,active
+ipcheck.begin,ui,IpCheckPage,IpCheckPage,begin,"Start check",,active
+ipcheck.skipped,ui,IpCheckPage,IpCheckPage,skipped,"Skipped",,active
+ipcheck.localDNS,ui,IpCheckPage,IpCheckPage,localDNS,"Run DNS checks in the desktop app",,active
+features.demo.label,ui,FeaturesPage,FeaturesPage,label,"Usage breakdown example",,active
+features.demo.period,ui,FeaturesPage,FeaturesPage,period,"Last 7 days · Sample data",,active
+features.demo.projects,ui,FeaturesPage,FeaturesPage,projects,"Projects",,active
+features.demo.models,ui,FeaturesPage,FeaturesPage,models,"Models",,active
+features.demo.composition,ui,FeaturesPage,FeaturesPage,composition,"Token types",,active
+features.demo.input,ui,FeaturesPage,FeaturesPage,input,"Input",,active
+features.demo.output,ui,FeaturesPage,FeaturesPage,output,"Output",,active
+features.demo.cache,ui,FeaturesPage,FeaturesPage,cache,"Cache reads",,active
+features.demo.projectsHint,ui,FeaturesPage,FeaturesPage,projectsHint,"Find the project that accounts for the most usage.",,active
+features.demo.modelsHint,ui,FeaturesPage,FeaturesPage,modelsHint,"Compare model totals alongside their individual rates.",,active
+features.demo.compositionHint,ui,FeaturesPage,FeaturesPage,compositionHint,"Separate input, output and cached reads to understand cost differences.",,active
+market.templates,ui,ThemesPage,ThemesPage,templates,"{{part}} templates",,active
+market.docs,ui,ThemesPage,ThemesPage,docs,"View pack examples and API",,active
+self_host.security,ui,SelfHostPage,SelfHostPage,security,"Security and operations",,active
+radar.site.notice,ui,ResetRadarPage,ResetRadarPage,notice,"Loading the public feed contacts api.tokentracker.cc, which can see your IP address. Your credentials and usage are excluded. The page refreshes the feed every five minutes.",,active
+radar.site.load,ui,ResetRadarPage,ResetRadarPage,load,"Load public feed",,active
+studio.menubar,ui,ThemesPage,WorkshopEditor,menubar,"Menu bar",,active
+studio.calendar,ui,ThemesPage,WorkshopEditor,calendar,"Weekly calendar",,active
+studio.weekdays,ui,ThemesPage,WorkshopEditor,weekdays,"MTWTFSS",,active
+studio.date,ui,ThemesPage,WorkshopEditor,date,"Local date",,active
+studio.seconds,ui,ThemesPage,WorkshopEditor,seconds,"Show seconds",,active
+studio.layout,ui,ThemesPage,WorkshopEditor,layout,"Layout",,active
+studio.inline,ui,ThemesPage,WorkshopEditor,inline,"Single row",,active
+studio.stack,ui,ThemesPage,WorkshopEditor,stack,"Two rows",,active
+studio.frame.wide,ui,ThemesPage,WorkshopEditor,frame_wide,"Landscape",,active
+studio.frame.square,ui,ThemesPage,WorkshopEditor,frame_square,"Square",,active
+studio.skin,ui,ThemesPage,WorkshopEditor,skin,"Surface",,active
+studio.finish.plain,ui,ThemesPage,WorkshopEditor,finish_plain,"Solid",,active
+studio.finish.glass,ui,ThemesPage,WorkshopEditor,finish_glass,"Frosted",,active
+studio.finish.ink,ui,ThemesPage,WorkshopEditor,finish_ink,"Ink",,active
+studio.finish.outline,ui,ThemesPage,WorkshopEditor,finish_outline,"Offset border",,active
+studio.shape,ui,ThemesPage,WorkshopEditor,shape,"Corners",,active
+studio.pill,ui,ThemesPage,WorkshopEditor,pill,"Capsule",,active
+studio.tile,ui,ThemesPage,WorkshopEditor,tile,"Soft corners",,active
+studio.divider,ui,ThemesPage,WorkshopEditor,divider,"Separator",,active
+studio.rule,ui,ThemesPage,WorkshopEditor,rule,"Thin line",,active
+studio.dot,ui,ThemesPage,WorkshopEditor,dot,"Dot",,active
+studio.space,ui,ThemesPage,WorkshopEditor,space,"Space",,active
+studio.slotOne,ui,ThemesPage,WorkshopEditor,slotOne,"First item",,active
+studio.slotTwo,ui,ThemesPage,WorkshopEditor,slotTwo,"Second item",,active
+studio.picks,ui,ThemesPage,WorkshopEditor,picks,"Web shortcuts · Pick 1–4 in order",,active
+studio.shortcuts,ui,ThemesPage,WorkshopEditor,shortcuts,"Menu bar shortcuts",,active
+studio.to.dashboard,ui,ThemesPage,WorkshopEditor,to_dashboard,"Dashboard",,active
+studio.to.themes,ui,ThemesPage,WorkshopEditor,to_themes,"Themes",,active
+studio.to.community,ui,ThemesPage,WorkshopEditor,to_community,"Community",,active
+studio.to.leaderboard,ui,ThemesPage,WorkshopEditor,to_leaderboard,"Leaderboard",,active
+studio.to.service-status,ui,ThemesPage,WorkshopEditor,to_service-status,"Service status",,active
+studio.to.self-host,ui,ThemesPage,WorkshopEditor,to_self-host,"Self-hosting",,active
+studio.sourceNote,ui,ThemesPage,WorkshopEditor,sourceNote,"Pin the bar to open its shortcuts. Time and date are local. Usage on the web is sample data.",,active
+studio.sample,ui,ThemesPage,WorkshopEditor,sample,"Demo",,active
+studio.swap,ui,ThemesPage,WorkshopEditor,swap,"Try a preset",,active
+studio.swapHint,ui,ThemesPage,WorkshopEditor,swapHint,"Replace {{part}} only",,active
+studio.send,ui,ThemesPage,WorkshopEditor,send,"Share via link",,active
+studio.transfer,ui,ThemesPage,WorkshopEditor,transfer,"Anyone with this link can see your design, name, description and credits. It stays off the public feed.",,active
+studio.length,ui,ThemesPage,WorkshopEditor,length,"This design is too large for a link. Share the downloaded file instead.",,active
+studio.linkUrl,ui,ThemesPage,WorkshopEditor,linkUrl,"Design link",,active
+studio.copyLink,ui,ThemesPage,WorkshopEditor,copyLink,"Copy link",,active
+studio.badLink,ui,ThemesPage,WorkshopEditor,badLink,"This link is incomplete or uses unsupported content. Request a new link or the original file.",,active
+studio.received,ui,ThemesPage,WorkshopEditor,received,"Shared with you · Preview only",,active
+studio.previous,ui,ThemesPage,WorkshopEditor,previous,"Previous design",,active
+studio.next,ui,ThemesPage,WorkshopEditor,next,"Next design",,active
+studio.openDesign,ui,ThemesPage,WorkshopEditor,openDesign,"Edit {{name}}",,active
+studio.extracted,ui,ThemesPage,WorkshopEditor,extracted,"{{part}} from a pack · Title opens the full design",,active
+studio.windowCat,ui,ThemesPage,WorkshopEditor,windowCat,"Window cat",,active
+studio.catFocus,ui,ThemesPage,WorkshopEditor,catFocus,"Deep work",,active
+studio.postcard,ui,ThemesPage,WorkshopEditor,postcard,"Lilac postcard",,active
+studio.terminal,ui,ThemesPage,WorkshopEditor,terminal,"Night terminal",,active
+studio.manage,ui,ThemesPage,WorkshopEditor,manage,"Manage pinned items",,active
+studio.detach,ui,ThemesPage,WorkshopEditor,detach,"Unpin {{part}}",,active
+studio.sourceLink,ui,ThemesPage,WorkshopEditor,sourceLink,"Copy link to the full design",,active

@@ -26,6 +26,7 @@
  * row by user_id followed by an insert when no row was there to update.
  */
 import { createClient } from "npm:@insforge/sdk";
+import { verifiedUserIdFromJwt } from "./verified-user";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,49 +49,6 @@ function json(data: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function b64urlToBytes(s: string): Uint8Array {
-  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
-  const pad = (4 - (b64.length % 4)) % 4;
-  const raw = atob(b64 + "=".repeat(pad));
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
-
-async function verifiedUserIdFromJwt(authHeader: string | null): Promise<string | null> {
-  if (!authHeader) return null;
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  try {
-    const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0]))) as Record<string, unknown>;
-    const data = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
-    const sig = b64urlToBytes(parts[2]);
-    let ok = false;
-    if (header.alg === "HS256") {
-      const secret = Deno.env.get("JWT_SECRET");
-      if (!secret) return null;
-      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-      ok = await crypto.subtle.verify("HMAC", key, sig, data);
-    } else if (header.alg === "RS256") {
-      const publicKeyPem = Deno.env.get("JWT_PUBLIC_KEY");
-      if (!publicKeyPem) return null;
-      const publicKeyDer = Uint8Array.from(atob(publicKeyPem.replace(/-----[^-]+-----|\s/g, "")), (char) => char.charCodeAt(0));
-      const key = await crypto.subtle.importKey("spki", publicKeyDer, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-      ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, data);
-    } else return null;
-    if (!ok) return null;
-    const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1]))) as Record<string, unknown>;
-    if (typeof payload.exp === "number" && Date.now() / 1000 > payload.exp) return null;
-    const sub = payload.sub;
-    if (typeof sub === "string" && sub.length > 0) return sub;
-    const uid = payload.user_id;
-    if (typeof uid === "string" && uid.length > 0) return uid;
-  } catch { /* ignore */ }
-  return null;
 }
 
 // A model id exactly as usage shows it: only the ends are trimmed. A control

@@ -7,6 +7,26 @@ namespace TokenTrackerWin;
 /// the overlay position, chosen quota windows or another independent field.</summary>
 internal sealed record DesktopWidgetOptions
 {
+    public string? Design { get; init; }
+    public string? ClockDesign { get; init; }
+    public string? FocusDesign { get; init; }
+    public string? CalendarDesign { get; init; }
+
+    private string? CurrentDesign => View switch {
+        "clock" => ClockDesign,
+        "focus" => FocusDesign,
+        "calendar" => CalendarDesign,
+        "quota" => Design,
+        _ => null,
+    };
+
+    private DesktopWidgetOptions WithDesign(string? value) => View switch {
+        "clock" => this with { ClockDesign = value },
+        "focus" => this with { FocusDesign = value },
+        "calendar" => this with { CalendarDesign = value },
+        "quota" => this with { Design = value },
+        _ => this,
+    };
     public string View { get; init; } = "quota";
     public string Size { get; init; } = "standard";
     public string Surface { get; init; } = "glass";
@@ -26,12 +46,17 @@ internal sealed record DesktopWidgetOptions
     public string TrayClick { get; init; } = "dashboard";
 
     private static bool Metric(string? value) =>
-        value is "tokens" or "cost" or "conversations" or "week" or "month" or "average" or "active" or "totalTokens" or "totalCost" || TrayLimitMonitor.IsLimit(value);
+        value is "tokens" or "cost" or "conversations" or "week" or "month" or "average" or "active" or "totalTokens" or "totalCost" or "clock" or "date" || TrayLimitMonitor.IsLimit(value);
     private static bool Tone(string? value) => value is "auto" or "light" or "dark";
-    private static bool Mode(string? value) => value is "quota" or "summary" or "heatmap" or "trend" or "models" or "activity";
-    private static bool IsSize(string? value) => value is "compact" or "standard" or "wide";
+    private static bool Mode(string? value) => value is "quota" or "summary" or "heatmap" or "trend" or "models" or "activity" or "clock" or "calendar" or "focus";
+    private static bool IsSize(string? value) => value is "compact" or "standard" or "wide" or "square";
     private static bool IsSurface(string? value) => value is "glass" or "solid" or "dunes" or "ocean";
     private static bool IsPeriod(string? value) => value is "7" or "30" or "90";
+
+    // The shared widget parser in the two WebViews validates individual values.
+    // The host stores one bounded string and never executes or injects this payload.
+    private static bool SmallDesign(string? value) => value is { Length: > 0 and <= 1024 }
+        && value[0] == '{' && value[^1] == '}' && !value.Any(char.IsControl);
 
     private static string SafeSecond(string primary, string? secondary) =>
         (Metric(secondary) || secondary == "none") && secondary != primary
@@ -42,6 +67,10 @@ internal sealed record DesktopWidgetOptions
         var primary = Metric(Primary) ? Primary : "tokens";
         var trayPrimary = Metric(TrayPrimary) ? TrayPrimary : "tokens";
         return this with {
+            Design = SmallDesign(Design) ? Design : null,
+            ClockDesign = SmallDesign(ClockDesign) ? ClockDesign : null,
+            FocusDesign = SmallDesign(FocusDesign) ? FocusDesign : null,
+            CalendarDesign = SmallDesign(CalendarDesign) ? CalendarDesign : null,
             View = Mode(View) ? View : "quota",
             Size = IsSize(Size) ? Size : "standard",
             Surface = IsSurface(Surface) ? Surface : "glass",
@@ -56,6 +85,7 @@ internal sealed record DesktopWidgetOptions
     }
 
     public DesktopWidgetOptions Change(string key, object? value) => (key, value) switch {
+        ("widgetDesign", string x) when x.Length == 0 || SmallDesign(x) => WithDesign(x.Length == 0 ? null : x),
         ("widgetView", string x) when Mode(x) => this with { View = x },
         ("widgetSize", string x) when IsSize(x) => this with { Size = x },
         ("widgetSurface", string x) when IsSurface(x) => this with { Surface = x },
@@ -80,6 +110,7 @@ internal sealed record DesktopWidgetOptions
         expanded ? (Size == "wide" ? 408 : 360, 340) : Size switch {
             "compact" => (280, 136),
             "wide" => (408, 184),
+            "square" => (252, 252),
             _ => (320, View == "quota" ? 144 : 160),
         };
 
@@ -98,7 +129,7 @@ internal sealed record DesktopWidgetOptions
     public bool DarkGlyph(bool lightTaskbar) => TrayIcon == "auto" ? lightTaskbar : TrayIcon == "dark";
 
     public object Snapshot() => new {
-        view = View, size = Size, surface = Surface, theme = Theme, period = Period,
+        design = CurrentDesign, view = View, size = Size, surface = Surface, theme = Theme, period = Period,
         primary = Primary, secondary = Secondary, topmost = Topmost, locked = Locked,
         trayStats = TrayStats, trayPrimary = TrayPrimary, traySecondary = TraySecondary,
         trayIcon = TrayIcon, trayClick = TrayClick, trayDesign = TrayDesign,
@@ -137,6 +168,8 @@ internal sealed record DesktopWidgetOptions
             "zh-CN" => "累计", "zh-TW" => "累計", "ja" => "累計", "ko" => "전체", "de" => "Gesamt", _ => "Total",
         };
         string Format(string key) => key switch {
+            "clock" => DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture),
+            "date" => DateTime.Now.ToString("d", CultureInfo.CurrentCulture),
             "totalTokens" => $"{totalLabel} {(s.Total is { } total ? Count(total.Tokens) : "—")} {unit}",
             "totalCost" => $"{totalLabel} {totalCost ?? "—"}",
             _ when TrayLimitMonitor.IsLimit(key) => $"{TrayLimitMonitor.Label(key)} {limits?.GetValueOrDefault(key) ?? "—"}",

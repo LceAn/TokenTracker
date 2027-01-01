@@ -283,7 +283,7 @@ internal sealed class QuotaWidgetWindow : Window
             case "quota:dashboard": _openDashboard(); break;
             case "quota:refresh": RefreshRequested?.Invoke(); break;
             case "quota:next":
-                string[] modes = ["quota", "summary", "trend", "heatmap", "models", "activity"];
+                string[] modes = ["quota", "summary", "trend", "heatmap", "models", "activity", "clock", "calendar", "focus"];
                 ApplyOption("widgetView", modes[(Array.IndexOf(modes, Options.View) + 1) % modes.Length]);
                 break;
             case "quota:drag":

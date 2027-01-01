@@ -35,7 +35,7 @@ function mount(props) {
   );
 }
 
-const header = () => screen.getByRole("navigation", { name: "public.nav.label" });
+const header = () => screen.getByRole("banner");
 const footer = () => screen.getByRole("navigation", { name: "public.footer.label" });
 
 beforeEach(() => {
@@ -48,7 +48,9 @@ beforeEach(() => {
 describe("PublicPageShell (this fork)", () => {
   it("links to the pages of the app by their path, and to the download in a new window", () => {
     mount({ active: "features" });
+    expect(within(header()).getByRole("navigation", { name:"public.nav.label" })).toBeInTheDocument();
     const places = [
+      ["public.nav.community", "/community"],
       ["public.nav.leaderboard", "/leaderboard"],
       ["public.nav.about", "/about"],
       ["public.nav.features", "/features"],

@@ -162,8 +162,8 @@ test("the function is built with the bundle, private, and read through the table
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-model-groups-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.equal(built.functions.length,23);
-    assert.deepEqual(built.functions.at(-1),{slug:SLUG,file:SLUG+".js",public:false});
+    assert.equal(built.functions.length,24);
+    assert.deepEqual(built.functions[22],{slug:SLUG,file:SLUG+".js",public:false});
     assert.ok(!manifest.publicFunctions.includes(SLUG));
     const code=await fs.readFile(path.join(directory,SLUG+".js"),"utf8");
     assert.match(code,/"tokentracker_model_groups"/);

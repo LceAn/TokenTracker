@@ -74,14 +74,14 @@ describe("AboutPage (this fork)", () => {
     }
   });
 
-  it("shows how it differs from the original: the highlights, the three ways, and the comparison row by row", () => {
+  it("credits the upstream project, explains the principles and keeps the comparison on the product page", () => {
     mount();
-    const highlights = document.getElementById("tt-feature-highlights");
-    expect(highlights).not.toBeNull();
-    expect(within(highlights.closest("section")).getAllByRole("listitem").length).toBeGreaterThan(5);
-    expect(within(document.getElementById("tt-features-ways").closest("section")).getAllByRole("listitem")).toHaveLength(3);
-    const table = screen.getByRole("table");
-    expect(table.querySelectorAll("tbody tr").length).toBeGreaterThan(10);
+    const story = within(document.getElementById("tt-about-diff"));
+    expect(story.getByRole("link", { name: "public.footer.upstream" })).toHaveAttribute("href", UPSTREAM_REPO_URL);
+    const values = within(document.getElementById("tt-about-values"));
+    expect(values.getAllByRole("article")).toHaveLength(3);
+    expect(values.getByRole("link", { name: "about.join" })).toHaveAttribute("href", "/community");
+    expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByRole("link", { name: "about.diff.more" }).getAttribute("href")).toBe("/features");
   });
 

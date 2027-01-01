@@ -1,3 +1,5 @@
+import { limitProviderName } from "../../lib/limits-providers.js";
+import { parseWidget } from "../../lib/theme/pack";
 import { copy } from "../../lib/copy";
 
 export const WIDGET_DEFAULTS = {
@@ -14,6 +16,9 @@ export const WIDGET_VIEWS = {
   heatmap: "widgets.heatmap.name",
   models: "widgets.topModels.name",
   activity: "widgets.win.activity",
+  clock: "studio.clock",
+  calendar: "studio.calendar",
+  focus: "studio.focus",
 };
 
 export const WIDGET_METRICS = {
@@ -26,6 +31,8 @@ export const WIDGET_METRICS = {
   active: "widgets.win.active",
   totalTokens: "menubar.metric.total_tokens",
   totalCost: "menubar.metric.total_cost",
+  clock: "studio.clock",
+  date: "studio.date",
 };
 
 // Keys match TrayLimitMonitor and the macOS picker. Use the current locale
@@ -51,7 +58,7 @@ export function metricName(id) {
   if (!key) return "";
   if (key.startsWith("limits.label.")) {
     const provider = key.slice("limits.label.".length).split("_")[0];
-    return copy("limits.provider." + provider) + " · " + copy(key);
+    return limitProviderName(provider) + " · " + copy(key);
   }
   return copy(key);
 }
@@ -59,10 +66,16 @@ export function metricName(id) {
 export function metricPairs(usage, primary, secondary) {
   return [primary, secondary].filter((id, index, ids) =>
     (Object.hasOwn(WIDGET_METRICS, id) || Object.hasOwn(LIMIT_METRICS, id)) && ids.indexOf(id) === index,
-  ).map(id => ({ id, label: metricName(id), value: usage?.[id] ?? usage?.limits?.[id] ?? "—" }));
+  ).map(id => {
+    let value = usage?.[id] ?? usage?.limits?.[id] ?? "—";
+    if (id === "clock") value = new Date().toTimeString().slice(0, 5);
+    if (id === "date") value = new Date().toLocaleDateString();
+    return { id, label: metricName(id), value };
+  });
 }
 
 export function widgetSize(options) {
+  if (options.size === "square") return [252, 252];
   if (options.size === "wide") return [408, 184];
   if (options.size === "compact") return [280, 136];
   return [320, options.view === "quota" ? 144 : 160];
@@ -91,4 +104,40 @@ export function widgetSeries(days, period) {
   const peak = Math.max(0, ...cells.map(({ tokens }) => tokens));
   const active = cells.filter(cell => cell.tokens > 0).length;
   return { cells, total, peak, active, requested };
+}
+
+export function isInstrument(view) {
+  return ["calendar", "focus", "clock"].includes(view);
+}
+
+export function readWidgetDesign(options) {
+  if (!options?.design) return null;
+  try {
+    const skin = parseWidget(JSON.parse(options.design));
+    return (skin?.kind || "quota") === options.view ? skin : null;
+  } catch {
+    return null;
+  }
+}
+
+// A pack changes only the modules it contains. No visibility, topmost,
+// position, alert or automatic-start setting is included.
+export function windowsPackSettings(pack) {
+  const result = [];
+  if (pack.widget) {
+    const widget = pack.widget;
+    result.push(["widgetView", widget.kind || "quota"], ["widgetDesign", JSON.stringify(widget)]);
+    result.push(["widgetSize", widget.layout === "square" ? "square" : "standard"]);
+    if (widget.skin === "ink") result.push(["widgetTheme", "dark"]);
+    result.push(["widgetSurface", widget.skin === "glass" ? "glass" : "solid"]);
+  }
+  if (pack.menubar) {
+    const map = { todayTokens: "tokens", todayCost: "cost", last7dTokens: "week" };
+    const items = pack.menubar.items.filter(item => item !== "none").map(item => map[item] || item);
+    result.push(["trayStats", !!items.length]);
+    if (items.length) result.push(["trayPrimary", items[0]], ["traySecondary", items[1] || "none"]);
+    // Windows requires a visible notification icon to restore a hidden window.
+    if (pack.menubar.icon !== "none") result.push(["trayDesign", pack.menubar.icon === "static" ? "symbol" : "brand"]);
+  }
+  return result;
 }

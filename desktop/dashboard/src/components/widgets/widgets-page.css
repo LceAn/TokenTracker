@@ -89,6 +89,8 @@
 .tt-wc-picker button > svg:first-child { color:var(--wc-strong); }
 .tt-wc-picker button > svg:last-child { position:absolute; right:8px; top:8px; }
 .tt-wc-hint { margin-top:14px; font-size:13px; line-height:1.7; opacity:.76; }
+.tt-wc-stage:has([data-size="square"]) { min-height:320px; }
+.tt-wc-instrument { min-height:0; }
 .tt-wc-preview { display:flex; flex-direction:column; }
 .tt-wc-stage {
   position:relative; display:grid;
@@ -130,7 +132,7 @@
   .tt-wc-head h1 { font-size:22px; }
   .tt-wc-picker { grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr)); }
   .tt-wc-choices { flex-wrap:wrap; }
-  .tt-wc-choices button { padding-inline:9px; flex:1; }
+  .tt-wc-choices button { padding-inline:7px; flex:1; }
   .tt-wc-metrics { grid-template-columns:minmax(0,1fr); }
   .tt-wc-tabs button { padding:7px 10px; }
 }

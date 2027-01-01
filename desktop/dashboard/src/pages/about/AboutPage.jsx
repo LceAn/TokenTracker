@@ -1,30 +1,13 @@
-// This fork: the site's About page (/about) — what the community edition is
-// and which version of the original project it carries; what the current
-// version brings, read from the release notes the dashboard ships with; how it
-// differs from the original project (the highlights, the three ways to run it
-// and the comparison — the same ones as on /features); and the versions before
-// it. A page anyone can be sent to, signed in or not, and the home page's way
-// to all of this.
-//
-// The validator that counts raw text in a JSX file takes anything between a
-// closing angle bracket and the next opening one for words, so every block of
-// markup here sits directly inside a function of its own, and every word of
-// the page comes from the copy registry.
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
+import { ArrowUpRight, ArrowRight, Code2, HardDrive, PencilRuler } from "lucide-react";
 import { Link } from "react-router-dom";
 import { siteUrl } from "../../lib/config";
 import { copy } from "../../lib/copy";
 import { changelogReleases } from "../../lib/changelog";
 import { CHANGELOG_URL, ISSUES_URL, LATEST_RELEASE_URL, ROADMAP_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
-import { Highlights } from "../../components/settings/FeatureGuide.jsx";
-import { Button } from "../../ui/components/Button.jsx";
 import { PublicPageShell } from "../../ui/public/PublicPageShell.jsx";
-import { CompareTable } from "../features/CompareTable.jsx";
-import { EditionCards } from "../features/EditionCards.jsx";
-import { useNarrowScreen } from "../features/use-narrow-screen.js";
 import { ReleaseChanges } from "./ReleaseChanges.jsx";
 import "./about.css";
-import "../features/features.css";
 
 const LEAD = "max-w-3xl text-sm leading-6 text-oai-gray-700 dark:text-oai-gray-300";
 const TITLE = "text-lg font-semibold tracking-tight";
@@ -63,13 +46,9 @@ function Fact({ label, value, href }) {
 
 function Actions() {
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-3">
-      <Button as="a" href={LATEST_RELEASE_URL} target="_blank" rel="noopener noreferrer" className="no-underline">
-        {copy("features.web.cta.download")}
-      </Button>
-      <Button as={Link} to="/self-host" variant="secondary" className="no-underline">
-        {copy("features.web.cta.self")}
-      </Button>
+    <div className="tt-site-cta">
+      <a href={LATEST_RELEASE_URL} target="_blank" rel="noopener noreferrer">{copy("features.web.cta.download")}</a>
+      <Link to="/self-host">{copy("features.web.cta.self")}</Link>
     </div>
   );
 }
@@ -83,7 +62,7 @@ function Intro({ release }) {
         {copy("features.web.badge")}
       </p>
       <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{copy("about.title")}</h1>
-      <p className={`mt-4 text-base leading-7 text-oai-gray-800 dark:text-oai-gray-200`}>{copy("about.lead")}</p>
+      <p className="mt-4 max-w-3xl text-base leading-8 text-oai-gray-700 dark:text-oai-gray-300">{copy("about.lead")}</p>
       <dl className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label={copy("about.facts.version")} value={version || release?.tag || ""} />
         <Fact label={copy("about.facts.released")} value={dateOf(release) || ""} />
@@ -91,6 +70,12 @@ function Intro({ release }) {
         <Fact label={copy("about.facts.license")} value={copy("settings.about.intro.licenseMit")} />
       </dl>
       <Actions />
+      {import.meta.env.VITE_SERVER_VERSION ? (
+        <div className="tt-about-build">
+          <strong>{copy("about.facts.server")} {import.meta.env.VITE_SERVER_VERSION}</strong>
+          <span>{copy("about.server.notes")}</span>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -98,8 +83,9 @@ function Intro({ release }) {
 // The page's three parts, to jump to.
 function Contents() {
   const items = [
-    ["tt-about-version", copy("about.version.title")],
     ["tt-about-diff", copy("about.diff.title")],
+    ["tt-about-values", copy("about.values")],
+    ["tt-about-version", copy("about.version.title")],
     ["tt-about-earlier", copy("about.earlier.title")],
   ];
   return (
@@ -158,18 +144,29 @@ function Differences() {
         {copy("about.diff.title")}
       </h2>
       <p className={`mt-2 ${LEAD}`}>{copy("about.diff.lead")}</p>
+      <div className="tt-about-links">
+        <a href={UPSTREAM_REPO_URL} className={LINK} target="_blank" rel="noopener noreferrer">{copy("public.footer.upstream")}<ArrowUpRight size={15} /></a>
+        <Link to="/features" className={LINK}>{copy("about.diff.more")}<ArrowRight size={15} /></Link>
+      </div>
     </section>
   );
 }
 
-// The comparison as /features shows it, with room to filter and search it.
-function ComparisonElsewhere() {
+function Principles() {
   return (
-    <p>
-      <Link to="/features" className={LINK}>
-        {copy("about.diff.more")}
-      </Link>
-    </p>
+    <section id="tt-about-values" aria-labelledby="tt-values-title" className="tt-about-values">
+      <h2 id="tt-values-title" className={TITLE}>{copy("about.values")}</h2>
+      <div>
+        {[["local", HardDrive], ["open", Code2], ["create", PencilRuler]].map(([key, Icon]) => (
+          <article key={key}>
+            <Icon size={22} aria-hidden />
+            <h3>{copy(`about.${key}.title`)}</h3>
+            <p>{copy(`about.${key}.body`)}</p>
+          </article>
+        ))}
+      </div>
+      <Link to="/community" className={LINK}>{copy("about.join")}<ArrowRight size={15} /></Link>
+    </section>
   );
 }
 
@@ -212,9 +209,6 @@ function EarlierReleases({ releases }) {
 
 export function AboutPage() {
   const pageRef = useRef(null);
-  const narrow = useNarrowScreen();
-  // The column a phone looks at: the community edition's, until another is picked.
-  const [picked, setPicked] = useState("community");
   const releases = useMemo(() => changelogReleases(), []);
   const current = useMemo(() => currentRelease(releases), [releases]);
   useLayoutEffect(() => {
@@ -227,12 +221,9 @@ export function AboutPage() {
         <div className="space-y-10">
           <Intro release={current} />
           <Contents />
-          <ThisVersion release={current} />
           <Differences />
-          <Highlights />
-          <EditionCards lookedAt={narrow ? picked : null} onLook={setPicked} />
-          <CompareTable lookedAt={narrow ? picked : null} />
-          <ComparisonElsewhere />
+          <Principles />
+          <ThisVersion release={current} />
           <EarlierReleases releases={releases.filter((release) => release !== current)} />
         </div>
       </PublicPageShell>

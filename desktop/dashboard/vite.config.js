@@ -510,9 +510,9 @@ const ROUTE_SEO_PAGES = [
   {
     file: "themes.html",
     url: "https://www.tokentracker.cc/themes",
-    title: "Themes for Token Tracker — copy a theme's code and paste it in Settings",
+    title: "Token Tracker Themes — Widgets, menu bars, interfaces and pets",
     description:
-      "Themes for the community edition of Token Tracker: each is one piece of JSON holding the colours, the glass and the corners of the interface. Copy a theme's code here and paste it under Settings, Appearance, Theme.",
+      "Mix interfaces, timers, calendars, menu bars and pixel pets in the Token Tracker studio. Share a link or download individual components.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
@@ -529,7 +529,7 @@ const ROUTE_SEO_PAGES = [
           name: "Themes for Token Tracker",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "Themes for the community edition of Token Tracker: one piece of JSON each, holding the colours, the glass and the corners of the interface.",
+            "Community theme packs for the Token Tracker interface, widgets, menu bars and pets.",
         },
         {
           "@type": "BreadcrumbList",
@@ -541,22 +541,19 @@ const ROUTE_SEO_PAGES = [
       ],
     },
     seed: `<main class="aeo-seed-content" aria-label="Themes for Token Tracker">
-      <h1>Themes for Token Tracker</h1>
+      <h1>Token Tracker theme studio</h1>
       <p>
-        A theme is one piece of JSON in the tt-theme/v1 format: the colours of the interface for light and dark,
-        how much glass it wears, and how round its corners are. Copy a theme's code on this page and paste it
-        under Settings, Appearance, Theme, and the whole interface follows.
+        Pick a starter or open an existing theme. Try colors, fonts and rounded corners in light and dark previews.
+        Add a widget, menu bar or pixel pet. Download selected components, share a link or sign in to publish.
       </p>
-      <h2>How a theme is made</h2>
+      <h2>Use your theme on the desktop</h2>
       <p>
-        Name an id, a name, an author and a version; then colors, with light and dark each naming six colours
-        (accent, bg, surface, text, muted, border) as hex; glass, shape and backdrop, each optional and taking
-        its default when left out. The words must stand out from their background, or the theme is refused on import.
+        For desktop v2.2.13, download colors only and import the file in Settings → Appearance → Theme.
       </p>
-      <h2>Token Tracker 主题</h2>
+      <h2>Token Tracker 主题工坊</h2>
       <p>
-        一个主题就是一份 tt-theme/v1 格式的 JSON：浅色和深色各六个颜色、玻璃的强度和透明度、圆角。
-        在这一页复制主题的代码，到「设置 → 外观 → 主题」里粘贴，整个界面跟着换。
+        从模板开始，自由搭配界面、小组件、菜单栏和像素桌宠。可以单独下载，也能分享整套设计链接。
+        桌面版 2.2.13 可用「导出配色」，在「设置 → 外观 → 主题」里导入文件。
       </p>
     </main>`,
   },
@@ -628,12 +625,16 @@ const ROUTE_SEO_PAGES = [
 const INSTANCE_PUBLIC_FILES = ["sitemap.xml", "robots.txt", "llms.txt", "feed.xml"];
 
 function instancePublicFilesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
+  let distDir;
   return {
     name: "tokentracker-instance-public-files",
     apply: "build",
+    configResolved(config) {
+      distDir = path.resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
       for (const file of INSTANCE_PUBLIC_FILES) {
-        const target = path.join(ROOT_DIR, "dist", file);
+        const target = path.join(distDir, file);
         let contents;
         try {
           contents = fs.readFileSync(target, "utf8");
@@ -674,6 +675,10 @@ function routeSeoPagesPlugin(siteOrigin = DEFAULT_SITE_ORIGIN) {
       }
       // A single static shell for /u/:id. No identifier or response is
       // embedded here. The existing client still resolves access per visit.
+      // The badge images create a real directory. Servers using try_files
+      // $uri $uri/ /index.html resolve /achievements/ before the SPA fallback.
+      const badges = path.join(distDir, "achievements");
+      if (fs.existsSync(badges)) fs.writeFileSync(path.join(badges, "index.html"), base, "utf8");
       fs.writeFileSync(path.join(distDir, "profile.html"), profileDocument(base, profileModules), "utf8");
       for (const route of ROUTE_SEO_PAGES) {
         let html = base;

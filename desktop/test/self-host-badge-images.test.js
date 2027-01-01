@@ -210,8 +210,8 @@ test("the two are built from upstream's drawings and the bundle's handlers, last
     const built=await buildFunctions(directory);
     // The model groups step is added after the two images; the images stay
     // the last two public functions, and the last two built for a public call.
-    assert.deepEqual(built.functions.slice(-3).map(func=>[func.slug,func.public]),[[BADGE,true],[CARD,true],["tokentracker-model-groups",false]]);
-    assert.deepEqual(manifest.publicFunctions.slice(-2),[BADGE,CARD]);
+    assert.deepEqual(built.functions.slice(20,23).map(func=>[func.slug,func.public]),[[BADGE,true],[CARD,true],["tokentracker-model-groups",false]]);
+    assert.deepEqual(manifest.publicFunctions.slice(5,7),[BADGE,CARD]);
     const [badge,card]=await Promise.all([BADGE,CARD].map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     for(const code of [badge,card]) {
       assert.ok(code.startsWith("module.exports = async function(req)"));

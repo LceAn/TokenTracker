@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  Activity, ArrowUpRight, BatteryFull, CalendarDays, ChartNoAxesCombined, Check,
+  Activity, ArrowUpRight, BatteryFull, CalendarDays, CalendarRange, ChartNoAxesCombined, Check, Clock, Timer,
   ChevronUp, Gauge, LayoutDashboard, PanelBottom, RefreshCw, RotateCcw, Rows3,
   Volume2, Wifi,
 } from "lucide-react";
@@ -12,13 +12,13 @@ import { ToggleSwitch } from "../settings/Controls.jsx";
 import { CompactLimits, WidgetFace } from "./WidgetFace.jsx";
 import { WidgetShell } from "./WidgetShell.jsx";
 import {
-  hasPeriod, LIMIT_METRICS, metricName, metricPairs, widgetSize, widgetStatus, WIDGET_DEFAULTS, WIDGET_METRICS, WIDGET_VIEWS,
+  hasPeriod, isInstrument, LIMIT_METRICS, metricName, readWidgetDesign, metricPairs, widgetSize, widgetStatus, WIDGET_DEFAULTS, WIDGET_METRICS, WIDGET_VIEWS,
 } from "./widget-data.js";
 import "./widgets-page.css";
 
 const VIEW_ICONS = { quota: Gauge, summary: LayoutDashboard, trend: ChartNoAxesCombined,
-  heatmap: CalendarDays, models: Rows3, activity: Activity };
-const SIZES = { compact: "settings.usage.compact", standard: "settings.usage.standard", wide: "widgets.win.wide" };
+  heatmap: CalendarDays, models: Rows3, activity: Activity, clock: Clock, focus: Timer, calendar: CalendarRange };
+const SIZES = { compact: "settings.usage.compact", standard: "settings.usage.standard", wide: "widgets.win.wide", square: "studio.frame.square" };
 const SURFACES = { glass: "settings.appearance.glass.label", solid: "widgets.win.solid",
   dunes: "settings.theme.look.backdrop_dunes", ocean: "widgets.win.ocean" };
 const TONES = { auto: "widgets.win.follows", light: "settings.appearance.theme.light", dark: "settings.appearance.theme.dark" };
@@ -70,6 +70,9 @@ function Choices({ label, options, value, set, swatch = false }) {
 function MetricControls({ tray, options, change, disabled }) {
   const primary = tray ? "trayPrimary" : "primary";
   const secondary = tray ? "traySecondary" : "secondary";
+  const hasNote = [primary, secondary].some(field => {
+    return Object.hasOwn(LIMIT_METRICS, options[field]) || ["totalCost", "totalTokens"].includes(options[field]);
+  });
   return (
     <div className="tt-wc-metrics" role="group" aria-label={copy("widgets.win.metric")}>
       {[primary, secondary].map((field, index) => {
@@ -85,7 +88,7 @@ function MetricControls({ tray, options, change, disabled }) {
           </div>
         );
       })}
-      {[primary, secondary].some(field => Object.hasOwn(LIMIT_METRICS, options[field]) || ["totalCost", "totalTokens"].includes(options[field])) && (
+      {hasNote && (
         <p className="tt-wc-hint" style={{ gridColumn: "1 / -1", marginTop: 0 }}>{copy("widgets.win.metrics_hint")}</p>
       )}
     </div>
@@ -137,7 +140,7 @@ function WidgetPreview({ options, settings, tray }) {
   const isQuota = !tray && view === "quota";
   const sample = isQuota || !settings?.widgetUsage || (!tray && widgetStatus(view, settings?.widgetUsage) === "quota.stale");
   const usage = sample ? SAMPLE : settings.widgetUsage;
-  const status = sample ? "widgets.win.sample" : settings.widgetUsageFailed ? "quota.stale" : "widgets.win.live";
+  const status = !tray && isInstrument(view) ? "settings.appearance.preview" : sample ? "widgets.win.sample" : settings.widgetUsageFailed ? "quota.stale" : "widgets.win.live";
   const [width, height] = widgetSize(options);
   return (
     <div className="tt-wc-stage" data-light={tray ? darkGlyph : light}>
@@ -147,7 +150,7 @@ function WidgetPreview({ options, settings, tray }) {
       </div>
       {tray ? <TrayPreview options={options} usage={usage} darkGlyph={darkGlyph} /> : (
         <div className="tt-wc-render" style={{ width, height }}>
-          <WidgetShell light={light} options={options} stale={!sample && settings?.widgetUsageFailed}>
+          <WidgetShell light={light} options={options} stale={!sample && !isInstrument(view) && settings?.widgetUsageFailed}>
             {isQuota ? <CompactLimits limits={sampleLimits()} /> : <WidgetFace usage={usage} options={options} />}
           </WidgetShell>
         </div>
@@ -158,6 +161,8 @@ function WidgetPreview({ options, settings, tray }) {
 
 function updateLocal(options, key, value) {
   const changes = { [key]: value };
+  if (key === "design") changes.designs = { ...options.designs, [options.view]: value };
+  if (key === "view") changes.design = options.designs?.[value];
   const secondary = key === "primary" ? "secondary" : key === "trayPrimary" ? "traySecondary" : null;
   if (secondary && options[secondary] === value) changes[secondary] = options[key];
   return { ...options, ...changes };
@@ -192,6 +197,10 @@ export function WindowsWidgets({ browserOnly = false }) {
       </Row>
     );
   }
+  const design = readWidgetDesign(options);
+  const saveDesign = patch => change("design", JSON.stringify({
+    bar: "round", accent: "auto", ...design, kind: options.view, ...patch,
+  }));
   const hint = options.view === "quota" ? "widgets.win.quota_hint" : options.locked ? "widgets.win.locked_hint" : "widgets.win.desktop_hint";
   return (
     <main className="tt-widget-center text-oai-black dark:text-oai-white" data-tt-widget-page>
@@ -231,7 +240,29 @@ export function WindowsWidgets({ browserOnly = false }) {
               {hasPeriod(options.view) && <Choices label="widgets.win.period" value={options.period}
                 options={{ 7: null, 30: null, 90: null }} set={value => change("period", value)} />}
               {options.view === "summary" && <MetricControls options={options} change={change} />}
-              <p className="tt-wc-hint">{copy(hint)}</p>
+              {options.view === "clock" && (
+                <Row label="studio.seconds">
+                  <ToggleSwitch checked={!!design?.seconds} ariaLabel={copy("studio.seconds")}
+                    onChange={() => saveDesign({ seconds: !design?.seconds })} />
+                </Row>
+              )}
+              {options.view === "focus" && (
+                <Row label="studio.minutes">
+                  <div className="tt-wc-choices" role="group" aria-label={copy("studio.minutes")}>
+                    {[...new Set([15, 25, 45, 60, design?.minutes ?? 25])].sort((a, b) => a - b).map(minutes => (
+                      <button key={minutes} type="button" className="tt-focus-ring" aria-pressed={(design?.minutes ?? 25) === minutes}
+                        onClick={() => saveDesign({ minutes })}>{minutes}</button>
+                    ))}
+                  </div>
+                </Row>
+              )}
+              {options.view === "quota" && (
+                <Row label="studio.showReset">
+                  <ToggleSwitch checked={design?.showReset !== false} ariaLabel={copy("studio.showReset")}
+                    onChange={() => saveDesign({ showReset: design?.showReset === false })} />
+                </Row>
+              )}
+              {!isInstrument(options.view) && <p className="tt-wc-hint">{copy(hint)}</p>}
             </>
           )}
         </section>

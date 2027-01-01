@@ -24,6 +24,9 @@ export function SiteHeaderLinks() {
       <Link to="/about" className={`${HEADER_LINK} md:inline`}>
         {copy("public.nav.about")}
       </Link>
+      <Link to="/themes" className={`${HEADER_LINK} md:inline`}>
+        {copy("public.nav.themes")}
+      </Link>
       <Link to="/features" className={`${HEADER_LINK} lg:inline`}>
         {copy("public.nav.features")}
       </Link>

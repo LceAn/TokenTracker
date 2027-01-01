@@ -1,13 +1,103 @@
-/* This fork: the header of a public page of the site (/features, /themes).
-   Over the page only where it has one row: a wrapped header would cover the
-   top of the page for good on a phone. Outside any layer, so it is read over
-   the utilities. */
-.tt-public-header {
-  position: static;
+.tt-site {
+  --site-text: #142924;
+  --site-quiet: #4f625d;
+  --site-accent: #006c51;
+  --site-edge: #d9e4df;
+  --site-panel: #f2f7f5;
+  --site-bg: #fff;
+  --site-on: #fff;
+  --site-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--site-text);
+  min-width: 0;
 }
-@media (min-width: 64rem) {
-  .tt-public-header {
-    position: sticky;
-    top: 0;
-  }
+.dark .tt-site {
+  --site-text: #e7f3ef;
+  --site-quiet: #b0c4bd;
+  --site-accent: #75dfb8;
+  --site-edge: #31433d;
+  --site-panel: #15231f;
+  --site-bg: #0e1412;
+  --site-on: #0b2d21;
 }
+.tt-site :where(a,button,input,select,textarea,summary):focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 4px;
+}
+.tt-site main {scroll-margin-top:84px}
+.tt-site main:focus {outline: none}
+.tt-site main :where(section,div)[id] {scroll-margin-top:92px}
+.tt-pub-skip {position:fixed;top:8px;left:8px;z-index:60;transform:translateY(-160%);background:var(--site-accent);color:var(--site-on);padding:10px 16px;border-radius:10px}
+.tt-pub-skip:focus {transform:none}
+.tt-public-header {position:sticky;top:0;z-index:30;border-bottom:1px solid var(--site-edge);background:color-mix(in srgb,var(--site-bg) 95%,transparent);backdrop-filter:blur(14px)}
+.tt-public-row {container-type:inline-size;max-width:72rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:auto;padding:12px 24px}
+.tt-pub-brand,.tt-pub-controls,.tt-public-menu a,.tt-pub-sign,.tt-pub-language {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px}
+.tt-pub-brand,.tt-pub-controls a,.tt-public-menu a,.tt-pub-footer a {color:inherit;text-decoration:none}
+.tt-pub-brand {font-size:16px;letter-spacing:-.035em;font-weight:680;gap:9px;white-space:nowrap}
+.tt-pub-brand img {width:28px;height:28px;border-radius:8px}
+.tt-public-menu ul {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:1px;list-style:none;padding:0}
+.tt-public-menu a,.tt-pub-sign {font-size:14px;font-weight:520;padding:0 12px;border-radius:10px;transition:background .15s}
+.tt-public-menu a {color:var(--site-quiet)}
+.tt-public-menu a[aria-current],.tt-public-menu a:hover,.tt-pub-language:hover {background:var(--site-panel);color:var(--site-accent)}
+.tt-pub-language {color:var(--site-quiet);position:relative;width:36px;border-radius:10px}
+.tt-pub-language select {cursor:pointer;position:absolute;inset:0;width:100%;opacity:0}
+.tt-pub-language:focus-within {outline:2px solid var(--site-accent)}
+.tt-pub-controls .tt-pub-sign {background:var(--site-text);color:var(--site-bg);padding-inline:17px;margin-left:5px}
+.tt-pub-sign:hover {opacity:.87}
+.tt-public-toggle {display:none}
+.tt-pub-footer {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:28px;border-top:1px solid var(--site-edge);padding:34px 0 12px;align-items:start}
+.tt-pub-info {display:grid;gap:12px;justify-items:start;overflow-wrap:anywhere}
+.tt-pub-info p {font-size:13px;line-height:1.8;max-width:340px;color:var(--site-quiet)}
+.tt-pub-footer nav {display:grid;gap:2px;justify-items:start;font-size:13px;color:var(--site-quiet)}
+.tt-pub-footer nav a {padding-block:5px;line-height:1.55}
+.tt-pub-footer nav a:hover {color:var(--site-accent);text-decoration:underline;text-underline-offset:4px}
+@container (max-width: 62rem) {
+  .tt-public-toggle {order:3;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--site-edge);border-radius:10px;cursor:pointer}
+  .tt-pub-controls {margin-left:auto}
+  .tt-public-menu {width:100%;order:4;padding-bottom:6px;max-height:60vh;overflow:auto}
+  .tt-public-menu[data-open=false] {display:none}
+  .tt-public-menu ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .tt-public-menu ul a {width:100%;min-height:42px}
+}
+@container (max-width: 25rem){
+  .tt-pub-controls,.tt-pub-brand {gap:2px}
+  .tt-pub-controls .tt-pub-sign {padding-inline:10px;font-size:13px;margin-left:0}
+  .tt-pub-brand {font-size:14px;gap:6px}
+  .tt-pub-brand img {width:24px;height:24px}
+}
+@container (max-width: 21rem) {
+  .tt-public-row .tt-pub-brand span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media (max-width:640px) {
+  .tt-public-row {padding:10px 16px}
+  .tt-pub-footer {grid-template-columns:1fr 1fr;gap:18px;padding-top:22px}
+  .tt-pub-info {grid-column:1/-1}
+}
+
+.tt-host {max-width:49rem;margin:8px auto 24px}
+.tt-host .tt-host-stamp,.tt-host a,.tt-host h2,.tt-host-mode,.tt-host-actions,.tt-host-links {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tt-host .tt-host-stamp,.tt-host a {font-size:14px;font-weight:550;color:var(--site-accent);text-decoration:none}
+.tt-host h1 {font-size:clamp(32px,4.6vw,49px);line-height:1.24;letter-spacing:-.045em;font-weight:660;margin:16px 0}
+.tt-host p {font-size:15px;line-height:1.85;color:var(--site-quiet);margin-top:8px}
+.tt-host>p {font-size:17px;max-width:68ch}
+.tt-host h2 {font-size:22px;font-weight:620;margin-bottom:14px}
+.tt-host section {border-top:1px solid var(--site-edge);margin-top:42px;padding-top:32px}
+.tt-host-actions,.tt-host-links {gap:12px;margin-top:24px}
+.tt-host a:hover {text-decoration:underline;text-underline-offset:4px}
+.tt-host-actions a {min-height:44px;padding:10px 16px;border:1px solid var(--site-edge);border-radius:11px}
+.tt-host-actions a:first-child {background:var(--site-accent);color:var(--site-on)}
+.tt-host-command {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0;background:var(--site-panel);padding:16px;border-radius:12px}
+.tt-host-command span {color:var(--site-quiet);font-size:14px}
+.tt-host-command code {font-size:14px;overflow-wrap:anywhere}
+.tt-host-mode {gap:3px;margin:16px 0 24px}
+.tt-host-mode button {font-size:14px;padding:10px 14px;border:1px solid transparent;color:var(--site-quiet);border-radius:10px}
+.tt-host-mode button[aria-pressed=true] {color:var(--site-accent);background:var(--site-panel);border-color:var(--site-edge);font-weight:600}
+.tt-host ol {counter-reset:step}
+.tt-host li {counter-increment:step;margin-top:22px;position:relative;padding-left:46px}
+.tt-host h3 {font-size:16px;font-weight:600}
+.tt-host li::before {content:counter(step,decimal-leading-zero);font:16px var(--site-mono);color:var(--site-accent);position:absolute;left:4px;top:3px}
+.tt-host-links {column-gap:24px}
+
+.tt-site-cta {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.tt-site-cta a {display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14px;font-weight:550;color:var(--site-text);border-radius:12px;border:1px solid var(--site-edge);min-height:44px;padding:8px 17px}
+.tt-site-cta a:first-child {color:var(--site-on);background:var(--site-accent);border-color:transparent}
+.tt-site-cta a:hover {text-decoration:underline;text-underline-offset:4px}

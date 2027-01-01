@@ -2,6 +2,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copy } from "../lib/copy";
+import { SiteContext } from "../ui/public/SiteContext.jsx";
 import IpCheckPage from "./IpCheckPage.jsx";
 
 const historyKey = "claude_ip_history";
@@ -38,6 +39,22 @@ describe("IP check history storage", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("waits for consent on the hosted site, with WebRTC off by default", async () => {
+    const rtc = vi.fn();
+    vi.stubGlobal("RTCPeerConnection",rtc);
+    const view = render(<SiteContext.Provider value={{hosted:true}}><IpCheckPage /></SiteContext.Provider>);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem(historyKey)).toBeNull();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button",{name:copy("ipcheck.begin")}));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(fetch).toHaveBeenCalled();
+    expect(rtc).not.toHaveBeenCalled();
+    expect(view.container.querySelector("#dnsLeakContent")).toHaveTextContent(copy("ipcheck.localDNS"));
   });
 
   it("saves detected history and clears it through the page control", async () => {

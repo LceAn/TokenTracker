@@ -30,6 +30,9 @@ import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { askedLabel, unlockText, unlockOf } from "../../ui/theme/unlock.js";
 import { themeName } from "../../ui/theme/ThemePreview.jsx";
 import { SectionCard, SegmentedControl, SettingsRow, Slider, ToggleSwitch } from "./Controls.jsx";
+import { siteUrl } from "../../lib/config";
+import { PACK_SCHEMA, parsePack } from "../../lib/theme/pack";
+import { PackEditor } from "../../ui/theme/PackEditor.jsx";
 import { ThemeImportDialog } from "./ThemeImportDialog.jsx";
 
 // What was last chosen on this page for a theme of one's own, so the choices
@@ -541,7 +544,7 @@ function LookSettings() {
   );
 }
 
-function ThemeFiles() {
+function ThemeFiles({ onPack }) {
   const palette = useThemeSchema();
   const fileInput = useRef(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -564,6 +567,20 @@ function ThemeFiles() {
   };
   // What a file or a paste holds is applied only when it is a theme; otherwise its problems are shown.
   const bringIn = (held) => {
+    let value;
+    try { value = JSON.parse(held); } catch { /* existing import reports the parse error */ }
+    if (value?.schema === PACK_SCHEMA) {
+      const pack = parsePack(value);
+      if (pack) {
+        setProblems([]);
+        setPasteOpen(false);
+        onPack(pack);
+      } else {
+        setProblems([{ reason: "pack", path: "pack" }]);
+        setPasteOpen(true);
+      }
+      return;
+    }
     const result = palette.applyThemeText(held);
     if (result.theme) {
       setProblems([]);
@@ -577,7 +594,7 @@ function ThemeFiles() {
   const onFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (file) bringIn(await file.text());
+    if (file) bringIn(file.size > 2200000 ? "" : await file.text().catch(() => ""));
   };
   const buttonClass = BUTTON_CLASS;
   return (
@@ -629,12 +646,23 @@ function ThemeFiles() {
 
 /** The Theme page. */
 export function ThemePalette({ modeControl }) {
+  const [editor, setEditor] = useState(null);
+  const openEditor = (initial) => setEditor(prev => ({ initial, key: (prev?.key ?? 0) + 1 }));
   const current = useThemeSchema().theme;
   const hint = current
     ? copy("settings.theme.wearing", { name: themeName(current.id, current.name || current.id) })
     : copy("settings.theme.default_hint");
   return (
     <div className="space-y-4">
+      <SectionCard title={copy("studio.title")} subtitle={copy("studio.hint")}>
+        <div className="tt-studio py-3">
+          <div className="tt-studio-actions">
+            <button data-primary="" type="button" onClick={() => openEditor(null)}>{copy("studio.create")}</button>
+            <a className="tt-action" href={siteUrl("/themes")} target="_blank" rel="noopener noreferrer">{copy("studio.community")}</a>
+          </div>
+          {editor && <div className="mt-3"><PackEditor key={editor.key} initial={editor.initial} onClose={() => setEditor(null)} /></div>}
+        </div>
+      </SectionCard>
       <SectionCard title={copy("settings.theme.built_in")} subtitle={hint} action={modeControl}>
         <ThemeCards />
       </SectionCard>
@@ -642,7 +670,7 @@ export function ThemePalette({ modeControl }) {
         <CustomTheme />
       </SectionCard>
       <SectionCard title={copy("settings.theme.io_title")}>
-        <ThemeFiles />
+        <ThemeFiles onPack={openEditor} />
       </SectionCard>
     </div>
   );

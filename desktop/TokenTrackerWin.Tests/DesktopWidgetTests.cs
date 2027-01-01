@@ -194,4 +194,18 @@ public class DesktopWidgetTests
         Assert.Equal(options, options.Change("trayDesign", "unknown"));
         Assert.Equal(options, options.Change("trayPrimary", "unknown"));
     }
+
+    [Fact]
+    public void WorkshopDesignsAreBoundedAndKeptPerWidget()
+    {
+        var settings = new DesktopWidgetOptions()
+            .Change("widgetSize", "square").Change("widgetView", "clock").Change("widgetDesign", """{"seconds":true}""")
+            .Change("widgetView", "focus").Change("widgetDesign", """{"minutes":20}""").Normalize();
+        Assert.Equal((252, 252), settings.Dimensions(false));
+        Assert.Equal("""{"seconds":true}""", settings.ClockDesign);
+        Assert.Equal("""{"minutes":20}""", settings.FocusDesign);
+        Assert.Null(settings.Design);
+        Assert.Equal(settings, settings.Change("widgetDesign", "{" + new string('a', 2048) + "}"));
+        Assert.Null(settings.Change("widgetDesign", "").FocusDesign);
+    }
 }

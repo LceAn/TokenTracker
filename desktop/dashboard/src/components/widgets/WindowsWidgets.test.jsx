@@ -5,7 +5,7 @@ import { copy, setCopyLocale } from "../../lib/copy";
 import { WidgetsPage } from "../../pages/WidgetsPage.jsx";
 import { QuotaWidget } from "../../quota.jsx";
 import { FALLBACK_MENU_BAR_ITEMS } from "../../lib/menu-bar-display.js";
-import { LIMIT_METRICS, metricName, metricPairs, widgetSeries, widgetSize, widgetStatus, WIDGET_DEFAULTS } from "./widget-data";
+import { LIMIT_METRICS, metricName, metricPairs, readWidgetDesign, windowsPackSettings, widgetSeries, widgetSize, widgetStatus, WIDGET_DEFAULTS } from "./widget-data";
 
 const days = Array.from({ length: 90 }, (_, n) => ({
   day: new Date(Date.UTC(2026, 0, n + 1)).toISOString().slice(0, 10),
@@ -134,6 +134,30 @@ describe("Windows overlay", () => {
     }
     expect(metricPairs({ limits: { claude5h: "29%" } }, "claude5h", "kiroMonth")
       .map(pair => pair.value)).toEqual(["29%", "—"]);
+  });
+
+  it("translates workshop modules without enabling the overlay or overwriting other options", () => {
+    const widget = { kind: "focus", minutes: 45, layout: "square", accent: "auto", bar: "round" };
+    const changes = Object.fromEntries(windowsPackSettings({ widget, menubar: {
+      items: ["none", "todayCost"], icon: "none",
+    } }));
+    expect(changes).toEqual({ widgetView: "focus", widgetSize: "square", widgetSurface: "solid",
+      widgetDesign: JSON.stringify(widget), trayStats: true, trayPrimary: "cost", traySecondary: "none" });
+    expect(readWidgetDesign({ view: "focus", design: changes.widgetDesign })).toMatchObject({ minutes: 45 });
+    expect(readWidgetDesign({ view: "clock", design: changes.widgetDesign })).toBeNull();
+    expect(readWidgetDesign({ view: "focus", design: "{invalid" })).toBeNull();
+    expect(windowsPackSettings({ pet: {} })).toEqual([]);
+  });
+
+  it("runs the imported focus timer and keeps timer buttons separate from expansion", () => {
+    const bridge = install();
+    render(<QuotaWidget />);
+    const design = JSON.stringify({ kind: "focus", minutes: 20, bar: "round", accent: "auto" });
+    bridge.context({ options: { view: "focus", design } });
+    expect(screen.getByText("20:00")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: copy("studio.start") }));
+    expect(screen.getByRole("button", { name: copy("studio.pause") })).toBeVisible();
+    expect(bridge.messages).not.toContain("quota:expand");
   });
 
   it("counts the selected tail of the calendar and never duplicates a metric", () => {

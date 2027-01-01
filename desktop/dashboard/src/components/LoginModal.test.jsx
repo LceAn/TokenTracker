@@ -180,11 +180,13 @@ it("shows both enabled OAuth providers without restoring the visible modal title
   expect(screen.getAllByRole("heading", { name: "Sign in" })).toHaveLength(1);
 });
 it.each([`<!DOCTYPE html><html><body>${"Vite app"}</body></html>`, {}, { oAuthProviders: "github,google" }])(
-  "uses the existing unavailable-config fallback for a malformed successful response %j", async (data) => {
+  "retains email and offers retry without inventing providers for an invalid response %j", async (data) => {
     state.auth.getPublicAuthConfig.mockResolvedValue({ data, error: null });
     render(<LoginCard />);
-    expect(await screen.findByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: copy("login.oauth.retry") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: copy("login_modal.continue_email") })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue with GitHub" })).toBeNull();
     expect(state.auth.signInWithOAuth).not.toHaveBeenCalled();
   },
 );

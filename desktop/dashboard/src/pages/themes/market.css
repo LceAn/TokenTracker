@@ -1,0 +1,51 @@
+.tw-page .tw-intro h1 {font-size:clamp(34px,4.2vw,48px);letter-spacing:-.04em;font-weight:660}
+.tw-page .tw-intro p {max-width:60ch;line-height:1.85;color:var(--site-quiet)}
+.tw-page .tt-market-browse {margin-top:30px;padding-top:26px;border-top:1px solid var(--tw-line)}
+.tw-page .tw-section h2 {font-size:21px;letter-spacing:-.025em}
+.tw-page .tt-market-controls,.tt-market-parts,.tt-market-search,.tt-market-actions,.tt-market-report {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tt-market-controls {margin:14px 0 18px}
+.tt-market-parts {margin-right:auto;gap:3px}
+.tt-market-parts button,.tt-market-actions button,.tt-market-report button {border:1px solid transparent;color:var(--site-quiet);font-size:13px;min-height:38px;padding:6px 12px;border-radius:10px;font-weight:540}
+.tt-market-parts button:hover,.tt-market-actions button:hover,.tt-market-report button:hover {background:var(--site-panel);color:var(--site-accent)}
+.tt-market-parts button[aria-pressed=true] {background:var(--site-text);color:var(--site-bg)}
+.tt-market-controls select,.tt-market-search,.tt-market-report select {font-size:13px;min-height:40px;border:1px solid var(--tw-line);background:var(--tw-surface);color:inherit;padding:8px 12px;border-radius:11px}
+.tt-market-search {gap:8px;flex-wrap:nowrap;color:var(--site-quiet);min-width:0}
+.tt-market-search:focus-within {outline:2px solid var(--tw-link)}
+.tt-market-search input {font-size:14px;min-width:0;width:220px;margin:0;padding:0;background:transparent;border:none;color:var(--site-text)}
+.tt-market-search input:focus-visible {outline:none}
+.tw-page .tt-market-browse .tw-empty {border:0;background:var(--site-panel);color:var(--site-quiet);padding:15px 20px}
+.tw-page .tt-market-browse .tw-empty button {color:var(--tw-link)}
+.tw-page .tt-market-browse .tw-grid,.tw-page .tw-grid:has(.tt-kit) {gap:24px;margin-top:20px}
+.tt-kit,.tt-market-tile {min-width:0;overflow-wrap:anywhere}
+.tt-kit .tt-scene,.tt-market-tile .tt-scene {border-radius:18px;height:186px}
+.tt-kit[data-active=true] .tt-scene {outline:2px solid var(--site-accent);outline-offset:3px}
+.tt-kit .tw-line,.tt-market-tile .tw-line {margin-top:12px;justify-content:start}
+.tt-kit .tw-line>div,.tt-market-tile h3 {margin-right:auto;min-width:0}
+.tt-market-tile h3 a {color:inherit;text-decoration:none}
+.tt-market-tile h3 a:hover {text-decoration:underline;text-underline-offset:4px}
+.tt-kit .tw-minor,.tt-market-tile .tw-button {flex:none;font-size:13px}
+.tt-kit .tw-save-example {display:grid;place-items:center;border:1px solid var(--tw-line);background:transparent}
+.tt-kit .tw-save-example:hover {background:var(--site-panel)}
+.tt-market-tile p,.tt-kit p {font-size:13px;color:var(--site-quiet);line-height:1.7;margin-top:4px}
+.tt-market-tile .tt-market-description {color:var(--site-text);font-size:14px;margin-block:10px}
+.tt-market-actions {margin-top:10px;gap:4px}
+.tt-market-actions button {font-size:13px;display:inline-flex;align-items:center;gap:6px;justify-content:center;padding:6px 9px;min-width:35px}
+.tt-market-actions button[aria-pressed=true] {color:var(--site-accent)}
+.tt-market-actions button:nth-child(4) {margin-left:auto}
+.tt-market-report {margin-top:6px}
+.tt-market-report button {border-color:var(--tw-line)}
+.tt-market-detail {margin-top:24px}
+.tt-market-tile[data-detail=true] {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:34px;align-items:center}
+.tt-market-tile[data-detail=true] .tt-scene {height:260px}
+.tt-market-tile[data-detail=true] h3 {font-size:22px}
+.tw-page .tw-section .tw-link {display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.tw-page .tw-anchor[hidden] {display:none}
+@media(max-width:760px) {
+  .tt-market-controls .tt-market-search {width:100%}
+  .tt-market-search input {width:auto;flex:1}
+  .tt-market-tile[data-detail=true] {grid-template-columns:minmax(0,1fr);gap:8px}
+  .tt-market-parts button {padding-inline:10px}
+  .tw-page .tt-market-browse .tw-empty {flex-wrap:wrap;align-items:start}
+  .tw-page .tt-market-browse .tw-empty button {margin-left:0}
+  .tw-page .tw-section .tw-line {flex-wrap:wrap}
+}

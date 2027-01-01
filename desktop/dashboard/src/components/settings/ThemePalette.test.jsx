@@ -203,6 +203,27 @@ describe("ThemePalette (this fork)", () => {
     }));
   });
 
+  it("reviews a pasted pack before applying only its selected parts", async () => {
+    mount();
+    const user = userEvent.setup();
+    await user.click(card(copy("settings.theme.name.graphite")));
+    const pack = { schema: "tt-pack/v1", name: "Rain", widget: { bar: "slim", accent: "auto", showReset: false },
+      dashboard: { font: "mono", cards: "flat", scale: 115, theme: builtIn("sakura") } };
+    await user.click(card(copy("settings.theme.import_paste")));
+    await user.click(screen.getByRole("textbox", { name: copy("settings.theme.paste_area") }));
+    await user.paste(JSON.stringify(pack));
+    await user.click(card(copy("settings.theme.import_apply")));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(worn().id).toBe("graphite");
+    expect(screen.getByLabelText(copy("studio.showReset"))).not.toBeChecked();
+    await user.click(screen.getByLabelText(copy("studio.dashboard")));
+    await user.click(card(copy("studio.apply")));
+    expect(worn().id).toBe("graphite");
+    expect(document.documentElement.dataset.ttFont).toBe("system");
+    await user.click(card(copy("studio.download")));
+    expect(downloadMock).toHaveBeenCalledTimes(1);
+  });
+
   it("brings a theme in from a file", async () => {
     mount();
 

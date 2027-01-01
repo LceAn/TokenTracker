@@ -93,6 +93,16 @@ describe("FeaturesPage (this fork)", () => {
     expect(screen.getByRole("link", { name: "features.web.cta.self" }).getAttribute("href")).toBe("/self-host");
   });
 
+  it("switches between consistent views of a fixed seven-day sample", () => {
+    mount();
+    const sample = within(screen.getByRole("region", {name:"features.demo.label"}));
+    expect(sample.getByText("workbench")).toBeVisible();
+    fireEvent.click(sample.getByRole("button",{name:"features.demo.composition"}));
+    expect(sample.queryByText("workbench")).toBeNull();
+    expect(sample.getByText("features.demo.cache")).toBeVisible();
+    expect(sample.getByText("15.0M")).toBeVisible();
+  });
+
   it("gives each of the three ways a card: what it costs, who it is for, and where to go", () => {
     mount();
     const cards = within(ways()).getAllByRole("listitem");
