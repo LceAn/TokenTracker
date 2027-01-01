@@ -1,4 +1,4 @@
-# Token Tracker community server
+# DuneTally Server
 
 [简体中文](README.md) · **English**
 
@@ -13,7 +13,7 @@ The original platform rehearsal used InsForge v2.3.3. Verify your current image,
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 24 backend functions |
+| DuneTally Server components | installed into InsForge | Tables, permissions and 24 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
 The community upgrade accepts steps 22, 23 and 25. It installs `26-self-host-menubar` and preserves designs, saved items and links. See the [pack guide](../docs/theme-packs.md).
@@ -69,13 +69,13 @@ Two values from `.env` are used later:
 - `ACCESS_ANON_KEY`: the public anon key (it starts with `anon_`). The web dashboard and the clients use it; it can be public.
 - `ACCESS_API_KEY`: the admin key (it starts with `ik_`). It stays on the server, for the management API. Never put it in the web dashboard or a client.
 
-## Step 2: install TokenTracker's application part
+## Step 2: install DuneTally Server components
 
 On the build machine, clone this repository and generate the install file. The steps below need the dependencies of the npm package in `desktop/`, so install them first:
 
 ```bash
-git clone https://github.com/LceAn/TokenTracker.git
-cd TokenTracker/desktop && npm ci && cd ..
+git clone https://github.com/LceAn/DuneTally.git
+cd DuneTally/desktop && npm ci && cd ..
 node server/self-host/install.cjs --sql "$(pwd)/tokentracker-install.sql"
 ```
 

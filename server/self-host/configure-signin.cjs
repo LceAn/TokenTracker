@@ -165,7 +165,7 @@ async function configureSignin({api,publicApi,key,providers={},dashboardUrl,chec
 if(require.main===module)(async()=>{
   const options={};const args=process.argv.slice(2);
   if (args.length===1 && ["--help","-h"].includes(args[0])) {
-    console.log("Token Tracker Server · GitHub, Google, Microsoft");
+    console.log("DuneTally Server · GitHub, Google, Microsoft");
     console.log("tt-signin --init PRIVATE_FILE");
     console.log("tt-signin --api URL [--public-api URL] --dashboard-url URL [--key-file PRIVATE_FILE]");
     console.log("          [--providers-file PRIVATE_FILE] [--minimum 15] [--plan | --check]");

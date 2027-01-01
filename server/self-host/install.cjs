@@ -70,7 +70,7 @@ function buildSql({transactional=true}={}) {
     END IF;
     IF to_regclass('public.tokentracker_self_host_installations') IS NULL AND
       (to_regclass('public.tokentracker_devices') IS NOT NULL OR to_regclass('public.tokentracker_cloud_policy') IS NOT NULL) THEN
-      RAISE EXCEPTION 'This clean installer refuses an existing unregistered TokenTracker database';
+      RAISE EXCEPTION 'This clean installer refuses an existing unregistered DuneTally database';
     END IF;
   END $preflight$;
   CREATE TABLE IF NOT EXISTS public.tokentracker_self_host_installations(

@@ -71,8 +71,8 @@ function render(source, active, version) {
     (active===id?' aria-current="page"':"")+'>'+name+'</a>').join("");
   return '<!doctype html><html lang="'+(en?"en":"zh-CN")+'"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+
-    ' · Token Tracker</title><link rel="stylesheet" href="/docs/guides.css"></head><body>'+
-    '<header><a href="/">Token Tracker</a><a href="/self-host">'+(en?"Self-host":"自部署")+
+    ' · DuneTally</title><link rel="icon" href="/brand-mark.svg"><link rel="stylesheet" href="/docs/guides.css"></head><body>'+
+    '<header><a href="/"><img src="/brand-mark.svg" width="30" height="30" alt="">DuneTally</a><a href="/self-host">'+(en?"Self-host":"自部署")+
     '</a><span>Server '+escapeHtml(version)+'</span></header><nav>'+links+'</nav>'+
     '<div class="layout"><aside><strong>'+(en?"On this page":"本页目录")+'</strong>'+headings.join("")+
     '</aside><main>'+body.join("\n")+'</main></div><footer><a href="/community">'+

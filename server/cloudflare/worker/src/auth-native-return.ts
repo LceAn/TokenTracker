@@ -16,7 +16,7 @@ export function nativeReturnPage(destination: URL, request: Request, headers: He
   headers.set("Content-Security-Policy", `default-src 'none'; base-uri 'none'; frame-ancestors 'none'; style-src 'nonce-${scriptNonce}'; script-src 'nonce-${scriptNonce}'`);
   return new Response(`<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escape(title)} · TokenTracker</title>
+<title>${escape(title)} · DuneTally</title>
 <style nonce="${scriptNonce}">
 :root{color-scheme:dark;font:14px/1.5 system-ui,sans-serif;color:#fff;background:#050605}
 body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center}

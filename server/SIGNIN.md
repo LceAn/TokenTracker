@@ -4,14 +4,14 @@
 
 ## 1. 安装工具
 
-完整 Server 包已包含 `configure-signin.cjs`。在解压目录执行 `node configure-signin.cjs --help` 即可。下文的 `tt-signin` 可以直接替换为 `node configure-signin.cjs`。
+完整 Server 包已包含 `configure-signin.cjs`。在解压目录执行 `node configure-signin.cjs --help` 即可。下文的 `dunetally-signin` 可以直接替换为 `node configure-signin.cjs`。
 
-只管理登录时，可单独下载同版的 `TokenTracker-Signin-*.tgz` 和 `.sha256` 到空目录。在受信任的机器上使用维护中的 Node.js 版本和 npm。工具最低支持 Node.js 20.11，推荐 24 LTS。以下命令在 Linux 或 macOS 上运行，安装不需要从 npm 拉取依赖。
+只管理登录时，可单独下载同版的 `DuneTally-Signin-*.tgz` 和 `.sha256` 到空目录。在受信任的机器上使用维护中的 Node.js 版本和 npm。工具最低支持 Node.js 20.11，推荐 24 LTS。以下命令在 Linux 或 macOS 上运行，安装不需要从 npm 拉取依赖。
 
 ```sh
-sha256sum -c TokenTracker-Signin-*.tgz.sha256
+sha256sum -c DuneTally-Signin-*.tgz.sha256
 npm install --global --prefix "$HOME/.local" --offline \
-  --ignore-scripts --no-audit --no-fund ./TokenTracker-Signin-*.tgz
+  --ignore-scripts --no-audit --no-fund ./DuneTally-Signin-*.tgz
 export PATH="$HOME/.local/bin:$PATH"
 tt-signin --help
 ```
@@ -94,4 +94,4 @@ signin --check
 
 回调差异优先核对域名、反向代理和 `API_BASE_URL`。若平台限制测试用户，按受众设置授权。新密钥生效并完成实际登录验证后，再撤销旧密钥。清空一对配置不会自动停用已经开通的提供商。需要停用时在 InsForge 的身份验证配置中禁用对应应用，再在提供商控制台撤销凭据。保留可用的管理员和邮箱登录路径。
 
-卸载本地工具不影响服务端配置。使用 `npm uninstall --global --prefix "$HOME/.local" tokentracker-community-signin` 卸载。应用密钥由站点所有者单独保管和销毁。登录防护依据可参考 [OAuth 2.0 安全实践 RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)。
+卸载本地工具不影响服务端配置。使用 `npm uninstall --global --prefix "$HOME/.local" dunetally-signin` 卸载。应用密钥由站点所有者单独保管和销毁。登录防护依据可参考 [OAuth 2.0 安全实践 RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)。

@@ -1,4 +1,4 @@
-# Token Tracker 社区版服务端
+# DuneTally Server
 
 **简体中文** · [English](README.en.md)
 
@@ -13,7 +13,7 @@
 | 部分 | 放在哪里 | 管什么 |
 | --- | --- | --- |
 | InsForge 平台 | `api.example.com` | 开源的后端即服务：PostgreSQL、登录、数据接口、函数运行时 |
-| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 24 个后端函数 |
+| DuneTally Server 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 24 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
 
 已有步骤 22、23 或 25 的实例可增量升级到 `26-self-host-menubar`，继续使用原有作品、收藏和链接。详见[主题包与接口](../docs/theme-packs.md)。
@@ -69,13 +69,13 @@ curl https://api.example.com/api/health
 - `ACCESS_ANON_KEY`：公开的 anon key（`anon_` 开头）。网页和客户端都要用，可以公开。
 - `ACCESS_API_KEY`：管理员 key（`ik_` 开头）。只放在服务器上，用于管理接口，不要放进网页或客户端。
 
-## 第 2 步：安装 TokenTracker 的应用部分
+## 第 2 步：安装 DuneTally Server 的应用部分
 
 在构建机上克隆本仓库并生成安装文件。后面几步要用到 `desktop/` 里那个 npm 包的依赖，所以先装上：
 
 ```bash
-git clone https://github.com/LceAn/TokenTracker.git
-cd TokenTracker/desktop && npm ci && cd ..
+git clone https://github.com/LceAn/DuneTally.git
+cd DuneTally/desktop && npm ci && cd ..
 node server/self-host/install.cjs --sql "$(pwd)/tokentracker-install.sql"
 ```
 

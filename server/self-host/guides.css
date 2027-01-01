@@ -1,8 +1,8 @@
-html { --ink:#142c28; --accent:#027154; --sub:#52706a; --line:#dce5e2; --soft:#f1f6f5; color-scheme:light dark; }
+html { --ink:#33231c; --accent:#9e3d11; --sub:#70594c; --line:#e9dbcd; --soft:#f7ede3; color-scheme:light dark; }
 * { box-sizing:border-box }
-body { max-width:1120px; margin:auto; padding:0 28px; font:16px/1.85 system-ui,"Microsoft Yahei",sans-serif; color:var(--ink); background:#fdfefd; overflow-wrap:anywhere; }
+body { max-width:1120px; margin:auto; padding:0 28px; font:16px/1.85 system-ui,"Microsoft Yahei",sans-serif; color:var(--ink); background:#fffaf5; overflow-wrap:anywhere; }
 header, nav, footer { display:flex; align-items:center; gap:12px 26px; flex-wrap:wrap; padding:18px 0; border-bottom:1px solid var(--line) }
-header a:first-child { font-weight:730; letter-spacing:-.04em; font-size:20px }
+header a:first-child { display:inline-flex; align-items:center; gap:9px; font-weight:730; letter-spacing:-.04em; font-size:20px }
 header span { margin-left:auto; font:13px/1.6 ui-monospace,monospace; color:var(--sub) }
 nav, footer { font-size:14px }
 nav { padding:14px 0 }
@@ -22,7 +22,7 @@ ul,ol { padding-left:24px }
 li { margin-block:8px }
 code { padding:.14em .35em; border-radius:5px; background:var(--soft); font: .89em/1.7 ui-monospace,Consolas,monospace }
 .scroll, pre { max-width:100%; overflow:auto }
-pre { color:#e5fff5; background:#132e29; border-radius:12px; padding:18px; tab-size:2 }
+pre { color:#fff3e2; background:#35241f; border-radius:12px; padding:18px; tab-size:2 }
 pre code { color:inherit; background:transparent; padding:0; font-size:14px }
 main { min-width:0 }
 table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
@@ -40,7 +40,7 @@ footer a:last-child { margin-left:auto }
   header span { width:100%; font-size:12px }
 }
 @media(prefers-color-scheme:dark) {
-  html { --ink:#e0ece9; --accent:#74dfb9; --sub:#a9bcb5; --line:#354940; --soft:#1f322c }
-  body { background:#101c18 }
-  pre { background:#071611 }
+  html { --ink:#fff3e7; --accent:#ffb17d; --sub:#cfbbae; --line:#493934; --soft:#392b26 }
+  body { background:#201b1c }
+  pre { background:#171213 }
 }

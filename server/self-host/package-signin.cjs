@@ -7,11 +7,8 @@ const { createHash } = require("node:crypto");
 const server = path.dirname(__dirname);
 
 function packageSignin(destination) {
-  const release = fs.readFileSync(path.join(server, "VERSION"), "utf8").trim();
-  const date = /^(\d{4})\.(\d{2})\.(\d{2})\.(\d+)$/.exec(release);
-  if (!date) throw Error("Invalid server/VERSION");
-  const version = [date[1], Number(date[2]+date[3]), Number(date[4])].join(".");
-  const file = path.join(destination, "TokenTracker-Signin-"+release+".tgz");
+  const { version } = require("./release.cjs").serverRelease();
+  const file = path.join(destination, "DuneTally-Signin-"+version+".tgz");
   if (fs.existsSync(file) || fs.existsSync(file+".sha256")) throw Error("Sign-in output exists, use a new directory");
   fs.mkdirSync(destination,{recursive:true});
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "tt-signin-"));
@@ -25,9 +22,9 @@ function packageSignin(destination) {
     fs.copyFileSync(path.join(server,"SIGNIN.md"),path.join(folder,"README.md"));
     fs.copyFileSync(path.join(server,"../LICENSE"),path.join(folder,"LICENSE"));
     fs.writeFileSync(path.join(folder,"package.json"),JSON.stringify({
-      name:"tokentracker-community-signin",version,serverVersion:release,private:true,
-      description:"Configure OAuth on a Token Tracker community server",
-      license:"MIT",engines:{node:">=20.11"},bin:{"tt-signin":"configure-signin.cjs"},
+      name:"dunetally-signin",version,serverVersion:version,private:true,
+      description:"Configure OAuth for DuneTally Server",
+      license:"MIT",engines:{node:">=20.11"},bin:{"dunetally-signin":"configure-signin.cjs","tt-signin":"configure-signin.cjs"},
     },null,2)+"\n");
     execFileSync("tar",["-czf",file,"-C",temp,"package"]);
     const digest = createHash("sha256").update(fs.readFileSync(file)).digest("hex");

@@ -880,7 +880,7 @@ it("reads identity updates from settings, never a stale snapshot or the account 
   expect(await (await publicRead("embed-svg")).text()).toContain("Updated");
   for (const name of ["", "name@example.invalid"]) {
     await visibility(post({ display_name: name, show_github_url: false }), db, user);
-    const hidden = { display_name: "TokenTracker User", github_url: null };
+    const hidden = { display_name: "DuneTally User", github_url: null };
     expect(await (await publicRead("leaderboard")).json()).toMatchObject({ me: hidden });
     expect(await (await publicRead("leaderboard-profile")).json()).toMatchObject({ user: hidden });
   }

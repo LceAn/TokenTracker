@@ -1,4 +1,4 @@
-# Install Token Tracker Server
+# Install DuneTally Server
 
 The Server release contains the public site, private dashboard, backend functions, database installer, community upgrade and sign-in tools. It has its own version. Updating the website does not require a desktop update. [简体中文](PACKAGE.md)
 
@@ -7,9 +7,9 @@ The Server release contains the public site, private dashboard, backend function
 Use a clean directory for one archive and its matching checksum. Confirm the expected digest through a trusted release channel. On Linux, run the following commands.
 
 ```sh
-sha256sum -c TokenTracker-Server-*.tar.gz.sha256
-tar -xzf TokenTracker-Server-*.tar.gz
-cd TokenTracker-Server-*/
+sha256sum -c DuneTally-Server-*.tar.gz.sha256
+tar -xzf DuneTally-Server-*.tar.gz
+cd DuneTally-Server-*/
 sha256sum -c SHA256SUMS
 cat server.json
 ```

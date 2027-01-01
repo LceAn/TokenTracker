@@ -104,14 +104,14 @@ const PROVIDER_HUES: Record<string, string> = {
   Hermes: "#f59e0b",
 };
 
-// The official TokenTracker bolt, copied verbatim from the shipped app icon
-// (TokenTrackerBar/AppIcon.icon). Its own 200-unit viewBox is retained, so the
+// The official DuneTally bolt, copied verbatim from the shipped app icon
+// (DuneTallyBar/AppIcon.icon). Its own 200-unit viewBox is retained, so the
 // mark can be placed with plain width/height and the geometry stays identical to
 // the source — no rescaling, no re-fitting.
 //
 // Inlined rather than redrawn from a PNG, so the badge's mark stays
 // pixel-identical to the app icon, macOS icon and tray icon. Do NOT "sync" it
-// from TokenTrackerBar/AppIcon.icon/Assets/02-bolt.svg: that is a different
+// from DuneTallyBar/AppIcon.icon/Assets/02-bolt.svg: that is a different
 // bolt, not a rescale of this one.
 const TT_BOLT_VIEWBOX = "0 0 200 200";
 const TT_BOLT_PATH =
@@ -336,7 +336,7 @@ function backdropSvg(theme: "light" | "dark", idSuffix: string): string {
 }
 
 /**
- * The TokenTracker bolt as a reusable symbol. Emitted once per document and
+ * The DuneTally bolt as a reusable symbol. Emitted once per document and
  * placed with `<use>`, the same pattern the provider logos use.
  *
  * The path carries NO fill attribute: `currentColor` (what the source asset
@@ -1172,7 +1172,7 @@ function renderProfileCard(opts: {
   const div1 = costX - colGap / 2;
   const div2 = rankX - colGap / 2;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180" role="img" aria-label="${escapeXml(displayName)} on TokenTracker">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180" role="img" aria-label="${escapeXml(displayName)} on DuneTally">
   <title>${escapeXml(displayName)} — ${tokens} tokens, ${cost}, rank ${rank}</title>
   ${badgeLogoSymbols(shares.map((s) => s.label))}
   ${boltSymbol()}

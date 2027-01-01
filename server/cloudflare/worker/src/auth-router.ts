@@ -12,7 +12,7 @@ export async function dispatchAuth(
   const path = url.pathname;
   if (!path.startsWith("/api/auth/")) return null;
   if (env.AUTH_ENFORCE_CANONICAL_ORIGIN === "1" && url.origin !== env.AUTH_ORIGIN)
-    return authError("Authentication requires the canonical TokenTracker origin", 421);
+    return authError("Authentication requires the canonical DuneTally origin", 421);
   const origin = req.headers.get("Origin");
   const allowed = origin === env.AUTH_WEB_ORIGIN || origin === env.AUTH_ORIGIN;
   if (origin && !allowed) return authError("Origin not allowed", 403);

@@ -43,7 +43,7 @@ export function publicName(name: string | null | undefined) {
   // OAuth providers can supply an email instead of a display name.
   return typeof name === "string" && name.trim() && !name.includes("@")
     ? name.trim()
-    : "TokenTracker User";
+    : "DuneTally User";
 }
 
 // Snapshots supply usage, never consent or identity. Don't fall back to a

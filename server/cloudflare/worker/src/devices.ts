@@ -478,7 +478,7 @@ export async function dispatchDevice(
               ? (body.data as Body)
               : {};
           const deviceName = String(
-            body.device_name ?? data.device_name ?? "Token Tracker",
+            body.device_name ?? data.device_name ?? "DuneTally",
           ).slice(0, 128);
           const platform = String(
             body.platform ?? data.platform ?? "web",
@@ -487,8 +487,10 @@ export async function dispatchDevice(
           const legacy = [
             deviceName,
             ...(machineId
-              ? ["Token Tracker (dashboard) #" + machineId.slice(0, 8)]
+              ? ["DuneTally (dashboard) #" + machineId.slice(0, 8), "Token Tracker (dashboard) #" + machineId.slice(0, 8)]
               : []),
+            "DuneTally (dashboard)",
+            "DuneTally",
             "Token Tracker (dashboard)",
             "Token Tracker",
           ];
@@ -638,7 +640,7 @@ export async function dispatchBillingDevices(
           );
           return {
             machine_id: s.id,
-            name: label?.device_name || "Token Tracker",
+            name: label?.device_name || "DuneTally",
             platform: label?.platform ?? null,
             last_seen_at: s.last_seen_at ?? null,
             is_current:

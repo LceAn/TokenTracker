@@ -48,9 +48,9 @@ async function sendProof(
     await env.EMAIL.send({
       from: env.AUTH_EMAIL_FROM,
       to: email,
-      subject: "Your TokenTracker verification code",
+      subject: "Your DuneTally verification code",
       text:
-        "Your TokenTracker verification code is " +
+        "Your DuneTally verification code is " +
         code +
         ". It expires in 10 minutes.",
     });

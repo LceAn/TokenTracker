@@ -1,4 +1,4 @@
-# Token Tracker Server 安装与升级
+# DuneTally Server 安装与升级
 
 Server 可以独立更新。它提供社区网站、登录与同步接口、主题市场、数据库脚本和运维工具。桌面应用、InsForge 平台和数据库分别维护。更新网页和社区功能时，现有桌面用户无需重装。
 
@@ -6,12 +6,12 @@ Server 可以独立更新。它提供社区网站、登录与同步接口、主�
 
 ## 1. 核对版本与校验文件
 
-在空目录中放置同一版本的 `TokenTracker-Server-*.tar.gz` 和 `.tar.gz.sha256`。先通过可信的发布渠道核对摘要。以下示例针对 Linux，单个目录只放一个版本。
+在空目录中放置同一版本的 `DuneTally-Server-*.tar.gz` 和 `.tar.gz.sha256`。先通过可信的发布渠道核对摘要。以下示例针对 Linux，单个目录只放一个版本。
 
 ```sh
-sha256sum -c TokenTracker-Server-*.tar.gz.sha256
-tar -xzf TokenTracker-Server-*.tar.gz
-cd TokenTracker-Server-*/
+sha256sum -c DuneTally-Server-*.tar.gz.sha256
+tar -xzf DuneTally-Server-*.tar.gz
+cd DuneTally-Server-*/
 sha256sum -c SHA256SUMS
 cat server.json
 ```

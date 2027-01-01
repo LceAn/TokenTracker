@@ -16,9 +16,8 @@ const server = path.dirname(__dirname);
 const dashboard = path.join(root, "dashboard");
 
 async function pack(destination) {
-  const version = fs.readFileSync(path.join(server,"VERSION"),"utf8").trim();
-  if (!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(version)) throw Error("Invalid server/VERSION");
-  const name = "TokenTracker-Server-" + version;
+  const { version, date } = require("./release.cjs").serverRelease();
+  const name = "DuneTally-Server-" + version;
   const archive = path.join(destination, name + ".tar.gz");
   if (fs.existsSync(archive) || fs.existsSync(archive+".sha256")) throw Error("Output exists, use a new directory");
   for (const file of [".env",".env.local",".env.production",".env.production.local"]) {
@@ -32,14 +31,14 @@ async function pack(destination) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k])=>! /^(VITE_|VERCEL|TOKENTRACKER_)/i.test(k)));
     Object.assign(env, {
       VITE_INSFORGE_BASE_URL:template.api, VITE_INSFORGE_ANON_KEY:template.key,
-      VITE_TOKENTRACKER_SITE_URL:template.site, VITE_RELEASE_REPO:"LceAn/TokenTracker",
+      VITE_TOKENTRACKER_SITE_URL:template.site, VITE_RELEASE_REPO:"LceAn/DuneTally",
       VITE_SERVER_VERSION:version,
       VITE_APP_VERSION:fs.readFileSync(path.join(root,"FORK_VERSION"),"utf8").trim(),
     });
     for (const args of [["scripts/gen-model-prices.cjs"],[path.join(__dirname,"build-web.mjs"),web]]) {
       execFileSync(process.execPath,args,{cwd:dashboard,env,stdio:"inherit"});
     }
-    prepareSite(web, template.site, version);
+    prepareSite(web, template.site, version, date);
     prepareDocs(web, server, version);
     const copy = (src, out) => fs.copyFileSync(src,path.join(pkg,out));
     const write = (file,text) => fs.writeFileSync(path.join(pkg,file),text+"\n");
@@ -61,8 +60,8 @@ async function pack(destination) {
         .replaceAll("](README.en.md)","](platform.en.md)").replaceAll("](README.md)","](platform.md)")
         .replaceAll("](PACKAGE.en.md)","](README.en.md)").replaceAll("](PACKAGE.md)","](README.md)")
         .replaceAll("](../docs/theme-packs.md)","](theme-packs.md)")
-        .replaceAll("](../server/","](").replaceAll("](docs/","](https://github.com/LceAn/TokenTracker/blob/main/server/docs/")
-        .replaceAll("](../desktop/","](https://github.com/LceAn/TokenTracker/tree/main/desktop/");
+        .replaceAll("](../server/","](").replaceAll("](docs/","](https://github.com/LceAn/DuneTally/blob/main/server/docs/")
+        .replaceAll("](../desktop/","](https://github.com/LceAn/DuneTally/tree/main/desktop/");
       write(out,body.replaceAll("](PACKAGE.md)","](README.md)").trimEnd());
     }
     manual("PACKAGE.md","README.md");
@@ -72,7 +71,7 @@ async function pack(destination) {
     manual("README.en.md","platform.en.md");
     manual("../docs/theme-packs.md","theme-packs.md");
     const revision=execFileSync("git",["rev-parse","HEAD"],{cwd:server,encoding:"utf8"}).trim();
-    json("server.json",{version,revision,webVersion:env.VITE_APP_VERSION,
+    json("server.json",{name:"DuneTally Server",version,date,revision,webVersion:env.VITE_APP_VERSION,
       schema:steps().at(-1).id,functions:manifest.functions.map(f=>f.slug),themes:"tt-pack/v1"});
     const sums=[];
     for (const file of fs.readdirSync(pkg,{recursive:true}).sort()) {

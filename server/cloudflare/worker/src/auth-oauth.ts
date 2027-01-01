@@ -55,7 +55,7 @@ export const emailKey = (email: string) => email.trim().toLowerCase();
 class ProviderFailure extends Error {}
 async function jsonFetch(step: string, url: string, init: RequestInit) {
   const headers = new Headers(init.headers);
-  headers.set("User-Agent", "TokenTracker");
+  headers.set("User-Agent", "DuneTally");
   let response: Response;
   try {
     response = await fetch(url, { ...init, headers, redirect: "manual" });
@@ -75,7 +75,7 @@ async function providerIdentity(provider: Provider, token: string) {
   const headers = {
     Authorization: "Bearer " + token,
     Accept: "application/json",
-    "User-Agent": "TokenTracker",
+    "User-Agent": "DuneTally",
   };
   if (provider === "google") {
     const u = await jsonFetch(
