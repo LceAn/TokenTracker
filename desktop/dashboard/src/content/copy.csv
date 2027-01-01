@@ -3064,7 +3064,7 @@ settings.theme.look.backdrop_bad_image,ui,SettingsPage,ThemePalette,look_backdro
 settings.theme.look.radius,ui,SettingsPage,ThemePalette,look_radius,"Corners",,active
 settings.theme.look.radius_hint,ui,SettingsPage,ThemePalette,look_radius_hint,"How round the corners of the interface are.",,active
 settings.appearance.view.label,ui,SettingsPage,AppearanceSection,view_label,Appearance pages,,active
-settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,"Display & format",,active
+settings.appearance.view.theme,ui,SettingsPage,AppearanceSection,view_theme,"Language & numbers",,active
 settings.appearance.view.sidebar,ui,SettingsPage,AppearanceSection,view_sidebar,Sidebar,,active
 settings.appearance.view.alerts,ui,SettingsPage,AppearanceSection,view_alerts,Alerts & effects,,active
 settings.limits.view.label,ui,SettingsPage,LimitsSection,view_label,Usage & Limits pages,,active
@@ -3481,3 +3481,21 @@ settings.limits.filter.empty,ui,SettingsPage,LimitsSettingsPanel,limits_filter_e
 settings.nav.all_tabs,ui,SettingsPage,SectionTabs,nav_all_tabs,All pages in {{section}},,active
 settings.theme.lockMaterial,ui,SettingsPage,AppearanceSection,settings_theme_lockMaterial,"Keep surfaces when switching colors",,active
 settings.theme.lockMaterialHint,ui,SettingsPage,AppearanceSection,settings_theme_lockMaterialHint,"Keep your background, glass and corners when choosing a built-in theme.",,active
+settings.appearance.view.usage,ui,SettingsPage,AppearanceSection,settings_appearance_view_usage,"Usage & models",,active
+settings.cards.title,ui,SettingsPage,AppearanceSection,settings_cards_title,"Tool cards",,active
+settings.cards.hint,ui,SettingsPage,AppearanceSection,settings_cards_hint,"Customize the cards on Usage. Select a tool there to see its models.",,active
+settings.cards.preview,ui,SettingsPage,AppearanceSection,settings_cards_preview,"Live preview · Sample data",,active
+settings.cards.iconsOnly,ui,SettingsPage,AppearanceSection,settings_cards_iconsOnly,"Logos only",,active
+settings.cards.reset,ui,SettingsPage,AppearanceSection,settings_cards_reset,"Reset cards",,active
+settings.cards.identity,ui,SettingsPage,AppearanceSection,settings_cards_identity,"Tool identity",,active
+settings.cards.both,ui,SettingsPage,AppearanceSection,settings_cards_both,"Logo & name",,active
+settings.cards.logo,ui,SettingsPage,AppearanceSection,settings_cards_logo,"Logo",,active
+settings.cards.name,ui,SettingsPage,AppearanceSection,settings_cards_name,"Name",,active
+settings.cards.size,ui,SettingsPage,AppearanceSection,settings_cards_size,"Logo size",,active
+settings.cards.auto,ui,SettingsPage,AppearanceSection,settings_cards_auto,"Auto",,active
+settings.cards.small,ui,SettingsPage,AppearanceSection,settings_cards_small,"Small",,active
+settings.cards.large,ui,SettingsPage,AppearanceSection,settings_cards_large,"Large",,active
+settings.cards.share,ui,SettingsPage,AppearanceSection,settings_cards_share,"Usage share",,active
+settings.cards.tokens,ui,SettingsPage,AppearanceSection,settings_cards_tokens,"Token count",,active
+settings.cards.cost,ui,SettingsPage,AppearanceSection,settings_cards_cost,"Cost",,active
+settings.cards.bar,ui,SettingsPage,AppearanceSection,settings_cards_bar,"Share bar",,active

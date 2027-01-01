@@ -47,7 +47,7 @@ vi.mock("../../hooks/useCurrency.js", () => ({
 }));
 vi.mock("../../hooks/useTokenFormat.js", () => ({
   useTokenFormat: () => ({
-    mode: "compact", setMode: vi.fn(),
+    mode: "compact", setMode: vi.fn(), formatTokens: (n) => String(n),
     unitSystem: "english", setUnitSystem: vi.fn(),
     grouping: "thousand", setGrouping: vi.fn(),
   }),
@@ -115,7 +115,7 @@ describe("AppearanceSection", () => {
 
   it("shows distinct model card previews and persists the layout and density independently", async () => {
     const user = userEvent.setup({ delay: null });
-    const view = mount("/settings?view=theme");
+    const view = mount("/settings?view=usage");
     const group = () => within(screen.getByRole("group", { name: "settings.usage.density" }));
     for (const mode of ["standard", "compact", "list"]) {
       const button = group().getByRole("button", { name: "settings.usage." + mode });
@@ -126,11 +126,33 @@ describe("AppearanceSection", () => {
     }
     await user.click(screen.getByRole("button", { name: /settings.usage.toolbar/ }));
     view.unmount();
-    mount("/settings?view=theme");
+    mount("/settings?view=usage");
     expect(group().getByRole("button", { pressed: true })).toHaveTextContent("settings.usage.list");
     expect(screen.getByRole("button", { name: /settings.usage.toolbar/ })).toHaveAttribute("aria-pressed", "true");
     window.localStorage.removeItem("tt.modelDensity.v1");
     window.localStorage.removeItem("tt.usageLayout.v1");
+  });
+
+  it("renders the actual tool face, supports one-click logos and resets independently of layout", async () => {
+    const user = userEvent.setup({ delay: null });
+    const view = mount("/settings?view=usage");
+    const card = () => document.querySelector(".tt-cards-demo .tt-provider-card");
+    expect(card()).toHaveTextContent("51.0%");
+    await user.click(screen.getByRole("button", { name: "settings.cards.iconsOnly" }));
+    expect(card().textContent).toBe("");
+    expect(card().getAttribute("aria-label")).toContain("51.00%");
+    expect(card().querySelector("img,svg")).toBeTruthy();
+    await user.click(screen.getByRole("switch", { name: "settings.cards.tokens" }));
+    expect(card().textContent).toBe("6120000");
+    view.unmount();
+    mount("/settings?view=usage");
+    expect(card().textContent).toBe("6120000");
+    await user.click(screen.getByRole("switch", { name: "settings.cards.bar" }));
+    expect(card().querySelector(".tt-card-meter i").style.width).toBe("51%");
+    await user.click(screen.getByRole("button", { name: "settings.cards.reset" }));
+    expect(card()).toHaveTextContent("51.0%");
+    expect(card().querySelector(".tt-card-meter")).toBeNull();
+    localStorage.clear();
   });
 
   it("keeps display and number formatting on their original link", () => {
@@ -146,14 +168,14 @@ describe("AppearanceSection", () => {
 
   it("lists the pages this build has: no effects page in a browser or in the Windows app", () => {
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.usage", "settings.appearance.view.sidebar", "settings.appearance.view.theme"]);
 
     cleanup();
     native.available = true;
     native.windows = true;
     native.settings = { platform: "windows", toastOnReset: true, confettiOnReset: false };
     mount();
-    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.theme", "settings.appearance.view.sidebar"]);
+    expect(pageNames()).toEqual(["settings.appearance.view.palette", "settings.appearance.view.glass", "settings.appearance.view.usage", "settings.appearance.view.sidebar", "settings.appearance.view.theme"]);
   });
 
   it("lists the effects page in a desktop app that has them", () => {
@@ -165,8 +187,9 @@ describe("AppearanceSection", () => {
     expect(pageNames()).toEqual([
       "settings.appearance.view.palette",
       "settings.appearance.view.glass",
-      "settings.appearance.view.theme",
+      "settings.appearance.view.usage",
       "settings.appearance.view.sidebar",
+      "settings.appearance.view.theme",
       "settings.appearance.view.alerts",
     ]);
   });
@@ -267,7 +290,7 @@ describe("AppearanceSection", () => {
   // where the dashboard reads it.
   it("chooses the range the dashboard opens on, and keeps the choice", async () => {
     window.localStorage.removeItem("tt.overviewPeriod");
-    mount("/settings?view=theme");
+    mount("/settings?view=usage");
     const user = userEvent.setup();
 
     expect(screen.getByRole("button", { name: "usage.period.month", pressed: true })).toBeInTheDocument();

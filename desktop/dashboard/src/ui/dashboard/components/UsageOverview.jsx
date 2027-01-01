@@ -1,6 +1,10 @@
 import { createPortal } from "react-dom";
 import { ModelRowActions, useModelEditor } from "./ModelRowActions.jsx";
-import { useModelDensity } from "../../../hooks/use-usage-layout.js";
+import { useModelCards } from "../../../hooks/use-usage-layout.js";
+import {
+  ModelCard, formatCost, formatPositiveTokens, formatProviderPercent, getProviderColor,
+  getProviderPercentValue, providerCardColumns,
+} from "./ModelCard.jsx";
 import { Control, TabList, Tab } from "../../components/GlassControls.jsx";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { WrappedLink } from "../../../components/WrappedLink.jsx";
@@ -39,7 +43,7 @@ import { Select } from "../../components/Select.jsx";
 import { useCurrency } from "../../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../../hooks/useTokenFormat.js";
 import { copy, getCopyLocale } from "../../../lib/copy";
-import { CURRENCY_USD, getCurrencySymbol } from "../../../lib/currency";
+import { getCurrencySymbol } from "../../../lib/currency";
 import { formatProviderDisplayName } from "../../../lib/provider-display";
 import { formatDateShort, getDateFnsLocale } from "./DateRangePopover.jsx";
 import { RangePickerPopover } from "./RangePickerPopover.jsx";
@@ -60,20 +64,6 @@ import { ContextBreakdownPanel } from "./ContextBreakdownPanel.jsx";
 
 const ALL_PROVIDERS_KEY = "__all__";
 
-function formatPositiveTokens(formatter, value) {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? formatter(n) : null;
-}
-
-function formatCost(value, currency, rate) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  const symbol = getCurrencySymbol(currency);
-  const converted = currency === CURRENCY_USD ? n : n * rate;
-  if (converted < 0.01) return `<${symbol}0.01`;
-  return formatUsdCurrency(n, { decimals: 2, currency, rate });
-}
-
 function normalizePeriods(periods) {
   if (!Array.isArray(periods)) return [];
   return periods.map((p) => {
@@ -90,32 +80,6 @@ function parseAnimatedCounterValue(displayValue) {
   if (!match) return null;
   const parsed = Number(match[0]);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-// Provider color mapping for visual distinction
-const PROVIDER_COLORS = {
-  ACODE: "var(--brand-primary-light)",
-  CODEX: "#3b82f6",     // blue-500
-  DSH: "var(--community-deepseek)", // DeepSeek Harness brand blue
-  CLAUDE: "#d97757",    // Anthropic Japonica orange-red
-  OPENCODE: "#f59e0b",  // amber-500
-  GEMINI: "#2196f3",    // Google Gemini bright blue
-  KIMI: "#a78bfa",      // violet-400
-  "KILO-CLI": "#facc15",   // yellow-400 (Kilo brand yellow)
-  "KILO-CODE": "#facc15",
-  MIMO: "#ff6900",         // Xiaomi MiMo brand orange
-  DROID: "#ef4444",        // red-500 (Factory brand)
-  ZCODE: "#14b8a6",        // teal-500 (Z.ai / GLM — distinct from the blues)
-  ANYTHINGLLM: "var(--provider-anythingllm)", // AnythingLLM primary cyan
-  LMSTUDIO: "var(--provider-lmstudio)", // LM Studio icon gradient lead
-  OLLAMA: "var(--provider-ollama)", // Ollama neutral gray
-  MLX: "var(--provider-mlx)", // Apple MLX dark slate
-  UNSLOTH: "var(--provider-unsloth)",  // Unsloth green
-};
-
-function getProviderColor(label, index) {
-  const normalized = label?.toUpperCase?.() || "";
-  return PROVIDER_COLORS[normalized] || `hsl(${150 + index * 40}, 60%, 45%)`;
 }
 
 function resolveContextBreakdownSource(provider) {
@@ -136,31 +100,6 @@ function contextBreakdownHeading(source) {
 
 function hasProviderModels(provider) {
   return Boolean(provider?.models?.length);
-}
-
-function getProviderPercentValue(provider) {
-  const rawValue = Number(provider?.totalPercentValue ?? provider?.totalPercent);
-  return Number.isFinite(rawValue) ? Math.max(0, rawValue) : 0;
-}
-
-function formatProviderPercent(provider) {
-  const value = getProviderPercentValue(provider);
-  if (value > 0 && !(value >= 0.01)) return copy("usage.overview.percent_below_threshold");
-  return value.toFixed(2);
-}
-
-// One decimal is enough to compare cards. Tiny shares keep the precise form,
-// which the aria label and the bar's tooltip always use.
-function formatCardPercent(provider) {
-  const value = getProviderPercentValue(provider);
-  return value >= 0.1 ? value.toFixed(1) : formatProviderPercent(provider);
-}
-
-// Balance the final two rows without making more rows. For example, four
-// tools in a three-column space read better as 2+2 than as 3+1.
-function providerCardColumns(count) {
-  const fit = (capacity) => Math.ceil(count / Math.ceil(count / capacity));
-  return { "--cols-2": fit(2), "--cols-3": fit(3), "--cols-4": fit(4), "--cols-5": fit(5) };
 }
 
 function ProviderCardTotals({ usage, usd }) {
@@ -311,7 +250,7 @@ export function UsageOverview({
   // custom range is the same as, and today's date for the picks.
   rangeExtras = null,
 }) {
-  const [density] = useModelDensity();
+  const { options: cardSettings } = useModelCards();
   const tabs = normalizePeriods(periods);
   const activePeriod = rangeExtras?.activePeriod || period;
   const dateLocale = getDateFnsLocale(getCopyLocale());
@@ -665,7 +604,7 @@ export function UsageOverview({
   }
 
   return (
-    <Card className={className} data-usage-overview="" data-model-density={density}>
+    <Card className={className} data-usage-overview="" data-model-density={cardSettings.density}>
       <div aria-busy={loading || showSummarySkeleton || showProviderSkeleton}>
         {announceLoading ? (
           <span className="sr-only" role="status">
@@ -823,41 +762,16 @@ export function UsageOverview({
                 </button>
                 {hasTokenProviders && (
                   <div className="tt-tool-grid grid min-w-0 gap-3" style={providerCardColumns(providers.length)}>
-                    {providers.map((provider, idx) => {
-                      const color = getProviderColor(provider.label, idx);
-                      const isExpanded = activeProvider === provider.label;
-                      const displayLabel = formatProviderDisplayName(provider.label);
-                      const percentLabel = formatProviderPercent(provider);
-
-                      return (
-                        <button
-                          key={provider.label}
-                          aria-expanded={isExpanded}
-                          aria-controls={`provider-details-${provider.label}`}
-                          aria-label={copy("usage.overview.provider_card_aria", {
-                            provider: displayLabel,
-                            percent: percentLabel,
-                            tokens: formatPositiveTokens(formatTokens, provider.usage) || String(0),
-                            cost: formatCost(provider.usd, currency, rate) || `${getCurrencySymbol(currency)}0`,
-                            action: copy(isExpanded ? "usage.overview.collapse" : "usage.overview.expand"),
-                          })}
-                          onClick={() => setExpandedProvider(isExpanded ? null : provider.label)}
-                          className="tt-tool-toggle tt-provider-card min-w-0 text-left p-3 rounded-lg border"
-                          style={{ "--tool-color": color }}
-                        >
-                          <div className="tt-provider-name flex items-center gap-1.5 mb-1 min-w-0">
-                            <ProviderIcon provider={provider.label} size={15} color={color} className="text-oai-gray-700 dark:text-oai-gray-300 shrink-0" />
-                            <span className="text-xs font-medium text-oai-black dark:text-oai-white truncate" title={displayLabel}>{displayLabel}</span>
-                          </div>
-                          <div className="tt-provider-share flex items-center justify-between gap-2 text-lg font-semibold text-oai-black dark:text-oai-white tabular-nums">
-                            <span>{formatCardPercent(provider)}%</span>
-                            {/* Key to the distribution bar: several icons are monochrome. */}
-                            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                          </div>
-                          <ProviderCardTotals usage={provider.usage} usd={provider.usd} />
-                        </button>
-                      );
-                    })}
+                    {providers.map((provider, idx) => (
+                      <ModelCard
+                        key={provider.label}
+                        provider={provider}
+                        index={idx}
+                        options={cardSettings}
+                        expanded={activeProvider === provider.label}
+                        onToggle={() => setExpandedProvider(activeProvider === provider.label ? null : provider.label)}
+                      />
+                    ))}
                   </div>
                 )}
               </div>

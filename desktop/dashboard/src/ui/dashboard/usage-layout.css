@@ -181,3 +181,68 @@ html:not([data-tt-style="material"]) [data-usage-layout="toolbar"] #app-sidebar[
 @container settings-card (max-width: 380px) {
   .tt-layout-choices { grid-template-columns: 1fr; }
 }
+
+/* Both dashboard and settings render these cards. Numeric columns collapse
+   when omitted; a logo-only row never inherits the list's empty columns. */
+.tt-tool-grid .tt-card-meter {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  margin-top: 6px;
+}
+.tt-card-meter i { display: block; height: 100%; background: var(--tool-color); }
+[data-model-density] .tt-tool-grid .tt-provider-card[data-has-share=false][data-has-totals=false] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: center;
+}
+.tt-provider-card[data-has-share=false] .tt-provider-name { margin-bottom: 0; }
+[data-model-density] .tt-tool-grid:has(> [data-icon-only]) {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+}
+[data-model-density] .tt-tool-grid .tt-provider-card[data-icon-only] {
+  min-height: 46px;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+}
+.tt-provider-card[data-icon-only] .tt-provider-name { justify-content: center; }
+.tt-tool-grid .tt-provider-card:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+@container tool-layout (min-width: 355px) {
+  [data-model-density="list"] .tt-tool-grid .tt-provider-card[data-has-share=false] {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);
+  }
+  [data-model-density="list"] .tt-tool-grid .tt-provider-card[data-icon-only] {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+.tt-cards-demo {
+  padding: 12px;
+  margin-bottom: 6px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border-radius: var(--radius-lg);
+}
+.tt-cards-demo .tt-provider-card { pointer-events: none; }
+.tt-cards-demo .tt-provider-card, .tt-card-reset, .tt-card-action {
+  background-color: color-mix(in srgb, var(--oai-white) 52%, transparent);
+}
+.dark :is(.tt-cards-demo .tt-provider-card, .tt-card-reset, .tt-card-action) {
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+.tt-card-action, .tt-card-reset {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 12px;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 99px;
+  max-width: 100%;
+}
+.tt-card-action:disabled { opacity: .62; }
+.tt-card-action:not(:disabled):hover, .tt-card-reset:hover { border-color: var(--brand-primary); }
+.tt-card-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+@container settings-card (max-width: 410px) {
+  .tt-card-fields { grid-template-columns: minmax(0,1fr); }
+}

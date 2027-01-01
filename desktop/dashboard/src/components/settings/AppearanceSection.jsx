@@ -5,8 +5,9 @@ import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
 import { useTokenFormat } from "../../hooks/useTokenFormat.js";
 import { useOverviewPeriodPref } from "../../hooks/use-overview-period-pref.js";
-import { useModelDensity, useUsageLayout } from "../../hooks/use-usage-layout.js";
+import { useModelCards, useUsageLayout } from "../../hooks/use-usage-layout.js";
 import "../../ui/dashboard/usage-layout.css";
+import { ModelCard, providerCardColumns } from "../../ui/dashboard/components/ModelCard.jsx";
 import { useSidebarVisible } from "../../hooks/use-sidebar-visible.js";
 import { useNativeSettings } from "../../hooks/use-native-settings.js";
 import { useSectionView } from "../../hooks/use-section-view.js";
@@ -131,18 +132,20 @@ function CurrencyHint({ currency, rate, rateSource, rateFetchedAt }) {
   );
 }
 
-// Keep the existing "theme" link for language, usage display and number formats.
+// Keep the existing "theme" link for language and number formats.
+const USAGE_VIEW = "usage";
 const PALETTE_VIEW = "palette";
 const GLASS_VIEW = "glass";
 const THEME_VIEW = "theme";
 const SIDEBAR_VIEW = "sidebar";
 const ALERTS_VIEW = "alerts";
-const VIEWS = [PALETTE_VIEW, GLASS_VIEW, THEME_VIEW, SIDEBAR_VIEW, ALERTS_VIEW];
+const VIEWS = [PALETTE_VIEW, GLASS_VIEW, USAGE_VIEW, SIDEBAR_VIEW, THEME_VIEW, ALERTS_VIEW];
 const VIEW_OPTIONS = [
   { id: PALETTE_VIEW, label: "settings.appearance.view.palette" },
   { id: GLASS_VIEW, label: "settings.appearance.view.glass" },
-  { id: THEME_VIEW, label: "settings.appearance.view.theme" },
+  { id: USAGE_VIEW, label: "settings.appearance.view.usage" },
   { id: SIDEBAR_VIEW, label: "settings.appearance.view.sidebar" },
+  { id: THEME_VIEW, label: "settings.appearance.view.theme" },
   { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
 ];
 
@@ -177,9 +180,70 @@ function CardDensityPicker({ value, onChange }) {
   );
 }
 
+// Stable illustrative data, so a new installation has the same useful preview.
+const tools = [
+  { label: "CLAUDE", usage: 6120000, usd: 18.36, totalPercentValue: 51 },
+  { label: "CODEX", usage: 3960000, usd: 7.92, totalPercentValue: 33 },
+  { label: "GEMINI", usage: 1920000, usd: 2.88, totalPercentValue: 16 },
+];
+const identityOptions = [
+  { value: "both", label: "settings.cards.both" },
+  { value: "logo", label: "settings.cards.logo" },
+  { value: "name", label: "settings.cards.name" },
+];
+const sizeOptions = [
+  { value: "auto", label: "settings.cards.auto" },
+  { value: "small", label: "settings.cards.small" },
+  { value: "large", label: "settings.cards.large" },
+];
+const metricKeys = [
+  ["share", "settings.cards.share"], ["tokens", "settings.cards.tokens"],
+  ["cost", "settings.cards.cost"], ["bar", "settings.cards.bar"],
+];
+
+function CardControls() {
+  const { options, setDensity, setIdentity, setSize, toggle, reset, iconsOnly } = useModelCards();
+  const field = (key, values, value, onChange) => (
+    <SettingsRow label={copy(key)}
+      control={<SegmentedControl ariaLabel={copy(key)} value={value} onChange={onChange}
+        options={values.map((item) => ({ ...item, label: copy(item.label) }))} />} />
+  );
+  const onlyIcons = options.identity === "logo" && !metricKeys.some(([id]) => options[id]);
+  return (
+    <SectionCard title={copy("settings.cards.title")} subtitle={copy("settings.cards.hint")}
+      action={<button type="button" className="tt-card-reset tt-focus-ring" onClick={reset}>
+        {copy("settings.cards.reset")}
+      </button>}>
+      <div className="tt-cards-demo" data-model-density={options.density}>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+          <span className="text-xs font-medium">{copy("settings.cards.preview")}</span>
+          <button type="button" className="tt-card-action tt-focus-ring" onClick={iconsOnly}
+            data-settings-label={copy("settings.cards.iconsOnly")} disabled={onlyIcons}>
+            {copy("settings.cards.iconsOnly")}
+          </button>
+        </div>
+        <div className="tt-tool-layout">
+          <div className="tt-tool-grid grid min-w-0 gap-3" style={providerCardColumns(tools.length)}>
+            {tools.map((provider, index) => <ModelCard key={provider.label} provider={provider} index={index} options={options} />)}
+          </div>
+        </div>
+      </div>
+      <CardDensityPicker value={options.density} onChange={setDensity} />
+      {field("settings.cards.identity", identityOptions, options.identity, setIdentity)}
+      {options.identity !== "name" && field("settings.cards.size", sizeOptions, options.size, setSize)}
+      <div className="tt-card-fields">
+        {metricKeys.map(([id, key]) => (
+          <SettingsRow key={id} label={copy(key)}
+            control={<ToggleSwitch ariaLabel={copy(key)} checked={options[id]} onChange={() => toggle(id)} />} />
+        ))}
+      </div>
+    </SectionCard>
+  );
+}
+
 function UsageAppearance() {
+  const { period: overviewPeriod, setOverviewPeriod } = useOverviewPeriodPref();
   const [layout, setLayout] = useUsageLayout();
-  const [density, setDensity] = useModelDensity();
   return (
     <SectionCard title={copy("settings.usage.layout")}>
       <div className="tt-layout-choices grid grid-cols-2 gap-3 pb-4">
@@ -204,7 +268,18 @@ function UsageAppearance() {
           </button>
         ))}
       </div>
-      <CardDensityPicker value={density} onChange={setDensity} />
+      <SettingsRow
+        label={copy("settings.appearance.overview_period.label")}
+        hint={copy("settings.appearance.overview_period.hint")}
+        control={
+          <SegmentedControl
+            ariaLabel={copy("settings.appearance.overview_period.label")}
+            options={buildOverviewPeriodOptions()}
+            value={overviewPeriod}
+            onChange={setOverviewPeriod}
+          />
+        }
+      />
     </SectionCard>
   );
 }
@@ -221,7 +296,6 @@ export function AppearanceSection() {
     grouping: tokenGrouping,
     setGrouping: setTokenGrouping,
   } = useTokenFormat();
-  const { period: overviewPeriod, setOverviewPeriod } = useOverviewPeriodPref();
   const sidebar = useSidebarVisible();
   const { available: nativeAvailable, settings: nativeSettings, setSetting: setNativeSetting } = useNativeSettings();
   // The Windows app has neither effect, and a browser has no app to show them.
@@ -249,9 +323,9 @@ export function AppearanceSection() {
         />
       )}
       {view === GLASS_VIEW && <GlassSettingsPage />}
+      {view === USAGE_VIEW && <><CardControls /><UsageAppearance /></>}
       {view === THEME_VIEW && (
         <>
-          <UsageAppearance />
           <SectionCard title={copy("settings.appearance.display")}>
             <SettingsRow
               label={copy("settings.appearance.language.label")}
@@ -269,18 +343,6 @@ export function AppearanceSection() {
                 />
               }
               control={<CurrencyDropdown currency={currency} setCurrency={setCurrency} />}
-            />
-            <SettingsRow
-              label={copy("settings.appearance.overview_period.label")}
-              hint={copy("settings.appearance.overview_period.hint")}
-              control={
-                <SegmentedControl
-                  ariaLabel={copy("settings.appearance.overview_period.label")}
-                  options={buildOverviewPeriodOptions()}
-                  value={overviewPeriod}
-                  onChange={setOverviewPeriod}
-                />
-              }
             />
           </SectionCard>
           <SectionCard title={copy("settings.appearance.numbers")} action={
