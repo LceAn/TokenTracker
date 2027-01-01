@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" fill="none">
+  <title>DuneTally</title>
+  <defs>
+    <linearGradient id="sand" x1="27" y1="0" x2="94" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb15d"/><stop offset=".48" stop-color="#f37632"/><stop offset="1" stop-color="#ac3924"/>
+    </linearGradient>
+    <linearGradient id="dusk" x1="46" y1="83" x2="83" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#de4f20"/><stop offset="1" stop-color="#8c2b21"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".2" y2="1">
+      <stop stop-color="#fff" stop-opacity=".8"/><stop offset=".44" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#43160a" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="light" x1="40" y1="28" x2="81" y2="102" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#fff4df"/><stop offset="1" stop-color="#ffdaaa"/>
+    </linearGradient>
+    <path id="box" d="M64 1C95 1 111 1 120 15c7 9 7 24 7 49s0 40-7 49c-9 14-25 14-56 14s-47 0-56-14C1 104 1 89 1 64s0-40 7-49C17 1 33 1 64 1Z"/>
+    <clipPath id="cut"><use href="#box"/></clipPath>
+  </defs>
+  <use href="#box" fill="url(#sand)"/>
+  <g clip-path="url(#cut)">
+    <path d="M-8 53c31-3 65-22 90-24 25-3 42 1 64 9V0H-8Z" fill="#ffd99a" opacity=".22"/>
+    <path d="M-7 82c42 4 58-11 84-24 19-9 37-10 63-3v81H-7Z" fill="url(#dusk)"/>
+    <path d="M-6 122c66-5 93-23 144-44v61H-6Z" fill="#631e23" opacity=".28"/>
+  </g>
+  <use href="#box" stroke="url(#rim)" stroke-width="1.6"/>
+  <path d="M26 77V35c0-6 4-10 10-10h23c20 0 35 10 42 26-6-1-12-1-18 0-5-7-13-11-24-11H42v30c-6 4-11 6-16 7Z" fill="url(#light)"/>
+  <circle cx="58" cy="55" r="9" fill="#fff4b3"/>
+  <path d="M26 86c19-2 30-13 46-21 11-6 21-8 32-5 3 25-17 44-43 44H36c-7 0-10-4-10-10Zm30 3h6c12 0 22-6 25-15-10 2-20 9-31 15Z" fill="url(#light)" fill-rule="evenodd"/>
+</svg>
