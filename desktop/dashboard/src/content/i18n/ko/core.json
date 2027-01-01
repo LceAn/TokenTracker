@@ -1542,5 +1542,8 @@
   "settings.prices.range": "전체 {{total}}개 중 {{start}}–{{end}}개",
   "settings.prices.copy_id": "모델 ID {{model}} 복사",
   "settings.prices.copied": "모델 ID를 복사했습니다",
-  "settings.prices.copy_failed": "모델 ID를 선택해 직접 복사하세요."
+  "settings.prices.copy_failed": "모델 ID를 선택해 직접 복사하세요.",
+  "settings.model_groups.pick.summary": "검색 결과 {{matches}}개 · 선택 {{count}}개",
+  "settings.model_groups.pick.unselect": "{{model}} 선택 해제",
+  "settings.model_groups.pick.clear": "선택 초기화"
 }

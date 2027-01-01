@@ -602,3 +602,42 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
     align-content: start;
   }
 }
+
+.tt-settings-filter {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.5rem;
+  padding-inline: 0.625rem 0.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.625rem;
+  background: rgb(var(--settings-bg) / 0.54);
+  font-size: 0.8125rem;
+}
+.tt-settings-filter:focus-within {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+.tt-settings-filter input {
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  height: 2.25rem;
+  outline: none;
+}
+.tt-settings-filter input::-webkit-search-cancel-button { display: none; }
+.tt-settings-filter > svg { flex: none; opacity: 0.7; }
+.tt-settings-filter button, .tt-settings-unpick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+}
+.tt-settings-filter button:hover, .tt-settings-unpick:hover,
+.tt-settings-model-option:has(input:checked) { background: var(--settings-tint); }
+.tt-settings-model-option { min-height: 2.25rem; }
+@media (pointer: coarse) {
+  .tt-settings-model-option, .tt-settings-filter input, .tt-settings-unpick { min-height: 2.75rem; }
+}

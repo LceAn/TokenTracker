@@ -136,8 +136,8 @@ describe("ModelGroupsCard", () => {
     const folded = radios[0].closest("label").querySelector("span").textContent.trim();
     await act(async () => { await user.click(radios[1]); });
 
-    const submit = screen.getByRole("button", { name: `${KEY}.pick.submit:${JSON.stringify({ count: 1 })}` });
-    // Two ticked, one is the name shown, so the other one folds into it.
+    const submit = screen.getByRole("button", { name: `${KEY}.pick.submit:${JSON.stringify({ count: 2 })}` });
+    // The total includes the chosen display name.
     expect(submit).toBeVisible();
     await act(async () => { await user.click(submit); });
     const posts = calls.filter((call) => call.method === "POST");
@@ -156,11 +156,42 @@ describe("ModelGroupsCard", () => {
     await openCard();
     await waitFor(() => expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0));
 
-    // One ticked: cannot tell a name from its spelling.
-    await act(async () => { await user.click(screen.getAllByRole("checkbox")[0]); });
-    expect(screen.getByText(`${KEY}.pick.choose_main`)).toBeVisible();
-    await act(async () => { await user.click(screen.getByRole("button", { name: `${KEY}.pick.submit:${JSON.stringify({ count: 0 })}` })); });
-    expect(screen.getByRole("alert")).toHaveTextContent(`${KEY}.error.choose`);
+    await user.click(pickerBoxes()[0]);
+    expect(screen.getByText(KEY + ".error.pick")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /pick.submit/ })).toBeNull();
+    await user.click(screen.getByRole("radio"));
+    expect(screen.queryByRole("button", { name: /pick.submit/ })).toBeNull();
+    await user.click(pickerBoxes()[1]);
+    await user.click(pickerBoxes()[0]);
+    await user.click(pickerBoxes()[2]);
+    await user.click(screen.getByRole("button", { name: /pick.submit/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent(KEY + ".error.choose");
+    expect(calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("can review and change a selection across filters without submitting it on Enter", async () => {
+    const user = userEvent.setup();
+    const calls = serve({ groups: [] });
+    await openCard();
+    const search = await screen.findByRole("searchbox");
+    await user.click(pickerBoxes()[0]);
+    await user.click(screen.getByRole("radio"));
+    await user.type(search, "anthropic");
+    await user.click(pickerBoxes()[0]);
+    expect(screen.getByRole("status")).toHaveTextContent('{"matches":1,"count":2}');
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    await user.type(search, "{enter}");
+    expect(calls.some((call) => call.method === "POST")).toBe(false);
+    await user.click(screen.getAllByRole("button", { name: /pick.unselect/ })[0]);
+    expect(screen.getByRole("radio")).not.toBeChecked();
+    expect(search).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: KEY + ".pick.clear" }));
+    expect(search).toHaveValue("anthropic");
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(pickerBoxes()[0]).not.toBeChecked();
+    await user.keyboard("{Escape}");
+    expect(search).toHaveValue("");
+    expect(pickerBoxes()).toHaveLength(3);
     expect(calls.some((call) => call.method === "POST")).toBe(false);
   });
 

@@ -3458,3 +3458,6 @@ settings.prices.range,ui,SettingsPage,ModelPricesPage,prices_range,{{start}}–{
 settings.prices.copy_id,ui,SettingsPage,PriceCatalog,prices_copy_id,Copy model ID {{model}},,active
 settings.prices.copied,ui,SettingsPage,PriceCatalog,prices_copied,Model ID copied,,active
 settings.prices.copy_failed,ui,SettingsPage,PriceCatalog,prices_copy_failed,Select the model ID to copy it manually.,,active
+settings.model_groups.pick.summary,ui,SettingsPage,ModelGroupsCard,model_groups_pick_summary,{{matches}} matching · {{count}} selected,,active
+settings.model_groups.pick.unselect,ui,SettingsPage,ModelGroupsCard,model_groups_pick_unselect,Deselect {{model}},,active
+settings.model_groups.pick.clear,ui,SettingsPage,ModelGroupsCard,model_groups_pick_clear,Clear selection,,active

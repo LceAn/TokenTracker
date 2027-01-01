@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy } from "lucide-react";
 import { copy, getCopyLocale } from "../../lib/copy";
 import { safeWriteClipboard } from "../../lib/safe-browser";
 import { showToast } from "../../ui/components/Toast.jsx";
 import { SectionCard } from "./Controls.jsx";
+import { SettingsFilter } from "./SettingsFilter.jsx";
 import "./price-catalog.css";
 
 const PAGE_SIZE = 25;
@@ -152,18 +153,13 @@ export function PriceCatalog({ active }) {
       action={<Pager page={page} total={matches.length} onChange={go} />}
     >
       <div className="tt-price-tools">
-        <div className="tt-price-query">
-          <Search size={15} aria-hidden />
-          <input ref={search} type="search" value={query}
-            onChange={(event) => { setQuery(event.target.value); go(); }}
-            placeholder={copy("settings.prices.search")} aria-label={copy("settings.prices.search")} />
-          {query && (
-            <button type="button" aria-label={copy("settings.search.clear")}
-              onClick={() => { setQuery(""); go(); search.current?.focus(); }}>
-              <X size={15} aria-hidden />
-            </button>
-          )}
-        </div>
+        <SettingsFilter
+          className="tt-price-query"
+          inputRef={search}
+          label={copy("settings.prices.search")}
+          value={query}
+          onChange={(value) => { setQuery(value); go(); }}
+        />
         {hasPrefixes && (
           <select value={prefix} aria-label={copy("settings.prices.prefix")}
             onChange={(event) => { setPrefix(event.target.value); go(); }}>

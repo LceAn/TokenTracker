@@ -1776,5 +1776,8 @@
   "settings.prices.range": "第 {{start}}–{{end}} 筆，共 {{total}} 筆",
   "settings.prices.copy_id": "複製模型 ID {{model}}",
   "settings.prices.copied": "已複製模型 ID",
-  "settings.prices.copy_failed": "複製失敗，請選取模型 ID 手動複製。"
+  "settings.prices.copy_failed": "複製失敗，請選取模型 ID 手動複製。",
+  "settings.model_groups.pick.summary": "符合 {{matches}} 個 · 已選 {{count}} 個",
+  "settings.model_groups.pick.unselect": "取消選取 {{model}}",
+  "settings.model_groups.pick.clear": "清除選取"
 }

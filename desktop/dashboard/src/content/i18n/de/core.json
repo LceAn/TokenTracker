@@ -1540,5 +1540,8 @@
   "settings.prices.range": "{{start}}–{{end}} von {{total}}",
   "settings.prices.copy_id": "Modell-ID {{model}} kopieren",
   "settings.prices.copied": "Modell-ID kopiert",
-  "settings.prices.copy_failed": "Bitte die Modell-ID auswählen und manuell kopieren."
+  "settings.prices.copy_failed": "Bitte die Modell-ID auswählen und manuell kopieren.",
+  "settings.model_groups.pick.summary": "{{matches}} Treffer · {{count}} ausgewählt",
+  "settings.model_groups.pick.unselect": "Auswahl von {{model}} aufheben",
+  "settings.model_groups.pick.clear": "Auswahl aufheben"
 }

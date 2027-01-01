@@ -1,10 +1,11 @@
-import React, { useId, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import React, { useId, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
 import { copy } from "../../lib/copy";
 import { formatTokenCount } from "../../lib/token-format";
 import { Button } from "../../ui/components/Button.jsx";
 import { PriceSettingsStatus, SectionCard, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
+import { SettingsFilter } from "./SettingsFilter.jsx";
 import { useModelGroups } from "../../hooks/use-model-groups.js";
 import { useRecordedModels } from "../../hooks/use-recorded-models.js";
 
@@ -20,8 +21,6 @@ import { useRecordedModels } from "../../hooks/use-recorded-models.js";
 // sends the whole list, which replaces the saved one.
 
 const ID_INPUT = { type: "text", autoComplete: "off", spellCheck: false, maxLength: 200 };
-
-const KEY = "settings.model_groups";
 
 function splitMembers(text) {
   return text.split(/[\n,]+/).map((m) => m.trim()).filter(Boolean);
@@ -54,7 +53,7 @@ function formError(name, members, groups, { manual = false } = {}) {
     }
     return null;
   }
-  if (!members.length) return copy("settings.model_groups.error.pick");
+  if (members.length < 2) return copy("settings.model_groups.error.pick");
   if (!name) return copy("settings.model_groups.error.choose");
   return null;
 }
@@ -91,7 +90,7 @@ export function ModelGroupsCard({ active = true, onRetry }) {
   const [nameText, setNameText] = useState("");
   const [membersText, setMembersText] = useState("");
   const [rejected, setRejected] = useState(null);
-  const searchId = useId();
+  const search = useRef(null);
   const mainId = useId();
   const nameId = useId();
   const membersId = useId();
@@ -141,16 +140,20 @@ export function ModelGroupsCard({ active = true, onRetry }) {
 
   function togglePicked(value) {
     setRejected(null);
-    setPicked((current) => {
-      const key = value.toLowerCase();
-      const has = current.some((item) => item.toLowerCase() === key);
-      if (has) {
-        const next = current.filter((item) => item.toLowerCase() !== key);
-        if (mainName.toLowerCase() === key) setMainName("");
-        return next;
-      }
-      return [...current, value];
-    });
+    const key = value.toLowerCase();
+    if (holds(picked, value)) {
+      setPicked(picked.filter((item) => item.toLowerCase() !== key));
+      if (mainName.toLowerCase() === key) setMainName("");
+    } else {
+      setPicked([...picked, value]);
+    }
+  }
+
+  function clearSelection() {
+    setRejected(null);
+    setPicked([]);
+    setMainName("");
+    search.current?.focus();
   }
 
   async function submitPicked(event) {
@@ -162,8 +165,8 @@ export function ModelGroupsCard({ active = true, onRetry }) {
     }
     const group = groupFromPicked(picked, mainName);
     if (await add(group)) {
-      setPicked([]);
-      setMainName("");
+      setQuery("");
+      clearSelection();
     }
   }
 
@@ -179,6 +182,9 @@ export function ModelGroupsCard({ active = true, onRetry }) {
     // The name again among the spellings is dropped: it is not a member.
     const kept = members.filter((m) => m.toLowerCase() !== nameKey);
     if (await add({ name: nameText.trim(), members: kept })) {
+      const merged = [nameText.trim(), ...kept];
+      setPicked(picked.filter((value) => !holds(merged, value)));
+      if (holds(merged, mainName)) setMainName("");
       setNameText("");
       setMembersText("");
     }
@@ -187,8 +193,8 @@ export function ModelGroupsCard({ active = true, onRetry }) {
   const recordedModels = recorded.models || [];
   const hasRecorded = recordedModels.length > 0;
   const hasPicked = picked.length > 0;
-  const othersPicked = picked.length >= 1 ? picked.length - 1 : 0;
-  const pickSubmitLabel = copy("settings.model_groups.pick.submit", { count: othersPicked });
+  const enoughPicked = picked.length >= 2;
+  const pickSubmitLabel = copy("settings.model_groups.pick.submit", { count: picked.length });
 
   return (
     <SectionCard
@@ -262,16 +268,21 @@ export function ModelGroupsCard({ active = true, onRetry }) {
             </p>
           ) : (
             <>
-              <div className="flex items-center gap-2">
-                <Search className="h-3.5 w-3.5 shrink-0 text-oai-gray-500 dark:text-oai-gray-400" aria-hidden />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={copy("settings.model_groups.pick.search")}
-                  aria-label={copy("settings.model_groups.pick.search")}
-                  className="w-full rounded-lg border border-oai-gray-200 bg-white px-3 py-1.5 text-xs text-oai-gray-800 placeholder:text-oai-gray-400 focus:border-oai-gray-400 focus:outline-none dark:border-oai-gray-800 dark:bg-oai-gray-900 dark:text-oai-gray-200"
-                />
+              <SettingsFilter
+                inputRef={search}
+                label={copy("settings.model_groups.pick.search")}
+                value={query}
+                onChange={setQuery}
+              />
+              <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-2 text-xs">
+                <span role="status">
+                  {copy("settings.model_groups.pick.summary", { matches: offered.length, count: picked.length })}
+                </span>
+                {hasPicked && (
+                  <button type="button" className="min-h-8 px-1 hover:underline" onClick={clearSelection}>
+                    {copy("settings.model_groups.pick.clear")}
+                  </button>
+                )}
               </div>
               <ul className="max-h-56 divide-y divide-oai-gray-100 overflow-y-auto rounded-lg border border-oai-gray-200 dark:divide-oai-gray-800 dark:border-oai-gray-800">
                 {offered.length === 0 ? (
@@ -282,7 +293,7 @@ export function ModelGroupsCard({ active = true, onRetry }) {
                   const isPicked = holds(picked, model.name);
                   const row = (
                     <li key={model.name}>
-                      <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-xs hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/60">
+                      <label className="tt-settings-model-option flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-xs hover:bg-oai-gray-50 dark:hover:bg-oai-gray-800/60">
                         <input
                           type="checkbox"
                           checked={isPicked}
@@ -309,24 +320,31 @@ export function ModelGroupsCard({ active = true, onRetry }) {
                       const checked = mainName.toLowerCase() === value.toLowerCase();
                       const tone = checked ? "border-oai-brand-500 bg-oai-brand-50/50 dark:bg-oai-brand-950/30" : "border-oai-gray-200 dark:border-oai-gray-700";
                       return (
-                        <label
-                          key={value}
-                          className={`flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-1.5 text-xs ${tone}`}
-                        >
-                          <input
-                            type="radio"
-                            name={mainId}
-                            checked={checked}
-                            onChange={() => { setRejected(null); setMainName(value); }}
-                            className="h-3.5 w-3.5 shrink-0 accent-oai-brand-500"
-                          />
-                          <span className="min-w-0 flex-1 break-all font-mono text-[11px] text-oai-black dark:text-white">{value}</span>
-                          {checked ? (
-                            <span className="shrink-0 text-[11px] text-oai-brand-600 dark:text-oai-brand-400">
-                              {copy("settings.model_groups.pick.main_badge")}
-                            </span>
-                          ) : null}
-                        </label>
+                        <div key={value} className={`flex items-center gap-1 rounded-lg border pr-1 text-xs ${tone}`}>
+                          <label className="tt-settings-model-option flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2.5 py-1.5">
+                            <input
+                              type="radio"
+                              name={mainId}
+                              checked={checked}
+                              onChange={() => { setRejected(null); setMainName(value); }}
+                              className="h-3.5 w-3.5 shrink-0 accent-oai-brand-500"
+                            />
+                            <span className="min-w-0 flex-1 break-all font-mono text-[11px] text-oai-black dark:text-white">{value}</span>
+                            {checked ? (
+                              <span className="shrink-0 text-[11px] text-oai-brand-600 dark:text-oai-brand-400">
+                                {copy("settings.model_groups.pick.main_badge")}
+                              </span>
+                            ) : null}
+                          </label>
+                          <button
+                            type="button"
+                            className="tt-settings-unpick"
+                            aria-label={copy("settings.model_groups.pick.unselect", { model: value })}
+                            onClick={() => { togglePicked(value); search.current?.focus(); }}
+                          >
+                            <X size={14} aria-hidden />
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
@@ -338,7 +356,11 @@ export function ModelGroupsCard({ active = true, onRetry }) {
               <p className="text-xs text-oai-gray-500 dark:text-oai-gray-400">
                 {copy("settings.model_groups.pick.hint")}
               </p>
-              <Button size="sm" type="submit">{pickSubmitLabel}</Button>
+              {enoughPicked ? (
+                <Button size="sm" type="submit">{pickSubmitLabel}</Button>
+              ) : (
+                <p className="text-xs font-medium">{copy("settings.model_groups.error.pick")}</p>
+              )}
             </>
           )}
         </fieldset>

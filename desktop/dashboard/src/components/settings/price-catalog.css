@@ -4,8 +4,7 @@
 .tt-price-pager,
 .tt-price-order,
 .tt-price-notice,
-.tt-price-foot,
-.tt-price-query {
+.tt-price-foot {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -19,7 +18,6 @@
 .tt-price-tools:not(:has(> select)) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 10rem);
 }
-.tt-price-query,
 .tt-price-tools select,
 .tt-price-order button,
 .tt-price-pager,
@@ -29,24 +27,12 @@
   background: rgb(var(--settings-bg) / 0.54);
   font-size: 0.8125rem;
 }
-.tt-price-query {
-  padding-inline: 0.625rem 0.25rem;
-}
-.tt-price-query:focus-within,
 .tt-price-viewport:focus-visible,
 .tt-price-tools select:focus-visible,
 .tt-price-pager select:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 1px;
 }
-.tt-price-query input {
-  background: transparent;
-  width: 100%;
-  min-width: 0;
-  height: 2.25rem;
-  outline: none;
-}
-.tt-price-query input::-webkit-search-cancel-button { display: none; }
 .tt-price-tools select {
   width: 100%;
   min-width: 0;
@@ -60,8 +46,7 @@
   color: var(--tt-ink, inherit);
 }
 .tt-price-order button,
-.tt-price-pager button,
-.tt-price-query button {
+.tt-price-pager button {
   display: grid;
   place-items: center;
   flex: none;
@@ -69,7 +54,6 @@
   height: 2rem;
   border-radius: 0.625rem;
 }
-.tt-price-query > svg { flex: none; opacity: 0.7; }
 .tt-price-order button { width: 2.375rem; height: 2.375rem; }
 .tt-price-pager { gap: 0.125rem; }
 .tt-price-pager select {
@@ -143,8 +127,7 @@
   .tt-price-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .tt-price-tools:has(> select) .tt-price-query { grid-column: 1 / -1; }
-  .tt-model-prices tbody tr + tr td { border-top: 0; }
+  .tt-price-tools:has(> select)   .tt-model-prices tbody tr + tr td { border-top: 0; }
   .tt-model-prices tbody tr + tr { border-top: 1px solid var(--settings-rule); }
   .tt-model-prices tbody tr td { padding: 0; text-align: start; }
   .tt-model-prices th { position: static; }

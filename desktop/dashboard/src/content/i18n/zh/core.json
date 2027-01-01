@@ -1835,5 +1835,8 @@
   "settings.prices.range": "第 {{start}}–{{end}} 条，共 {{total}} 条",
   "settings.prices.copy_id": "复制模型 ID {{model}}",
   "settings.prices.copied": "已复制模型 ID",
-  "settings.prices.copy_failed": "复制失败，请选中模型 ID 手动复制。"
+  "settings.prices.copy_failed": "复制失败，请选中模型 ID 手动复制。",
+  "settings.model_groups.pick.summary": "匹配 {{matches}} 个 · 已选 {{count}} 个",
+  "settings.model_groups.pick.unselect": "取消选择 {{model}}",
+  "settings.model_groups.pick.clear": "清空选择"
 }

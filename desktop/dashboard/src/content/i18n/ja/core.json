@@ -1542,5 +1542,8 @@
   "settings.prices.range": "全 {{total}} 件中 {{start}}〜{{end}} 件",
   "settings.prices.copy_id": "モデル ID {{model}} をコピー",
   "settings.prices.copied": "モデル ID をコピーしました",
-  "settings.prices.copy_failed": "モデル ID を選択して手動でコピーしてください。"
+  "settings.prices.copy_failed": "モデル ID を選択して手動でコピーしてください。",
+  "settings.model_groups.pick.summary": "該当 {{matches}} 件 · 選択 {{count}} 件",
+  "settings.model_groups.pick.unselect": "{{model}} の選択を解除",
+  "settings.model_groups.pick.clear": "選択をすべて解除"
 }
