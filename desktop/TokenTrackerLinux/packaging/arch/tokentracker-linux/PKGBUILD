@@ -1,5 +1,6 @@
 # Maintainer: local
 pkgname=tokentracker-linux
+# Baseline for engine-only checkouts. Product builds use desktop/FORK_VERSION below.
 pkgver=1.5.77
 pkgrel=1
 pkgdesc='Local DuneTally Linux desktop client for Arch KDE'
@@ -29,15 +30,21 @@ sha256sums=()
 _repo_root="${startdir}/../../../.."
 _linux_dir="${_repo_root}/TokenTrackerLinux"
 
+if [[ -f "${_repo_root}/FORK_VERSION" ]]; then
+  read -r pkgver < "${_repo_root}/FORK_VERSION"
+  [[ "$pkgver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+fi
+
 build() {
   cd "${_repo_root}"
   npm ci
   npm --prefix dashboard ci
+  export VITE_APP_VERSION="$pkgver"
   # pet.html is the floating pet's page; vite only emits it with this flag.
   TOKENTRACKER_BUILD_PET=1 npm run dashboard:build
   npm --prefix TokenTrackerLinux ci
   npm --prefix TokenTrackerLinux run bundle:node
-  npm --prefix TokenTrackerLinux run build
+  npm --prefix TokenTrackerLinux run build -- --config "{\"version\":\"$pkgver\"}"
 }
 
 package() {

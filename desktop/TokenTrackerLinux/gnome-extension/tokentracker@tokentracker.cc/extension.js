@@ -968,7 +968,8 @@ class TokenTrackerIndicator extends PanelMenu.Button {
 
     _openDashboard() {
         // The app is single-instance: launching it again raises the window.
-        const app = Gio.DesktopAppInfo.new(DESKTOP_ID);
+        const app = Gio.DesktopAppInfo.new(DESKTOP_ID)
+            ?? Gio.DesktopAppInfo.new('tokentracker-linux.desktop');
         if (app) {
             try {
                 app.launch([], global.create_app_launch_context(0, -1));

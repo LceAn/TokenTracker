@@ -1,8 +1,8 @@
-# TokenTracker Linux Client
+# DuneTally Linux Client
 
-A Tauri desktop client for TokenTracker. It is the Linux counterpart of the macOS
+A Tauri desktop client for DuneTally. It is the Linux counterpart of the macOS
 menu bar app and the Windows tray app: a native shell that starts the bundled
-TokenTracker CLI on a loopback port, loads the same dashboard in a WebKitGTK
+DuneTally CLI on a loopback port, loads the same dashboard in a WebKitGTK
 window, and keeps a tray icon alive.
 
 Two distribution paths are supported:
@@ -21,13 +21,13 @@ Self-contained — besides the Node runtime and the built dashboard it carries
 GTK3, WebKitGTK (including the `WebKitWebProcess` / `WebKitNetworkProcess`
 helpers) and appindicator, so it runs on any reasonably current glibc distro
 with no package manager and no GUI dependencies. Download
-`TokenTracker-linux-x86_64.AppImage` from the
+`DuneTally-linux-x86_64.AppImage` from the
 [latest release](https://github.com/LceAn/DuneTally/releases/latest),
 then:
 
 ```bash
-chmod +x TokenTracker-linux-x86_64.AppImage
-./TokenTracker-linux-x86_64.AppImage
+chmod +x DuneTally-linux-x86_64.AppImage
+./DuneTally-linux-x86_64.AppImage
 ```
 
 AppImages need FUSE. On distros that ship FUSE 3 only, install `fuse3`
@@ -35,14 +35,14 @@ AppImages need FUSE. On distros that ship FUSE 3 only, install `fuse3`
 run without FUSE at all:
 
 ```bash
-./TokenTracker-linux-x86_64.AppImage --appimage-extract
+./DuneTally-linux-x86_64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
 ### Debian / Ubuntu (apt)
 
 ```bash
-sudo apt install ./TokenTracker-linux-x86_64.deb
+sudo apt install ./DuneTally-linux-x86_64.deb
 ```
 
 Needs `libappindicator3-1`, which lives in Ubuntu's **universe** component and
@@ -51,7 +51,7 @@ is absent from Debian 12; use the AppImage there, which carries its own copy.
 ### Fedora / RHEL (dnf)
 
 ```bash
-sudo dnf install ./TokenTracker-linux-x86_64.rpm
+sudo dnf install ./DuneTally-linux-x86_64.rpm
 ```
 
 The `.deb` and `.rpm` link against the system GTK/WebKit rather than bundling
@@ -76,7 +76,7 @@ Uninstall with `sudo pacman -R tokentracker-linux`.
 
 ## Run
 
-Start **TokenTracker** from your application launcher, or run
+Start **DuneTally** from your application launcher, or run
 `tokentracker-linux` (Arch package) / the AppImage directly.
 
 On launch the window shows a loading screen while the bundled server starts, then

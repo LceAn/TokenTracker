@@ -1,113 +1,50 @@
-# TokenTracker for Windows (tray app)
+# DuneTally for Windows
 
-The Windows counterpart of the macOS menu-bar app (`TokenTrackerBar/`). It is a
-thin native shell around the same cross-platform pieces — the Node CLI, the local
-`tracker serve` server, and the built dashboard — exposed as a resident **system
-tray** application.
+[Download the latest release](https://github.com/LceAn/DuneTally/releases/latest) · [Desktop source](../README.md) · [Release guide](../../CONTRIBUTING.md)
 
-- **Stack:** .NET 8 WinForms + WebView2 (mirrors the macOS `NSStatusItem` + `WKWebView` design).
-- **Scope (MVP):** tray icon, right-click menu (Open Dashboard / Sync Now / Launch at startup / Star on GitHub / Quit), auto-starts the local server, opens the dashboard in an embedded WebView2 window.
+DuneTally runs in the Windows system tray. Open the dashboard to inspect usage and cost, or use the tray menu to show a desktop widget. In **Settings**, choose which metric to show, what a tray click does, and when to notify you about quota resets.
 
-## What it does
+## Desktop widgets
 
-### Desktop quota
+Select a quota view, usage summary, trend, heatmap, top models, active days, clock, calendar or focus timer. Choose a compact, standard, wide or square widget. The widget remembers its configuration. Closing it hides the widget while the tray app keeps running. Use the tray menu to show it again.
 
-Use the top-right **Close widget** button in either view to hide it. This disables
-the widget persistently (including after restart); reopen it from **Desktop quota**
-in the tray menu. Closing the widget does not quit the app.
+## How the app runs
 
+A .NET 8 host opens the local dashboard in WebView2. It starts a private Node process on an available IPv4 loopback port, which avoids conflicts with Windows Delivery Optimization on port 7680. A Windows Job Object closes the child process when the host exits. Keep the packaged `EmbeddedServer` directory next to `DuneTally.exe`.
 
-Right-click the tray icon and enable **Desktop quota**. The 320 × 144 DIP
-surface shows two remaining-quota bars and actual reset countdowns; click to expand to 360 × 340 DIP.
-Use the sliders button to choose up to two provider windows, drag the grip to
-move it, and press Escape to collapse. The widget follows the app theme and
-language, remembers its position and selection, and hides over fullscreen apps.
-Closing the dashboard does not stop its shared 60-second quota polling.
-The feature is opt-in and can be hidden from the same tray menu.
+## Development
 
-Build Windows dashboard assets with `TOKENTRACKER_BUILD_PET=1`; this includes
-both `pet.html` and `quota.html`. The quota surface uses a solid layered window
-with a clipped rounded region, so it does not require Windows 11 Acrylic.
-
-1. On launch it resolves a Node runtime + the tracker CLI, picks a free loopback
-   port, and starts `tracker serve --port <P> --no-sync --no-open`.
-2. The tray icon stays resident. Left-click or **Open Dashboard** shows the
-   dashboard in a WebView2 window pointed at `http://127.0.0.1:<P>`.
-3. On quit (or crash — see Job Object below) the Node server is stopped.
-
-### Why a dynamic port instead of 7680
-
-The macOS app hardcodes `:7680`. On Windows that port is frequently taken:
-**Delivery Optimization (DoSvc)** binds `::7680` dual-stack, which also reserves
-IPv4 `7680`, so binding fails with `EACCES`. We therefore pick a free loopback
-port at launch and pass it explicitly, and always use the literal `127.0.0.1`
-(never `localhost`, which resolves to `::1` first and would hit DoSvc).
-
-### Process cleanup
-
-`ServerManager` assigns the Node process to a Windows **Job Object** with
-`KILL_ON_JOB_CLOSE`, so the server is terminated even if the tray app is
-force-killed (Task Manager "End task" / crash), not just on a graceful Quit.
-
-## Requirements
-
-- Windows 10/11 with the **WebView2 Runtime** (preinstalled on Windows 11; the
-  Evergreen runtime is otherwise auto-installed by Edge updates).
-- **.NET 8 SDK** to build.
-- A Node runtime + the tracker CLI — either bundled (`scripts\bundle-node.ps1`)
-  or, for dev, system Node + this repo (see below).
-
-## Build
+Use Windows 10 or 11 with WebView2, the .NET 8 SDK, Node.js 24 and PowerShell 7. Run these commands from the repository root.
 
 ```powershell
-dotnet build -c Debug   # output: bin\Debug\net8.0-windows\TokenTracker.exe
-```
-
-The tray icon is committed at `assets\trayicon.ico`. To regenerate it:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\make-icon.ps1
-```
-
-## Run in dev (against this repo, no bundle)
-
-`tracker serve` requires a built dashboard, so build it once from the repo root:
-
-```powershell
+Set-Location desktop
+npm ci
+npm --prefix dashboard ci
+$env:TOKENTRACKER_BUILD_PET = '1'
+$env:VITE_APP_VERSION = (Get-Content FORK_VERSION -Raw).Trim()
 npm run dashboard:build
+dotnet build TokenTrackerWin -c Debug
+dotnet test TokenTrackerWin.Tests -c Release
 ```
 
-Then point the app at system Node + the repo CLI via env vars and run it:
+The dashboard build includes `pet.html` and `quota.html`. To launch a development build using system Node, quit the running tray app first and continue in the same PowerShell session.
 
 ```powershell
-$env:TOKENTRACKER_NODE  = (Get-Command node).Source
-$env:TOKENTRACKER_ENTRY = "$PWD\..\bin\tracker.js"   # from TokenTrackerWin\
-.\bin\Debug\net8.0-windows\TokenTracker.exe
+$env:TOKENTRACKER_NODE = (Get-Command node).Source
+$env:TOKENTRACKER_ENTRY = (Resolve-Path ./bin/tracker.js).Path
+./TokenTrackerWin/bin/Debug/net8.0-windows10.0.19041.0/DuneTally.exe
 ```
 
-The exe runs in the tray (no console window). Right-click the tray icon to quit.
+## Artwork
 
-## Bundle a self-contained runtime (for distribution)
+The [app icon](../dashboard/public/brand-mark.svg) and [tray glyph](../dashboard/public/brand-tray.svg) share a sunset and a dune. From `desktop/dashboard`, run `npx playwright install chromium` once or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to a local Chromium executable. Then run `node scripts/render-brand.mjs`. This updates the app icons, tray variants, web graphics and both installer images together.
 
-Mirrors `TokenTrackerBar/scripts/bundle-node.sh`. Downloads the pinned Node
-win-x64 binary and copies the CLI source + built dashboard into `EmbeddedServer\`
-(gitignored), which `ServerManager` prefers over the dev fallback.
+## Packaging and upgrades
+
+With Inno Setup 6 installed, run the following command in `desktop` from a clean commit.
 
 ```powershell
-npm run dashboard:build                                   # from repo root
-powershell -ExecutionPolicy Bypass -File scripts\bundle-node.ps1
-dotnet publish -c Release -r win-x64 --self-contained false
+pwsh -File ./TokenTrackerWin/scripts/build-fork-release.ps1
 ```
 
-> The published `EmbeddedServer\` must sit next to `TokenTracker.exe`. Wire it
-> into the publish output (copy step / installer) when packaging an installer.
-
-## Not yet implemented (vs. the macOS app)
-
-This is an MVP launcher. The following macOS features are **not** ported yet:
-
-- Live token/cost numbers rendered into the tray icon.
-- Native ↔ web bridge (`NativeBridge`) — Settings page menu-bar-pref controls,
-  theme sync, OAuth deep-link relay. The dashboard loads in plain web mode.
-- Auto-update checker.
-- An installer / signed package and a CI workflow to build the `.exe`.
+Find the installer, portable archive, updater packages and SHA256SUMS under `TokenTrackerWin/installer/Output/<version>/`. With 3.0.0 and later, install `DuneTally-Setup.exe` or extract `DuneTally-win-x64.zip`. The installer keeps the existing per-user installation identity. An upgrade from 2.x can include the old executable name so an earlier updater can relaunch the app. The first switch to 3.0 requires an app restart. Later releases with a matching host can deliver the dashboard separately.

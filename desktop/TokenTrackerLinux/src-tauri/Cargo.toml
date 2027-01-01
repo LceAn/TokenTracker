@@ -2,7 +2,7 @@
 name = "tokentracker-linux"
 version = "1.5.77"
 description = "DuneTally Linux desktop client"
-authors = ["TokenTracker"]
+authors = ["LceAn", "TokenTracker contributors"]
 edition = "2021"
 license = "MIT"
 

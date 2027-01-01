@@ -1,14 +1,10 @@
-# build-fork-release.ps1  --  build the community fork's Windows release.
+# Build the DuneTally Windows packages from desktop/ with PowerShell 7.
+#   pwsh -File TokenTrackerWin\scripts\build-fork-release.ps1
+#   ... -SkipTests  (when the same commit has already passed the test suites)
+#   ... -PreviousRuntimeManifest <path>  (target a verified earlier portable build)
 #
-#   powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-release.ps1
-#   ... -SkipTests     # skip the test suites, when they were already run on this commit
-#   ... -PreviousRuntimeManifest <path>  # target a verified earlier portable build
-#
-# Mirrors .github/workflows/release-windows.yml, on the machine instead of CI,
-# and adds the fork's identity. The fork numbers its own releases: the version
-# is FORK_VERSION in the package root ("2.0.0"), independent of the upstream
-# version in package.json. The upstream version goes to the installer's page about this
-# edition, so a build can be traced to the upstream code it carries.
+# FORK_VERSION sets the desktop and installer version. The version in
+# package.json identifies the underlying engine used to build this app.
 #
 # Output, in TokenTrackerWin\installer\Output\<fork version>\:
 #   DuneTally-Setup.exe       the per-user installer
