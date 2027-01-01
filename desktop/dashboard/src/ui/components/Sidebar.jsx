@@ -73,7 +73,7 @@ export function getNavGroups() {
       id: "tools",
       label: copy("nav.group.tools"),
       items: [
-        { id: "widgets", to: "/widgets", icon: LayoutGrid, label: copy("nav.widgets") },
+        { id: "widgets", to: "/widgets", icon: LayoutGrid, label: copy(isNativeWindowsApp() ? "widgets.win.title" : "nav.widgets") },
         { id: "pet", to: "/pet-settings", icon: PawPrint, label: copy("nav.pet") },
         { id: "reset-radar", to: "/reset-radar", icon: Radar, label: copy("tools.nav.reset_radar") },
         { id: "ip-check", to: "/ip-check", icon: Globe, label: copy("nav.ip_check") },

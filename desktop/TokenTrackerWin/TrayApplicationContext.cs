@@ -30,6 +30,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ContextMenuStrip _menu;
     private readonly TrayMenuRenderer _menuRenderer;
     private readonly ToolStripMenuItem _summaryItem;
+    private readonly ToolStripSeparator _summaryDivider;
+    private bool _usageFailed;
+    private readonly TrayLimitMonitor _trayLimits = new();
+    private readonly System.Windows.Forms.Timer _resetPulse = new() { Interval = 240 };
+    private int _pulseFrames;
+    private DesktopWidgetOptions WidgetOptions => _quotaWindow?.Options ?? new();
     private readonly ToolStripMenuItem _openDashboardItem;
     private readonly ToolStripMenuItem _syncItem;
     private readonly ToolStripMenuItem _petItem;
@@ -203,7 +209,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
             ShowImageMargin = false,
         };
         _menu.Items.Add(_summaryItem);
-        _menu.Items.Add(CreateSeparator());
+        _summaryDivider = CreateSeparator();
+        _menu.Items.Add(_summaryDivider);
         _menu.Items.Add(_openDashboardItem);
         _menu.Items.Add(_syncItem);
         _menu.Items.Add(_quotaItem);
@@ -244,15 +251,34 @@ internal sealed class TrayApplicationContext : ApplicationContext
         // Left-click toggles the dashboard, matching the macOS popover.
         _trayIcon.MouseClick += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left) ToggleDashboard();
+            if (e.Button != MouseButtons.Left) return;
+            if (WidgetOptions.TrayClick == "widget") ToggleQuota();
+            else ToggleDashboard();
         };
 
         _server.StatusChanged += OnServerStatusChanged;
         _server.SyncStarted += OnSyncStarted;
         _server.SyncCompleted += OnSyncCompleted;
         _poller.StatsUpdated += OnStatsUpdated;
+        _poller.StatsFailed += () => PostToUi(() =>
+        {
+            _usageFailed = true;
+            RefreshSummary();
+            PushDashboardNativeSettings();
+        });
         _poller.LimitsUpdated += OnLimitsUpdated;
-        _poller.LimitsFailed += () => PostToUi(() => _quotaWindow?.MarkFailed());
+        _poller.LimitsFailed += () => PostToUi(() =>
+        {
+            _quotaWindow?.MarkFailed();
+            _trayLimits.Values.Clear();
+            RefreshSummary();
+            PushDashboardNativeSettings();
+        });
+        _resetPulse.Tick += (_, _) =>
+        {
+            if (--_pulseFrames <= 0) _resetPulse.Stop();
+            RefreshTrayIconForTheme();
+        };
         _refreshTimer.Tick += (_, _) => RefreshSummary();
         _syncTimer.Tick += (_, _) => TriggerBackgroundSync();
         _refreshTimer.Start();
@@ -311,10 +337,27 @@ internal sealed class TrayApplicationContext : ApplicationContext
         // only first launches fall back to the show-on-manual-run default.
         // Deferred onto the dispatcher so it shows once the message pump is running.
         _quotaWindow = new QuotaWidgetWindow(_server, OpenDashboard, _widgetWebViewEnvironment);
-        _quotaWindow.EnabledChanged += () => { _quotaItem.Checked = _quotaWindow.Enabled; UpdateLimitsPolling(); };
+        _quotaWindow.EnabledChanged += () =>
+        {
+            _quotaItem.Checked = _quotaWindow.Enabled;
+            UpdateWidgetPolling();
+            PushDashboardNativeSettings();
+        };
+        _quotaWindow.RefreshRequested += () => _poller.RefreshNow();
+        _quotaWindow.OptionsChanged += () =>
+        {
+            bool limits = _poller.IncludeLimits, rich = _poller.IncludeRichStats, total = _poller.IncludeTotal;
+            UpdateWidgetPolling();
+            RefreshSummary();
+            if ((!limits && _poller.IncludeLimits) || (!rich && _poller.IncludeRichStats) || (!total && _poller.IncludeTotal))
+                _poller.RefreshNow();
+            PushDashboardNativeSettings();
+        };
+        UpdateWidgetPolling();
+        RefreshSummary();
         _quotaItem.Checked = _quotaWindow.Enabled;
         if (_quotaWindow.Enabled)
-            _uiDispatcher.BeginInvoke(new Action(() => { _quotaWindow.SetEnabled(true); UpdateLimitsPolling(); _poller.RefreshNow(); }));
+            _uiDispatcher.BeginInvoke(new Action(() => { _quotaWindow.SetEnabled(true); UpdateWidgetPolling(); _poller.RefreshNow(); }));
 
         if (!_silentEffective && (PetWindow.StoredVisible ?? showPetOnLaunch))
         {
@@ -322,23 +365,29 @@ internal sealed class TrayApplicationContext : ApplicationContext
             {
                 EnsurePet();
                 _petWindow!.ShowPet();
-                _poller.IncludeRichStats = true;   // gather the pet's quip-pool stats
-                UpdateLimitsPolling();
+                UpdateWidgetPolling();
                 UpdatePetMenuText();
                 RefreshSummary();
             }));
         }
     }
 
-    private void UpdateLimitsPolling() => _poller.IncludeLimits = _petWindow?.IsVisible == true || _quotaWindow?.Enabled == true;
+    private void UpdateWidgetPolling()
+    {
+        var demand = WidgetOptions.Polling(_quotaWindow?.Enabled == true, _petWindow?.IsVisible == true);
+        _poller.IncludeLimits = demand.Limits;
+        _poller.IncludeRichStats = demand.Rich;
+        _poller.IncludeTotal = WidgetOptions.NeedsTotal(_quotaWindow?.Enabled == true);
+        if (!demand.Limits) _trayLimits.Clear();
+    }
 
     private void ToggleQuota()
     {
-        _quotaWindow ??= new QuotaWidgetWindow(_server, OpenDashboard, _widgetWebViewEnvironment);
+        if (_quotaWindow is null) return;
         _quotaWindow.SetEnabled(!_quotaWindow.Enabled);
         _quotaItem.Checked = _quotaWindow.Enabled;
         if (_lastLimitsJson is not null) _quotaWindow.ApplyLimits(_lastLimitsJson);
-        UpdateLimitsPolling();
+        UpdateWidgetPolling();
         if (_quotaWindow.Enabled) _poller.RefreshNow();
     }
 
@@ -555,10 +604,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _petWindow!.TogglePet();
         _petWindow.StoreVisible(_petWindow.IsVisible);
         UpdatePetMenuText();
-        // The pet's quip pool needs the heatmap + model-breakdown stats; only gather them
-        // (two extra calls per poll) while the pet is actually on screen.
-        _poller.IncludeRichStats = _petWindow.IsVisible;
-        UpdateLimitsPolling();
+        UpdateWidgetPolling();
         if (_petWindow.IsVisible)
         {
             RefreshSummary();      // push the current numbers right away
@@ -726,8 +772,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         if (_petWindow is null) return;
         _petWindow.HidePet();
         _petWindow.StoreVisible(false);
-        _poller.IncludeRichStats = false;   // stop gathering the pet-only stats
-        UpdateLimitsPolling();
+        UpdateWidgetPolling();
         UpdatePetMenuText();
         PushDashboardPetSettings();
     }
@@ -776,16 +821,14 @@ internal sealed class TrayApplicationContext : ApplicationContext
                     EnsurePet();
                     _petWindow!.ShowPet();
                     _petWindow.StoreVisible(true);
-                    _poller.IncludeRichStats = true;
-                    UpdateLimitsPolling();
+                    UpdateWidgetPolling();
                     _poller.RefreshNow();
                 }
                 else
                 {
                     _petWindow?.HidePet();
                     PetWindow.PersistVisible(false);
-                    _poller.IncludeRichStats = false;
-                    UpdateLimitsPolling();
+                    UpdateWidgetPolling();
                 }
                 UpdatePetMenuText();
                 // Echo the applied state back; the size/character cases push inside
@@ -894,10 +937,16 @@ internal sealed class TrayApplicationContext : ApplicationContext
             isSyncing = _isSyncing,
             version = _updateChecker.DisplayVersion,
             launchedAfterUpdate = _launchedAfterUpdate,
-            // These capabilities are macOS-only. Omitting their controls keeps the
-            // Windows settings page focused on features that are actually supported.
             dynamicIslandSupported = false,
-            widgetsSupported = false,
+            widgetsSupported = _quotaWindow is not null,
+            desktopWidgetVersion = 1,
+            widgetEnabled = _quotaWindow?.Enabled == true,
+            widgetOptions = WidgetOptions.Snapshot(),
+            widgetLight = WidgetOptions.IsLight(NativeTheme.ResolveIsLight(NativeTheme.CurrentPreference)),
+            trayDarkGlyph = WidgetOptions.DarkGlyph(IsTaskbarLight()),
+            widgetUsage = _quotaWindow?.Usage,
+            widgetUsageFailed = _usageFailed,
+            widgetSaveFailed = _quotaWindow?.SaveFailed == true,
         });
     }
 
@@ -905,6 +954,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         switch (key)
         {
+            case "widgetEnabled" when value is bool enabled && _quotaWindow is not null:
+                if (enabled != _quotaWindow.Enabled) ToggleQuota();
+                break;
+            case string widgetKey when widgetKey.StartsWith("widget", StringComparison.Ordinal)
+                                           || widgetKey.StartsWith("tray", StringComparison.Ordinal):
+                _quotaWindow?.ApplyOption(widgetKey, value);
+                break;
             case "appearance" when value is string appearance:
                 NativeTheme.StoreAppearance(appearance);
                 _dashboard?.ApplyAppearance();
@@ -986,6 +1042,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         switch (name)
         {
+            case "resetWidgetPosition":
+                _quotaWindow?.ResetPosition();
+                PushDashboardNativeSettings();
+                break;
+            case "refreshWidget":
+                _poller.RefreshNow();
+                break;
             case "syncNow":
                 _server.TriggerSync();
                 break;
@@ -1304,8 +1367,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void OnStatsUpdated(UsagePoller.UsageStats stats)
     {
-        _lastStats = stats;
-        PostToUi(RefreshSummary);
+        PostToUi(() =>
+        {
+            _lastStats = stats;
+            _usageFailed = false;
+            RefreshSummary();
+            PushDashboardNativeSettings();
+        });
     }
 
     private void OnLimitsUpdated(string limitsJson)
@@ -1317,6 +1385,18 @@ internal sealed class TrayApplicationContext : ApplicationContext
             _lastLimitsJson = limitsJson;
             _petWindow?.ApplyLimits(limitsJson);
             _quotaWindow?.ApplyLimits(limitsJson);
+            var changes = _trayLimits.Update(limitsJson, DateTimeOffset.UtcNow);
+            if (changes.Count > 0 && WidgetOptions.TrayResetToast)
+                ShowBalloon(5000, Constants.AppDisplayName,
+                    TrayLimitMonitor.Notification(NativeLocalization.ResolveLocale(_localePreference), changes), ToolTipIcon.Info);
+            if (WidgetOptions.TrayResetEffect && changes.Any(c => c.NearLimit)
+                && System.Windows.SystemParameters.ClientAreaAnimation)
+            {
+                _pulseFrames = 8;
+                _resetPulse.Start();
+            }
+            RefreshSummary();
+            if (WidgetOptions.TrayStats || WidgetOptions.View == "summary") PushDashboardNativeSettings();
         });
     }
 
@@ -1359,9 +1439,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _petWindow?.ApplyTokenUnitSystem(TokenUnits.Current);
         _petWindow?.ApplyLimits(_lastLimitsJson);
 
+        var options = WidgetOptions;
+        _summaryItem.Available = _summaryDivider.Available = options.TrayStats;
+        if (_trayIcon is not null)
+        {
+            RefreshTrayIconForTheme();
+            if (!options.TrayStats || _lastStats is null) _trayIcon.Text = Constants.AppDisplayName;
+        }
         if (_lastStats is not { } s)
         {
             _petWindow?.ApplyStats(default);
+            _quotaWindow?.ApplyUsage(null, _usageFailed);
             _summaryItem.Text = $"{_strings.TodayTitle}: {_strings.NoData}";
             return Task.CompletedTask;
         }
@@ -1370,14 +1458,14 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _petWindow?.ApplyStats(s);
         _petWindow?.ApplyConnected(_server.Status == ServerManager.ServerStatus.Running);
         var cost = symbol + (s.TodayCostUsd * rate).ToString("0.00", CultureInfo.InvariantCulture);
-        var text = s.TodayTokens <= 0
-            ? $"{_strings.TodayTitle}: {_strings.NoData}"
-            : $"{_strings.TodayTitle}: {UsagePoller.FormatTokens(s.TodayTokens, TokenUnits.UsesChinese)} {_strings.TokensUnit} · {cost}";
-
+        _quotaWindow?.ApplyUsage(DesktopWidgetOptions.Usage(s, symbol, rate, TokenUnits.UsesChinese, _trayLimits.Values), _usageFailed);
+        var text = options.TrayReading(s, NativeLocalization.ResolveLocale(_localePreference), _strings.TodayTitle,
+            _strings.TokensUnit, cost, TokenUnits.UsesChinese, _trayLimits.Values,
+            s.Total?.Cost is { } totalCost ? symbol + (totalCost * rate).ToString("0.00", CultureInfo.InvariantCulture) : null);
+        if (_usageFailed) text = "↻ " + text;
         _summaryItem.Text = text;
-        // The tray-icon tooltip stays the app name (set once in the ctor). The floating
-        // pet now surfaces live usage, so the hover tooltip no longer mirrors the summary.
-        RefreshTrayIconForTheme();
+        if (_trayIcon is not null && options.TrayStats)
+            _trayIcon.Text = DesktopWidgetOptions.Tooltip(Constants.AppDisplayName, text);
         return Task.CompletedTask;
     }
 
@@ -1428,6 +1516,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     // ── Tray icon (Clawd mascot, themed to the taskbar) ────────────────
 
     private bool? _lastIconLight;
+    private string _lastIconDesign = "symbol";
 
     private Icon LoadTrayIcon()
     {
@@ -1438,20 +1527,27 @@ internal sealed class TrayApplicationContext : ApplicationContext
     /// <summary>Swap the mascot glyph if the taskbar light/dark theme changed.</summary>
     private void RefreshTrayIconForTheme()
     {
-        bool light = IsTaskbarLight();
-        if (_lastIconLight == light) return;
-        var icon = LoadMascotIcon(light);
+        bool light = WidgetOptions.DarkGlyph(IsTaskbarLight());
+        var design = _pulseFrames > 0 ? (_pulseFrames % 2 == 1 ? "spark" : "brand") : WidgetOptions.TrayDesign;
+        if (_lastIconLight == light && design == _lastIconDesign) return;
+        var icon = LoadMascotIcon(light, design);
         if (icon is null) return;
         _lastIconLight = light;
+        _lastIconDesign = design;
         var old = _trayIcon.Icon;
         _trayIcon.Icon = icon;
         old?.Dispose();
     }
 
-    private static Icon? LoadMascotIcon(bool taskbarLight)
+    private static Icon? LoadMascotIcon(bool taskbarLight, string design = "symbol")
     {
         // Light taskbar → dark glyph; dark taskbar → white glyph.
-        var file = taskbarLight ? "tray-mascot-onLight.ico" : "tray-mascot-onDark.ico";
+        var file = design switch {
+            "brand" => "trayicon.ico",
+            "bars" => taskbarLight ? "tray-bars-onLight.ico" : "tray-bars-onDark.ico",
+            "spark" => "tray-spark.ico",
+            _ => taskbarLight ? "tray-mascot-onLight.ico" : "tray-mascot-onDark.ico",
+        };
         try
         {
             var path = Path.Combine(AppContext.BaseDirectory, "assets", file);
@@ -1491,6 +1587,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         if (disposing)
         {
+            _resetPulse.Dispose();
             _refreshTimer.Dispose();
             _syncTimer.Dispose();
             _updateCheckTimer.Dispose();

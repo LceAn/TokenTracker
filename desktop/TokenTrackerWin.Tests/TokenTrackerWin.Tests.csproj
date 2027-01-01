@@ -31,6 +31,9 @@
     <Compile Include="../TokenTrackerWin/DispatcherExceptionPolicy.cs" Link="DispatcherExceptionPolicy.cs" />
     <Compile Include="../TokenTrackerWin/TiltWheelScrollForwarder.cs" Link="TiltWheelScrollForwarder.cs" />
     <Compile Include="../TokenTrackerWin/MaximizedWorkArea.cs" Link="MaximizedWorkArea.cs" />
+    <Compile Include="../TokenTrackerWin/TrayLimitMonitor.cs" Link="TrayLimitMonitor.cs" />
+    <Compile Include="../TokenTrackerWin/DesktopWidgetOptions.cs" Link="DesktopWidgetOptions.cs" />
+    <Compile Include="../TokenTrackerWin/QuotaWidgetSettings.cs" Link="QuotaWidgetSettings.cs" />
     <Compile Include="../TokenTrackerWin/UsagePoller.cs" Link="UsagePoller.cs" />
     <Compile Include="../TokenTrackerWin/TokenUnits.cs" Link="TokenUnits.cs" />
     <Compile Include="../TokenTrackerWin/AutoUpdatePolicy.cs" Link="AutoUpdatePolicy.cs" />

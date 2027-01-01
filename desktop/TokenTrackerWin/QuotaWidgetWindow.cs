@@ -42,7 +42,44 @@ internal sealed class QuotaWidgetWindow : Window
     private nint _locationChangeHook;
     private (int Width, int Height, int Radius) _regionSize;
 
+    public DesktopWidgetOptions Options => _settings.Options;
     public bool Enabled => _settings.Enabled;
+    public object? Usage { get; private set; }
+    public bool UsageFailed { get; private set; }
+    public bool SaveFailed { get; private set; }
+    public event Action? RefreshRequested;
+    public event Action? OptionsChanged;
+
+    public void ApplyUsage(object? data, bool failed)
+    {
+        Usage = data;
+        UsageFailed = failed;
+        PushContext();
+    }
+
+    public void ApplyOption(string key, object? value)
+    {
+        var old = Options;
+        var next = old.Change(key, value);
+        if (next == old) return;
+        _settings.Options = next;
+        SaveFailed = !_settings.Save();
+        if (SaveFailed) _settings.Options = old;
+        Topmost = Options.Topmost;
+        if (old.View != Options.View) _expanded = false;
+        if (Enabled && (old.View != Options.View || old.Size != Options.Size))
+            ResizeWidget(_expanded);
+        PushContext();
+        OptionsChanged?.Invoke();
+    }
+
+    public void ResetPosition()
+    {
+        _settings.X = _settings.Y = null;
+        _placed = false;
+        SaveFailed = !_settings.Save();
+        if (Enabled && IsVisible) { Place(true); _placed = true; }
+    }
     public event Action? EnabledChanged;
 
     public QuotaWidgetWindow(
@@ -59,13 +96,12 @@ internal sealed class QuotaWidgetWindow : Window
         _winEventCallback = OnWinEvent;
 
         Title = Constants.AppDisplayName;
-        Width = 320;
-        Height = 144;
+        (Width, Height) = Options.Dimensions(false);
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
         Background = System.Windows.Media.Brushes.Transparent;
-        Topmost = true;
+        Topmost = Options.Topmost;
         ShowInTaskbar = false;
         ShowActivated = false;
         SourceInitialized += (_, _) =>
@@ -90,7 +126,7 @@ internal sealed class QuotaWidgetWindow : Window
         if (_closed) return;
         var wasEnabled = _settings.Enabled;
         _settings.Enabled = enabled;
-        _settings.Save();
+        SaveFailed = !_settings.Save();
 
         if (enabled)
         {
@@ -98,8 +134,7 @@ internal sealed class QuotaWidgetWindow : Window
             {
                 _recoveryAttempts = 0;
                 _expanded = false;
-                Width = 320;
-                Height = 144;
+                (Width, Height) = Options.Dimensions(false);
             }
             EnsureView();
             if (!IsVisible) Show();
@@ -246,7 +281,13 @@ internal sealed class QuotaWidgetWindow : Window
             case "quota:collapse": ResizeWidget(false); break;
             case "quota:close": SetEnabled(false); break;
             case "quota:dashboard": _openDashboard(); break;
+            case "quota:refresh": RefreshRequested?.Invoke(); break;
+            case "quota:next":
+                string[] modes = ["quota", "summary", "trend", "heatmap", "models", "activity"];
+                ApplyOption("widgetView", modes[(Array.IndexOf(modes, Options.View) + 1) % modes.Length]);
+                break;
             case "quota:drag":
+                if (Options.Locked) break;
                 ReleaseCapture();
                 SendMessage(_hwnd, 0xA1, (nint)2, 0);
                 Place(false);
@@ -370,8 +411,7 @@ internal sealed class QuotaWidgetWindow : Window
     private void ResizeWidget(bool expanded)
     {
         _expanded = expanded;
-        Width = expanded ? 360 : 320;
-        Height = expanded ? 340 : 144;
+        (Width, Height) = Options.Dimensions(expanded);
         Place(false);
     }
 
@@ -404,10 +444,11 @@ internal sealed class QuotaWidgetWindow : Window
         if (!_ready || _closed || !_settings.Enabled || !IsVisible || _view?.CoreWebView2 is not { } core) return;
         var json = JsonSerializer.Serialize(new
         {
-            type = "quota:context", limits = _limits, failed = _failed,
+            type = "quota:context", limits = Options.View == "quota" ? _limits : null, failed = _failed,
+            options = Options.Snapshot(), usage = Usage, usageFailed = UsageFailed, saveFailed = SaveFailed,
             selected = _settings.Selected,
             locale = _locale,
-            light = _light,
+            light = Options.IsLight(_light),
         });
         if (json == _lastContext) return;
         try { core.PostWebMessageAsJson(json); _lastContext = json; }

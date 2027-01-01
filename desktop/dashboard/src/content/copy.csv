@@ -3512,3 +3512,59 @@ settings.sidebar.icons,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_icons,"
 settings.sidebar.auto,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_auto,"Follow style",,active
 settings.sidebar.color,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_color,"Color",,active
 settings.sidebar.mono,ui,SettingsPage,SidebarLayoutRow,settings_sidebar_mono,"Monochrome",,active
+widgets.win.title,ui,WidgetsPage,WindowsWidgets,widgets_win_title,"System tray & widgets",,active
+widgets.win.tray,ui,WidgetsPage,WindowsWidgets,widgets_win_tray,"System tray",,active
+widgets.win.enabled,ui,WidgetsPage,WindowsWidgets,widgets_win_enabled,"Show desktop widget",,active
+widgets.win.sample,ui,WidgetsPage,WindowsWidgets,widgets_win_sample,"Sample data",,active
+widgets.win.live,ui,WidgetsPage,WindowsWidgets,widgets_win_live,"Your usage",,active
+widgets.win.upgrade,ui,WidgetsPage,WindowsWidgets,widgets_win_upgrade,"Preview only. Install the Windows app version 3.0.0 or later to apply these settings.",,active
+widgets.win.save_failed,ui,WidgetsPage,WindowsWidgets,widgets_win_save_failed,"Could not save this change. Check write access to your settings folder.",,active
+widgets.win.view,ui,WidgetsPage,WindowsWidgets,widgets_win_view,"Widget content",,active
+widgets.win.trend,ui,WidgetsPage,WindowsWidgets,widgets_win_trend,"Token trend",,active
+widgets.win.activity,ui,WidgetsPage,WindowsWidgets,widgets_win_activity,"Active days",,active
+widgets.win.period,ui,WidgetsPage,WindowsWidgets,widgets_win_period,"Date range",,active
+widgets.win.size,ui,WidgetsPage,WindowsWidgets,widgets_win_size,"Widget size",,active
+widgets.win.wide,ui,WidgetsPage,WindowsWidgets,widgets_win_wide,"Wide",,active
+widgets.win.surface,ui,WidgetsPage,WindowsWidgets,widgets_win_surface,"Background",,active
+widgets.win.solid,ui,WidgetsPage,WindowsWidgets,widgets_win_solid,"Solid",,active
+widgets.win.ocean,ui,WidgetsPage,WindowsWidgets,widgets_win_ocean,"Blue tide",,active
+widgets.win.theme,ui,WidgetsPage,WindowsWidgets,widgets_win_theme,"Light or dark",,active
+widgets.win.topmost,ui,WidgetsPage,WindowsWidgets,widgets_win_topmost,"Keep on top",,active
+widgets.win.locked,ui,WidgetsPage,WindowsWidgets,widgets_win_locked,"Lock position",,active
+widgets.win.recenter,ui,WidgetsPage,WindowsWidgets,widgets_win_recenter,"Reset position",,active
+widgets.win.primary,ui,WidgetsPage,WindowsWidgets,widgets_win_primary,"First metric",,active
+widgets.win.secondary,ui,WidgetsPage,WindowsWidgets,widgets_win_secondary,"Second metric",,active
+widgets.win.conversations,ui,WidgetsPage,WindowsWidgets,widgets_win_conversations,"Chats today",,active
+widgets.win.average,ui,WidgetsPage,WindowsWidgets,widgets_win_average,"Tokens per active day · 30d",,active
+widgets.win.active,ui,WidgetsPage,WindowsWidgets,widgets_win_active,"Active days · 7d",,active
+widgets.win.month,ui,WidgetsPage,WindowsWidgets,widgets_win_month,"Tokens · 30d",,active
+widgets.win.week,ui,WidgetsPage,WindowsWidgets,widgets_win_week,"Tokens · 7d",,active
+widgets.win.tray_stats,ui,WidgetsPage,WindowsWidgets,widgets_win_tray_stats,"Show metrics in the tray",,active
+widgets.win.tray_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_tray_hint,"Hover over the tray icon for a quick reading. Right-click to open the full menu.",,active
+widgets.win.tray_icon,ui,WidgetsPage,WindowsWidgets,widgets_win_tray_icon,"Tray icon color",,active
+widgets.win.left_click,ui,WidgetsPage,WindowsWidgets,widgets_win_left_click,"Left click",,active
+widgets.win.dashboard,ui,WidgetsPage,WindowsWidgets,widgets_win_dashboard,"Toggle dashboard",,active
+widgets.win.toggle,ui,WidgetsPage,WindowsWidgets,widgets_win_toggle,"Toggle widget",,active
+widgets.win.next,ui,WidgetsPage,WindowsWidgets,widgets_win_next,"Next widget",,active
+widgets.win.expand,ui,WidgetsPage,WindowsWidgets,widgets_win_expand,"Expand widget",,active
+widgets.win.empty,ui,WidgetsPage,WindowsWidgets,widgets_win_empty,"No usage in this period",,active
+widgets.win.pending,ui,WidgetsPage,WindowsWidgets,widgets_win_pending,"Waiting for usage…",,active
+widgets.win.lead,ui,WidgetsPage,WindowsWidgets,widgets_win_lead,"Today",,active
+widgets.win.high,ui,WidgetsPage,WindowsWidgets,widgets_win_high,"Peak day",,active
+widgets.win.quota_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_quota_hint,"Expand the widget and choose up to two limit windows with the settings button.",,active
+widgets.win.desktop_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_desktop_hint,"Click a widget to see details. Drag the top edge to move it.",,active
+widgets.win.get,ui,WidgetsPage,WindowsWidgets,widgets_win_get,"Download Windows app",,active
+widgets.win.behavior,ui,WidgetsPage,WindowsWidgets,widgets_win_behavior,"Window behavior",,active
+widgets.win.follows,ui,WidgetsPage,WindowsWidgets,widgets_win_follows,"Follow app",,active
+widgets.win.refreshed,ui,WidgetsPage,WindowsWidgets,widgets_win_refreshed,"Refresh requested",,active
+widgets.win.positioned,ui,WidgetsPage,WindowsWidgets,widgets_win_positioned,"Position reset",,active
+widgets.win.icon_auto,ui,WidgetsPage,WindowsWidgets,widgets_win_icon_auto,"Follow taskbar",,active
+widgets.win.metric,ui,WidgetsPage,WindowsWidgets,widgets_win_metric,"Metrics",,active
+widgets.win.system,ui,WidgetsPage,WindowsWidgets,widgets_win_system,"Taskbar preview",,active
+widgets.win.locked_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_locked_hint,"Unlock the position to move the widget.",,active
+widgets.win.symbol,ui,WidgetsPage,WindowsWidgets,widgets_win_symbol,"Monochrome",,active
+widgets.win.brand,ui,WidgetsPage,WindowsWidgets,widgets_win_brand,"App icon",,active
+widgets.win.bars,ui,WidgetsPage,WindowsWidgets,widgets_win_bars,"Bars",,active
+widgets.win.resetEffect,ui,WidgetsPage,WindowsWidgets,widgets_win_resetEffect,"Animate tray icon on reset",,active
+widgets.win.resetNote,ui,WidgetsPage,WindowsWidgets,widgets_win_resetNote,"If usage reached 80%, the icon briefly lights up when the limit resets. Follows Windows motion settings.",,active
+widgets.win.metrics_hint,ui,WidgetsPage,WindowsWidgets,widgets_win_metrics_hint,"Limits show the percentage left. A dash means a reading isn’t available. Totals start at the beginning of the month 24 months ago.",,active

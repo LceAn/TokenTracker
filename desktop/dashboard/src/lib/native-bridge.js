@@ -73,8 +73,8 @@ export function isNativeEmbed() {
 
 /**
  * True when running inside the Windows tray app's WebView2 host
- * (`window.chrome.webview` exists only there) in native-app mode. Used to hide
- * macOS-only features (e.g. the Widgets page) on Windows.
+ * (`window.chrome.webview` exists only there) in native-app mode. Selects the native
+ * tray and desktop-widget controls in place of the macOS gallery.
  */
 export function isNativeWindowsApp() {
   if (typeof window === "undefined") return false;

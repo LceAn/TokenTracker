@@ -15,13 +15,15 @@ namespace TokenTrackerWin;
 /// the same usage-summary call the tray already makes (the endpoint returns a
 /// <c>rolling</c> block). The heatmap (all-time active days) and model breakdown (top
 /// models) need their own calls, so they are gated behind <see cref="IncludeRichStats"/>
-/// — only fetched while the pet is on screen, never wasted when it's hidden.
+/// and fetched only while the pet or a chart widget is visible.
 /// </summary>
 internal sealed class UsagePoller : IDisposable
 {
     /// <summary>One of the pet's "top models" (name + share + provider), mirroring macOS TopModel.</summary>
     public readonly record struct TopModelStat(string Name, string Percent, string Source);
 
+    public readonly record struct TotalSummary(long Tokens, decimal? Cost);
+    public readonly record struct UsageDay(string Day, long Tokens);
     public readonly record struct UsageStats(
         long TodayTokens,
         decimal TodayCostUsd,
@@ -32,13 +34,16 @@ internal sealed class UsagePoller : IDisposable
         long Last30dAvgPerDay,
         int StreakDays,
         int ActiveDaysAllTime,
-        IReadOnlyList<TopModelStat> TopModels);
+        IReadOnlyList<TopModelStat> TopModels,
+        IReadOnlyList<UsageDay>? Daily = null,
+        bool ModelsUnavailable = true,
+        TotalSummary? Total = null);
 
     // Local server only (127.0.0.1) — never route through a system/env proxy, or a
     // VPN/proxy user without a loopback bypass can't reach it (see ServerManager.Http).
     private static readonly HttpClient Http =
         new(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(6) };
-    private static readonly IReadOnlyList<TopModelStat> NoModels = Array.Empty<TopModelStat>();
+    private static readonly IReadOnlyList<TopModelStat> NoModels = new List<TopModelStat>().AsReadOnly();
     // Cross-device ("account") aggregate request flag; the local server decides
     // whether to serve it (signed in + cloud sync on) or local data, keeping the
     // tray/pet figures aligned with the dashboard. Joined with an explicit '&'.
@@ -60,11 +65,10 @@ internal sealed class UsagePoller : IDisposable
     // poller's one-minute cadence without repeated cloud transfers.
 
     /// <summary>
-    /// When true, each poll also gathers the heatmap + model-breakdown stats the pet's
-    /// quip pool uses (two extra calls). The tray sets this from the pet's visibility so
-    /// the extra work only happens while the pet is on screen.
+    /// The pet and chart widgets share these two additional requests.
     /// </summary>
     public volatile bool IncludeRichStats;
+    public volatile bool IncludeTotal = false;
 
     /// <summary>
     /// Fetch the provider quota snapshot while the desktop pet is visible. Keeping
@@ -75,6 +79,7 @@ internal sealed class UsagePoller : IDisposable
 
     /// <summary>Raised on the thread-pool with fresh stats. UI must marshal to the UI thread.</summary>
     public event Action<UsageStats>? StatsUpdated;
+    public event Action? StatsFailed;
 
     /// <summary>Raised with the raw local usage-limits JSON so each pet client can select its own display line.</summary>
     public event Action<string>? LimitsUpdated;
@@ -146,7 +151,11 @@ internal sealed class UsagePoller : IDisposable
                 var statsTask = FetchAsync(token, forceAccount);
                 var limitsTask = includeLimits ? FetchLimitsAsync(token) : null;
                 var stats = await statsTask;
-                if (stats is { } s && !token.IsCancellationRequested) RaiseStatsUpdated(s);
+                if (!token.IsCancellationRequested)
+                {
+                    if (stats is { } s) RaiseStatsUpdated(s);
+                    else StatsFailed?.Invoke();
+                }
                 if (includeLimits && limitsTask is not null)
                 {
                     var limits = await limitsTask;
@@ -275,7 +284,12 @@ internal sealed class UsagePoller : IDisposable
                 }
             }
 
-            // Heatmap (all-time active days / streak) + top models only when the pet wants them.
+            // The Windows total slots use the same month anchor as DateHelpers.rangeForPeriod(.total).
+            var totalTask = IncludeTotal
+                ? FetchTotalAsync(today, tzQuery, summarySource, refreshQuery, cancellationToken)
+                : Task.FromResult<TotalSummary?>(null);
+            // Request larger datasets only while the pet or a chart is visible.
+            IReadOnlyList<UsageDay>? daily = null;
             int streak = 0, activeAll = 0;
             IReadOnlyList<TopModelStat> models = NoModels;
             if (IncludeRichStats)
@@ -293,7 +307,7 @@ internal sealed class UsagePoller : IDisposable
                 var heatmap = await heatmapTask;
                 var topModels = await modelsTask;
                 if (heatmap is null || topModels is null) return null;
-                (streak, activeAll) = heatmap.Value;
+                (streak, activeAll, daily) = heatmap.Value;
                 models = topModels;
             }
 
@@ -303,7 +317,7 @@ internal sealed class UsagePoller : IDisposable
                 l7Tokens, l7Active,
                 l30Tokens, l30Avg,
                 streak, activeAll,
-                models);
+                models, daily, ReferenceEquals(models, NoModels), await totalTask);
         }
         catch
         {
@@ -311,24 +325,65 @@ internal sealed class UsagePoller : IDisposable
         }
     }
 
-    /// <summary>Heatmap: all-time active days + current streak (streak is server-computed; the
-    /// local server returns 0, matching how the macOS pet reads it against the same backend).</summary>
-    private async Task<(int Streak, int ActiveDays)?> FetchHeatmapAsync(
+    internal static string TotalStart(string day) =>
+        DateOnly.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture)
+            .AddMonths(-24).ToString("yyyy-MM-01", CultureInfo.InvariantCulture);
+
+    private async Task<TotalSummary?> FetchTotalAsync(string today, string tzQuery, AccountSource source,
+        string refreshQuery, CancellationToken token)
+    {
+        try
+        {
+            var url = $"{_baseUrl()}/functions/tokentracker-usage-summary?from={TotalStart(today)}&to={today}{tzQuery}&{AccountQuery}{refreshQuery}";
+            using var resp = await Http.GetAsync(url, token);
+            if (!resp.IsSuccessStatusCode || ReadAccountSource(resp) != source) return null;
+            using var doc = await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync(token), cancellationToken: token);
+            if (!doc.RootElement.TryGetProperty("totals", out var totals)) return null;
+            decimal? cost = totals.TryGetProperty("total_cost_usd", out var usd)
+                && decimal.TryParse(usd.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+                ? parsed : null;
+            return new(ResolveDisplayTokens(totals), cost);
+        }
+        catch { return null; }
+    }
+
+    // Project only calendar dates and display totals. The full heatmap may also
+    // contain model maps which are not needed in a floating widget.
+    internal static IReadOnlyList<UsageDay>? WidgetDays(JsonElement root)
+    {
+        if (!root.TryGetProperty("weeks", out var weeks) || weeks.ValueKind != JsonValueKind.Array) return null;
+        var days = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        foreach (var week in weeks.EnumerateArray())
+        {
+            if (week.ValueKind != JsonValueKind.Array) continue;
+            foreach (var cell in week.EnumerateArray())
+            {
+                if (cell.ValueKind != JsonValueKind.Object || !cell.TryGetProperty("day", out var day)
+                    || day.ValueKind != JsonValueKind.String || day.GetString() is not { } date
+                    || !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    continue;
+                days[date] = Math.Max(0, ResolveDisplayTokens(cell));
+            }
+        }
+        return days.TakeLast(90).Select(d => new UsageDay(d.Key, d.Value)).ToArray();
+    }
+
+    private async Task<(int Streak, int ActiveDays, IReadOnlyList<UsageDay>? Daily)?> FetchHeatmapAsync(
         string tzQuery, bool retainAccount, string refreshQuery, CancellationToken cancellationToken = default)
     {
         try
         {
             var url = $"{_baseUrl()}/functions/tokentracker-usage-heatmap?weeks=52{tzQuery}&{AccountQuery}{refreshQuery}";
             using var resp = await Http.GetAsync(url, cancellationToken);
-            if (!resp.IsSuccessStatusCode) return (0, 0);
+            if (!resp.IsSuccessStatusCode) return (0, 0, null);
             if (ReadAccountSource(resp) == AccountSource.LocalTransient && retainAccount) return null;
             await using var stream = await resp.Content.ReadAsStreamAsync(cancellationToken);
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
             var root = doc.RootElement;
-            var parsed = ((int)GetLong(root, "streak_days"), (int)GetLong(root, "active_days"));
+            var parsed = ((int)GetLong(root, "streak_days"), (int)GetLong(root, "active_days"), WidgetDays(root));
             return parsed;
         }
-        catch { return (0, 0); }
+        catch { return (0, 0, null); }
     }
 
     /// <summary>
@@ -384,7 +439,7 @@ internal sealed class UsagePoller : IDisposable
                 }
             }
 
-            if (tokensByKey.Count == 0) return NoModels;
+            if (tokensByKey.Count == 0) return Array.Empty<TopModelStat>();
             long totalTokens = totalTokensAll > 0 ? totalTokensAll : tokensByKey.Values.Sum();
 
             return tokensByKey

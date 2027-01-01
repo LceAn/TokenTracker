@@ -5,7 +5,9 @@ import { copy } from "../lib/copy";
 import { cn } from "../lib/cn";
 import { LATEST_RELEASE_URL } from "../lib/release-repo";
 import { Select } from "../ui/components";
-import { isNativeEmbed, nativeAction } from "../lib/native-bridge.js";
+import { metricName, LIMIT_METRICS } from "../components/widgets/widget-data.js";
+import { WindowsWidgets } from "../components/widgets/WindowsWidgets.jsx";
+import { isNativeEmbed, isNativeWindowsApp, nativeAction } from "../lib/native-bridge.js";
 import { useNativeSettings } from "../hooks/use-native-settings.js";
 import {
   FALLBACK_MENU_BAR_ITEMS,
@@ -279,30 +281,8 @@ function metricLabel(id, fallback) {
       return copy("menubar.metric.total_tokens");
     case "totalCost":
       return copy("menubar.metric.total_cost");
-    case "claude5h":
-      return copy("menubar.metric.claude_5h");
-    case "claude7d":
-      return copy("menubar.metric.claude_7d");
-    case "codex5h":
-      return copy("menubar.metric.codex_5h");
-    case "codex7d":
-      return copy("menubar.metric.codex_7d");
-    case "codexCredits":
-      return copy("menubar.metric.codex_credits");
-    case "codexSpark5h":
-      return copy("menubar.metric.codex_spark_5h");
-    case "codexSpark7d":
-      return copy("menubar.metric.codex_spark_7d");
-    case "antigravityClaude5h":
-      return copy("menubar.metric.antigravity_claude_5h");
-    case "antigravityClaudeWeekly":
-      return copy("menubar.metric.antigravity_claude_7d");
-    case "antigravityGeminiWeekly":
-      return copy("menubar.metric.antigravity_gemini_7d");
-    case "antigravityGemini5h":
-      return copy("menubar.metric.antigravity_gemini_5h");
     default:
-      return fallback;
+      return Object.hasOwn(LIMIT_METRICS, id) ? metricName(id) : fallback;
   }
 }
 
@@ -494,7 +474,7 @@ function MenuBarDisplayCard() {
   const confettiOnReset = settings?.confettiOnReset !== false;
 
   return (
-    <article className="rounded-xl border border-oai-gray-200 bg-white p-5 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-6">
+    <article data-tt-card className="tt-mac-menubar rounded-xl border border-oai-gray-200 bg-white p-5 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-6">
       <MenuBarPreview slotConfigs={slotConfigs} showStats={showStats} iconStyle={iconStyle} />
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
@@ -635,7 +615,7 @@ const SECONDARY_WIDGETS = [
 
 function WidgetCatalogCard({ Preview, nameKey, descKey }) {
   return (
-    <article className="flex h-full flex-col rounded-xl border border-oai-gray-200 bg-white p-4 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-5">
+    <article data-tt-card className="tt-mac-widget flex h-full flex-col rounded-xl border border-oai-gray-200 bg-white p-4 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-5">
       <Preview />
       <div className="mt-4">
         <h3 className="text-[15px] font-semibold text-oai-black dark:text-white">
@@ -653,22 +633,27 @@ function WidgetCatalogCard({ Preview, nameKey, descKey }) {
 
 function SectionTitle({ titleKey }) {
   return (
-    <h2 className="mb-4 text-xl font-semibold tracking-tight text-oai-black dark:text-white sm:mb-5 sm:text-2xl">
+    <h2 className="mb-3 text-lg font-semibold tracking-tight text-oai-black dark:text-white">
       {copy(titleKey)}
     </h2>
   );
 }
 
 export function WidgetsPage() {
+  const native = isNativeWindowsApp();
+  const browser = !isNativeEmbed() && typeof navigator !== "undefined" && /Windows NT/i.test(navigator.userAgent);
+  if (native || browser) {
+    return <WindowsWidgets browserOnly={!native} />;
+  }
   return (
     <div className="flex flex-col flex-1 text-oai-black dark:text-oai-white font-oai antialiased">
-      <main className="flex-1 pt-8 sm:pt-10 pb-12 sm:pb-16">
+      <main data-tt-widget-page className="tt-mac-widgets flex-1 pt-6 sm:pt-8 pb-12 sm:pb-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {/* Page header — H1 + adaptive CTA. No page subtitle (the two H2
               sections speak for themselves; subtitles only added title noise). */}
           <FadeIn y={12}>
-            <div className="mb-10 flex items-start justify-between gap-4 sm:mb-12">
-              <h1 className="text-3xl font-semibold tracking-tight text-oai-black dark:text-white sm:text-4xl">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <h1 className="text-2xl font-semibold tracking-tight text-oai-black dark:text-white">
                 {copy("widgets.page.title")}
               </h1>
               <div className="shrink-0">
@@ -679,7 +664,7 @@ export function WidgetsPage() {
 
           {/* Menu Bar — own section, dedicated card */}
           <FadeIn y={12} delay={0.06}>
-            <section aria-label={copy("widgets.menubar.section.title")} className="mb-12 sm:mb-14">
+            <section aria-label={copy("widgets.menubar.section.title")} className="mb-7">
               <SectionTitle titleKey="widgets.menubar.section.title" />
               <MenuBarDisplayCard />
             </section>

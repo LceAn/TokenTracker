@@ -56,7 +56,7 @@ internal sealed record TrayStrings(
                 "小",
                 "中",
                 "大",
-                "桌面限额"),
+                "桌面小组件"),
             NativeLocalization.TraditionalChineseLocale => new(
                 "Microsoft JhengHei UI",
                 "今日",
@@ -82,7 +82,7 @@ internal sealed record TrayStrings(
                 "小",
                 "中",
                 "大",
-                "桌面限額"),
+                "桌面小工具"),
             NativeLocalization.JapaneseLocale => new(
                 "Yu Gothic UI",
                 "今日",
@@ -108,7 +108,7 @@ internal sealed record TrayStrings(
                 "小",
                 "中",
                 "大",
-                "デスクトップ使用枠"),
+                "デスクトップウィジェット"),
             NativeLocalization.KoreanLocale => new(
                 "Malgun Gothic",
                 "오늘",
@@ -134,7 +134,7 @@ internal sealed record TrayStrings(
                 "작게",
                 "보통",
                 "크게",
-                "데스크톱 사용 한도"),
+                "데스크톱 위젯"),
             NativeLocalization.FrenchLocale => new(
                 "Segoe UI Variable Text",
                 "Aujourd'hui",
@@ -160,7 +160,7 @@ internal sealed record TrayStrings(
                 "Petit",
                 "Moyen",
                 "Grand",
-                "Quota du bureau"),
+                "Widget de bureau"),
             _ => new(
                 "Segoe UI Variable Text",
                 "Today",
@@ -186,7 +186,7 @@ internal sealed record TrayStrings(
                 "Small",
                 "Medium",
                 "Large",
-                "Desktop quota"),
+                "Desktop widget"),
         };
     }
 }

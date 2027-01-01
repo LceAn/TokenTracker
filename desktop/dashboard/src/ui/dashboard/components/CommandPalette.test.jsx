@@ -17,6 +17,7 @@ const LABELS = {
   "nav.leaderboard": "Leaderboard",
   "nav.achievements": "Achievements",
   "nav.widgets": "Widgets",
+  "widgets.win.title": "System tray & widgets",
   "nav.pet": "Desktop pet",
   "tools.nav.reset_radar": "Reset Radar",
   "nav.skills": "Skills",
@@ -29,7 +30,7 @@ const LABELS = {
   "cmdk.placeholder": "Search",
 };
 
-// What the build is: Widgets cannot be opened in the Windows and Linux apps.
+// What the build is: Linux has no system widget page.
 const native = vi.hoisted(() => ({ windows: false }));
 
 vi.mock("../../../lib/copy", () => ({
@@ -125,7 +126,7 @@ describe("CommandPalette pages", () => {
 
     const listbox = await openPalette(user);
 
-    expect(pagesOf(listbox)).toContain("Widgets");
+    expect(pagesOf(listbox)).toContain("System tray & widgets");
     expect(pagesOf(listbox)).toContain("Desktop pet");
   });
 });

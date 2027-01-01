@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ChevronDown, ChevronUp, GripHorizontal, Settings2, ArrowUpRight, Check, X } from "lucide-react";
+import { Check } from "lucide-react";
+import { CompactLimits, WidgetFace } from "./components/widgets/WidgetFace.jsx";
+import { WidgetShell } from "./components/widgets/WidgetShell.jsx";
+import { WIDGET_DEFAULTS } from "./components/widgets/widget-data.js";
 import { copy, isCopyLocaleLoaded, loadCopyLocale, setCopyLocale } from "./lib/copy";
 import { desktopQuotaRows, selectQuotaRows, mergeQuotaSnapshot, quotaPeriodLabel, quotaResetCountdown, quotaRunout } from "./lib/desktop-quota.js";
 import { limitProviderName } from "./lib/limits-providers.js";
@@ -13,10 +16,17 @@ export function QuotaWidget() {
   const [expanded, setExpanded] = useState(false);
   const [settings, setSettings] = useState(false);
   const [now, setNow] = useState(Date.now());
-  const drag = useRef(null);
+  const currentView = useRef("quota");
   useEffect(() => {
     const receive = event => {
       if (event.data?.type !== "quota:context") return;
+      const view = event.data.options?.view || "quota";
+      if (currentView.current !== view) {
+        currentView.current = view;
+        setExpanded(false);
+        setSettings(false);
+      }
+      setNow(Date.now());
       setCopyLocale(event.data.locale);
       setContext(previous => ({ ...event.data, limits: mergeQuotaSnapshot(previous.limits, event.data.limits) }));
       // Four languages are not part of the entry chunk (lib/copy). One of them
@@ -56,20 +66,29 @@ export function QuotaWidget() {
     setContext(value => ({ ...value, selected: next }));
     send(JSON.stringify({ type: "quota:select", ids: next }));
   };
-  return <main className={`quota ${context.light ? "light" : ""} ${expanded ? "expanded" : ""} ${stale ? "stale" : ""}`}>
-    <header>
-      {expanded ? <span className="quota-title">{copy("quota.title")}</span> : <span className={`quota-status ${stale ? "stale-status" : ""}`} role="status" aria-label={copy(stale ? "quota.stale" : "quota.remaining")} title={copy(stale ? "quota.stale" : "quota.remaining")}>{stale ? "!" : null}</span>}
-      <button className="drag-handle" aria-label={copy("quota.drag")} title={copy("quota.drag")}
-        onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY }; }}
-        onPointerMove={event => { if (drag.current && event.buttons === 1 && Math.hypot(event.clientX - drag.current.x, event.clientY - drag.current.y) > 4) { drag.current = null; send("quota:drag"); } }}
-        onPointerUp={() => { drag.current = null; }}><GripHorizontal size={14} /></button>
-      {expanded && <button aria-label={copy("quota.choose")} onClick={() => setSettings(value => !value)} aria-pressed={settings}><Settings2 size={13} /></button>}
-      <button className="quota-toggle" aria-label={copy(expanded ? "quota.collapse" : "quota.expand")} aria-expanded={expanded} onClick={toggle}>{expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</button>
-      <button className="quota-close" aria-label={copy("quota.close")} title={copy("quota.close_hint")} onClick={() => send("quota:close")}><X size={14} /></button>
-    </header>
-    {!expanded ? <button className="quota-summary" onClick={toggle} aria-label={copy("quota.expand")}>
-      {compact.length ? compact.map(row => <span className={`compact-metric ${row.remaining <= 10 ? "low" : ""}`} key={row.id} title={`${limitProviderName(row.provider)} · ${label(row)} · ${copy("quota.remaining")}`}><span className="compact-name">{limitProviderName(row.provider)}</span><span className="compact-reading"><strong>{remaining(row)}<small>{copy("quota.percent")}</small></strong></span><span className="compact-reset" title={Number.isFinite(row.resetMs) ? copy("quota.resets", {time: new Intl.DateTimeFormat(context.locale || undefined, {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(row.resetMs))}) : undefined}>{resetText(row)}</span><span className="compact-track quota-track" aria-hidden="true"><span style={{ width: `${row.remaining}%` }} /></span></span>) : <span className="empty-compact">{copy(context.limits ? rows.length ? "quota.unavailable" : "quota.empty" : "quota.loading")}</span>}
-    </button> : <>
+  const options = { ...WIDGET_DEFAULTS, ...context.options };
+  const quota = options.view === "quota";
+  const limits = compact.map(row => ({
+    id: row.id,
+    label: limitProviderName(row.provider),
+    remaining: row.remaining,
+    reading: remaining(row),
+    title: [limitProviderName(row.provider), label(row), copy("quota.remaining")].join(" · "),
+    reset: resetText(row),
+    details: resetText(row, true),
+  }));
+  const empty = copy(stale ? "quota.stale" : context.limits ? rows.length ? "quota.unavailable" : "quota.empty" : "quota.loading");
+  return (
+    <WidgetShell options={options} light={context.light} onSend={send} toggle={toggle}
+      expanded={expanded} stale={quota ? stale : context.usageFailed} saveFailed={context.saveFailed}
+      picking={settings} onPick={() => setSettings(value => !value)}>
+      {!quota && (
+        <WidgetFace options={options} usage={context.usage} failed={context.usageFailed} expanded={expanded} />
+      )}
+      {quota && !expanded && (
+        <CompactLimits limits={limits} empty={empty} />
+      )}
+      {quota && expanded && (
       <div className="quota-content">
         {settings ? rows.map(row => <button className="quota-choice" key={row.id} onClick={() => pick(row.id)} aria-pressed={compact.some(item => { return item.id === row.id; })}><span>{limitProviderName(row.provider)}<small>{label(row)}</small></span>{compact.some(item => { return item.id === row.id; }) && <Check size={14} />}</button>) : compact.map(row => <section className={row.remaining <= 10 ? "low" : ""} key={row.id}>
           <div className="row-title"><span>{limitProviderName(row.provider)}</span><span className="window-label">{label(row)}</span></div>
@@ -78,12 +97,12 @@ export function QuotaWidget() {
           <div className="reset">{resetText(row, true)}</div>
           {!snapshotStale && quotaRunout(row, now) && <div className="reset">{copy("quota.runout")}</div>}
         </section>)}
-        {!rows.length && <p className="quota-empty">{copy(context.limits ? "quota.empty" : "quota.loading")}</p>}
+        {!rows.length && <p className="quota-empty">{empty}</p>}
         {Boolean(rows.length) && !compact.length && !settings && <p className="quota-empty">{copy("quota.unavailable")}</p>}
       </div>
-      <footer><span role="status">{copy(stale ? "quota.stale" : settings ? "quota.pick_two" : "quota.remaining")}</span><button aria-label={copy("quota.dashboard")} title={copy("quota.dashboard")} onClick={() => send("quota:dashboard")}><ArrowUpRight size={14} /></button></footer>
-    </>}
-  </main>;
+      )}
+    </WidgetShell>
+  );
 }
 
 const root = document.getElementById("quota-root");

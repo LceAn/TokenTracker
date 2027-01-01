@@ -124,7 +124,7 @@ html[data-tt-backdrop="dunes"]:not(.dark) #tt-winbtns .tt-winbtn:not(:hover) {
   color: #442419;
 }
 /* Lists without individual cards need a denser reading surface behind small type. */
-html[data-tt-surfaces="on"][data-tt-backdrop="dunes"] [data-tt-surface="page"]:not(:has([data-usage-overview], .tt-settings-sections))::before {
+html[data-tt-surfaces="on"][data-tt-backdrop="dunes"] [data-tt-surface="page"]:not(:has([data-usage-overview], .tt-settings-sections, [data-tt-widget-page]))::before {
   background-color: rgb(var(--tt-base) / clamp(.42, 1 - 1.28 * var(--tt-glass-alpha), 1));
 }
 html[data-tt-surfaces="on"][data-tt-backdrop="dunes"] #app-main-content :is([data-tt-card], .tt-limit-card, .tt-settings-card, .tt-empty-state, .tt-settings-sections aside nav) {
