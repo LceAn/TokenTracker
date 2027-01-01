@@ -92,7 +92,7 @@ it("lets a signed-in visitor star, filter, unstar and submit a private report on
   });
   mount(true);
   await screen.findByText(pack.name);
-  const action = key => screen.getByRole("button",{ name:copy("market."+key) });
+  const action = key => screen.getByRole("button",{ name:copy(`market.${key}`) });
   fireEvent.click(screen.getByTitle(copy("market.star")));
   const undo = await screen.findByTitle(copy("market.unstar"));
   expect(undo).toHaveAttribute("aria-pressed","true");
@@ -103,7 +103,6 @@ it("lets a signed-in visitor star, filter, unstar and submit a private report on
   await screen.findByText(copy("market.sent"));
   expect(request).toHaveBeenCalledWith("account",{ action:"report",id:42,reason:"rights" },undefined);
   fireEvent.change(screen.getByRole("combobox",{name:copy("studio.community")}),{target:{value:"starred"}});
-  expect(request).toHaveBeenCalled();
   await waitFor(()=>expect(request).toHaveBeenCalledWith("account",undefined,undefined,{part:"",q:"",scope:"starred"}));
   fireEvent.click(await screen.findByTitle(copy("market.unstar")));
   await waitFor(()=>expect(screen.queryByText(pack.name)).toBeNull());

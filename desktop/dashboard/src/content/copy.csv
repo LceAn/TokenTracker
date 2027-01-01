@@ -3715,6 +3715,6 @@ features.demo.modelsHint,ui,FeaturesPage,FeaturesPage,modelsHint,"Compare model 
 features.demo.compositionHint,ui,FeaturesPage,FeaturesPage,compositionHint,"Separate input, output and cached reads to understand cost differences.",,active
 market.templates,ui,ThemesPage,ThemesPage,templates,"{{part}} templates",,active
 market.docs,ui,ThemesPage,ThemesPage,docs,"View pack examples and API",,active
-self_host.security,ui,ThemesPage,ThemesPage,security,"Security and operations",,active
+self_host.security,ui,SelfHostPage,SelfHostPage,security,"Security and operations",,active
 radar.site.notice,ui,ResetRadarPage,ResetRadarPage,notice,"Loading the public feed contacts api.tokentracker.cc, which can see your IP address. Your credentials and usage are excluded. The page refreshes the feed every five minutes.",,active
 radar.site.load,ui,ResetRadarPage,ResetRadarPage,load,"Load public feed",,active

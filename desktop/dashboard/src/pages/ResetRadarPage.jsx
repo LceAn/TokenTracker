@@ -624,7 +624,7 @@ function HistoryEntryRow({ item }) {
 export function ResetRadarPage() {
   const { hosted } = React.useContext(SiteContext);
   const [active, setActive] = useState(false);
-  if (!hosted || active) return <RadarFeed />;
+  if (!hosted || active) { return <RadarFeed />; }
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-12 text-oai-black dark:text-white">
       <h1 className="text-3xl font-semibold">{copy("radar.page.title")}</h1>
