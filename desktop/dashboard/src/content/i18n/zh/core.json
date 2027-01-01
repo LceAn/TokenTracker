@@ -1808,5 +1808,6 @@
   "settings.usage.density_hint": "同时调整工具卡片和展开后的模型明细。",
   "settings.usage.standard": "标准",
   "settings.usage.compact": "紧凑",
-  "settings.usage.list": "列表"
+  "settings.usage.list": "列表",
+  "settings.search.quick": "常用设置"
 }

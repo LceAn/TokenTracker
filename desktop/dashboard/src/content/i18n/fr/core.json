@@ -1474,5 +1474,6 @@
   "settings.usage.density_hint": "Pour les cartes des outils et le détail des modèles.",
   "settings.usage.standard": "Standard",
   "settings.usage.compact": "Compact",
-  "settings.usage.list": "Liste"
+  "settings.usage.list": "Liste",
+  "settings.search.quick": "Réglages courants"
 }

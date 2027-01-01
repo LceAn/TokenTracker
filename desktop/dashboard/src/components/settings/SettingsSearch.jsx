@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { copy } from "../../lib/copy";
+import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { findSettings } from "./settings-index.js";
 
 export function SettingsSearch({ sections, onSelect, ...availability }) {
@@ -8,10 +9,10 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
   const listId = useId();
   const resultsBox = useRef(null);
   const [text, setText] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [open, setOpen] = useState(false);
+  const material = useMaterialDesktop();
   const [index, setIndex] = useState(0);
-  const open = focused && Boolean(text.trim());
-  const results = open ? findSettings(text, sections, availability) : [];
+  const results = open ? findSettings(text, sections, { ...availability, material }) : [];
   const active = Math.min(index, results.length - 1);
   const optionId = (i) => `${listId}-${i}`;
 
@@ -36,6 +37,7 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
   }
 
   function choose({ id, view, target }) {
+    setOpen(false);
     change("");
     input.current?.blur();
     onSelect(id, view, target);
@@ -45,8 +47,13 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
-      if (text) change("");
-      else input.current.blur();
+      if (open || text) {
+        change("");
+        setOpen(false);
+      } else input.current.blur();
+    } else if (!open && event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
     } else if (results.length && event.key === "Enter") {
       event.preventDefault();
       choose(results[active]);
@@ -74,9 +81,10 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
         aria-keyshortcuts="/"
         placeholder={label}
         value={text}
-        onChange={(event) => change(event.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onChange={(event) => { change(event.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
         onKeyDown={handleKey}
         className="h-10 w-full min-w-0 bg-transparent text-sm text-oai-gray-900 outline-none placeholder:text-oai-gray-500 dark:text-white dark:placeholder:text-oai-gray-400"
       />
@@ -92,6 +100,9 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
       )}
       {open && (
         <div ref={resultsBox} className="tt-settings-results absolute right-0 z-30 overflow-y-auto overscroll-contain rounded-xl border border-oai-gray-200 bg-white p-1.5 shadow-xl dark:border-oai-gray-700 dark:bg-oai-gray-900">
+          {!text.trim() && (
+            <div className="px-3 pt-2 pb-1 text-xs font-medium">{copy("settings.search.quick")}</div>
+          )}
           <ul role="listbox" id={listId} aria-label={label}>
             {results.map(({ id, view, Icon, match, path }, i) => (
               <li key={id + "/" + view + "/" + match} id={optionId(i)} role="option" aria-selected={active === i}

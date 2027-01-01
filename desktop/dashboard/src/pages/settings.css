@@ -70,7 +70,14 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
   top: calc(100% - 0.5rem);
   right: var(--settings-inset);
   width: min(calc(100% - 2 * var(--settings-inset)), 26rem);
-  max-height: min(52dvh, 22rem);
+  max-height: min(58dvh, 26rem);
+}
+/* An open picker can cover a second layer of sticky controls. Keep their
+   text from showing through even when the panel uses a transparent theme. */
+.tt-preferences .tt-settings-header .tt-settings-results {
+  background: rgb(var(--settings-bg) / 0.98);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 .tt-settings-results .tt-search-symbol {
   flex: none;

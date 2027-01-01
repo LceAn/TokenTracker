@@ -3431,3 +3431,4 @@ radar.alert.body_confirmed,ui,ResetRadarPage,ResetRadarPage,alert_confirmed,"You
 radar.alert.body_rolling,ui,ResetRadarPage,ResetRadarPage,alert_rolling,"A global {{provider}} quota reset is rolling out now.",,active
 radar.alert.body_announced,ui,ResetRadarPage,ResetRadarPage,alert_announced,"A global {{provider}} quota reset was just announced.",,active
 radar.sidebar.active_aria,ui,*,Sidebar,sidebar_active_radar,"Active reset signal",,active
+settings.search.quick,ui,SettingsPage,SettingsSearch,search_quick,Frequently used,,active

@@ -248,7 +248,8 @@ function SettingsSections() {
           </select>
         </div>
         <SettingsSearch sections={sections} onSelect={selectSection} native={native}
-          signedIn={accountSettings.signedIn} hasServer={instance.available} local={local} />
+          signedIn={accountSettings.signedIn} showCloudSync={accountSettings.showLocalCloudSync}
+          hasServer={instance.available} local={local} />
       </div>
 
       <div className="tt-settings-sections grid min-w-0">

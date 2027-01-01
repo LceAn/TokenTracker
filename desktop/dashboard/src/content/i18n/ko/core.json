@@ -1515,5 +1515,6 @@
   "settings.usage.density_hint": "도구 카드와 모델 세부 정보에 적용합니다.",
   "settings.usage.standard": "기본",
   "settings.usage.compact": "작게",
-  "settings.usage.list": "목록"
+  "settings.usage.list": "목록",
+  "settings.search.quick": "자주 쓰는 설정"
 }

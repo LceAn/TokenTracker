@@ -1515,5 +1515,6 @@
   "settings.usage.density_hint": "ツールカードとモデルの詳細に適用します。",
   "settings.usage.standard": "標準",
   "settings.usage.compact": "コンパクト",
-  "settings.usage.list": "リスト"
+  "settings.usage.list": "リスト",
+  "settings.search.quick": "よく使う設定"
 }

@@ -3,18 +3,20 @@ import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 
 // Index the translated names of settings, never the values entered by the user.
 // A blank view opens the section's default, just like a click in the rail.
-function destinations({ native, local, hasServer, signedIn }) {
+function destinations({ native, local, hasServer, signedIn, showCloudSync, material }) {
   const windows = isNativeWindowsApp() || native.settings?.platform === "windows";
   return {
     appearance: [
-      ["", "settings.appearance.view.palette", "settings.theme.style.title",
+      ["", "settings.appearance.view.palette", "settings.theme.style.title", "settings.theme.built_in",
         "settings.theme.style.material", "settings.theme.style.standard",
         "settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system",
         "settings.theme.accent", "settings.theme.tone", "settings.theme.custom_title",
         "settings.theme.import", "settings.theme.export", "settings.theme.io_title"],
-      ["glass", "settings.appearance.view.glass", "settings.appearance.glass.label",
-        "settings.theme.look.surfaces", "settings.theme.look.backdrop_dunes", "settings.theme.look.transparency", "settings.theme.look.blur",
-        "settings.theme.look.liquid", "settings.theme.look.backdrop", "settings.theme.look.radius"],
+      ["glass", "settings.appearance.view.glass", "settings.theme.look.radius",
+        ...(material ? [] : ["settings.appearance.glass.label", "settings.theme.look.surfaces",
+          "settings.theme.look.backdrop", "settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",
+          "settings.theme.look.backdrop_image", "settings.theme.look.transparency", "settings.theme.look.blur",
+          "settings.theme.look.liquid"])],
       ["theme", "settings.appearance.view.theme", "settings.appearance.language.label",
         "settings.usage.layout", "settings.usage.toolbar", "settings.usage.classic", "usage.overview.tablist_aria",
         "settings.usage.density", "settings.usage.standard", "settings.usage.compact", "settings.usage.list",
@@ -22,7 +24,9 @@ function destinations({ native, local, hasServer, signedIn }) {
         "settings.appearance.token_format.label", "settings.appearance.token_unit.label",
         "settings.appearance.token_grouping.label"],
       ["sidebar", "settings.appearance.view.sidebar", "settings.appearance.sidebar.label",
-        "settings.appearance.sidebar_layout.label", "settings.appearance.sidebar.items"],
+        "settings.appearance.sidebar_layout.label", "settings.appearance.sidebar.items", "settings.appearance.sidebar.reset",
+        "settings.appearance.sidebar_layout.community", "settings.appearance.sidebar_layout.communityV1",
+        "settings.appearance.sidebar_layout.official"],
       native.available && !windows && ["alerts", "settings.appearance.view.alerts",
         "settings.menubar.toastOnReset", "settings.menubar.confettiOnReset"],
     ],
@@ -36,7 +40,7 @@ function destinations({ native, local, hasServer, signedIn }) {
       local && ["custom", "settings.limits.view.custom"],
       ["providers", "settings.limits.providers"],
     ],
-    prices: [["", null, "settings.prices.title", "settings.prices.rules.title", "settings.model_groups.title"]],
+    prices: [["", null, "settings.prices.title", local && "settings.prices.rules.title", "settings.model_groups.title"]],
     "local-data": [["", null, "settings.local_data.import", "settings.local_data.export",
       "settings.local_data.sources", native.available && "settings.menubar.syncNow",
       windows && "settings.local_data.wsl.title"]],
@@ -46,16 +50,20 @@ function destinations({ native, local, hasServer, signedIn }) {
     ],
     cloud: [
       hasServer && ["", "settings.cloud.view.server"],
-      ["account", "settings.cloud.view.account"],
-      ["tools", "settings.cloud.view.tools", "settings.account.cloudSync"],
+      [hasServer ? "account" : "", "settings.cloud.view.account"],
+      ["tools", "settings.cloud.view.tools", showCloudSync && "settings.account.cloudSync"],
     ],
     network: [["", null, "settings.network.mode.label", "settings.network.host.label", "settings.network.port.label"]],
     labs: [["", null, "settings.labs.qpd.label", "settings.labs.sessions.label",
-      native.settings?.dynamicIslandSupported && "settings.labs.island.label"]],
+      native.available && native.settings?.dynamicIslandSupported && "settings.labs.island.label",
+      native.available && native.settings?.dynamicIslandSupported && native.settings?.dynamicIslandEnabled &&
+        "settings.labs.island_hide_menubar.label"]],
     about: [
       ["", null],
       ["updates", "settings.about.view.updates", "settings.update.enabled.label", "settings.update.auto.label",
         "settings.update.channel.label", "settings.update.interval.label", "settings.update.whatsNew.label",
+        "settings.update.source.label", native.available && native.settings?.updateChannelSupported && "settings.menubar.updateChannel",
+        native.available && native.settings?.openAfterUpdateSupported && "settings.menubar.openAfterUpdate",
         "settings.menubar.checkUpdates"],
       ["features", "settings.about.view.features"],
       ["pulls", "settings.about.view.pulls"],
@@ -96,21 +104,33 @@ function rank(name, path, terms) {
   return terms.every((term) => leaf.includes(term) || route.includes(term)) ? 4 : -1;
 }
 
+// Fixed shortcuts, not personal history. Reuse the index so that unavailable
+// pages and settings can never leak into this list.
+const quickKeys = [
+  "settings.appearance.language.label", "settings.theme.look.backdrop", "settings.usage.density",
+  "settings.appearance.sidebar.items", "settings.prices.title", "settings.menubar.checkUpdates",
+];
+
 export function findSettings(text, sections, availability) {
   const query = normalize(text);
-  if (!query) return [];
+  const quick = !text.trim();
+  if (!quick && !query) return [];
   const terms = query.split(" ");
   const pages = destinations(availability);
   const results = [];
   for (const { id, label, Icon } of sections) {
     for (const [view, title, ...keys] of (pages[id] || []).filter(Boolean)) {
       const page = title ? copy(title) : label;
-      const names = new Map([[page, page]]);
-      for (const key of keys.filter(Boolean)) names.set(copy(key), copy(rowFor.get(key) || key));
-      if (!view && !names.has(label)) names.set(label, label);
-      for (const [match, target] of names) {
+      const names = new Map();
+      if (!quick) names.set(page, title);
+      for (const key of keys.filter(Boolean)) {
+        if (!quick || quickKeys.includes(key)) names.set(copy(key), key);
+      }
+      if (!quick && !view && !names.has(label)) names.set(label, null);
+      for (const [match, key] of names) {
+        const target = rowFor.has(key) ? copy(rowFor.get(key)) : match;
         const path = [...new Set([label, page])].filter((item) => item !== match).join(" / ");
-        const score = rank(match, path, terms);
+        const score = quick ? quickKeys.indexOf(key) : rank(match, path, terms);
         if (score >= 0) results.push({ id, view, Icon, match, path, score, target });
       }
     }

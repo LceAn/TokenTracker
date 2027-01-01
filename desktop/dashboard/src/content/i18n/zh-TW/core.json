@@ -1749,5 +1749,6 @@
   "settings.usage.density_hint": "同步調整工具卡片與展開後的模型明細。",
   "settings.usage.standard": "標準",
   "settings.usage.compact": "緊湊",
-  "settings.usage.list": "清單"
+  "settings.usage.list": "清單",
+  "settings.search.quick": "常用設定"
 }

@@ -31,6 +31,10 @@ const LABELS = {
   "settings.page.title": "Settings",
   "settings.nav.group.usage": "Usage & data",
   "settings.search.label": "Search settings",
+  "settings.search.quick": "Frequently used",
+  "settings.theme.look.backdrop": "Wallpaper",
+  "settings.prices.rules.title": "Personal price rules",
+  "settings.account.cloudSync": "Sync my data",
   "settings.search.empty": "No matches",
   "settings.search.clear": "Clear search",
   "settings.nav.choose": "Choose category",
@@ -426,6 +430,28 @@ describe("SettingsPage category navigation", () => {
     }
   });
 
+  it("offers fixed shortcuts, respects composition and never saves the user's query", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderSettings();
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    await user.keyboard("/");
+    expect(screen.getByText("Frequently used")).toBeVisible();
+    expect(screen.getByRole("option", { name: /Language/ })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(search).toHaveFocus();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("listbox")).toBeVisible();
+    await user.type(search, "blur");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }));
+    expect(search).toHaveValue("blur");
+    await user.keyboard("{Escape}{Escape}");
+    expect(search).not.toHaveFocus();
+    await user.keyboard("/");
+    expect(search).toHaveValue("");
+    expect(screen.getByText("Frequently used")).toBeVisible();
+  });
+
   it("keeps slash input and the global command shortcut available while editing", async () => {
     const user = userEvent.setup();
     renderSettings();
@@ -458,7 +484,7 @@ describe("SettingsPage category navigation", () => {
     const user = userEvent.setup();
     renderSettings();
     const search = screen.getByRole("combobox", { name: "Search settings" });
-    for (const text of ["Public profile", "Custom credit", "Server", "Network"]) {
+    for (const text of ["Public profile", "Custom credit", "Server", "Network", "Personal price rules", "Sync my data"]) {
       await user.type(search, text);
       expect(screen.getByText("No matches")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Clear search" }));
