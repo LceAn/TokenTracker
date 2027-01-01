@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, GripHorizontal, Settings2, ArrowUpRight, Check,
 import { copy, isCopyLocaleLoaded, loadCopyLocale, setCopyLocale } from "./lib/copy";
 import { desktopQuotaRows, selectQuotaRows, mergeQuotaSnapshot, quotaPeriodLabel, quotaResetCountdown, quotaRunout } from "./lib/desktop-quota.js";
 import { limitProviderName } from "./lib/limits-providers.js";
+import { parseWidget } from "./lib/theme/pack";
 import "./quota.css";
 
 function send(message) { window.chrome?.webview?.postMessage(message); }
@@ -56,7 +57,10 @@ export function QuotaWidget() {
     setContext(value => ({ ...value, selected: next }));
     send(JSON.stringify({ type: "quota:select", ids: next }));
   };
-  return <main className={`quota ${context.light ? "light" : ""} ${expanded ? "expanded" : ""} ${stale ? "stale" : ""}`}>
+  const skin = parseWidget(context.theme);
+  const style = skin && skin.accent !== "auto"
+    ? { "--accent-start": skin.accent, "--accent-end": skin.accent } : undefined;
+  return <main data-reset={skin?.showReset === false ? "hidden" : undefined} data-bar={skin?.bar} style={style} className={`quota ${context.light ? "light" : ""} ${expanded ? "expanded" : ""} ${stale ? "stale" : ""}`}>
     <header>
       {expanded ? <span className="quota-title">{copy("quota.title")}</span> : <span className={`quota-status ${stale ? "stale-status" : ""}`} role="status" aria-label={copy(stale ? "quota.stale" : "quota.remaining")} title={copy(stale ? "quota.stale" : "quota.remaining")}>{stale ? "!" : null}</span>}
       <button className="drag-handle" aria-label={copy("quota.drag")} title={copy("quota.drag")}

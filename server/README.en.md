@@ -1,5 +1,7 @@
 # Server: deploy the community edition's cloud
 
+The [standalone Server package](PACKAGE.md) includes prebuilt web assets, functions and an incremental themes upgrade. The steps below also support source builds.
+
 [简体中文](README.md) · **English**
 
 This guide is about running a cloud for the TokenTracker community edition: accounts, device pairing, usage sync, and the web dashboard you use in a browser. **This fork's hosted instance, [token.lcean.com](https://token.lcean.com), is deployed the way described here.**
@@ -13,8 +15,10 @@ Every step was walked through from scratch with InsForge v2.3.3 on 2026-11-29, e
 | Part | Where | What it is responsible for |
 | --- | --- | --- |
 | InsForge platform | `api.example.com` | An open-source backend as a service: PostgreSQL, sign-in, the data API, the function runtime |
-| TokenTracker's application part | installed into InsForge | Tables, permissions and 22 backend functions |
+| TokenTracker's application part | installed into InsForge | Tables, permissions and 24 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
+
+The Themes page supports community sharing. Run the installer through step 23, deploy the functions and update the web build. See the [pack format and API](../docs/theme-packs.md) (Chinese).
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
 - Accounts are separate: nothing is shared with the official accounts or the official public leaderboard, and no data goes to the official backend. The instance has a leaderboard of its own; see "The leaderboard and profile pages".
@@ -82,7 +86,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 23 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last seven are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice"); `20-self-host-usage-badges`, the tables and functions behind the twelve achievements worked out from uploaded usage (see "The achievements worked out from usage"); and `21-self-host-badge-profile`, the badge a user wears as a title, the ones shown first on their profile page, and the rule that a place is a badge only on a board large enough (see "A badge worn as a title, and a badge for a README" and "A place is a badge on a board large enough").
+The file carries its own transaction and installation lock: if any step fails, the whole transaction rolls back and nothing is left half-installed. When all goes well, the last line is `COMMIT`. It runs 25 steps, each recorded in the installation ledger (seven of them are named by date rather than by number); the last nine are this fork's own: `15-cloud-order-columns`, which the billing function reads; `16-official-account-links`, the table for linked official cloud accounts (see step 5); `17-self-host-leaderboard`, the leaderboard; `18-self-host-device-badges`, the table behind the badges a device shares across an account (see "The badges a device computes"); `19-self-host-device-merge`, the table behind the merging of a device record that is registered twice (see "Merging a device record that is registered twice"); `20-self-host-usage-badges`, the tables and functions behind the twelve achievements worked out from uploaded usage (see "The achievements worked out from usage"); `21-self-host-badge-profile`, the badge a user wears as a title, the ones shown first on their profile page, and the rule that a place is a badge only on a board large enough (see "A badge worn as a title, and a badge for a README" and "A place is a badge on a board large enough"), `22-self-host-model-groups` for model groups and `23-self-host-themes` for community themes.
 
 Check the installation ledger, which should have 23 rows:
 
@@ -106,7 +110,7 @@ Back in the root of the repository on the build machine:
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-This gives you 22 bundled functions and a manifest, `functions.json`.
+This gives you 24 bundled functions and a manifest, `functions.json`.
 
 The function runtime needs to know one address: where the verification link that device pairing opens should lead. Put it in a small file, `tokentracker.env`:
 
@@ -130,7 +134,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-When it prints `22 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 22 overrun one window by seven: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
+When it prints `24 functions deployed`, it is done. To move to a new version later, run the same command again: functions that exist are updated, new ones are created, and an update takes effect at once. InsForge allows 15 function writes per five minutes by default (creating, updating and deleting all count), so 24 overrun one window by nine: the script is stopped at the sixteenth, waits as long as the instance says (five minutes at most) and carries on by itself when the window is over. Running it again right after a deploy is rate limited in the same way. An instance whose operator has raised the limit is not affected.
 
 That is the only secret you need to add. InsForge already gives the functions `INSFORGE_BASE_URL`, `ANON_KEY`, `API_KEY` and its signing public key; the deploy script leaves these platform-managed ones alone.
 
@@ -206,7 +210,7 @@ Never put the admin key, a service-role key or a signing secret into the web das
 Confirm each of these on the real HTTPS address:
 
 1. **The platform is up.** `curl https://api.example.com/api/health` answers `"status":"ok"`.
-2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 22:
+2. **All functions are there.** Run this on the machine that has the `admin-key` file; it should print 24:
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -449,7 +453,7 @@ The next few come from an earlier self-hosting record, on older code. We did not
 | `cloudflare/` | The source of the official hosted cloud's newer backend (a Cloudflare Worker). It is tied to upstream's accounts, payments, public leaderboard and domains, and **is not supported for self-hosting** |
 | `docs/` | Upstream's self-hosting documents, as they wrote them |
 
-One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/), 49 `.ts` files. They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 22 that self-hosting needs from there. For the leaderboard's two and the two images it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
+One part of the server code lives outside this directory: the **backend function sources** are in [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/). They share type definitions with the dashboard, which is why upstream keeps them under `dashboard/`. This fork leaves them there so that the weekly upstream sync does not run into a large number of conflicts. `build-functions.cjs` reads the 24 that self-hosting needs from there. For the leaderboard's two and the two images it takes everything but the handler; the handler is this fork's own, in `self-host/functions/`.
 
 ## Where requests go: official cloud versus a self-hosted instance
 

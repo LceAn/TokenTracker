@@ -98,10 +98,12 @@ test("the step is appended after the device merge's, and an instance that had th
     const owner=randomUUID();const device=randomUUID();
     await db.query("INSERT INTO auth.users(id,email,profile) VALUES($1,'ada@older.example','{\"name\":\"\"}')",[owner]);
     await db.query("INSERT INTO tokentracker_devices(id,user_id,device_name,machine_id) VALUES($1,$2,'Old host','machine-1')",[device,owner]);
-    for(const offset of [-3,-2,-1]) {
+    // Keep these three days in one UTC week. A rolling window can straddle
+    // Monday and legitimately earn momentum on the very data meant to lack it.
+    for(const offset of [0,1,2]) {
       await db.query(`INSERT INTO tokentracker_hourly(user_id,device_id,hour_start,source,model,input_tokens,cached_input_tokens,
         cache_creation_input_tokens,output_tokens,reasoning_output_tokens,total_tokens,conversations)
-        VALUES($1,$2,$3,'codex','gpt-6',60000000,0,0,0,0,60000000,1)`,[owner,device,fromToday(offset)]);
+        VALUES($1,$2,$3,'codex','gpt-6',60000000,0,0,0,0,60000000,1)`,[owner,device,weekDay(1,offset)]);
     }
     assert.equal((await db.query("SELECT to_regclass('public.tokentracker_user_badges') AS name")).rows[0].name,null);
     const asTheServer=(name,args)=>db.transaction(async tx=>{
@@ -419,7 +421,7 @@ test("the two functions are built with the bundle, read the badges by name, and 
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),"self-host-usage-badges-build-"));
   try {
     const built=await buildFunctions(directory);
-    assert.equal(built.functions.length,23);
+    assert.equal(built.functions.length,24);
     const [list,profile]=await Promise.all(["tokentracker-leaderboard","tokentracker-leaderboard-profile"]
       .map(slug=>fs.readFile(path.join(directory,slug+".js"),"utf8")));
     // Each makes the badges current, then reads what it shows: the list the

@@ -75,7 +75,8 @@ describe("ThemesPage (this fork)", () => {
     }
     // Only a theme has code to carry away: the default look is what the page wears with no theme.
     const defaultCard = screen.getByRole("heading", { level: 3, name: DEFAULT_NAME }).closest("article");
-    expect(within(defaultCard).queryByRole("button")).toBeNull();
+    expect(within(defaultCard).queryByRole("button", { name: "themes.copy" })).toBeNull();
+    expect(within(defaultCard).getByRole("button", { name: "studio.edit" })).toBeEnabled();
     for (const source of BUILT_IN_THEMES) {
       expect(copyButton(parseTheme(source).theme)).toBeInTheDocument();
     }
@@ -105,14 +106,30 @@ describe("ThemesPage (this fork)", () => {
     expect(showToastMock).not.toHaveBeenCalled();
   });
 
-  it("says how a theme is made, and where one can be offered", () => {
+  it("keeps the file formats behind help and offers suggestions separately from publishing", () => {
     mount();
+    expect(screen.getAllByRole("button", { name: /^studio.download ·/ })).toHaveLength(3);
     const how = screen.getByRole("region", { name: "themes.how.title" });
-    expect(within(how).getByText("themes.how.body")).toBeInTheDocument();
-    expect(within(how).getByText("themes.how.start")).toBeInTheDocument();
+    expect(within(how).getByText("themes.how.body")).not.toBeVisible();
+    expect(within(how).getByText("themes.how.start")).not.toBeVisible();
+    expect(within(how).getByText("tt-pack/v1")).not.toBeVisible();
+    fireEvent.click(within(how).getByText("themes.how.files"));
+    expect(within(how).getByText("tt-theme/v1")).toBeVisible();
+    expect(within(how).getByText("tt-pack/v1")).toBeVisible();
+    fireEvent.click(within(how).getByText("themes.how.community"));
     const offer = within(how).getByRole("link", { name: "themes.share" });
     expect(offer.getAttribute("href")).toBe(`${ISSUES_URL}/new/choose`);
     expect(offer.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("opens a built-in as an editable interface-only copy without applying it", () => {
+    mount();
+    fireEvent.click(within(cardOf(worn(0))).getByRole("button", { name:"studio.edit" }));
+    expect(screen.getByLabelText("studio.name")).toHaveValue("settings.theme.name.sea-salt");
+    expect(screen.getByLabelText("studio.dashboard")).toBeChecked();
+    expect(screen.getByLabelText("studio.widget")).not.toBeChecked();
+    expect(screen.getByLabelText("studio.pet")).not.toBeChecked();
+    expect(screen.getByRole("button", {name: "themes.exportColors"})).toBeEnabled();
   });
 
   it("gives no code for a theme the account has not earned, and says on its card what opens it", () => {

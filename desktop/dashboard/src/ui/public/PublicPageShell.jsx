@@ -10,6 +10,7 @@
 // the page comes from the copy registry.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { CHANGELOG_URL, LATEST_RELEASE_URL, REPO_URL, ROADMAP_URL, UPSTREAM_REPO_URL } from "../../lib/release-repo";
@@ -44,12 +45,18 @@ function Brand() {
 
 // The header lies across the whole width, so that what scrolls under it is
 // covered; what it holds is set in the page's own column, over the page's edge.
-function Header({ active, wide }) {
+export function PublicHeader({ active, wide }) {
+  const [open, setOpen] = useState(false);
   return (
     <header className="tt-public-header z-20 border-b border-oai-gray-200 bg-oai-white/90 backdrop-blur-md dark:border-oai-gray-800 dark:bg-oai-gray-950/90">
-      <div className={cn("mx-auto flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6", wide ? "max-w-6xl" : "max-w-5xl")}>
+      <div className={cn("tt-public-row mx-auto flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6", wide ? "max-w-6xl" : "max-w-5xl")}>
         <Brand />
-        <nav aria-label={copy("public.nav.label")}>
+        <button className="tt-public-toggle" type="button" aria-label={copy("public.nav.label")} aria-controls="site-places" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <nav className="tt-public-menu" id="site-places" data-open={open} aria-label={copy("public.nav.label")}
+          onClick={event => { if (event.target.closest("a")) setOpen(false); }}
+          onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>
           <ul className="flex flex-wrap items-center gap-1">
             {PLACES.map((place) => {
               const current = place.id === active;
@@ -150,7 +157,7 @@ function Footer({ share }) {
 export function PublicPageShell({ active, share, wide = false, children }) {
   return (
     <div className="flex flex-1 flex-col font-oai text-oai-black dark:text-oai-white">
-      <Header active={active} wide={wide} />
+      <PublicHeader active={active} wide={wide} />
       <main className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-12", wide ? "max-w-6xl" : "max-w-5xl")}>{children}</main>
       <div className={cn("mx-auto w-full px-4 pb-8 sm:px-6", wide ? "max-w-6xl" : "max-w-5xl")}>
         <Footer share={share} />

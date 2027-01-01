@@ -2936,14 +2936,14 @@ settings.theme.export_none,ui,SettingsPage,ThemePalette,export_none,Choose a the
 settings.theme.export_file,ui,SettingsPage,ThemePalette,export_file,"Download the file",,active
 settings.theme.export_copy,ui,SettingsPage,ThemePalette,export_copy,"Copy the code",,active
 settings.theme.import,ui,SettingsPage,ThemePalette,import,"Import a theme",,active
-settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,Choose a tt-theme/v1 JSON file or paste its contents.,,active
+settings.theme.import_hint,ui,SettingsPage,ThemePalette,import_hint,Open or paste a tt-theme/v1 palette or a tt-pack/v1 pack. Choose parts of a pack before applying.,,active
 settings.theme.import_file,ui,SettingsPage,ThemePalette,import_file,"Choose a file",,active
 settings.theme.import_paste,ui,SettingsPage,ThemePalette,import_paste,"Paste code",,active
 settings.theme.paste_hint,ui,SettingsPage,ThemeImportDialog,paste_hint,"Paste a theme’s JSON here.",,active
 settings.theme.paste_area,ui,SettingsPage,ThemeImportDialog,paste_area,"Theme code",,active
 settings.theme.import_apply,ui,SettingsPage,ThemeImportDialog,import_apply,"Import",,active
 settings.theme.import_problem,ui,SettingsPage,ThemeImportDialog,import_problem,"This theme cannot be used:",,active
-settings.theme.problem.schema,ui,SettingsPage,ThemeImportDialog,problem_schema,"“schema” is not “tt-theme/v1”.",,active
+settings.theme.problem.schema,ui,SettingsPage,ThemeImportDialog,problem_schema,Expected tt-theme/v1 or tt-pack/v1.,,active
 settings.theme.problem.whole,ui,SettingsPage,ThemeImportDialog,problem_whole,"This is not a theme: it is not a JSON object.",,active
 settings.theme.problem.section,ui,SettingsPage,ThemeImportDialog,problem_section,"“{{path}}” is not a block of settings.",,active
 settings.theme.problem.id,ui,SettingsPage,ThemeImportDialog,problem_id,"“id” may only hold small letters, digits and hyphens.",,active
@@ -3029,17 +3029,16 @@ features.web.search,ui,FeaturesPage,CompareTable,search,"Search the table",,acti
 features.web.searchNone,ui,FeaturesPage,CompareTable,searchNone,"No row of the table says that.",,active
 features.web.oneColumn,ui,FeaturesPage,CompareTable,oneColumn,"Showing one column at a time. Pick another above.",,active
 features.web.view,ui,SettingsPage,FeatureGuide,view,"See it on the web",,active
-themes.title,ui,ThemesPage,ThemesPage,title,"Themes",,active
-themes.lead,ui,ThemesPage,ThemesPage,lead,"A theme is one piece of JSON: the colours of the interface, its glass and its corners. Copy a theme’s code and paste it under Settings → Appearance → Theme, and the whole interface follows.",,active
-themes.defaultHint,ui,ThemesPage,ThemesPage,defaultHint,"The look the app starts with. Nothing to paste.",,active
+themes.title,ui,ThemesPage,ThemesPage,title,"Theme studio",,active
+themes.lead,ui,ThemesPage,ThemesPage,lead,"Preview your colors, quota widget and desktop pet before applying or downloading a theme.",,active
 themes.copy,ui,ThemesPage,ThemesPage,copy,"Copy theme code",,active
 themes.copied,ui,ThemesPage,ThemesPage,copied,"Theme code copied. Paste it under Settings → Appearance → Theme.",,active
-themes.how.title,ui,ThemesPage,ThemesPage,title,"How a theme is made",,active
-themes.how.body,ui,ThemesPage,ThemesPage,body,"A theme is a JSON file. Its schema is tt-theme/v1; it has an id (lower-case letters, digits and dashes), a name, an author and a version. colors names six colours for light and six for dark, each as hex: accent, bg, surface, text, muted and border. glass is optional — controls and surfaces as switches, transparency 0–0.9, blur 0–40 px, saturation 0.5–2, refraction, rim and light 0–2, dispersion 0–0.5 — and so are shape (radius, 0–2) and backdrop (kind: none, aurora or image; an image as an https address or a data URL under 2 MB). A field left out takes its default. The words must stand out from their background: text too close in colour to bg or surface is refused on import.",,active
-themes.how.start,ui,ThemesPage,ThemesPage,start,"The quickest way is to start from one on this page: copy its code and change the colours. A theme whose words are hard to read on their background is refused when it is pasted, with the reason.",,active
-themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"unlock belongs to the themes that come with the app: the badge and the tier of it that open one of them. In a theme of your own it does nothing, and a theme brought in is worn as it is.",,active
-themes.share,ui,ThemesPage,ThemesPage,share,"Share a theme you made",,active
-themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Some of these open with an achievement: earn the badge and tier a card names, then choose the theme under Settings → Appearance → Theme.",,active
+themes.how.title,ui,ThemesPage,ThemesPage,title,"Using and sharing themes",,active
+themes.how.body,ui,ThemesPage,ThemesPage,body,"Download the pack, then open it in the desktop app under Settings → Appearance → Theme. If you only see a color import option, use “Download colors only”.",,active
+themes.how.start,ui,ThemesPage,ThemesPage,start,"Select just the parts you want below the preview. Everything else stays as it is when you apply the pack.",,active
+themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"Both formats use JSON. To edit one by hand, download a sample and open it here to check the result.",,active
+themes.share,ui,ThemesPage,ThemesPage,share,"Suggest a built-in theme on GitHub",,active
+themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Earn the badge shown on a locked palette to use it.",,active
 settings.theme.look_hint,ui,SettingsPage,ThemePalette,look_hint,These adjustments are included when you export a theme.,,active
 settings.theme.look.surfaces,ui,SettingsPage,ThemePalette,look_surfaces,"Glass on cards and panels",,active
 settings.theme.look.surfaces_hint,ui,SettingsPage,ThemePalette,look_surfaces_hint,"The main card, Settings' sections and dialogs turn translucent, and what is behind them shows through.",,active
@@ -3394,3 +3393,108 @@ usage.models.restore,ui,DashboardPage,ModelRowActions,restore,"Restore original 
 usage.models.duplicate,ui,DashboardPage,ModelRowActions,duplicate,"Another model already uses this name. Use Merge to combine them.",,active
 usage.models.save_error,ui,DashboardPage,ModelRowActions,save_error,"Could not save the display name on this device.",,active
 usage.models.unavailable,ui,DashboardPage,ModelRowActions,unavailable,"Merging requires another model and a writable model group list.",,active
+themes.colour.edit,ui,ThemesPage,PaletteTools,edit,"Edit palette",,active
+themes.colour.bg,ui,ThemesPage,PaletteTools,bg,"Background",,active
+themes.colour.surface,ui,ThemesPage,PaletteTools,surface,"Cards",,active
+themes.colour.text,ui,ThemesPage,PaletteTools,text,"Text",,active
+themes.colour.muted,ui,ThemesPage,PaletteTools,muted,"Secondary text",,active
+themes.colour.border,ui,ThemesPage,PaletteTools,border,"Borders",,active
+themes.colour.contrast,ui,ThemesPage,PaletteTools,contrast,"Text contrast",,active
+themes.colour.fix,ui,ThemesPage,PaletteTools,fix,"Adjust text color",,active
+themes.colour.weak,ui,ThemesPage,PaletteTools,weak,"{{mode}} · Text blends into the background or cards. Adjust the colors to continue.",,active
+themes.preview,ui,ThemesPage,ThemesPage,preview,"Live preview",,active
+themes.choose,ui,ThemesPage,ThemesPage,choose,"Choose at least one part to preview.",,active
+themes.typeSize,ui,ThemesPage,ThemesPage,typeSize,"Text size",,active
+themes.follow,ui,ThemesPage,ThemesPage,follow,"Match the interface color",,active
+themes.includes,ui,ThemesPage,ThemesPage,includes,"Included in the pack",,active
+themes.reset,ui,ThemesPage,ThemesPage,reset,"Reset",,active
+themes.new,ui,ThemesPage,ThemesPage,new,"New theme",,active
+themes.tools,ui,ThemesPage,ThemesPage,tools,"Theme editor",,active
+themes.include,ui,ThemesPage,ThemesPage,include,"Add {{part}}",,active
+themes.toShare,ui,ThemesPage,ThemesPage,toShare,"Share this theme",,active
+themes.palette,ui,ThemesPage,ThemesPage,palette,"Built-in palettes",,active
+themes.checking,ui,ThemesPage,ThemesPage,checking,"Checking badges…",,active
+themes.legacy,ui,ThemesPage,ThemesPage,legacy,"Using an older desktop version?",,active
+themes.exportColors,ui,ThemesPage,ThemesPage,exportColors,"Download colors only",,active
+themes.how.desktop,ui,ThemesPage,ThemesPage,desktop,"How do I use a theme on my desktop?",,active
+themes.how.part,ui,ThemesPage,ThemesPage,part,"Can I keep just the pet or widget?",,active
+themes.how.community,ui,ThemesPage,ThemesPage,community,"Who can see a shared theme?",,active
+themes.how.publish,ui,ThemesPage,ThemesPage,publish,"Once you sign in and confirm, anyone can download the parts you selected and see your title and credit. You can withdraw the post under Community themes. Existing downloads stay with their owners.",,active
+themes.how.files,ui,ThemesPage,ThemesPage,files,"Which file formats can I import?",,active
+themes.how.pack,ui,ThemesPage,ThemesPage,pack,"A theme pack can include the interface, widget and pet in any combination.",,active
+themes.how.palette,ui,ThemesPage,ThemesPage,palette,"A color file contains light and dark palettes, glass settings, corners and background.",,active
+themes.lowContrast,ui,ThemesPage,ThemesPage,lowContrast,"The text blends into the background. Change the text or background color and try again.",,active
+themes.tooLarge,ui,ThemesPage,ThemesPage,tooLarge,"This file is too large. Use a smaller background image or remove it.",,active
+studio.title,ui,ThemesPage,ThemeStudio,title,Theme studio,,active
+studio.hint,ui,ThemesPage,ThemeStudio,hint,"Combine a dashboard, quota widget and pet. Open a pack below to choose which parts to use.",,active
+studio.create,ui,ThemesPage,ThemeStudio,create,Create a pack,,active
+studio.import,ui,ThemesPage,ThemeStudio,import,Open a file,,active
+studio.invalid,ui,ThemesPage,ThemeStudio,invalid,"This file could not be opened. Choose a theme pack or a color file in JSON format.",,active
+studio.name,ui,ThemesPage,ThemeStudio,name,Pack name,,active
+studio.custom,ui,ThemesPage,ThemeStudio,custom,My theme,,active
+studio.author,ui,ThemesPage,ThemeStudio,author,Credit (optional),,active
+studio.dashboard,ui,ThemesPage,ThemeStudio,dashboard,Interface,,active
+studio.widget,ui,ThemesPage,ThemeStudio,widget,Quota widget,,active
+studio.pet,ui,ThemesPage,ThemeStudio,pet,Desktop pet,,active
+studio.accent,ui,ThemesPage,ThemeStudio,accent,Accent,,active
+studio.font,ui,ThemesPage,ThemeStudio,font,Typeface,,active
+studio.system,ui,ThemesPage,ThemeStudio,system,System,,active
+studio.serif,ui,ThemesPage,ThemeStudio,serif,Serif,,active
+studio.mono,ui,ThemesPage,ThemeStudio,mono,Monospace,,active
+studio.scale,ui,ThemesPage,ThemeStudio,scale,Text {{n}}%,,active
+studio.cards,ui,ThemesPage,ThemeStudio,cards,Card depth,,active
+studio.default,ui,ThemesPage,ThemeStudio,default,Standard,,active
+studio.flat,ui,ThemesPage,ThemeStudio,flat,Flat,,active
+studio.raised,ui,ThemesPage,ThemeStudio,raised,Raised,,active
+studio.bar,ui,ThemesPage,ThemeStudio,bar,Progress bars,,active
+studio.round,ui,ThemesPage,ThemeStudio,round,Rounded,,active
+studio.square,ui,ThemesPage,ThemeStudio,square,Square,,active
+studio.slim,ui,ThemesPage,ThemeStudio,slim,Fine line,,active
+studio.auto,ui,ThemesPage,ThemeStudio,auto,Reset colour,,active
+studio.character,ui,ThemesPage,ThemeStudio,character,Character,,active
+studio.size,ui,ThemesPage,ThemeStudio,size,Size,,active
+studio.body,ui,ThemesPage,ThemeStudio,body,Body colour,,active
+studio.scope,ui,ThemesPage,ThemeStudio,scope,"Only checked parts change. To use widgets and pets on your desktop, open the pack in the app under Settings → Appearance → Theme.",,active
+studio.apply,ui,ThemesPage,ThemeStudio,apply,Apply selection,,active
+studio.download,ui,ThemesPage,ThemeStudio,download,Download pack,,active
+studio.copy,ui,ThemesPage,ThemeStudio,copy,Copy pack,,active
+studio.copied,ui,ThemesPage,ThemeStudio,copied,Pack copied.,,active
+studio.copyError,ui,ThemesPage,ThemeStudio,copyError,Clipboard unavailable. Download the pack instead.,,active
+studio.applied,ui,ThemesPage,ThemeStudio,applied,Selection saved on this device.,,active
+studio.locked,ui,ThemesPage,ThemeStudio,locked,Unlock this theme with its badge first.,,active
+studio.required,ui,ThemesPage,ThemeStudio,required,Enter a name and select at least one part.,,active
+studio.community,ui,ThemesPage,ThemeStudio,community,Community themes,,active
+studio.starters,ui,ThemesPage,ThemeStudio,starters,Starter packs,,active
+studio.garden,ui,ThemesPage,ThemeStudio,garden,Fern garden,,active
+studio.orbit,ui,ThemesPage,ThemeStudio,orbit,Blue orbit,,active
+studio.sunset,ui,ThemesPage,ThemeStudio,sunset,Warm embers,,active
+studio.edit,ui,ThemesPage,ThemeStudio,edit,Try it,,active
+studio.loading,ui,ThemesPage,ThemeStudio,loading,Loading themes…,,active
+studio.empty,ui,ThemesPage,ThemeStudio,empty,"No public themes yet. Share a design from the editor.",,active
+studio.offline,ui,ThemesPage,ThemeStudio,offline,Community themes are unavailable. You can still edit and download packs.,,active
+studio.retry,ui,ThemesPage,ThemeStudio,retry,Retry,,active
+studio.more,ui,ThemesPage,ThemeStudio,more,Load more,,active
+studio.publish,ui,ThemesPage,ThemeStudio,publish,Share publicly,,active
+studio.confirm,ui,ThemesPage,ThemeStudio,confirm,Confirm publication,,active
+studio.published,ui,ThemesPage,ThemeStudio,published,Published in community themes.,,active
+studio.public,ui,ThemesPage,ThemeStudio,public,"Anyone can download the selected parts, name and credit. You can withdraw your post.",,active
+studio.private,ui,ThemesPage,ThemeStudio,private,Keep images and badge themes local. Deselect the interface to share the other parts.,,active
+studio.login,ui,ThemesPage,ThemeStudio,login,Sign in to share,,active
+studio.remove,ui,ThemesPage,ThemeStudio,remove,Withdraw,,active
+studio.removeConfirm,ui,ThemesPage,ThemeStudio,removeConfirm,Confirm withdrawal,,active
+studio.limit,ui,ThemesPage,ThemeStudio,limit,You have 30 public packs. Withdraw one before publishing again.,,active
+studio.failed,ui,ThemesPage,ThemeStudio,failed,Could not save. Check your sign-in and retry.,,active
+studio.showReset,ui,ThemesPage,ThemeStudio,showReset,"Show reset time",,active
+home.head,ui,CommunityHome,CommunityHome,head,"Your AI coding usage,",,active
+home.emphasis,ui,CommunityHome,CommunityHome,emphasis,at a glance.,,active
+home.intro,ui,CommunityHome,CommunityHome,intro,"Track tokens and estimated costs across Claude Code, Codex and Gemini CLI. Start locally and sync your devices when you want to.",,active
+home.sample,ui,CommunityHome,CommunityHome,sample,Sample usage,,active
+home.days,ui,CommunityHome,CommunityHome,days,{{n}} days,,active
+home.download,ui,CommunityHome,CommunityHome,download,Download desktop app,,active
+home.dashboard,ui,CommunityHome,CommunityHome,dashboard,Open dashboard,,active
+home.compare,ui,CommunityHome,CommunityHome,compare,Compare features,,active
+home.themes,ui,CommunityHome,CommunityHome,themes,"Try interface styles, quota widgets and desktop pets. Download only the parts you like.",,active
+home.leaderboard,ui,CommunityHome,CommunityHome,leaderboard,"Explore weekly, monthly and all-time rankings from people who share their usage.",,active
+home.selfhost,ui,CommunityHome,CommunityHome,selfhost,Run your own site and keep accounts and usage on your server.,,active
+home.status,ui,CommunityHome,CommunityHome,status,Service status,,active
+home.network,ui,CommunityHome,CommunityHome,network,IP check,,active

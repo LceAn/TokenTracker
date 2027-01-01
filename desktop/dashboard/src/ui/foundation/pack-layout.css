@@ -1,0 +1,7 @@
+html[data-tt-scale] { font-size: var(--tt-type-scale); }
+html[data-tt-font="serif"] { --oai-font-sans: Georgia, "Songti SC", SimSun, serif; }
+html[data-tt-font="mono"] { --oai-font-sans: "Geist Mono", Consolas, monospace; }
+html[data-tt-cards="flat"] [data-tt-card] { box-shadow: none !important; }
+html[data-tt-cards="raised"] [data-tt-card] {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 12px 26px -10px rgb(0 0 0 / 24%) !important;
+}

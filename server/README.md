@@ -2,6 +2,8 @@
 
 **简体中文** · [English](README.en.md)
 
+有独立的 Server 发布包时，可直接按[安装与增量升级说明](PACKAGE.md)部署预构建网页和函数。下文也保留了从源码构建的步骤。
+
 这份指南讲怎样部署一套 TokenTracker 社区版的云端：账号、设备配对、用量同步，以及在浏览器里看的网页仪表盘。**本分支的在线版 [token.lcean.com](https://token.lcean.com) 就是用这份指南的方法部署的。**
 
 社区版的服务端和原项目的官方云没有关系：它不接支付、没有订阅、不连官方账号，也不往官方服务发数据。部署出来的是**你自己的**实例，账号和数据都归你。
@@ -13,8 +15,10 @@
 | 部分 | 放在哪里 | 管什么 |
 | --- | --- | --- |
 | InsForge 平台 | `api.example.com` | 开源的后端即服务：PostgreSQL、登录、数据接口、函数运行时 |
-| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 22 个后端函数 |
+| TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 24 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
+
+网站的「主题」页随此版本增加社区分享。升级时运行增量安装到第 23 步，再部署函数和网页。详见[主题包格式和接口](../docs/theme-packs.md)。
 
 - 客户端（桌面程序、命令行、网页）只和 `api.example.com` 说话，走 HTTPS。其余端口不对外开放，7130 的处理见第 1 步。
 - 账号体系是独立的：和官方账号、官方的公开排行榜都没有关系，数据不会流向官方。实例自己有一个排行榜，见「排行榜和公开主页」一节。
@@ -82,7 +86,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 23 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后七步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）、`19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）、`20-self-host-usage-badges`（按上传用量算出的十二枚成就所用的表和函数，见「按用量算出的成就」）和 `21-self-host-badge-profile`（用户设为称号的徽章、个人主页上优先展示的几枚，以及「名次要榜够大才算徽章」的规则，见「把徽章设为称号，以及放进 README 的徽章」和「名次要榜够大才算徽章」）。
+文件自带事务和安装锁：任何一步出错，整个事务回滚，不会留下装了一半的状态。正常结束时最后一行是 `COMMIT`。它一共执行 25 步，每一步都记在安装记录里（其中七步按日期命名，不按序号）；最后九步是本分支自己加的：`15-cloud-order-columns`（计费函数要读的列）、`16-official-account-links`（关联官方云账号的表，见第 5 步）、`17-self-host-leaderboard`（排行榜）、`18-self-host-device-badges`（设备徽章在账号各设备间共享所用的表，见「设备上计算的徽章」）、`19-self-host-device-merge`（合并重复的设备记录所用的表，见「合并重复的设备记录」）、`20-self-host-usage-badges`（按上传用量算出的十二枚成就所用的表和函数，见「按用量算出的成就」）、`21-self-host-badge-profile`（用户设为称号的徽章、个人主页上优先展示的几枚，以及「名次要榜够大才算徽章」的规则，见「把徽章设为称号，以及放进 README 的徽章」和「名次要榜够大才算徽章」）、`22-self-host-model-groups`（模型分组）和 `23-self-host-themes`（社区主题）。
 
 确认一下安装记录，应该有 23 行：
 
@@ -106,7 +110,7 @@ docker compose exec -T postgres psql -U postgres -d insforge \
 node server/self-host/build-functions.cjs "$(pwd)/tokentracker-functions"
 ```
 
-得到 22 个打包好的函数和一份清单 `functions.json`。
+得到 24 个打包好的函数和一份清单 `functions.json`。
 
 函数运行时需要知道一个地址：设备配对时给用户打开的验证链接指向哪里。写进一个小文件 `tokentracker.env`：
 
@@ -130,7 +134,7 @@ node server/self-host/deploy-functions.cjs \
   "$(pwd)/tokentracker-functions"
 ```
 
-看到 `22 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 默认每 5 分钟只允许 15 次函数写入（创建、更新、删除都算），22 个会超出一格（多出 7 个）：脚本传到第 16 个时会被挡住，按实例给出的等待时间停一会儿（最多 5 分钟），窗口一过自动接着传，不需要盯着。刚部署完就重跑也会这样被限流。实例如果调高了这个限制，就不受影响。
+看到 `24 functions deployed` 就完成了。以后更新版本时重跑同一条命令即可：已存在的函数会被更新，新的会被创建，更新立即生效。InsForge 默认每 5 分钟只允许 15 次函数写入（创建、更新、删除都算），24 个会超出一格（多出 9 个）：脚本传到第 16 个时会被挡住，按实例给出的等待时间停一会儿（最多 5 分钟），窗口一过自动接着传，不需要盯着。刚部署完就重跑也会这样被限流。实例如果调高了这个限制，就不受影响。
 
 关于密钥，只需要上面那一个。InsForge 自己已经给函数提供了 `INSFORGE_BASE_URL`、`ANON_KEY`、`API_KEY` 和签名公钥，部署脚本遇到这些平台自带的会自动跳过。
 
@@ -206,7 +210,7 @@ InsForge 默认允许任何来源跨域访问并携带登录凭证，所以网�
 在服务器的真实 HTTPS 地址上逐条确认：
 
 1. **平台在线。** `curl https://api.example.com/api/health` 返回 `"status":"ok"`。
-2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 22 个 `"active"`：
+2. **函数都在。** 在有 `admin-key` 文件的那台机器上运行，数出来应该是 24 个 `"active"`：
    ```bash
    curl -s -H "Authorization: Bearer $(cat admin-key)" https://api.example.com/api/functions | grep -o '"active"' | wc -l
    ```
@@ -448,7 +452,7 @@ curl -s https://api.example.com/api/auth/public-config
 | `cloudflare/` | 官方托管云的新后端（Cloudflare Worker）的源码。它和上游的账号、支付、公开排行榜以及官方域名绑在一起，**不支持自托管** |
 | `docs/` | 上游写的自托管文档原文 |
 
-还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)，共 49 个 `.ts` 文件。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 22 个。排行榜的两个函数和两张图片的函数只取其中处理请求之前的部分，处理请求的代码是本分支自己写的，在 `self-host/functions/`。
+还有一部分服务端代码不在本目录：**后端函数的源码**在 [`desktop/dashboard/edge-patches/`](../desktop/dashboard/edge-patches/)。它们和仪表盘共用类型定义，所以上游放在 `dashboard/` 下；本分支为了每周同步上游时不产生大量冲突，没有移动它们。`build-functions.cjs` 会从那里读取自托管需要的 24 个。排行榜的两个函数和两张图片的函数只取其中处理请求之前的部分，处理请求的代码是本分支自己写的，在 `self-host/functions/`。
 
 ## 官方云和自部署实例各走哪里
 

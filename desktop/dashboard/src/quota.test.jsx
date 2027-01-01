@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ACCENT_PRESETS } from "./lib/theme/tokens";
 import { QuotaWidget } from "./quota.jsx";
 
 afterEach(() => { delete window.chrome; });
@@ -24,6 +25,21 @@ describe("desktop quota interactions", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
     expect(postMessage).toHaveBeenCalledWith("quota:collapse");
+  });
+
+  it("takes only the validated widget fields from the host and falls back on an invalid skin", () => {
+    let receive;
+    window.chrome = { webview: { postMessage: vi.fn(), addEventListener: (_, callback) => { receive = callback; }, removeEventListener: vi.fn() } };
+    render(<QuotaWidget />);
+    const theme = { bar: "square", accent: ACCENT_PRESETS[2], showReset: false };
+    const push = skin => act(() => receive({ data: { type: "quota:context", locale: "en", theme: skin } }));
+    push(theme);
+    const meter = screen.getByRole("main");
+    expect(meter.dataset).toMatchObject({ bar: "square", reset: "hidden" });
+    expect(meter.style.getPropertyValue("--accent-start")).toBe(theme.accent);
+    push({ ...theme, accent: "url(x)" });
+    expect(meter.dataset.bar).toBeUndefined();
+    expect(meter.style.getPropertyValue("--accent-start")).toBe("");
   });
 
   it("keeps the last measured reading visible and labels it delayed after a provider timeout", () => {

@@ -1,0 +1,76 @@
+/* A contained scene scales with a settings pane, a gallery tile or a phone. */
+.tt-scene {
+  position:relative; isolation:isolate; height:180px; border-radius:14px; overflow:hidden;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--scene-accent) 17%, transparent) 0.8px, transparent 1px) 0 0 / 13px 13px,
+    linear-gradient(135deg, color-mix(in srgb, var(--scene-accent) 22%, var(--scene-bg)), var(--scene-bg) 125%);
+  color:var(--scene-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--scene-ink) 6%, transparent);
+}
+.tt-scene-window,.tt-scene-meter {
+  position:absolute; background:var(--scene-surface);
+  box-shadow:0 9px 23px -9px color-mix(in srgb, var(--scene-ink) 29%, transparent);
+  border:1px solid color-mix(in srgb, var(--scene-ink) 9%, transparent);
+}
+.tt-scene-window {
+  top:50%; left:50%; transform:translate(-50%,-50%); width:67%; max-width:240px;
+  padding:10px 14px 14px; border-radius:var(--scene-radius);
+  font: var(--scene-size)/1.35 var(--scene-font);
+}
+.tt-scene-window[data-card="flat"] {box-shadow:none}
+.tt-scene-window[data-card="raised"] {box-shadow:0 14px 26px -9px color-mix(in srgb, var(--scene-ink) 40%, transparent)}
+.tt-scene[data-pet="true"] .tt-scene-window {left:41%}
+.tt-scene[data-widget="true"] .tt-scene-window {top:43%}
+.tt-scene-dots {display:flex; gap:4px; margin:0 0 7px}
+.tt-scene-dots i {height:5px;width:5px;border-radius:100%;background:currentColor;opacity:.18}
+.tt-scene-dots i:first-child {background:var(--scene-accent);opacity:1}
+.tt-scene-chart {display:flex;align-items:end;height:45px;gap:3px;margin-top:5px}
+.tt-scene-chart i {flex:1;border-radius:3px 3px 1px 1px;background:var(--scene-accent);opacity:.75}
+.tt-scene-chart i:nth-last-child(-n+4) {opacity:1}
+.tt-scene-meter {
+  top:50%;left:50%;transform:translate(-50%,-50%);width:min(72%, 185px);
+  border-radius:13px;padding:11px 13px;font:12px/1.35 system-ui;
+}
+.tt-scene[data-dashboard="true"] .tt-scene-meter {top:75%;left:56%;width:min(50%, 155px)}
+.tt-scene[data-dashboard="false"][data-pet="true"] .tt-scene-meter {left:38%;width:53%}
+.tt-scene-meter > div:first-child {display:flex;gap:6px;justify-content:space-between}
+.tt-scene-meter span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tt-scene-track {margin-top:7px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--scene-widget) 16%, transparent)}
+.tt-scene-track i {display:block;width:72%;height:100%;border-radius:inherit;background:var(--scene-widget)}
+.tt-scene-meter[data-bar="square"] .tt-scene-track {border-radius:0}
+.tt-scene-meter[data-bar="slim"] .tt-scene-track {height:2px}
+.tt-scene-pet {position:absolute;display:grid;place-items:center;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 4px #0002)}
+.tt-scene:is([data-dashboard="true"],[data-widget="true"]) .tt-scene-pet {left:80%;top:45%}
+.tt-studio {color:inherit;font-size:13px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.tt-studio button,.tt-studio a.tt-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;
+  padding:6px 12px;border-radius:10px;font-size:12px;font-weight:550;cursor:pointer;text-decoration:none;
+  color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 16%,transparent);
+}
+.tt-studio button:hover,.tt-studio a.tt-action:hover {background:color-mix(in srgb,currentColor 6%,transparent)}
+.tt-studio button:disabled {opacity:.48;cursor:default}
+.tt-studio button[data-primary] {background:var(--brand-700, #047857);color:white;border-color:transparent}
+.tt-studio button[data-primary]:hover {filter:brightness(1.07)}
+.tt-studio :is(button,a,input,select):focus-visible {outline:2px solid #159e86;outline-offset:2px}
+.tt-studio-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tt-studio-panel {padding:18px; border:1px solid color-mix(in srgb,currentColor 13%,transparent);border-radius:18px}
+.tt-studio-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:12px;margin:12px 0}
+.tt-studio-fields label {display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:0}
+.tt-studio-fields :is(select,input) {background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 20%,transparent);padding:5px 7px;width:100%;border-radius:8px;height:34px;min-width:0}
+.tt-studio-fields option {color:CanvasText;background:Canvas}
+.tt-studio-fields .tt-studio-switch {flex-direction:row;align-items:center;gap:6px;align-self:end;min-height:34px}
+.tt-studio-switch input {flex-shrink:0}
+.tt-scene-meter small {display:block;margin-top:4px;font-size:10px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-studio-fields input[type=range] {accent-color:var(--brand-600)}
+.tt-studio-fields input[type=color] {padding:3px;cursor:pointer}
+.tt-studio input[type=checkbox] {accent-color:#0a967d;width:16px;height:16px}
+.tt-studio-part {padding-block:12px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.tt-studio-part > label {display:flex;align-items:center;gap:8px;font-weight:600}
+.tt-studio-editor {display:grid;grid-template-columns:1fr 1.3fr;gap:20px}
+.tt-studio-note {font-size:12px;line-height:1.65;opacity:.77}
+.tt-studio [role=alert] {color:#be4d30}
+.dark .tt-studio [role=alert] {color:#fda48c}
+@media(max-width:760px) {
+  .tt-studio-editor {grid-template-columns:1fr;gap:12px}
+  .tt-studio-panel {padding:12px}
+}

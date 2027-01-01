@@ -445,6 +445,13 @@ async function fetchInsforgeFunction(slug: string, options: {
   return data;
 }
 
+// Only an explicit publish sends a pack to the instance. Browsing is public.
+export function themeGallery(accessToken: string | undefined, body?: unknown, before?: number) {
+  return fetchInsforgeFunction("tokentracker-themes", {
+    method: body ? "POST" : "GET", accessToken, body, params: { before }, cache: "no-store",
+  });
+}
+
 // The models the signed-in user merged into one row, kept with the account on
 // the instance (tokentracker-model-groups, the table tokentracker_model_groups).
 // The list is read and replaced whole; the function checks it with the same

@@ -11,3 +11,13 @@
     top: 0;
   }
 }
+
+.tt-public-row{container-type:inline-size}
+.tt-public-toggle{display:none}
+@container (max-width: 55rem){
+  .tt-public-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+  .tt-public-menu{width:100%;padding-bottom:6px}
+  .tt-public-menu[data-open=false]{display:none}
+  .tt-public-menu ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .tt-public-menu ul a{width:100%;min-height:42px;font-size:14px}
+}

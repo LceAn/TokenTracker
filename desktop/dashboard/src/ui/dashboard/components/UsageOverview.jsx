@@ -997,7 +997,9 @@ function ModelSpeedTierRows({ model }) {
   const rows = [
     { key: "standard", split: modelSpeedTierStandard(model) },
     ...MODEL_SPEED_TIER_KEYS.map((tier) => ({ key: tier, split: model?.tiers?.[tier] || null })),
-  ].filter((row) => row.split && (modelTokenSplitsTotal(row.split.tokens) > 0 || row.split.cost > 0));
+  ].filter((row) => {
+    return row.split && (modelTokenSplitsTotal(row.split.tokens) > 0 || row.split.cost > 0);
+  });
   if (!rows.length) return null;
   return (
     <div className="mb-1.5 flex flex-col gap-y-1" data-model-speed-tiers>

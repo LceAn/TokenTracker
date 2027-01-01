@@ -11,15 +11,33 @@
 // in a key of its own and written into a second style element.
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { BUILT_IN_THEMES, builtInTheme } from "../../content/themes/built-ins.js";
-import { isNativeEmbed, setNativeSetting } from "../../lib/native-bridge";
+import { isNativeEmbed, setNativePetSetting, setNativeSetting } from "../../lib/native-bridge";
 import { isTheme, parseThemeText, serializeTheme } from "../../lib/theme/schema";
 import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
 import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { unlockOf } from "../theme/unlock.js";
 import { LOOK_STORAGE_KEY, lookCss, lookOf, mergeLook, parseLookValue, wornTheme } from "../../lib/theme/look";
+import { DEFAULT_LAYOUT, DEFAULT_WIDGET, DEFAULT_PET, parseLayout, parsePack, parseWidget, parsePet } from "../../lib/theme/pack";
+import "./pack-layout.css";
 import { themeCss } from "../../lib/theme/tokens";
 
 export const THEME_STORAGE_KEY = "tokentracker-theme-schema.v1";
+export const MODULE_STORAGE_KEY = "tokentracker-theme-modules.v1";
+
+function readModules() {
+  let raw;
+  try { raw = JSON.parse(window.localStorage.getItem(MODULE_STORAGE_KEY)); } catch { /* defaults */ }
+  return {
+    layout: parseLayout(raw?.layout) ?? DEFAULT_LAYOUT,
+    widget: parseWidget(raw?.widget) ?? DEFAULT_WIDGET,
+    pet: parsePet(raw?.pet) ?? DEFAULT_PET,
+  };
+}
+
+function saveModules(modules) {
+  try { window.localStorage.setItem(MODULE_STORAGE_KEY, JSON.stringify(modules)); } catch { /* this window only */ }
+}
+
 const THEME_STYLE_ID = "tt-theme";
 const LOOK_STYLE_ID = "tt-look";
 
@@ -89,6 +107,23 @@ function Backdrop({ kind, image }) {
 }
 
 export function ThemeSchemaProvider({ children }) {
+  const [modules, setModules] = useState(readModules);
+  const { layout } = modules;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.ttFont = layout.font;
+    root.dataset.ttCards = layout.cards;
+    if (layout.scale !== 100) {
+      root.dataset.ttScale = String(layout.scale);
+      root.style.setProperty("--tt-type-scale", layout.scale + "%");
+    }
+    return () => {
+      delete root.dataset.ttFont;
+      delete root.dataset.ttCards;
+      delete root.dataset.ttScale;
+      root.style.removeProperty("--tt-type-scale");
+    };
+  }, [layout]);
   const [kept, setThemeState] = useState(readTheme);
   const [keptLook, setKeptLook] = useState(readKeptLook);
   // This fork: a theme that comes with the app may ask for a badge, and is
@@ -142,9 +177,10 @@ export function ThemeSchemaProvider({ children }) {
 
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key !== THEME_STORAGE_KEY && event.key !== LOOK_STORAGE_KEY && event.key !== null) return;
+      if (event.key !== THEME_STORAGE_KEY && event.key !== LOOK_STORAGE_KEY && event.key !== MODULE_STORAGE_KEY && event.key !== null) return;
       setThemeState(readTheme());
       setKeptLook(readKeptLook());
+      setModules(readModules());
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -173,11 +209,45 @@ export function ThemeSchemaProvider({ children }) {
   }, [look]);
 
   const resetTheme = useCallback(() => {
+    const next = { ...modules, layout: DEFAULT_LAYOUT };
+    setModules(next);
+    saveModules(next);
     setThemeState(null);
     storeTheme(null);
     setKeptLook(null);
     storeLook(null);
-  }, []);
+  }, [modules]);
+
+  // Validate all sections and the badge gate before changing any window.
+  // Only an explicit application sends commands, never mounting or browsing.
+  const applyPack = useCallback((input) => {
+    const pack = parsePack(input);
+    if (!pack) return false;
+    const next = { ...modules };
+    const part = pack.dashboard;
+    if (part) {
+      if (part.theme) {
+        if (!setTheme(part.theme)) return false;
+      } else {
+        setThemeState(null);
+        storeTheme(null);
+        setKeptLook(part.look);
+        storeLook(part.look);
+      }
+      next.layout = parseLayout(part);
+    }
+    if (pack.widget) {
+      next.widget = pack.widget;
+      setNativeSetting("widgetTheme", JSON.stringify(pack.widget));
+    }
+    if (pack.pet) {
+      next.pet = pack.pet;
+      for (const [key, value] of Object.entries(pack.pet)) setNativePetSetting(key, value);
+    }
+    setModules(next);
+    saveModules(next);
+    return true;
+  }, [modules, setTheme]);
 
   /** Text that should hold a theme — a paste, a file. It is applied only when it does; a theme kept shut says what opens it. */
   const applyThemeText = useCallback((text) => {
@@ -201,8 +271,8 @@ export function ThemeSchemaProvider({ children }) {
   // A theme as it is worn, with the look: what is given out.
   const worn = useMemo(() => (theme ? wornTheme(theme, look) : null), [look, theme]);
   const value = useMemo(
-    () => ({ theme, mode, accent, look, worn, setTheme, setLook, resetTheme, applyThemeText }),
-    [accent, applyThemeText, look, mode, resetTheme, setLook, setTheme, theme, worn],
+    () => ({ theme, mode, accent, look, worn, modules, applyPack, setTheme, setLook, resetTheme, applyThemeText }),
+    [accent, applyPack, applyThemeText, modules, look, mode, resetTheme, setLook, setTheme, theme, worn],
   );
 
   return (

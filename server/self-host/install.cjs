@@ -4,6 +4,47 @@ const {createHash}=require("node:crypto");
 const manifest=require("./manifest.cjs");
 const digest=sql=>createHash("sha256").update(sql).digest("hex");
 const literal=value=>"'"+value.replaceAll("'","''")+"'";
+function installStep(step) {
+  const checksum=digest(step.sql);
+  return `DO $install$ DECLARE v_checksum text; BEGIN
+      SELECT checksum INTO v_checksum FROM public.tokentracker_self_host_installations WHERE step = ${literal(step.id)};
+      IF FOUND AND v_checksum <> ${literal(checksum)} THEN RAISE EXCEPTION 'Installed step has changed: %',${literal(step.id)}; END IF;
+      IF NOT FOUND THEN
+        EXECUTE ${literal(step.sql)};
+        INSERT INTO public.tokentracker_self_host_installations(step,checksum) VALUES (${literal(step.id)},${literal(checksum)});
+      END IF;
+    END $install$;`;
+}
+
+// An existing installation can opt into sharing without reapplying cloud policy
+// or touching any of the other functions.
+function buildThemeUpgradeSql() {
+  const steps=manifest.steps();
+  const previous=steps.find(s=>s.id==="22-self-host-model-groups");
+  const themes=steps.find(s=>s.id==="23-self-host-themes");
+  return `BEGIN;
+SET LOCAL lock_timeout = '10s';
+SELECT pg_advisory_xact_lock(hashtextextended('tokentracker:self-host-install',0));
+DO $check$ BEGIN
+  IF NOT EXISTS (SELECT FROM public.tokentracker_self_host_installations
+                 WHERE step=${literal(previous.id)} AND checksum=${literal(digest(previous.sql))}) THEN
+    RAISE EXCEPTION 'Expected self-host step 22, use the full installer for other baselines';
+  END IF;
+END $check$;
+${installStep(themes)}
+DO $verify$ DECLARE rpc regprocedure := 'public.self_host_themes(uuid,text,integer,jsonb)'::regprocedure; BEGIN
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.tokentracker_themes'::regclass)
+    OR NOT has_function_privilege('project_admin',rpc,'EXECUTE')
+    OR has_function_privilege('anon',rpc,'EXECUTE')
+    OR has_function_privilege('authenticated',rpc,'EXECUTE')
+    OR has_table_privilege('anon','public.tokentracker_themes','SELECT,INSERT,UPDATE,DELETE')
+    OR has_table_privilege('authenticated','public.tokentracker_themes','SELECT,INSERT,UPDATE,DELETE') THEN
+    RAISE EXCEPTION 'Unexpected theme permissions';
+  END IF;
+END $verify$;
+NOTIFY pgrst,'reload schema';
+COMMIT;`;
+}
 function buildSql({transactional=true}={}) {
   const preflight=`DO $preflight$ BEGIN
     IF to_regclass('auth.users') IS NULL OR to_regprocedure('auth.uid()') IS NULL OR
@@ -26,17 +67,7 @@ function buildSql({transactional=true}={}) {
   ALTER TABLE public.tokentracker_self_host_installations ENABLE ROW LEVEL SECURITY;
   REVOKE ALL ON public.tokentracker_self_host_installations FROM PUBLIC,anon,authenticated;
   GRANT ALL ON public.tokentracker_self_host_installations TO project_admin;`;
-  const steps=manifest.steps().map(step=>{
-    const checksum=digest(step.sql);
-    return `DO $install$ DECLARE v_checksum text; BEGIN
-      SELECT checksum INTO v_checksum FROM public.tokentracker_self_host_installations WHERE step = ${literal(step.id)};
-      IF FOUND AND v_checksum <> ${literal(checksum)} THEN RAISE EXCEPTION 'Installed step has changed: %',${literal(step.id)}; END IF;
-      IF NOT FOUND THEN
-        EXECUTE ${literal(step.sql)};
-        INSERT INTO public.tokentracker_self_host_installations(step,checksum) VALUES (${literal(step.id)},${literal(checksum)});
-      END IF;
-    END $install$;`;
-  });
+  const steps=manifest.steps().map(installStep);
   const verify=`DO $verify$ DECLARE v_name text; BEGIN
     FOREACH v_name IN ARRAY ARRAY['tokentracker_devices','tokentracker_device_codes','tokentracker_device_tokens',
       'tokentracker_hourly','tokentracker_device_machine','tokentracker_account_session_states','tokentracker_cloud_machines',
@@ -91,4 +122,4 @@ async function main() {
   console.log(`Wrote self-host ${migration?"platform migration":"standalone transaction"} SQL to ${target}`);
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1});
-module.exports={buildSql,buildMigrationSql,install};
+module.exports={buildSql,buildMigrationSql,buildThemeUpgradeSql,install};

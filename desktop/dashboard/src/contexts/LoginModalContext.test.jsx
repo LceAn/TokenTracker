@@ -25,13 +25,14 @@ afterEach(cleanup);
 
 it.each([
   "/cloud", "/cloud?intent=trial&sku=cloud_usd_monthly_fixed",
-  "/leaderboard", "/leaderboard?period=week&agent=antigravity",
+  "/themes", "/leaderboard", "/leaderboard?period=week&agent=antigravity",
   "/billing/checkout?intent=trial&sku=cloud_usd_yearly",
   "/billing/checkout?order=11111111-1111-4111-8111-111111111111",
 ])("accepts the complete internal Cloud path %s", (nextPath) => {
   expect(cloudLoginNextPath(nextPath)).toBe(nextPath);
 });
 it.each([undefined, "", "https://foreign.example/cloud", "//foreign.example/cloud", "/cloud/../../foreign", "/cloud\\foreign", "/cloud?x=\nforeign", "/dashboard", "/billing/checkout/extra",
+  "/themes?next=/other", "/themes/../other", "/themes#publish",
   "/leaderboard?period=week&code=secret", "/leaderboard?display=1", "/leaderboard/../other"])(
   "rejects an unrelated or unsafe return path %s", (nextPath) => {
     show();

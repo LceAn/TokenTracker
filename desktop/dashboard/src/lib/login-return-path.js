@@ -40,6 +40,7 @@ export function cloudLoginNextPath(value) {
     Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return null;
   if (/^\/(cloud|billing\/checkout)(\?|$)/.test(value)) return value;
   if (/^\/leaderboard(?:\?period=(?:week|month|total)(?:&agent=[a-z0-9][a-z0-9_-]{0,75})?)?$/.test(value)) return value;
+  if (value === "/themes") return value;
   if (isSafeWrappedNext(value)) return value;
   return null;
 }
