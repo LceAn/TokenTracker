@@ -125,6 +125,60 @@ describe("ModelPricesPage", () => {
     expect(attempts).toBe(2);
   });
 
+  it("reaches the last model past the old cap and resets the page for prefix and text filters", async () => {
+    const models = Array.from({ length: 83 }, (_, index) => ({
+      id: "remote/model-" + (index + 1), input: index / 1000, output: 1, cacheRead: null,
+    }));
+    models.push({ id: "local", input: 0, output: 0, cacheRead: 0 });
+    vi.stubGlobal("fetch", vi.fn(async () => json({ models })));
+    const user = fastUser();
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
+    const pager = await screen.findByLabelText("settings.prices.page");
+    expect(screen.getAllByRole("row")).toHaveLength(26);
+    await user.selectOptions(pager, "3");
+    expect(screen.getByText("remote/model-83")).toBeVisible();
+    expect(screen.getByRole("button", { name: "settings.prices.next" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "settings.prices.previous" }));
+    expect(pager).toHaveValue("2");
+    await user.selectOptions(screen.getByLabelText("settings.prices.prefix"), "");
+    expect(screen.getByText("local")).toBeVisible();
+    expect(screen.getAllByRole("row")).toHaveLength(2);
+    await user.type(screen.getByRole("searchbox"), "remote");
+    await user.click(screen.getByRole("button", { name: "settings.prices.clear" }));
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+    expect(screen.getByLabelText("settings.prices.page")).toHaveValue("0");
+  });
+
+  it("sorts rates in either direction, preserving tiny amounts, zero and missing rates", async () => {
+    const models = [
+      { id: "a", input: null }, { id: "b", input: 0.00013 }, { id: "c", input: 0 },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => json({ models })));
+    const user = fastUser();
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
+    await screen.findByRole("table");
+    await user.selectOptions(screen.getByLabelText("settings.prices.sort"), "input");
+    const names = () => screen.getAllByRole("row").slice(1).map((row) => row.cells[0].textContent);
+    expect(names()).toEqual(["c", "b", "a"]);
+    expect(screen.getByText("0.00013")).toBeVisible();
+    expect(screen.getByText("0.00")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "settings.prices.desc" }));
+    expect(names()).toEqual(["b", "c", "a"]);
+    expect(screen.getByRole("columnheader", { name: "settings.prices.column.input" })).toHaveAttribute("aria-sort", "descending");
+  });
+
+  it("recovers from malformed data in place without losing the query", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({ models: [null] })).mockImplementation(answer));
+    const user = fastUser();
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
+    await screen.findByRole("alert");
+    await user.type(screen.getByRole("searchbox"), "gpt");
+    await user.click(screen.getByRole("button", { name: "cloud.action.retry" }));
+    expect(await screen.findByText("gpt-4o")).toBeVisible();
+    expect(screen.getByRole("searchbox")).toHaveValue("gpt");
+    expect(screen.getAllByRole("row")).toHaveLength(2);
+  });
+
   it("filters by model or provider", async () => {
     render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});

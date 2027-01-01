@@ -44,6 +44,7 @@ const LABELS = {
   "settings.theme.look.blur": "Blur",
   "settings.usage.density": "Model cards",
   "settings.usage.compact": "Compact",
+  "settings.usage.standard": "Regular",
   "settings.theme.look.liquid": "Glass strength",
   "settings.theme.look.transparency": "Glass transparency",
   "settings.theme.look.surfaces": "Glass for cards",
@@ -135,7 +136,7 @@ vi.mock("../components/settings/AppearanceSection.jsx", () => ({
   AppearanceSection: () => (
     <div data-testid="appearance-content">
       <div data-settings-label="Model cards">
-        <button type="button" aria-pressed="true">Regular</button>
+        <button type="button" aria-pressed="true">{LABELS["settings.usage.standard"]}</button>
       </div>
     </div>
   ),

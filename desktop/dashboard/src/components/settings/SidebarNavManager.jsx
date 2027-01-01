@@ -219,6 +219,7 @@ export function SidebarNavManager() {
   // The pages from top to bottom, headings notwithstanding: what the arrows move along.
   const order = groups.flatMap((group) => group.ids);
   const hiddenItems = groups.flatMap((group) => group.items.filter((item) => prefs.hidden.includes(item.id)));
+  const hasHidden = hiddenItems.length > 0;
   const visibility = copy("settings.appearance.sidebar.shown_count", {
     visible: order.length - hiddenItems.length, total: order.length,
   });
@@ -296,7 +297,7 @@ export function SidebarNavManager() {
       ) : null}
       <div className="flex flex-wrap items-center gap-2 py-2.5 text-xs">
         <span role="status" ref={summary} tabIndex={-1} className="mr-auto font-medium tabular-nums">{visibility}</span>
-        {hiddenItems.length > 0 && (
+        {hasHidden && (
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="text-oai-gray-500 dark:text-oai-gray-400">{copy("settings.appearance.sidebar.hidden_items")}</span>
             {hiddenItems.map((item) => (

@@ -128,19 +128,21 @@ describe("ThemePalette (this fork)", () => {
     mount();
     const field = () => screen.getByRole("textbox", { name: copy("settings.theme.hex") });
     await user.click(field());
-    await user.keyboard("48C{Enter}");
-    expect(worn().colors.light.accent).toBe("#4488cc");
+    const shorthand = "48C";
+    const expanded = "#" + Array.from(shorthand.toLowerCase(), (digit) => digit.repeat(2)).join("");
+    await user.keyboard(shorthand + "{Enter}");
+    expect(worn().colors.light.accent).toBe(expanded);
     await user.click(field());
     await user.keyboard("nope{Enter}");
     expect(field()).toHaveAttribute("aria-invalid", "true");
     expect(field()).toHaveAccessibleDescription(copy("settings.theme.hex_invalid"));
-    expect(worn().colors.light.accent).toBe("#4488cc");
+    expect(worn().colors.light.accent).toBe(expanded);
     await user.keyboard("{Escape}");
-    expect(field()).toHaveValue("#4488cc");
+    expect(field()).toHaveValue(expanded);
     await user.clear(field());
-    await user.type(field(), "#d62Ec9");
+    await user.type(field(), violet.toUpperCase());
     await user.tab();
-    expect(worn().colors.light.accent).toBe("#d62ec9");
+    expect(worn().colors.light.accent).toBe(violet);
   });
 
   it("remembers the accent and the tone chosen for a theme of one's own", async () => {

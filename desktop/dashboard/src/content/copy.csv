@@ -3113,14 +3113,14 @@ settings.instance.option.customHint,ui,SettingsPage,InstancePicker,opt_custom_hi
 settings.section.prices,ui,SettingsPage,ModelPricesPage,prices,Model prices,,active
 settings.section.prices.description,ui,SettingsPage,ModelPricesPage,description,The rate card usage is priced with,,active
 settings.prices.title,ui,SettingsPage,ModelPricesPage,title,Model prices,,active
-settings.prices.subtitle,ui,SettingsPage,ModelPricesPage,subtitle,{{count}} models from the built-in table. Prices are per million tokens.,,active
+settings.prices.subtitle,ui,SettingsPage,ModelPricesPage,subtitle,{{count}} models. Prices in USD per million tokens.,,active
 settings.prices.search,ui,SettingsPage,ModelPricesPage,search,Search a model or provider,,active
 settings.prices.column.model,ui,SettingsPage,ModelPricesPage,model,Model,,active
 settings.prices.column.input,ui,SettingsPage,ModelPricesPage,input,Input,,active
 settings.prices.column.output,ui,SettingsPage,ModelPricesPage,output,Output,,active
 settings.prices.column.cache,ui,SettingsPage,ModelPricesPage,cache,Cache read,,active
 settings.prices.loading,ui,SettingsPage,ModelPricesPage,loading,Reading the price table…,,active
-settings.prices.error,ui,SettingsPage,ModelPricesPage,error,The price table could not be read. It ships with the app; a rebuild restores it.,,active
+settings.prices.error,ui,SettingsPage,ModelPricesPage,error,The built-in price list could not be loaded.,,active
 settings.prices.empty,ui,SettingsPage,ModelPricesPage,empty,No model matches that.,,active
 settings.prices.capped,ui,SettingsPage,ModelPricesPage,capped,Showing the first {{shown}} of {{total}}; narrow the search to see others.,,active
 settings.prices.note,ui,SettingsPage,ModelPricesPage,note,"Source: the LiteLLM snapshot the app bundles, {{date}}.",,active
@@ -3445,3 +3445,13 @@ settings.prices.view.table,ui,SettingsPage,ModelPricesPage,prices_view_table,Pri
 settings.prices.view.groups,ui,SettingsPage,ModelPricesPage,prices_view_groups,Merge models,,active
 settings.prices.unavailable,ui,SettingsPage,ModelPricesPage,prices_unavailable,These settings could not be loaded from this service.,,active
 settings.prices.loading_settings,ui,SettingsPage,ModelPricesPage,prices_loading_settings,Loading settings…,,active
+settings.prices.previous,ui,SettingsPage,ModelPricesPage,prices_previous,Previous page,,active
+settings.prices.next,ui,SettingsPage,ModelPricesPage,prices_next,Next page,,active
+settings.prices.page,ui,SettingsPage,ModelPricesPage,prices_page,Price list page,,active
+settings.prices.prefix,ui,SettingsPage,ModelPricesPage,prices_prefix,All prefixes,,active
+settings.prices.no_prefix,ui,SettingsPage,ModelPricesPage,prices_no_prefix,No prefix,,active
+settings.prices.sort,ui,SettingsPage,ModelPricesPage,prices_sort,Sort by,,active
+settings.prices.asc,ui,SettingsPage,ModelPricesPage,prices_asc,Sort ascending,,active
+settings.prices.desc,ui,SettingsPage,ModelPricesPage,prices_desc,Sort descending,,active
+settings.prices.clear,ui,SettingsPage,ModelPricesPage,prices_clear,Clear filters,,active
+settings.prices.range,ui,SettingsPage,ModelPricesPage,prices_range,{{start}}–{{end}} of {{total}},,active
