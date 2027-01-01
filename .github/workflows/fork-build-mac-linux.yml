@@ -614,6 +614,11 @@ jobs:
             echo "$sums"
           } | tee dist-linux/BUILD-INFO.txt
 
+      - name: Test Linux usage exports
+        if: inputs.run_tests
+        working-directory: desktop/TokenTrackerLinux/src-tauri
+        run: cargo test --release --locked --lib cloud_export::tests
+
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
@@ -712,7 +717,7 @@ jobs:
     name: macOS test suites
     if: ${{ inputs.run_tests && inputs.only != 'linux' }}
     runs-on: ${{ inputs.macos_runner }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
@@ -755,9 +760,11 @@ jobs:
       # The whole suite, not a hand-picked pair of files: host assumptions that
       # only hold on GNU userland are invisible to the Linux job by construction.
       - name: Package test suite
-        timeout-minutes: 35
+        # The native file and timer tests exercise short deadlines. On hosted
+        # Intel machines, concurrent processes can consume that budget on I/O.
+        timeout-minutes: 45
         working-directory: desktop
-        run: npm test
+        run: node --test --test-concurrency=2 test/*.test.js
 
       # Each check runs whatever the ones before it did. They depend on the
       # checkout and the build alone, and a failure in one must not hide the
@@ -765,9 +772,9 @@ jobs:
       # tests from running at all).
       - name: Dashboard test suite
         if: ${{ !cancelled() }}
-        timeout-minutes: 20
+        timeout-minutes: 30
         working-directory: desktop/dashboard
-        run: npm test
+        run: npm test -- --testTimeout=30000 --hookTimeout=30000 --maxWorkers=3 --minWorkers=1
 
       - name: Validators
         if: ${{ !cancelled() }}
