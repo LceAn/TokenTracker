@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { ChevronDown, ChevronRight, Cloud, Coins, Database, FlaskConical, Gauge, Globe, Info, Monitor, Palette, UserRound } from "lucide-react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { AboutSection } from "../components/settings/AboutSection.jsx";
@@ -112,6 +112,32 @@ function SettingsSections() {
   const sections = groups.flatMap((group) => group.sections);
   const current = sections.find(({ id }) => id === requested) || sections[0];
   const CurrentIcon = current.Icon;
+  const view = searchParams.get("view");
+
+  useLayoutEffect(() => {
+    const root = page.current;
+    const scroller = root.closest("#app-main-content");
+    if (!scroller) return;
+    const header = root.querySelector(".tt-settings-header");
+    const measure = () => root.style.setProperty("--settings-bar", header.offsetHeight + "px");
+    const onScroll = () => root.toggleAttribute("data-scrolled", scroller.scrollTop > 2);
+    measure();
+    onScroll();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    observer?.observe(header);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      observer?.disconnect();
+    };
+  }, []);
+
+  // A subpage can be changed while the previously selected one is still
+  // scrolled far down. Only move the app's sheet, never the host window.
+  useLayoutEffect(() => {
+    const scroller = page.current.closest("#app-main-content");
+    if (scroller) scroller.scrollTop = 0;
+  }, [current.id, view]);
 
   function selectSection(id, view, match) {
     const next = new URLSearchParams(searchParams);
@@ -126,7 +152,8 @@ function SettingsSections() {
     requestAnimationFrame(() => {
       const root = page.current;
       if (!root) return;
-      if (root.getBoundingClientRect().top < 0) root.scrollIntoView?.({ block: "start" });
+      const scroller = root.closest("#app-main-content");
+      if (scroller) scroller.scrollTop = 0;
       if (!match) return;
       const panel = root.querySelector("[data-settings-panel]:not([hidden])");
       panel?.focus({ preventScroll: true });
@@ -149,25 +176,25 @@ function SettingsSections() {
           <ChevronRight size={16} aria-hidden />
           <span aria-hidden="true" className="truncate text-sm font-medium">{current.label}</span>
         </div>
+        <div className="tt-settings-picker relative items-center gap-2 rounded-xl border border-oai-gray-200 bg-white/70 px-3 text-sm font-medium dark:border-oai-gray-700 dark:bg-oai-gray-900/80">
+          <CurrentIcon size={17} className="shrink-0 text-oai-brand-600" aria-hidden />
+          <span className="truncate">{current.label}</span>
+          <ChevronDown size={16} className="ml-auto shrink-0" aria-hidden />
+          <select value={current.id} aria-label={copy("settings.nav.choose")} onChange={(event) => selectSection(event.target.value)}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+            {groups.map(({ label, sections: items }) => (
+              <optgroup key={label} label={label}>
+                {items.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
         <SettingsSearch sections={sections} onSelect={selectSection} native={native}
           signedIn={accountSettings.signedIn} hasServer={instance.available} local={local} />
       </div>
 
       <div className="tt-settings-sections grid min-w-0">
         <aside className="min-w-0">
-          <div className="tt-settings-picker relative items-center gap-2 rounded-xl border border-oai-gray-200 bg-white/70 px-3 text-sm font-medium dark:border-oai-gray-700 dark:bg-oai-gray-900/80">
-            <CurrentIcon size={17} className="shrink-0 text-oai-brand-600" aria-hidden />
-            <span className="truncate">{current.label}</span>
-            <ChevronDown size={16} className="ml-auto shrink-0" aria-hidden />
-            <select value={current.id} aria-label={copy("settings.nav.choose")} onChange={(event) => selectSection(event.target.value)}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-              {groups.map(({ label, sections: items }) => (
-                <optgroup key={label} label={label}>
-                  {items.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </div>
           <nav aria-label={title} className="tt-settings-nav">
             <NavigationTabs value={current.id} label={title}>
               {groups.map(({ label, sections: items }) => (

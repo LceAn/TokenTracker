@@ -17,13 +17,23 @@ export function SectionTabs({ ariaLabel, options, value, onChange, className }) 
   const strip = useRef(null);
   useLayoutEffect(() => {
     const row = strip.current;
-    const selected = row.querySelector('[aria-selected="true"]');
-    if (!selected || row.scrollWidth <= row.clientWidth) return;
-    // Deep links and keyboard navigation should never scroll the whole page.
-    const bounds = row.getBoundingClientRect();
-    const tab = selected.getBoundingClientRect();
-    if (tab.left < bounds.left) row.scrollLeft += tab.left - bounds.left;
-    else if (tab.right > bounds.right) row.scrollLeft += tab.right - bounds.right;
+    const reveal = () => {
+      const selected = row.querySelector('[aria-selected="true"]');
+      if (!selected || row.scrollWidth <= row.clientWidth) return;
+      // Deep links, a change of sidebar width and keyboard navigation
+      // should reveal the selected tab without moving the whole page.
+      const bounds = row.getBoundingClientRect();
+      const tab = selected.getBoundingClientRect();
+      if (tab.left < bounds.left) row.scrollLeft += tab.left - bounds.left;
+      else if (tab.right > bounds.right) row.scrollLeft += tab.right - bounds.right;
+    };
+    reveal();
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(row);
+    const track = row.querySelector('[role="tablist"]');
+    if (track) observer.observe(track);
+    return () => observer.disconnect();
   }, [value]);
   return (
     <div ref={strip} className="tt-settings-tabs flex max-w-full overflow-x-auto [scrollbar-width:thin]">
