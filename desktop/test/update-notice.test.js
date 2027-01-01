@@ -3,9 +3,9 @@ const { test } = require("node:test");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { LATEST_URL, STATE_FILE, findUpdate, isNewer, printUpdateNotice, updateCommand } = require("../src/lib/update-notice");
+const { LATEST_URL, STATE_FILE, findUpdate, isNewer, printUpdateNotice, RELEASE_URL } = require("../src/lib/update-notice");
 
-async function setup(t, reply = { ok: true, json: async () => ({ version: "1.6.0" }) }) {
+async function setup(t, reply = { ok: true, json: async () => ({ tag_name: "v1.6.0" }) }) {
   const trackerDir = await fs.mkdtemp(path.join(os.tmpdir(), "tt-update-"));
   t.after(() => fs.rm(trackerDir, { recursive: true, force: true }));
   const calls = [];
@@ -25,11 +25,17 @@ test("isNewer compares numeric release versions only", () => {
     assert.equal(isNewer(latest, current), false, String(latest));
 });
 
-test("the suggested command matches the install and always names the latest npx release", () => {
-  assert.equal(updateCommand("/home/a/.npm/_npx/1f/node_modules/tokentracker-cli/src/lib"), "npx tokentracker-cli@latest");
-  assert.equal(updateCommand("C:\\Users\\a\\AppData\\Local\\npm-cache\\_npx\\1f\\node_modules\\tokentracker-cli\\src\\lib"), "npx tokentracker-cli@latest");
-  assert.equal(updateCommand("/opt/homebrew/Cellar/tokentracker/1.5.70/libexec/src/lib"), "brew upgrade tokentracker");
-  assert.equal(updateCommand("/usr/local/lib/node_modules/tokentracker-cli/src/lib"), "npm install -g tokentracker-cli@latest");
+test("the CLI follows stable DuneTally desktop releases on GitHub", async (t) => {
+  assert.equal(LATEST_URL, "https://api.github.com/repos/LceAn/DuneTally/releases/latest");
+  assert.equal(RELEASE_URL, "https://github.com/LceAn/DuneTally/releases/latest");
+  for (const release of [{ tag_name: "v4.0.0", draft: true }, { tag_name: "v4.0.0", prerelease: true },
+    { tag_name: "server-v4.0.0" }, { tag_name: "v4.0.0-rc.1" }, { version: "4.0.0" }]) {
+    const { options } = await setup(t, { ok: true, json: async () => release });
+    assert.equal(await findUpdate(options), null);
+  }
+  const { options } = await setup(t, { ok: true, json: async () => ({ tag_name: "v3.0.0" }) });
+  assert.equal(await findUpdate({ ...options, version: "2.2.13" }), "3.0.0");
+  assert.equal(await findUpdate({ ...options, version: "3.0.0" }), null);
 });
 
 test("checks once a day and keeps showing the cached result", async (t) => {
@@ -63,12 +69,12 @@ test("no request from desktop apps, CI, test runs or after an opt-out", async (t
   await assert.rejects(fs.stat(path.join(options.trackerDir, STATE_FILE)));
 });
 
-test("prints the versions and command only when an update exists", async (t) => {
+test("prints the versions and the download link only when an update exists", async (t) => {
   const { options } = await setup(t);
   let text = "";
   const write = (part) => { text += part; };
   await printUpdateNotice({ ...options, version: "1.6.0", write });
   assert.equal(text, "");
   await printUpdateNotice({ ...options, write });
-  assert.match(text, /1\.5\.70 -> 1\.6\.0\n {2}Run: npm install -g tokentracker-cli@latest\n/);
+  assert.equal(text, "\n  DuneTally 1.5.70 -> 1.6.0\n  https://github.com/LceAn/DuneTally/releases/latest\n\n");
 });

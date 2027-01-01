@@ -811,7 +811,7 @@ function toast(message) {
 }
 function download(blob, ext, prefix="wrapped") {
   const a = document.createElement("a");
-  a.download="tokentracker-"+prefix+"-"+year+"."+ext;
+  a.download="dunetally-"+prefix+"-"+year+"."+ext;
   a.href = URL.createObjectURL(blob);
   document.body.appendChild(a);
   a.click();
@@ -885,7 +885,7 @@ function caption() {
   ].filter(Boolean).join(" · ");
   const title=shared ? [year,tr("award.edition"),achievement].join(" · ") : tr("share.my_badge",{year,title:achievement});
   return copy([title,stats,"",
-    tr("about.title"),"TokenTracker · "+tr("about.short"),homepage,repository].join("\n"));
+    tr("about.title"),"DuneTally · "+tr("about.short"),homepage,repository].join("\n"));
 }
 
 function requestFrame() {
@@ -971,7 +971,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#btn-award").onclick=saveAward;
   $("#btn-html").onclick=saveHtml;
   $("#btn-copy").onclick=caption;
-  $("#btn-cmd").onclick=()=>copy("npx tokentracker-cli wrapped --html "+(data.scope==="account"?"--account":"--local"));
+  $("#btn-cmd").onclick=()=>copy("dunetally wrapped --html "+(data.scope==="account"?"--account":"--local"));
   document.addEventListener("click",e=>{
     if(!e.target.closest("#menu,#btn-share")) setMenu(false);
     if($("#exhibit").classList.contains("clean")) {

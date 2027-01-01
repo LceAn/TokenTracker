@@ -34,11 +34,9 @@ impl ExportMessage {
         let local = self.kind == "saveLocalUsageExport";
         let Some(stem) = self
             .filename
-            .strip_prefix(if local {
-                "tokentracker-local-"
-            } else {
-                "tokentracker-cloud-"
-            })
+            .strip_prefix("dunetally-")
+            .or_else(|| self.filename.strip_prefix("tokentracker-"))
+            .and_then(|name| name.strip_prefix(if local { "local-" } else { "cloud-" }))
             .and_then(|name| name.strip_suffix(&format!(".{}", self.format)))
         else {
             return false;
@@ -183,6 +181,23 @@ mod tests {
             format: "csv".into(),
             content: "date,tokens\nsynthetic,4\n".into(),
         }
+    }
+
+    #[test]
+    fn both_filename_prefixes_require_the_right_export_kind() {
+        let mut export = message();
+        assert!(export.valid());
+        export.filename = "dunetally-cloud-usage.csv".into();
+        assert!(export.valid());
+        export.filename = "dunetally-local-device.csv".into();
+        assert!(!export.valid());
+        export.filename = "dunetally-cloud-../usage.csv".into();
+        assert!(!export.valid());
+        export.kind = "saveLocalUsageExport".into();
+        export.filename = "dunetally-local-device.json".into();
+        export.format = "json".into();
+        export.content = "{}".into();
+        assert!(export.valid());
     }
 
     #[test]

@@ -36,7 +36,7 @@ const TRAE_CN_APP_DIRS = ["TRAE SOLO CN", "Trae CN"];
 const TRAE_CN_AUTH_KEY = "iCubeAuthInfo://icube.cloudide";
 const TRAE_CN_AUTH_HELP = "Sign in again in the TRAE CN app, then rerun tokentracker sync --source=trae-cn. " +
   "If multiple CN apps are installed, set TOKENTRACKER_TRAE_CN_HOME to the signed-in app data root. " +
-  "Readable local auth does not prove API access; TokenTracker cannot refresh the app session.";
+  "Readable local auth does not prove API access; DuneTally cannot refresh the app session.";
 
 const TRAE_CN_USAGE_URL = "https://api.trae.cn/trae/api/v1/pay/query_user_usage_group_by_session";
 // usage_type [7] mirrors the constant the official TRAE client sends when its

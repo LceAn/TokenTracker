@@ -140,7 +140,7 @@ function normalizeManifest(value) {
   const spriteVersionNumber = versionProvided ? value.spriteVersionNumber : 1;
 
   if (!PET_ID_RE.test(id)) throw new Error("pet.json id must be a lowercase URL-safe slug");
-  if (BUILTIN_IDS.has(id)) throw new Error(`${id} is reserved by a built-in TokenTracker pet`);
+  if (BUILTIN_IDS.has(id)) throw new Error(`${id} is reserved by a built-in DuneTally pet`);
   if (!displayName || displayName.length > 80) throw new Error("pet.json displayName is required and must be at most 80 characters");
   if (!description || description.length > 280) throw new Error("pet.json description is required and must be at most 280 characters");
   if (spritesheetPath !== PET_SPRITESHEET) throw new Error("pet.json spritesheetPath must be spritesheet.webp");
@@ -430,7 +430,7 @@ async function installFromCodexPets(input, fetchImpl = fetch) {
     const response = await fetchImpl(`https://codex-pets.net/api/pets/${encodeURIComponent(id)}/download`, {
       redirect: "follow",
       signal: controller.signal,
-      headers: { accept: "application/zip", "user-agent": "TokenTracker Pet Importer" },
+      headers: { accept: "application/zip", "user-agent": "DuneTally Pet Importer" },
     });
     if (!response.ok) throw new Error(`Codex Pets download failed with HTTP ${response.status}`);
     const length = Number(response.headers.get("content-length") || 0);

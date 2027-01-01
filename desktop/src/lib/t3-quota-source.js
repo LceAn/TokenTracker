@@ -49,7 +49,7 @@ function buildT3QuotaResponse(kimi, providerInstanceId, now = Date.now()) {
     version: 1,
     accounts: [{
       id: "kimi",
-      label: "Kimi Coding (Token Tracker)",
+      label: "Kimi Coding (DuneTally)",
       ...(providerInstanceId && { providerInstanceId }),
       windows,
     }],

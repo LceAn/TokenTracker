@@ -7,6 +7,24 @@ namespace TokenTrackerWin;
 // These filesystem tests never load the desktop app or open a URI.
 public sealed class CloudUsageExportTests
 {
+    [Theory]
+    [InlineData("dunetally-cloud-usage.csv", true)]
+    [InlineData("tokentracker-cloud-usage.csv", true)]
+    [InlineData("dunetally-local-device.csv", false)]
+    [InlineData("dunetally-cloud-../usage.csv", false)]
+    public void CloudExportsKeepTheirOwnFilenameScope(string filename, bool accepted)
+    {
+        var directory = Directory.CreateTempSubdirectory("dunetally-export-");
+        try
+        {
+            var result = CloudUsageExport.Save(Message(filename), directory.FullName);
+            Assert.Equal(accepted, result.Saved);
+            if (accepted) Assert.Equal(filename, result.Filename);
+            else Assert.Equal("invalid_export", result.ErrorCode);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
     [Fact]
     public void LocalJsonUsesTheSameWriterButCannotMasqueradeAsCloudExport()
     {
@@ -16,7 +34,7 @@ public sealed class CloudUsageExportTests
         {
             JsonElement Local(string filename, string format = "json") => JsonSerializer.SerializeToElement(new {
                 type = "saveLocalUsageExport", requestId = RequestId, filename, format, content = "{}" });
-            var result = CloudUsageExport.Save(Local("tokentracker-local-device-1.json"), directory);
+            var result = CloudUsageExport.Save(Local("dunetally-local-device-1.json"), directory);
             Assert.True(result.Saved);
             Assert.Equal("{}", File.ReadAllText(Path.Combine(directory, result.Filename!)));
             Assert.Equal("invalid_export", CloudUsageExport.Save(Local("tokentracker-cloud-device-1.json"), directory).ErrorCode);

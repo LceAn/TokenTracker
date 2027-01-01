@@ -65,3 +65,20 @@ test("the independent server release validates its version and actual calendar d
   put("RELEASE_DATE", "2027-02-29");
   assert.throws(() => serverRelease(dir), /RELEASE_DATE/);
 });
+
+test("the operator guide, packaged login tool and public site use the same product", () => {
+  const guide = read("server/SIGNIN.md");
+  const help = read("server/self-host/configure-signin.cjs");
+  const pack = read("server/self-host/package-signin.cjs");
+  for (const flag of ["--init", "--api"]) {
+    assert.ok(guide.includes("dunetally-signin " + flag));
+    assert.ok(help.includes("dunetally-signin " + flag));
+  }
+  assert.ok(pack.includes('"dunetally-signin":"configure-signin.cjs"'));
+  assert.ok(pack.includes('"tt-signin":"configure-signin.cjs"'));
+  assert.doesNotMatch(read("desktop/dashboard/vite.config.js"), /npx tokentracker-cli/);
+  assert.ok(read("desktop/src/lib/wrapped-html.js").includes("DuneTally Wrapped"));
+  assert.ok(read("desktop/src/lib/wrapped/film.js").includes("dunetally wrapped --html"));
+  assert.equal(read("desktop/dashboard/public/brand-on-dark.svg"),
+    read("desktop/dashboard/public/brand-tray.svg").replace("#201610", "#ffffff"));
+});

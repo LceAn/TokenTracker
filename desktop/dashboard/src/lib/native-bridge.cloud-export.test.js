@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { saveCloudUsageExport, saveLocalUsageExport } from "./native-bridge.js";
 
-const payload = { filename: "tokentracker-cloud-usage-2026-10-10.csv", content: "date,tokens\n2026-10-10,4\n", format: "csv" };
+const payload = { filename: "dunetally-cloud-usage-2026-10-10.csv", content: "date,tokens\n2026-10-10,4\n", format: "csv" };
 const acknowledge = (detail) => window.dispatchEvent(new CustomEvent("tokentracker:cloud-export-result", { detail }));
 
 describe("saveCloudUsageExport IPC", () => {
@@ -51,8 +51,8 @@ describe("saveCloudUsageExport IPC", () => {
     acknowledge({ requestId: "different", saved: true, filename: payload.filename });
     await Promise.resolve(); expect(complete).toBe(false);
     expect(message).toEqual(expect.objectContaining({ ...payload, type: "saveCloudUsageExport", requestId: expect.any(String) }));
-    acknowledge({ requestId: message.requestId, saved: true, filename: "tokentracker-cloud-usage-2026-10-10-1.csv" });
-    expect(await pending).toEqual({ saved: true, filename: "tokentracker-cloud-usage-2026-10-10-1.csv" });
+    acknowledge({ requestId: message.requestId, saved: true, filename: "dunetally-cloud-usage-2026-10-10-1.csv" });
+    expect(await pending).toEqual({ saved: true, filename: "dunetally-cloud-usage-2026-10-10-1.csv" });
   });
   it("serializes Windows requests and receives the same acknowledgement", async () => {
     window.chrome = { webview: { postMessage: (raw) => {

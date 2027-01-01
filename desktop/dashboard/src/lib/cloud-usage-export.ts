@@ -134,7 +134,7 @@ export async function downloadCloudUsageExport(payload: CloudUsageExport, format
   signal, assertCurrent = () => {},
 }: { signal?: AbortSignal; assertCurrent?: () => void } = {}) {
   const content = serializeCloudUsageExport(payload, format);
-  const filename = `tokentracker-cloud-usage-${payload.metadata.effective_range.from}-${payload.metadata.effective_range.to}.${format}`;
+  const filename = `dunetally-cloud-usage-${payload.metadata.effective_range.from}-${payload.metadata.effective_range.to}.${format}`;
   const check = () => {
     if (signal?.aborted) throw new CloudUsageExportError("export_cancelled", 409);
     assertCurrent();

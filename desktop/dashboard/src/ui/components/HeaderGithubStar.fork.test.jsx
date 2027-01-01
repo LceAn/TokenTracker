@@ -4,11 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HeaderGithubStar } from "./HeaderGithubStar.jsx";
 import { RELEASE_REPO } from "../../lib/release-repo";
 
-// The header's star button on this fork: it leads to the fork's own
-// repository unless another is named, and takes its count from the public
-// API. The local star service stars the original project's repository alone,
-// so it is not asked. (The starring itself is tested in
-// HeaderGithubStar.test.jsx, with the original project's repository named.)
+// DuneTally opens GitHub directly. The inline action is reserved for
+// a legacy client and a matching server that both target the same repo.
 
 const LABELS = {
   "shared.github.star": "Star",

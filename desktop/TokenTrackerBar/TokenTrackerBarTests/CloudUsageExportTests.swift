@@ -16,6 +16,18 @@ final class CloudUsageExportTests: XCTestCase {
          "format": format, "content": content]
     }
 
+    func testNewAndLegacyExportNamesRemainScoped() throws {
+        for name in ["dunetally-cloud-usage.csv", "tokentracker-cloud-usage.csv"] {
+            let export = try CloudUsageExport(message: message(filename: name))
+            XCTAssertEqual(try export.save(in: directory), name)
+        }
+        XCTAssertThrowsError(try CloudUsageExport(message: message(filename: "dunetally-local-device.csv")))
+        XCTAssertThrowsError(try CloudUsageExport(message: message(filename: "dunetally-cloud-../usage.csv")))
+        var local = message(filename: "dunetally-local-device.json", format: "json", content: "{}")
+        local["type"] = "saveLocalUsageExport"
+        XCTAssertNoThrow(try CloudUsageExport(message: local))
+    }
+
     func testActualUTF8BytesAndPrivatePermissions() throws {
         let export = try CloudUsageExport(message: message(content: "date,tokens\n合成,4\n"))
         let saved = try export.save(in: directory)

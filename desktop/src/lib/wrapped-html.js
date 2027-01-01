@@ -129,7 +129,7 @@ function renderWrappedHtml(wrapped, opts = {}, resolveEmblem = inlineEmblem) {
   const lang = normalizeWrappedLocale(opts.lang);
   const handle = data.scope !== "shared" && typeof opts.handle === "string" ? opts.handle.trim().slice(0, 48) : "";
   const brands = getWrappedBrands(data);
-  const title = `TokenTracker Wrapped ${data.year} · ${formatCompact(data.totals.tokens)} tokens`;
+  const title = `DuneTally Wrapped ${data.year} · ${formatCompact(data.totals.tokens)} tokens`;
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -146,7 +146,7 @@ function renderWrappedHtml(wrapped, opts = {}, resolveEmblem = inlineEmblem) {
   <header>
     <div class="wordmark">
       <button id="app-back" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <button id="brand" aria-haspopup="dialog"><span class="bolt">${brands.bolt}</span><span class="brand-name">TokenTracker</span></button>
+      <button id="brand" aria-haspopup="dialog"><span class="bolt">${brands.bolt}</span><span class="brand-name">DuneTally</span></button>
       <span class="edition">Wrapped</span><select hidden id="years"></select>
     </div>
     <div class="tools">
@@ -204,7 +204,7 @@ function renderWrappedHtml(wrapped, opts = {}, resolveEmblem = inlineEmblem) {
 </div>
 <dialog id="link-dialog" aria-labelledby="link-title" aria-describedby="link-notice">
   <button id="link-close" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-  <div class="about-sign"><span class="bolt">${brands.bolt}</span>TokenTracker<small>${data.year}</small></div>
+  <div class="about-sign"><span class="bolt">${brands.bolt}</span>DuneTally<small>${data.year}</small></div>
   <h2 id="link-title"></h2>
   <p id="link-notice"></p>
   <div class="link-field">
@@ -224,7 +224,7 @@ function renderWrappedHtml(wrapped, opts = {}, resolveEmblem = inlineEmblem) {
 </dialog>
 <dialog id="about" aria-labelledby="about-title">
   <button id="about-close" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-  <div class="about-sign"><span class="bolt">${brands.bolt}</span>TokenTracker<small>MIT</small></div>
+  <div class="about-sign"><span class="bolt">${brands.bolt}</span>DuneTally<small>MIT</small></div>
   <h2 id="about-title"></h2>
   <div class="horizon" aria-hidden="true">
     <svg viewBox="0 0 310 26">

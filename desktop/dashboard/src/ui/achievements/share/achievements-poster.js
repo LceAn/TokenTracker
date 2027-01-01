@@ -22,7 +22,7 @@ const MARGIN = 64;
 const WALL_TOP = 250;
 const WALL_BOTTOM = 600;
 const FOOTER_Y = POSTER_HEIGHT - 44;
-const BOLT_SRC = "/brand-tray.svg";
+const BOLT_SRC = "/brand-on-dark.svg";
 const SANS_FALLBACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
@@ -201,7 +201,7 @@ export function drawAchievementsPoster(ctx, data, art) {
   ctx.fillRect(0, 0, POSTER_WIDTH, 420);
 
   // The head: the app's mark and its edition, and the site the badges were
-  // earned on. The bolt is white, as it is drawn for dark artwork: it sits on
+  // earned on. The mark is white, as it is drawn for dark artwork: it sits on
   // a tile of the accent, so it reads on a light page too.
   const headY = 56;
   let x = MARGIN;

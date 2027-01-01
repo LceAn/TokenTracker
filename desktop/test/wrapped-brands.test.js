@@ -7,13 +7,17 @@ const test = require("node:test");
 
 const { getWrappedBrands, brandNotice } = require("../src/lib/wrapped-brands");
 
-test("Wrapped ships the dashboard bolt and only the required monochrome marks", () => {
+test("Wrapped ships the DuneTally mark and only the required monochrome marks", () => {
   const { bolt, sources, models } = getWrappedBrands({
     top: { sources: [{ source: "cursor" }], models: [{ model: "gemini-3-pro" }] },
     flows: [{ source: "claude@work", model: "kimi/k3.1-pro" }, { source: null, model: null }],
   });
-  const logo = fs.readFileSync(path.join(__dirname, "../dashboard/public/token-tracker-bolt.svg"), "utf8");
-  assert.equal(bolt.match(/ d="([^"]+)"/)[1], logo.match(/ d="([^"]+)"/)[1]);
+  const logo = fs.readFileSync(path.join(__dirname, "../dashboard/public/brand-tray.svg"), "utf8");
+  const paths = [...logo.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(paths.length, 2);
+  assert.ok(paths.every((part) => bolt.includes(part)));
+  assert.match(bolt, /viewBox="20 19 90 90"/);
+  assert.ok(bolt.includes("M49 55a9 9"), "the sunset is part of the monochrome export");
   assert.deepEqual(Object.keys(sources), ["cursor", "claude@work"]);
   assert.deepEqual(Object.keys(models), ["gemini-3-pro", "kimi/k3.1-pro"]);
   for (const svg of [bolt, ...Object.values(sources), ...Object.values(models)]) {

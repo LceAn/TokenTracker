@@ -1696,7 +1696,7 @@ function buildProxyHeaders(headers) {
 // Main handler factory
 // ---------------------------------------------------------------------------
 
-function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir: isolatedTrackerDataDir = null, syncContext = null, localHosts = null, whatsNewService = null, githubStarService = null }) {
+function createLocalApiHandler({ queuePath, serverVersion = null, desktopVersion = serverVersion, trackerDataDir: isolatedTrackerDataDir = null, syncContext = null, localHosts = null, whatsNewService = null, githubStarService = null }) {
   const t3QuotaSource = t3QuotaSourceConfig(process.env);
   const githubStar = githubStarService || createGithubStarService();
   const qp = queuePath || resolveQueuePath();
@@ -1738,7 +1738,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
   const limitProfiles = createLimitProfiles({ trackerDir: trackerDataDir });
   const cursorLogin = require("./cursor-login").createCursorLogin({ trackerDir: trackerDataDir });
   const whatsNew = whatsNewService || createWhatsNewService({
-    cachePath: path.join(trackerDataDir, "releases-cache.json"),
+    cachePath: path.join(trackerDataDir, "dunetally-releases-cache.json"),
   });
   const cookiePath = path.join(trackerDataDir, "relay-cookies.json");
   const localSyncDeviceTokenStore = createCloudDeviceTokenStore(path.join(trackerDataDir, "cloud-device-token.json"));
@@ -2226,7 +2226,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           // 必须和 dashboard/src/lib/cloud-sync.ts 使用同一个设备身份。
           // 旧云端设备按 (platform, device_name) 认领；如果这里发明
           // local-sync 身份，会多出一个 active device，账户视图会把历史求和两次。
-          device_name: getSystemDeviceName() || `Token Tracker (dashboard) #${machineId.slice(0, 8)}`,
+          device_name: getSystemDeviceName() || `DuneTally (dashboard) #${machineId.slice(0, 8)}`,
           platform: dashboardPlatform,
           machine_id: machineId,
         }),
@@ -3691,7 +3691,7 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           "Cache-Control": "no-store",
         };
         if (url.searchParams.get("download") === "1") {
-          headers["Content-Disposition"] = `attachment; filename="tokentracker-wrapped-${summary.year}.html"`;
+          headers["Content-Disposition"] = `attachment; filename="dunetally-wrapped-${summary.year}.html"`;
         }
         res.writeHead(200, headers);
         res.end(html);
@@ -5261,9 +5261,9 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         await writeFileAtomic(configPath, JSON.stringify(next, null, 2), { mode: 0o600 });
         await chmod600IfPossible(configPath);
       };
-      const resolvePackageVersion = () => {
+      const resolveDesktopVersion = () => {
         try {
-          return require("../../package.json").version || "";
+          return require("./product-version").productVersion();
         } catch {
           return "";
         }
@@ -5348,8 +5348,8 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
         }
         const targetVersion =
           normalizeWhatsNewVersion(body?.version) ||
-          normalizeWhatsNewVersion(normalizedServerVersion) ||
-          normalizeWhatsNewVersion(resolvePackageVersion());
+          normalizeWhatsNewVersion(desktopVersion) ||
+          normalizeWhatsNewVersion(resolveDesktopVersion());
         if (!targetVersion) {
           json(res, { ok: false, error: "invalid version" }, 400);
           return true;
@@ -5389,8 +5389,8 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
       const minBundledVersion = bundledList[0] || "";
       const currentVersion =
         normalizeWhatsNewVersion(url.searchParams.get("current")) ||
-        normalizeWhatsNewVersion(normalizedServerVersion) ||
-        normalizeWhatsNewVersion(resolvePackageVersion());
+        normalizeWhatsNewVersion(desktopVersion) ||
+        normalizeWhatsNewVersion(resolveDesktopVersion());
 
       const config = readConfigSafe();
       const seenVersion = normalizeWhatsNewVersion(config.whatsNewSeenVersion) || null;

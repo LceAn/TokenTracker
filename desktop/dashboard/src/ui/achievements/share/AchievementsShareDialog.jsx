@@ -77,7 +77,7 @@ function ShareBody({ data, onClose }) {
     setBusy("download");
     let ok = false;
     try {
-      const filename = `tokentracker-achievements-${Date.now()}.png`;
+      const filename = `dunetally-achievements-${Date.now()}.png`;
       // Opening a blob address in the macOS app would leave the dashboard: the file is handed to the app instead.
       if (isNativeEmbed()) {
         const dataUrl = await blobToPngDataUrl(picture.blob);

@@ -157,7 +157,7 @@ test("local API serves /functions/tokentracker-wrapped-html with optional attach
     assert.equal(handled, true);
     assert.equal(statusCode, 200);
     assert.match(headers["content-type"], /text\/html/i);
-    assert.match(headers["content-disposition"], /tokentracker-wrapped-2026\.html/);
+    assert.match(headers["content-disposition"], /dunetally-wrapped-2026\.html/);
     assert.match(body, /<!DOCTYPE html>/i);
     assert.match(body, /"handle":"demo"/);
   } finally {

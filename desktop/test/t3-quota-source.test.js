@@ -22,7 +22,7 @@ test("quota v1 projects only fresh windows and preserves a measured zero", () =>
   assert.deepEqual(buildT3QuotaResponse(kimi, "work-kimi", now), {
     version: 1,
     accounts: [{
-      id: "kimi", label: "Kimi Coding (Token Tracker)", providerInstanceId: "work-kimi",
+      id: "kimi", label: "Kimi Coding (DuneTally)", providerInstanceId: "work-kimi",
       windows: [{ id: "weekly", kind: "weekly", label: "Weekly", usedPercent: 0, resetsAt: "2026-11-28T12:00:00.000Z" }],
     }],
   });

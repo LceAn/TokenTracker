@@ -65,7 +65,7 @@ function buildPortInUseHint(port, { replace = true } = {}) {
     ? `--port ${port + 1}`
     : `--port ${port + 1} --no-replace`;
   const suffix = replace ? "after cleanup" : "and --no-replace does not evict the listener";
-  return `Port ${port} is still in use ${suffix}. Try: npx ${NPM_PACKAGE_NAME} serve ${retryFlags}\n`;
+  return `Port ${port} is still in use ${suffix}. Try: dunetally serve ${retryFlags}\n`;
 }
 
 function isPortUnavailableError(error) {
@@ -135,6 +135,7 @@ async function cmdServe(argv) {
     // keeps reporting its old runtime version instead of reading the new
     // package.json from disk.
     serverVersion: CURRENT_PACKAGE_VERSION,
+    desktopVersion: require("../lib/product-version").productVersion(),
     localHosts: opts.localHostsExplicit ? opts.localHosts : null,
   });
 

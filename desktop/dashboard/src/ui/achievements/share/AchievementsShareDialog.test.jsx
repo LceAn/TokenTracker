@@ -159,7 +159,7 @@ describe("AchievementsShareDialog (this fork)", () => {
     await opened();
     fireEvent.click(downloadButton());
     await waitFor(() => expect(said().textContent).toBe("Image saved"));
-    expect(downloadBlobAsFile).toHaveBeenCalledWith(blob, expect.stringMatching(/^tokentracker-achievements-\d+\.png$/));
+    expect(downloadBlobAsFile).toHaveBeenCalledWith(blob, expect.stringMatching(/^dunetally-achievements-\d+\.png$/));
     expect(saveShareImageToDownloads).not.toHaveBeenCalled();
   });
 

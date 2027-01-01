@@ -158,7 +158,7 @@ export function postNativeMessage(message) {
 
 const CLOUD_EXPORT_EVENT = "tokentracker:cloud-export-result";
 const CLOUD_EXPORT_MAX_BYTES = 5 * 1024 * 1024;
-const CLOUD_EXPORT_NAME = /^tokentracker-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\.(csv|json)$/;
+const CLOUD_EXPORT_NAME = /^(?:dunetally|tokentracker)-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\.(csv|json)$/;
 
 function cloudExportError(code) {
   const error = new Error(code);
@@ -182,7 +182,7 @@ function saveUsageExport({ filename, content, format, signal }, local) {
   if (!native) return Promise.resolve(null);
   if (signal?.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
   if ((format !== "csv" && format !== "json") || typeof filename !== "string"
-    || !(local ? /^tokentracker-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\.json$/.test(filename) && format === "json" : CLOUD_EXPORT_NAME.test(filename)) || !filename.endsWith(`.${format}`)
+    || !(local ? /^(?:dunetally|tokentracker)-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\.json$/.test(filename) && format === "json" : CLOUD_EXPORT_NAME.test(filename)) || !filename.endsWith(`.${format}`)
     || typeof content !== "string" || !content || content.includes("\0")
     || new TextEncoder().encode(content).byteLength > CLOUD_EXPORT_MAX_BYTES) {
     return Promise.reject(cloudExportError("invalid_export"));

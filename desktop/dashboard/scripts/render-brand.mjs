@@ -14,6 +14,7 @@ const linux = resolve(dashboard, "../TokenTrackerLinux/src-tauri/icons");
 const source = name => readFileSync(resolve(web, name + ".svg"), "utf8");
 const symbol = source("brand-tray");
 const color = source("brand-mark");
+writeFileSync(resolve(web, "brand-on-dark.svg"), symbol.replace(/fill="#[0-9a-f]{6}"/i, 'fill="#ffffff"'));
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 
 function packIco(images) {

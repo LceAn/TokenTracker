@@ -16,8 +16,8 @@ internal sealed record CloudUsageExportResult(
 internal static class CloudUsageExport
 {
     internal const int MaximumBytes = 5 * 1024 * 1024;
-    private static readonly Regex FilenamePattern = new("\\Atokentracker-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.(csv|json)\\z");
-    private static readonly Regex LocalFilenamePattern = new("\\Atokentracker-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.json\\z");
+    private static readonly Regex FilenamePattern = new("\\A(?:dunetally|tokentracker)-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.(csv|json)\\z");
+    private static readonly Regex LocalFilenamePattern = new("\\A(?:dunetally|tokentracker)-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.json\\z");
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly Guid DownloadsFolder = new("374DE290-123F-4565-9164-39C4925E467B");
 

@@ -1,7 +1,7 @@
 "use strict";
 
 // Keep the CLI and exported film independent of the dashboard installation.
-// Geometry from dashboard/public/{token-tracker-bolt,brand-logos/*}.svg and
+// Geometry from dashboard/public/{brand-tray,brand-logos/*}.svg and
 // dashboard/src/ui/dashboard/components/ProviderIcon.jsx. OpenAI, xAI and Qwen
 // use lobehub/lobe-icons@c71762f8, packages/static-svg/icons, mono variants.
 // The marks identify their respective owners. Embed this notice in the export.
@@ -33,7 +33,7 @@ function svg(path, viewBox = "0 0 24 24", shade = "") {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="${viewBox}" aria-hidden="true" fill="currentColor" fill-rule="evenodd">${secondary}<path d="${path}"/></svg>`;
 }
 
-const bolt = svg("M297.714 590.108 C257.738 590.108 235.231 544.152 259.741 512.570 L468.978 242.978 C483.016 224.891 511.998 234.818 511.998 257.714 L511.998 433.891 L726.279 433.891 C766.256 433.891 788.761 479.848 764.251 511.428 L555.015 781.022 C540.977 799.109 511.998 789.181 511.998 766.285 L511.998 590.108 L297.714 590.108 Z", "224 208 576 608");
+const bolt = svg("M26 77V35c0-6 4-10 10-10h23c20 0 35 10 42 26-6-1-12-1-18 0-5-7-13-11-24-11H42v30c-6 4-11 6-16 7Z M49 55a9 9 0 1 0 18 0a9 9 0 1 0-18 0Z M26 86c19-2 30-13 46-21 11-6 21-8 32-5 3 25-17 44-43 44H36c-7 0-10-4-10-10Zm30 3h6c12 0 22-6 25-15-10 2-20 9-31 15Z", "20 19 90 90");
 
 const icons = {
   antigravity: svg("M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"),

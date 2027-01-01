@@ -179,7 +179,7 @@ export function ShareModal({ open, onClose, data }: {
   }, [busy, ensureCardBlob, push]);
 
   const saveImage = useCallback(async (blob: Blob) => {
-    const filename = `tokentracker-share-${Date.now()}.png`;
+    const filename = `dunetally-share-${Date.now()}.png`;
     // Opening a blob URL in WKWebView would navigate away from the dashboard.
     if (!isNativeEmbed()) return downloadBlobAsFile(blob, filename);
     const url = await blobToPngDataUrl(blob);

@@ -31,11 +31,11 @@ test("serve port collision hint references the published npm package name", () =
   assert.equal(NPM_PACKAGE_NAME, "tokentracker-cli");
   assert.equal(
     buildPortInUseHint(7681),
-    "Port 7681 is still in use after cleanup. Try: npx tokentracker-cli serve --port 7682\n",
+    "Port 7681 is still in use after cleanup. Try: dunetally serve --port 7682\n",
   );
   assert.equal(
     buildPortInUseHint(7681, { replace: false }),
-    "Port 7681 is still in use and --no-replace does not evict the listener. Try: npx tokentracker-cli serve --port 7682 --no-replace\n",
+    "Port 7681 is still in use and --no-replace does not evict the listener. Try: dunetally serve --port 7682 --no-replace\n",
   );
 });
 

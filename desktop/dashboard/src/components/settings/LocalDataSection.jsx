@@ -73,7 +73,7 @@ export function LocalDataSection({ active = true }) {
   async function exportUsage() {
     await run(async () => {
       const { snapshot } = await localUsageAction("export");
-      const filename = `tokentracker-local-${snapshot.machine.id.slice(0, 12)}-${snapshot.sequence}.json`;
+      const filename = `dunetally-local-${snapshot.machine.id.slice(0, 12)}-${snapshot.sequence}.json`;
       const content = JSON.stringify(snapshot);
       const saved = await saveLocalUsageExport({ filename, content, format: "json" });
       if (saved) setStatus(copy("settings.local_data.saved", { filename: saved.filename }));

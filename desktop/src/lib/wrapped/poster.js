@@ -43,7 +43,7 @@ function posterSheet({ data, lang, handle, bolt }, award) {
   ctx.restore();
   ctx.fillStyle = ivory;
   ctx.font = `600 32px ${sans}`;
-  ctx.fillText("TokenTracker", left + 48, 91);
+  ctx.fillText("DuneTally", left + 48, 91);
   ctx.textAlign = "right";
   ctx.fillStyle = gold;
   ctx.font = `26px ${eastAsian ? sans : mono}`;

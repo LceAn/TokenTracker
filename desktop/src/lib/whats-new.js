@@ -2,8 +2,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { writeJsonAtomicSync } = require("./atomic-json");
 
-const REPO_OWNER = "xiufengsun";
-const REPO_NAME = "TokenTracker";
+const REPO_OWNER = "LceAn";
+const REPO_NAME = "DuneTally";
 const RELEASES_PAGE_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
 const RELEASES_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=50`;
 const COMPARE_API_BASE_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/compare`;
@@ -169,7 +169,7 @@ function parseBulletItem(rawLine) {
 function extractCompareRange(rawBody) {
   if (typeof rawBody !== "string" || !rawBody) return null;
   const match = rawBody.match(
-    /https?:\/\/github\.com\/xiufengsun\/TokenTracker\/compare\/([A-Za-z0-9._-]+)\.\.\.([A-Za-z0-9._-]+)/i,
+    /https?:\/\/github\.com\/LceAn\/DuneTally\/compare\/([A-Za-z0-9._-]+)\.\.\.([A-Za-z0-9._-]+)/i,
   );
   if (!match) return null;
   const base = buildSafeCompareTag(match[1]);
@@ -209,7 +209,7 @@ function parseCompareCommits(commits) {
 }
 
 /**
- * Clean a TokenTracker GitHub Release body:
+ * Clean a DuneTally GitHub release body:
  * - strip `<!-- sha256sums -->` / `### SHA-256 checksums` blocks
  * - strip `## New Contributors` section
  * - strip `**Full Changelog**: ...` and inline `[Full changelog](...)` links
@@ -440,7 +440,7 @@ function createWhatsNewService({
       method: "GET",
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "TokenTracker-CLI",
+        "User-Agent": "DuneTally-CLI",
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -572,7 +572,7 @@ function createWhatsNewService({
           method: "GET",
           headers: {
             Accept: "application/vnd.github+json",
-            "User-Agent": "TokenTracker-CLI",
+            "User-Agent": "DuneTally-CLI",
           },
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });

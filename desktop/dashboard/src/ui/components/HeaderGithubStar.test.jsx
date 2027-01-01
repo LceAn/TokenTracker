@@ -4,10 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HeaderGithubStar } from "./HeaderGithubStar.jsx";
 import { clearLocalApiAuthToken, getLocalApiAuthHeaders } from "../../lib/local-api-auth";
 
-// The local star service stars the original project's repository alone, and
-// the hook asks it only for that one. This fork's button opens its own
-// repository by default (see HeaderGithubStar.fork.test.jsx), so the tests of
-// the local starring name the repository they are about.
+// Legacy builds may still serve a matching local GitHub integration.
+// DuneTally's default button opens the repository instead.
+
 const REPO = "xiufengsun/TokenTracker";
 
 const LABELS = {
@@ -40,6 +39,21 @@ describe("HeaderGithubStar", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("keeps the selected repository when the local service points to a different one", async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (url === "/api/github-star") {
+        return { ok: true, json: async () => ({ repo: "LceAn/DuneTally", count: 10, canStar: true, starred: false }) };
+      }
+      return { ok: true, json: async () => ({ stargazers_count: 471 }) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<HeaderGithubStar repo={REPO} />);
+    const link = await screen.findByRole("link", { name: "Star on GitHub (471)" });
+    expect(link.href).toBe("https://github.com/" + REPO);
+    expect(fireEvent.click(link)).toBe(true);
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
   });
 
   it("stars directly via local API when local GitHub auth is available and opens repo on subsequent click", async () => {

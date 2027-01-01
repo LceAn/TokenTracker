@@ -1,11 +1,12 @@
 const path = require("node:path");
 
-const pkg = require("../../package.json");
+const { productVersion } = require("./product-version");
 const { readJson, writeJson } = require("./fs");
 const { isTelemetryDisabled, resolveShell } = require("./telemetry");
 
-const LATEST_URL = "https://registry.npmjs.org/tokentracker-cli/latest";
-const STATE_FILE = "update-check.json";
+const LATEST_URL = "https://api.github.com/repos/LceAn/DuneTally/releases/latest";
+const RELEASE_URL = "https://github.com/LceAn/DuneTally/releases/latest";
+const STATE_FILE = "dunetally-update-check.json";
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 function parseVersion(value) {
@@ -21,21 +22,12 @@ function isNewer(latest, current) {
   return i >= 0 && a[i] > b[i];
 }
 
-// A bare `npx tokentracker-cli` keeps running the copy already in the npx
-// cache, so the suggested command has to name @latest.
-function updateCommand(dir = __dirname) {
-  const normalized = dir.replace(/\\/g, "/");
-  if (normalized.includes("/Cellar/")) return "brew upgrade tokentracker";
-  if (normalized.includes("/_npx/")) return "npx tokentracker-cli@latest";
-  return "npm install -g tokentracker-cli@latest";
-}
-
 /**
  * Newer published version for command line users, or null. Desktop apps have
  * their own updater. One anonymous GET a day, silent on every failure.
  */
 async function findUpdate({ trackerDir, fetchImpl = fetch, nowMs = Date.now(), env = process.env,
-  version = pkg.version, timeoutMs = 3000 } = {}) {
+  version = productVersion(), timeoutMs = 3000 } = {}) {
   try {
     if (!trackerDir || resolveShell(env) !== "cli") return null;
     if (env.CI || env.NODE_TEST_CONTEXT !== undefined) return null;
@@ -48,7 +40,13 @@ async function findUpdate({ trackerDir, fetchImpl = fetch, nowMs = Date.now(), e
     let latest = state.latest;
     if (!(age >= 0 && age < CHECK_INTERVAL_MS)) {
       const response = await fetchImpl(LATEST_URL, { signal: AbortSignal.timeout(timeoutMs) });
-      if (response.ok) latest = (await response.json()).version;
+      if (response.ok) {
+        const release = await response.json();
+        const tag = typeof release?.tag_name === "string" ? release.tag_name : "";
+        // Server and desktop builds are versioned independently.
+        latest = !release?.draft && !release?.prerelease && /^v\d+\.\d+\.\d+$/.test(tag)
+          ? tag.slice(1) : null;
+      }
       await writeJson(statePath, { checkedAt: nowMs, latest });
     }
     return isNewer(latest, version) ? latest : null;
@@ -57,9 +55,9 @@ async function findUpdate({ trackerDir, fetchImpl = fetch, nowMs = Date.now(), e
   }
 }
 
-async function printUpdateNotice({ write = (text) => process.stdout.write(text), version = pkg.version, ...options } = {}) {
+async function printUpdateNotice({ write = (text) => process.stdout.write(text), version = productVersion(), ...options } = {}) {
   const latest = await findUpdate({ version, ...options });
-  if (latest) write(`\n  Update available: ${version} -> ${latest}\n  Run: ${updateCommand()}\n\n`);
+  if (latest) write(`\n  DuneTally ${version} -> ${latest}\n  ${RELEASE_URL}\n\n`);
 }
 
-module.exports = { LATEST_URL, STATE_FILE, findUpdate, isNewer, printUpdateNotice, updateCommand };
+module.exports = { LATEST_URL, STATE_FILE, findUpdate, isNewer, printUpdateNotice, RELEASE_URL };

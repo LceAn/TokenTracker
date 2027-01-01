@@ -345,7 +345,7 @@ const ROUTE_SEO_PAGES = [
       <h2>Part of DuneTally</h2>
       <p>
         DuneTally is a free, open-source, local-first dashboard that monitors AI token usage and cost
-        across 27 AI coding tools including Claude Code. Install with <code>npx tokentracker-cli</code>.
+        across AI coding tools including Claude Code. <a href="https://github.com/LceAn/DuneTally/releases/latest">Download DuneTally</a>.
       </p>
     </main>`,
   },
@@ -354,7 +354,7 @@ const ROUTE_SEO_PAGES = [
     url: "https://www.tokentracker.cc/leaderboard",
     title: "AI Coding Token Usage Leaderboard — Claude, Codex, Cursor",
     description:
-      "Public DuneTally leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts.",
+      "Public DuneTally leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and other tools. Opt-in, privacy-first — token counts only, never prompts.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
@@ -371,7 +371,7 @@ const ROUTE_SEO_PAGES = [
           name: "AI Coding Token Usage Leaderboard",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "Public leaderboard ranking opt-in AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools.",
+            "Public leaderboard ranking opt-in AI coding token usage across Claude Code, Codex, Cursor, Gemini and other tools.",
         },
         {
           "@type": "BreadcrumbList",
@@ -394,13 +394,13 @@ const ROUTE_SEO_PAGES = [
       <ul>
         <li>Opt-in only — you choose whether to appear, using a public display name.</li>
         <li>Token counts only — never prompts, code, or conversation content.</li>
-        <li>Ranks usage across Claude Code, Codex, Cursor, Gemini and 27 AI coding tools.</li>
+        <li>Ranks usage across Claude Code, Codex, Cursor, Gemini and other AI coding tools.</li>
         <li>Powered by optional DuneTally cloud sync; local-first by default.</li>
       </ul>
       <h2>Part of DuneTally</h2>
       <p>
         DuneTally is a free, open-source, local-first dashboard that monitors AI token usage and cost
-        across 27 AI coding tools. Install with <code>npx tokentracker-cli</code>.
+        across AI coding tools. <a href="https://github.com/LceAn/DuneTally/releases/latest">Download DuneTally</a>.
       </p>
     </main>`,
   },

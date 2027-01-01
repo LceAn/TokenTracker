@@ -4,14 +4,17 @@ import { wrappedGithubClick } from "../lib/wrapped-events";
 import { clearLocalApiAuthToken, getLocalApiAuthHeaders } from "../lib/local-api-auth";
 import { isNativeApp } from "../lib/native-bridge.js";
 import { shouldFetchGithubStars } from "../ui/dashboard/util/should-fetch-github-stars.js";
+import { RELEASE_REPO } from "../lib/release-repo";
 
-const DEFAULT_REPO = "xiufengsun/TokenTracker";
+// Only the original repository has the legacy inline star interaction.
+// DuneTally opens its GitHub page for the user to confirm their choice.
+const LEGACY_REPO = "xiufengsun/TokenTracker";
 const STAR_SYNC_EVENT = "tokentracker:github-star-updated";
 
 // Monotonic sequence incremented whenever any instance applies/broadcasts a star
 // update so a slower in-flight status load cannot overwrite a newer result.
 let globalStarSyncSeq = 0;
-// The local mutation is available only for DEFAULT_REPO. Keep one shared
+// The local mutation is available only for LEGACY_REPO. Keep one shared
 // flight so a second control cannot issue a duplicate write or fallback.
 let starInFlight = false;
 
@@ -62,6 +65,7 @@ async function fetchLocalStarStatus() {
     if (contentType && !contentType.includes("application/json")) return null;
     const data = await response.json().catch(() => null);
     if (!data || typeof data !== "object" || typeof data.canStar !== "boolean") return null;
+    if (data.repo && data.repo !== LEGACY_REPO) return null;
     return {
       stars: typeof data.count === "number" ? data.count : null,
       starred: data.starred === true,
@@ -122,7 +126,7 @@ export function githubStarPresentation({ starred, stars, fallbackLinkNeeded }) {
   };
 }
 
-export function useGithubStar(repo = DEFAULT_REPO, { checkScreenshotCapture = false } = {}) {
+export function useGithubStar(repo = RELEASE_REPO, { checkScreenshotCapture = false } = {}) {
   const [stars, setStars] = useState(null);
   const [starred, setStarred] = useState(false);
   const [canStar, setCanStar] = useState(false);
@@ -208,7 +212,7 @@ export function useGithubStar(repo = DEFAULT_REPO, { checkScreenshotCapture = fa
     readyRef.current = true;
     if (!pendingClickRef.current) return;
     pendingClickRef.current = false;
-    if (status?.canStar && !status?.starred && repoRef.current === DEFAULT_REPO) {
+    if (status?.canStar && !status?.starred && repoRef.current === LEGACY_REPO) {
       void runStar(status.stars);
       return;
     }
@@ -242,7 +246,7 @@ export function useGithubStar(repo = DEFAULT_REPO, { checkScreenshotCapture = fa
     }
 
     async function loadStarState() {
-      if (repo === DEFAULT_REPO) {
+      if (repo === LEGACY_REPO) {
         const localStatus = await fetchLocalStarStatus();
         if (isStaleRead()) {
           // A failed write may have disabled local mutations without knowing
@@ -311,17 +315,17 @@ export function useGithubStar(repo = DEFAULT_REPO, { checkScreenshotCapture = fa
 
   const handleStarClick = useCallback(
     (event) => {
-      if (repo === DEFAULT_REPO) wrappedGithubClick();
+      if (repo === LEGACY_REPO) wrappedGithubClick();
       // The status request can take a few seconds (`gh auth token` plus GitHub).
       // Hold the click until it returns, otherwise the first tap only opens the repo.
-      if (!readyRef.current && repo === DEFAULT_REPO) {
+      if (!readyRef.current && repo === LEGACY_REPO) {
         event.preventDefault();
         pendingClickRef.current = true;
         return;
       }
 
       // Once starred, or when local GitHub auth is unavailable, let the anchor navigate directly.
-      if (starred || !canStar || repo !== DEFAULT_REPO) {
+      if (starred || !canStar || repo !== LEGACY_REPO) {
         if (fallbackLinkNeeded) {
           setFallbackLinkNeeded(false);
         }

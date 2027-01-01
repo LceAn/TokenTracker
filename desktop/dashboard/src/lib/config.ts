@@ -103,9 +103,8 @@ export const TERMS_URL = "/terms.html";
 // Releases page lists every asset (used for the "other platforms" link and as
 // the fallback when we can't detect the OS).
 export const RELEASES_URL = LATEST_RELEASE_URL;
-// Stable, version-less asset names so these deep links survive version bumps.
-// The fork's release workflow uploads the same names as upstream, so switching
-// REPO_URL is enough to move every download button off the official releases.
+// These stable URLs work for the latest 2.x release and DuneTally 3.x.
+// 3.x publishes the same installers under its new name and both legacy aliases.
 export const MAC_DMG_URL = `${RELEASES_URL}/download/TokenTrackerBar.dmg`;
 export const WIN_SETUP_URL = `${RELEASES_URL}/download/TokenTracker-Setup.exe`;
 

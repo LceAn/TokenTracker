@@ -60,14 +60,14 @@ test("parseReleaseBody strips checksum blocks, full changelog footers, and parse
   assert.deepEqual(parsedSummary.items, []);
 
   const inlineChangelogBody =
-    "Track credits from compatible gateways. [Full changelog](https://github.com/xiufengsun/TokenTracker/compare/v1.5.34...v1.5.35)";
+    "Track credits from compatible gateways. [Full changelog](https://github.com/LceAn/DuneTally/compare/v1.5.34...v1.5.35)";
   assert.equal(
     parseReleaseBody(inlineChangelogBody).summary,
     "Track credits from compatible gateways.",
   );
 
   const emptyMaintenanceBody = [
-    "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.50...v1.5.51",
+    "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.50...v1.5.51",
     "<!-- sha256sums -->",
     "### SHA-256 checksums",
     "abc  TokenTracker-Setup.exe",
@@ -84,16 +84,16 @@ test("parseReleaseBody strips checksum blocks, full changelog footers, and parse
 
   const bulletsOnlyBody = [
     "## What's Changed",
-    "* chore: bump the production-dependencies group with 2 updates by @dependabot[bot] in https://github.com/xiufengsun/TokenTracker/pull/1219",
-    "* feat(dashboard): add post-update release notes dialog by @alice in https://github.com/xiufengsun/TokenTracker/pull/1301",
-    "* fix(cursor): preserve usage export diagnostics by @xiufengsun in https://github.com/xiufengsun/TokenTracker/pull/1222",
-    "* fix(antigravity): show pacing for official CLI quota windows by @xiufengsun in https://github.com/xiufengsun/TokenTracker/pull/1223",
-    "* fix(limits): retain valid custom credit readings during outages by @xiufengsun in https://github.com/xiufengsun/TokenTracker/pull/1224",
-    "* refactor(sync): simplify queue replay cursor by @xiufengsun in https://github.com/xiufengsun/TokenTracker/pull/1225",
-    "* test(qoder): order cached observations explicitly by @xiufengsun in https://github.com/xiufengsun/TokenTracker/pull/1230",
+    "* chore: bump the production-dependencies group with 2 updates by @dependabot[bot] in https://github.com/LceAn/DuneTally/pull/1219",
+    "* feat(dashboard): add post-update release notes dialog by @alice in https://github.com/LceAn/DuneTally/pull/1301",
+    "* fix(cursor): preserve usage export diagnostics by @xiufengsun in https://github.com/LceAn/DuneTally/pull/1222",
+    "* fix(antigravity): show pacing for official CLI quota windows by @xiufengsun in https://github.com/LceAn/DuneTally/pull/1223",
+    "* fix(limits): retain valid custom credit readings during outages by @xiufengsun in https://github.com/LceAn/DuneTally/pull/1224",
+    "* refactor(sync): simplify queue replay cursor by @xiufengsun in https://github.com/LceAn/DuneTally/pull/1225",
+    "* test(qoder): order cached observations explicitly by @xiufengsun in https://github.com/LceAn/DuneTally/pull/1230",
     "",
     "## New Contributors",
-    "* @alice made their first contribution in https://github.com/xiufengsun/TokenTracker/pull/1301",
+    "* @alice made their first contribution in https://github.com/LceAn/DuneTally/pull/1301",
   ].join("\n");
   const parsedBullets = parseReleaseBody(bulletsOnlyBody);
   assert.equal(parsedBullets.hasNotes, true);
@@ -118,7 +118,7 @@ test("selectReleasesSince and selectReleasesUpTo filter versions and skip draft/
     { tag_name: "v1.5.57", draft: true, body: "Draft build" },
     { tag_name: "v1.5.56", body: "Fix dark-mode glass styles." },
     { tag_name: "v1.5.55", body: "Fix glass dropdown wrapping." },
-    { tag_name: "v1.5.54", body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.53...v1.5.54" },
+    { tag_name: "v1.5.54", body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.53...v1.5.54" },
     { tag_name: "v1.5.53", body: "Add time filters and usage analysis." },
     { tag_name: "v1.5.52", body: "Refine Liquid Glass controls." },
   ];
@@ -247,7 +247,8 @@ test("local API serves post-update releases, skips fresh installs, and persists 
   const srv = await startTestServer({
     queuePath,
     trackerDataDir: tmpDir,
-    serverVersion: "1.5.56",
+    serverVersion: "1.5.55",
+    desktopVersion: "1.5.56",
     whatsNewService: mockWhatsNewService,
   });
 
@@ -326,7 +327,7 @@ test("local API serves post-update releases, skips fresh installs, and persists 
 test("extractCompareRange and parseCompareCommits distill user-facing changes from compare-only releases", () => {
   assert.deepEqual(
     extractCompareRange(
-      "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.50...v1.5.51",
+      "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.50...v1.5.51",
     ),
     { base: "v1.5.50", head: "v1.5.51", key: "v1.5.50...v1.5.51" },
   );
@@ -383,11 +384,11 @@ test("enrichEmptyReleases caches compare lookups permanently, skips bundled vers
     const emptyEntries = [
       normalizeGitHubRelease({
         tag_name: "v1.5.51",
-        body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.50...v1.5.51",
+        body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.50...v1.5.51",
       }),
       normalizeGitHubRelease({
         tag_name: "v1.5.48",
-        body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.47...v1.5.48",
+        body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.47...v1.5.48",
       }),
     ];
 
@@ -413,11 +414,11 @@ test("enrichEmptyReleases caches compare lookups permanently, skips bundled vers
     const moreEmpty = [
       normalizeGitHubRelease({
         tag_name: "v1.5.47",
-        body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.46...v1.5.47",
+        body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.46...v1.5.47",
       }),
       normalizeGitHubRelease({
         tag_name: "v1.5.42",
-        body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.41...v1.5.42",
+        body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.41...v1.5.42",
       }),
     ];
     const third = await service.enrichEmptyReleases(moreEmpty);
@@ -458,7 +459,7 @@ test("local API skips remote GitHub fetches when bundled versions cover the upgr
           { tag_name: "v1.5.56", body: "Fix dark glass." },
           {
             tag_name: "v1.5.48",
-            body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.47...v1.5.48",
+            body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.47...v1.5.48",
           },
         ],
       };
@@ -504,10 +505,10 @@ test("local API skips remote GitHub fetches when bundled versions cover the upgr
 test("parseReleaseBody drops pure-noise releases while retaining compareRange for enrichment", () => {
   const ciOnlyBody = [
     "## What's Changed",
-    "* ci: rebuild Windows installers by @bot in https://github.com/xiufengsun/TokenTracker/pull/1300",
-    "* test: stabilize timing flake by @alice in https://github.com/xiufengsun/TokenTracker/pull/1301",
+    "* ci: rebuild Windows installers by @bot in https://github.com/LceAn/DuneTally/pull/1300",
+    "* test: stabilize timing flake by @alice in https://github.com/LceAn/DuneTally/pull/1301",
     "",
-    "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.55...v1.5.56",
+    "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.55...v1.5.56",
   ].join("\n");
   const parsed = parseReleaseBody(ciOnlyBody);
   assert.equal(parsed.hasNotes, false);
@@ -554,14 +555,14 @@ test("enrichEmptyReleases merges compare results into concurrently refreshed rel
           ? [
               {
                 tag_name: "v1.5.51",
-                body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.50...v1.5.51",
+                body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.50...v1.5.51",
               },
             ]
           : [
               { tag_name: "v1.5.57", body: "Refreshed latest release." },
               {
                 tag_name: "v1.5.51",
-                body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.50...v1.5.51",
+                body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.50...v1.5.51",
               },
             ];
       return { ok: true, status: 200, json: async () => list };
@@ -632,7 +633,7 @@ test("local API guards corrupted config.json, ignores machineId-only fresh insta
           { tag_name: "v1.5.58", body: "Latest bundled release." },
           {
             tag_name: "v1.5.57",
-            body: "**Full Changelog**: https://github.com/xiufengsun/TokenTracker/compare/v1.5.56...v1.5.57",
+            body: "**Full Changelog**: https://github.com/LceAn/DuneTally/compare/v1.5.56...v1.5.57",
           },
         ],
       };
@@ -746,4 +747,12 @@ test("local API persists wrapped announcement year monotonically with auth and k
     await srv.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("the desktop changelog only follows DuneTally release comparisons", () => {
+  assert.equal(RELEASES_PAGE_URL, "https://github.com/LceAn/DuneTally/releases");
+  assert.equal(extractCompareRange("https://github.com/xiufengsun/TokenTracker/compare/v2.2.13...v3.0.0"), null);
+  assert.deepEqual(extractCompareRange("https://github.com/LceAn/DuneTally/compare/v2.2.13...v3.0.0"), {
+    base: "v2.2.13", head: "v3.0.0", key: "v2.2.13...v3.0.0",
+  });
 });

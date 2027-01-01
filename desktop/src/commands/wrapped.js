@@ -201,7 +201,7 @@ async function cmdWrapped(argv = []) {
       process.stdout.write(html);
       return;
     }
-    const targetPath = path.resolve(opts.out || `tokentracker-wrapped-${wrapped.year}.html`);
+    const targetPath = path.resolve(opts.out || `dunetally-wrapped-${wrapped.year}.html`);
     await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });
     await fs.promises.writeFile(targetPath, html, "utf8");
     const sizeKb = (Buffer.byteLength(html, "utf8") / 1024).toFixed(1);

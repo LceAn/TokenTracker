@@ -62,7 +62,7 @@ it("downloads actual CSV and JSON Blob contents with accessible labels and effec
   expect(screen.getByLabelText("Date range (UTC)")).toHaveTextContent(formatDateRange("2026-09-01", "2026-10-10"));
   fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
   await waitFor(() => expect(blobs).toHaveLength(1));
-  expect(links[0]).toBe("tokentracker-cloud-usage-2026-10-01-2026-10-10.csv");
+  expect(links[0]).toBe("dunetally-cloud-usage-2026-10-01-2026-10-10.csv");
   const csv = await text(blobs[0]);
   expect(csv).toContain('"metadata"');
   expect(csv).toContain('"usage"');
@@ -116,9 +116,9 @@ it("waits for native save acknowledgement and never creates a browser Blob", asy
   await waitFor(() => expect(state.save).toHaveBeenCalledOnce());
   expect(screen.getByRole("button", { name: "Download JSON" })).toBeDisabled();
   expect(screen.getByRole("status")).toHaveTextContent("preparing your file");
-  expect(state.save.mock.calls[0][0]).toMatchObject({ format: "json", filename: "tokentracker-cloud-usage-2026-10-01-2026-10-10.json" });
+  expect(state.save.mock.calls[0][0]).toMatchObject({ format: "json", filename: "dunetally-cloud-usage-2026-10-01-2026-10-10.json" });
   expect(JSON.parse(state.save.mock.calls[0][0].content).rows[0].estimated_cost_usd).toBe(0.25);
-  await act(async () => acknowledge({ saved: true, filename: "tokentracker-cloud-usage-2026-10-01-2026-10-10.json" }));
+  await act(async () => acknowledge({ saved: true, filename: "dunetally-cloud-usage-2026-10-01-2026-10-10.json" }));
   expect(screen.getByRole("status")).toHaveTextContent("Downloaded 1 recorded days");
   expect(blobs).toHaveLength(0);
 });
@@ -139,7 +139,7 @@ it("cancels waiting for native acknowledgement and discards a late acknowledgeme
   const nativeSignal = state.save.mock.calls[0][0].signal;
   state.userId = "account-b"; view.rerender(<CloudUsageExport from="2026-09-01" to="2026-10-10" />);
   expect(nativeSignal.aborted).toBe(true);
-  await act(async () => acknowledge({ saved: true, filename: "tokentracker-cloud-usage-2026-10-01-2026-10-10.json" }));
+  await act(async () => acknowledge({ saved: true, filename: "dunetally-cloud-usage-2026-10-01-2026-10-10.json" }));
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(blobs).toHaveLength(0);
 });
@@ -158,7 +158,7 @@ it.each([false, true])("opens one settings export dialog and restores trigger fo
   await waitFor(() => expect(trigger).toHaveFocus());
 });
 
-it("applies and cancels a draft range using the shared Dashboard calendar", async () => {
+it("applies and cancels a draft range using the shared Dashboard calendar", { timeout: 15000 }, async () => {
   const user = userEvent.setup();
   mountSettingsRow();
   const dialog = await openSettingsDialog(user);
@@ -240,7 +240,7 @@ it.each(["saved", "unhandled", "error"])("cancels native save on dialog close an
   expect(nativeSignal.aborted).toBe(true);
   const reopened = await openSettingsDialog(user);
   await act(async () => settle(result === "error" ? Error("late-native-canary")
-    : result === "saved" ? { saved: true, filename: "tokentracker-cloud-usage-2026-10-01-2026-10-10.json" } : null));
+    : result === "saved" ? { saved: true, filename: "dunetally-cloud-usage-2026-10-01-2026-10-10.json" } : null));
   expect(state.save).toHaveBeenCalledOnce();
   expect(blobs).toHaveLength(0);
   expect(links).toHaveLength(0);

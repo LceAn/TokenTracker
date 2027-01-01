@@ -175,7 +175,7 @@ export function UsageAnalysisTable({ fleet, query, canTime }) {
             className="w-full whitespace-pre-wrap break-all rounded-lg sm:whitespace-pre border border-oai-gray-200 bg-transparent p-3 font-mono text-xs dark:border-oai-gray-700" />
           <div className="flex flex-wrap items-center justify-end gap-3">
             <a href={"data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + csv)}
-              download={`tokentracker-${from}-${to}.csv`} className="text-xs hover:underline">{copy("share.modal.action.download")}</a>
+              download={`dunetally-${from}-${to}.csv`} className="text-xs hover:underline">{copy("share.modal.action.download")}</a>
             <Button size="sm" onClick={async () => {
               if (await safeWriteClipboard(csv)) setCopied(csv);
             }}>{copy(copied === csv ? "settings.account.copied" : "settings.account.copy")}</Button>

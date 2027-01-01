@@ -2,7 +2,7 @@
 
 const path = require("node:path");
 
-const pkg = require("../../package.json");
+const { productVersion } = require("./product-version");
 const { readJson, writeJson } = require("./fs");
 
 const STAR_CTA_URL = "https://github.com/LceAn/DuneTally";
@@ -30,7 +30,7 @@ async function maybeShowStarCta({
   stdout = process.stdout,
   env = process.env,
   nowMs = Date.now(),
-  version = pkg.version,
+  version = productVersion(),
   readJsonFn = readJson,
   writeJsonFn = writeJson,
 } = {}) {
@@ -56,7 +56,7 @@ async function maybeShowStarCta({
 
   stdout.write(
     [
-      "  ⭐ If TokenTracker helps you understand where your tokens go,",
+      "  ⭐ If DuneTally helps you understand where your tokens go,",
       "     a GitHub Star helps more developers find it:",
       `     ${STAR_CTA_URL}`,
       "",

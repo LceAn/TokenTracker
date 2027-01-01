@@ -675,7 +675,7 @@ final class NativeBridge {
             return
         }
         let rawName = (payload["filename"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-            ?? "tokentracker-share-\(Int(Date().timeIntervalSince1970)).png"
+            ?? "dunetally-share-\(Int(Date().timeIntervalSince1970)).png"
         let filename = sanitizeFilename(rawName)
 
         guard let commaIdx = dataUrl.firstIndex(of: ",") else {

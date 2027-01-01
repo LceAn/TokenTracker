@@ -16,7 +16,7 @@ struct CloudUsageExport {
               message["type"] as? String == (local ? "saveLocalUsageExport" : "saveCloudUsageExport"),
               let requestID = message["requestId"] as? String, UUID(uuidString: requestID) != nil,
               let filename = message["filename"] as? String,
-              filename.range(of: local ? "^tokentracker-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.json$" : "^tokentracker-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.(csv|json)$", options: .regularExpression) != nil,
+              filename.range(of: local ? "^(?:dunetally|tokentracker)-local-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.json$" : "^(?:dunetally|tokentracker)-cloud-[A-Za-z0-9][A-Za-z0-9_-]{0,150}\\.(csv|json)$", options: .regularExpression) != nil,
               let format = message["format"] as? String, ["csv", "json"].contains(format),
               !local || format == "json",
               filename.hasSuffix("." + format),
