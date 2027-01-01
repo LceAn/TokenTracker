@@ -1,6 +1,32 @@
 # 做一套自己的主题
 
-打开网站「主题市场」，从一张模板开始。可以只做一个能实际计时的小组件，只画一只桌宠，也可以把它们和界面装进同一个文件。浏览、制作和下载都向访客开放。
+在「主题市场」里选择界面、小组件、菜单栏或桌宠，点一张模板就能开始。预览下方的勾选项决定了下载和分享的内容。点「套用模板」只会替换当前模块，其他部分保留。你可以把喜欢的菜单栏放进自己的主题，也可以只做一只猫。
+
+## 设计一个菜单栏
+
+1. 选「菜单栏」，点「窗边橘猫」。在「第一项」和「第二项」里选择本地日期与时间。只想留一项时，把另一项设为不显示。
+2. 试试上下排列、小圆角和磨砂玻璃。横向放两项时还能选分隔符。要给图标单独配色，点强调色旁的色值。
+3. 按希望出现的顺序选择 1 到 4 个站内入口。取消一项再选，它就排到最后。只勾选菜单栏时，预览会同时展示展开的快捷入口。
+4. 点「固定到网页」，再点浮窗里的菜单栏，打开任意入口。按 Esc 可以收起菜单。打算发给朋友时，选择「链接分享」或「下载主题包」。
+
+下面这个菜单栏可以单独保存为 `cat-menu.json`，然后在「主题市场」点「打开主题文件」。
+
+```json
+{
+  "schema": "tt-pack/v1",
+  "name": "下班前看一眼",
+  "menubar": {
+    "items": ["date", "clock"],
+    "icon": "cat",
+    "layout": "inline",
+    "skin": "ink",
+    "shape": "pill",
+    "divider": "dot",
+    "accent": "#007069",
+    "shortcuts": ["themes", "community", "dashboard"]
+  }
+}
+```
 
 ## 做一个专注计时器
 
@@ -21,6 +47,26 @@
     "caption": "读代码",
     "accent": "#08775C",
     "face": "ring",
+    "bar": "round",
+    "layout": "wide",
+    "skin": "glass"
+  }
+}
+```
+
+## 把计时器换成周历或时钟
+
+在「小组件」中选「丁香明信片」，你会得到一张方形周历。换成「本地时间」可以打开秒钟显示。横向布局更适合放在窄边栏，方形布局可以突出日期或时间。
+
+```json
+{
+  "schema": "tt-pack/v1",
+  "name": "本周",
+  "widget": {
+    "kind": "calendar",
+    "layout": "square",
+    "skin": "outline",
+    "accent": "#6049C2",
     "bar": "round"
   }
 }
@@ -86,15 +132,22 @@
 
 ## 分享、改作和取回
 
-访客可以预览、下载和继续编辑公开作品。登录后可以收藏、举报和发布。点公开分享后，先核对署名、说明、来源和包含的模块，再确认发布。跳转登录时，同一标签页可恢复 15 分钟内的可分享草稿。登录本身不会发布。
+| 想做什么 | 操作 | 谁能看到 |
+| --- | --- | --- |
+| 备份，或带到另一台电脑 | 下载主题包，在另一台设备打开文件 | 拿到文件的人 |
+| 发给朋友试用 | 选择「链接分享」再复制链接 | 拿到链接的人。链接携带整份所选设计和署名信息，不会列入市场 |
+| 让社区找到作品 | 登录后选择「公开分享」，核对署名、说明、来源和所选模块，再确认发布 | 所有访客，可按作者、名称、简介和类型搜索 |
+| 只借用一个模块 | 筛选分类后点「改作」或下载。点作品标题可看整套设计 | 自己编辑的副本，另行分享后他人可见 |
 
-发布后可以复制单件作品链接。改作他人的作品会带上原作名称与署名。发布前确认拥有必要的使用权，保留作者要求的署名。署名由发布者填写。包含隐私、未经许可的内容或外链图片的设计请保留在本地。作者可从自己的列表撤下作品，已被下载的副本仍然存在。
+打开分享链接时只显示预览。要接着编辑，请点「改作」，工坊会带入原作名称和署名。请确认拥有分享权，保留原作者要求的署名。设计过大或链接被聊天软件截断时，改用文件传递。
+
+登录后可以收藏、举报和管理自己的作品。跳转登录时，同一标签页可恢复 15 分钟内的可分享草稿。登录本身不会发布。作者从「我的作品」撤下后，市场中的作品页会下线。已下载的副本和独立生成的分享链接仍然有效。
 
 ## 网页和桌面端的区别
 
-固定到网页时只在当前浏览器保存所选小组件和桌宠。时钟读取本地时间，专注计时在当前页面运行。额度预览使用示例数字。完整刷新后计时会重置。点击移除可以清除本站的固定设置。
+在网页固定小组件、菜单栏和桌宠，仅在这个浏览器保存。单独添加菜单栏会保留已有小组件。点浮窗里的设置按钮能逐个移除，关闭浮窗会清空固定项。时间和周历取自本机，专注计时在当前页面运行，刷新或整页跳转后计时会重置。用量、费用和额度采用示例数据。
 
-支持 `tt-pack/v1` 的客户端可导入它认识的部分。界面边缘、计时器、时钟和自绘像素形象需要相应版本支持。现有原生窗口沿用内置形象和已有额度样式。只支持配色文件的旧版桌面端可使用工坊的导出配色，在设置的外观页导入 `tt-theme/v1`。徽章解锁只用于客户端内置主题。
+桌面版 2.2.13 可使用「导出配色」生成的 `tt-theme/v1` 文件，在设置的外观页导入。网页固定的工具留在网页内。其他客户端按版本支持的字段导入主题包。徽章解锁适用于客户端内置主题。
 
 ## 开发者参考
 
@@ -103,17 +156,22 @@
 | 模块 | 必填字段 | 可选字段 |
 | --- | --- | --- |
 | `dashboard` | `font` 选 system、serif、mono。`scale` 为 90 到 120 的整数。`cards` 选 default、flat、raised。`theme` 放配色文件对象或使用 null 并填写 look | `edge` 选 plain、outline、stripe |
-| `widget` | `accent` 为 auto 或六位十六进制颜色。`bar` 选 round、square、slim | `kind` 选 quota、clock、focus。`face` 选 bar、segments、ring。`caption` 最长 24。`minutes` 为 5 到 90 的整数。`showReset` 为布尔值 |
+| `widget` | `accent` 为 auto 或六位十六进制颜色。`bar` 选 round、square、slim | `kind` 选 quota、clock、focus、calendar。`layout` 选 wide、square。`skin` 选 plain、glass、ink、outline。时钟可设 `seconds` 为 true。`face` 选 bar、segments、ring。`caption` 最长 24。`minutes` 为 5 到 90 的整数。`showReset` 为布尔值 |
+| `menubar` | `items` 放两个显示项 | `icon` 选 static、cat、bot、pet、none。`layout` 选 inline、stack。`shape` 选 pill、tile。`divider` 选 rule、dot、space。`skin`、`accent` 同小组件。可自定 `shortcuts` |
 | `pet` | `character` 选 clawd、bot、sprout、byte、ember。`size` 选 small、medium、large。`botColor` 选 auto、bleu、turquoise、vert、ambre、rose、violet | `sprite` 提供四个六位颜色、12 行像素和 `motion`。动作选 still、float、hop |
 
-旧格式 `tt-theme/v1` 会作为单独的界面导入。最方便的方式是用工坊导出完整配色作为起点。公开作品限制为 16 KiB，使用紧凑的 UTF-8 JSON 提交。外部图片、内嵌图片和需徽章解锁的主题不能发布到市场。
+菜单栏的 `items` 支持 `clock`、`date`、`todayTokens`、`todayCost`、`last7dTokens`、`totalTokens`、`totalCost`、`claude5h`、`claude7d`、`codex5h`、`codex7d` 和 `none`。显示项不可重复。两项都是 `none` 时必须保留图标。
+
+`shortcuts` 按显示顺序放 1 到 4 个不同的标识，可选 `dashboard`、`themes`、`community`、`leaderboard`、`service-status`、`self-host`。每项跳转到当前实例对应的页面。
+
+旧格式 `tt-theme/v1` 会作为单独的界面导入。最方便的方式是用工坊导出完整配色作为起点。公开作品限制为 16 KiB，使用紧凑的 UTF-8 JSON 提交。请把带外部图片、内嵌图片或徽章解锁要求的设计保留在本地。
 
 ## 社区接口
 
 在当前实例的 API 域名下使用 `/functions/tokentracker-themes`。公开读取可匿名进行。个人筛选与写入使用当前用户的登录令牌，参数中无需提供账号 ID。
 
 - `GET` 返回 `items` 和 `more`，每页最多 12 件，按编号倒序。下一页传 `before` 为上一页最后一项的 id。
-- `GET ?q=...` 按名称、署名和说明搜索，最多 64 个字符。`part` 可选 dashboard、widget、pet。`scope` 可选 mine、starred，需要登录。
+- `GET ?q=...` 按名称、署名和说明搜索，最多 64 个字符。`part` 可选 dashboard、widget、menubar、pet。`scope` 可选 mine、starred，需要登录。
 - `GET ?id=123` 获取单件公开作品，保留相同的列表响应结构。作品字段含 `id`、`pack`、`publishedAt`、`stars`、`starred`、`mine`。
 - `POST` 使用 `application/json`，发布传 `action` 为 publish 和 `pack`。成功返回 201 和作品 id。remove、star、unstar、report 操作需提供 `id`，举报另填 `reason` 为 spam、rights 或 other。
 - 请求无效返回 400，登录失效为 401，作品已撤下或不可见为 404，请求格式错误为 415，超过限额为 429。遇到 503 暂存本地文件，待服务恢复后继续。

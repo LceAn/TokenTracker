@@ -510,9 +510,9 @@ const ROUTE_SEO_PAGES = [
   {
     file: "themes.html",
     url: "https://www.tokentracker.cc/themes",
-    title: "Token Tracker Themes — Interface, widgets and desktop pets",
+    title: "Token Tracker Themes — Widgets, menu bars, interfaces and pets",
     description:
-      "Mix and share Token Tracker themes. Preview an interface, quota widget and desktop pet together, then download just the parts you want.",
+      "Mix interfaces, timers, calendars, menu bars and pixel pets in the Token Tracker studio. Share a link or download individual components.",
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
@@ -529,7 +529,7 @@ const ROUTE_SEO_PAGES = [
           name: "Themes for Token Tracker",
           isPartOf: { "@id": "https://www.tokentracker.cc/#website" },
           description:
-            "Community theme packs for the Token Tracker interface, desktop widgets and pets.",
+            "Community theme packs for the Token Tracker interface, widgets, menu bars and pets.",
         },
         {
           "@type": "BreadcrumbList",
@@ -544,16 +544,16 @@ const ROUTE_SEO_PAGES = [
       <h1>Token Tracker theme studio</h1>
       <p>
         Pick a starter or open an existing theme. Try colors, fonts and rounded corners in light and dark previews.
-        Add a quota widget or desktop pet, then download the parts you want or sign in to share your theme.
+        Add a widget, menu bar or pixel pet. Download selected components, share a link or sign in to publish.
       </p>
       <h2>Use your theme on the desktop</h2>
       <p>
-        Open the file under Settings → Appearance → Theme. Older versions can use the separate color download.
+        For desktop v2.2.13, download colors only and import the file in Settings → Appearance → Theme.
       </p>
       <h2>Token Tracker 主题工坊</h2>
       <p>
-        从精选搭配开始，调整配色、字体和圆角，切换浅色与深色预览。小组件和桌宠可以单独保存。
-        下载后在桌面端的「设置 → 外观 → 主题」里打开文件，旧版桌面端可单独下载配色。
+        从模板开始，自由搭配界面、小组件、菜单栏和像素桌宠。可以单独下载，也能分享整套设计链接。
+        桌面版 2.2.13 可用「导出配色」，在「设置 → 外观 → 主题」里导入文件。
       </p>
     </main>`,
   },

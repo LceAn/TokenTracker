@@ -23,6 +23,7 @@ function buildThemeUpgradeSql() {
   const previous=steps.find(s=>s.id==="22-self-host-model-groups");
   const themes=steps.find(s=>s.id==="23-self-host-themes");
   const community=steps.find(s=>s.id==="25-self-host-community");
+  const menubar=steps.find(s=>s.id==="26-self-host-menubar");
   return `BEGIN;
 SET LOCAL lock_timeout = '10s';
 SELECT pg_advisory_xact_lock(hashtextextended('tokentracker:self-host-install',0));
@@ -34,6 +35,7 @@ DO $check$ BEGIN
 END $check$;
 ${installStep(themes)}
 ${installStep(community)}
+${installStep(menubar)}
 DO $verify$ DECLARE rpc regprocedure := 'public.self_host_themes(uuid,text,integer,jsonb)'::regprocedure; BEGIN
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.tokentracker_themes'::regclass)
     OR NOT has_function_privilege('project_admin',rpc,'EXECUTE')

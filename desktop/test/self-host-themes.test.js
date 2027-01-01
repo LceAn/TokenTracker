@@ -107,3 +107,37 @@ test("permalinks, search, personal shelves and a private abuse queue", async () 
     assert.equal((await host.db.query("SELECT * FROM public.tokentracker_theme_reports")).rows.length,0);
   } finally { await host.close(); }
 });
+test("menu bars are independently publishable, discoverable and safe to remix alongside new widget styles", async () => {
+  const host = await fixture();
+  try {
+    const owner = await host.user(), viewer = await host.user();
+    const slug = "tokentracker-themes";
+    const menu = {items:["todayTokens","todayCost"], icon:"cat", layout:"stack", skin:"glass",
+      shape:"tile", divider:"dot", accent:"#147250", shortcuts:["community","themes"]};
+    const widget = {kind:"calendar", layout:"square", skin:"ink", accent:"auto", bar:"round"};
+    const make = pack => ({action:"publish",pack:{schema:"tt-pack/v1",name:"Mint study",...pack}});
+    const post = pack => host.request(slug,make(pack),owner);
+    for (const invalid of [{items:["none","none"],icon:"none"},{items:["date","date"]},{items:["clock"]},
+      {shortcuts:["https://example.com"]},{shortcuts:["themes","themes"]},{skin:"custom"},{accent:"red"}]) {
+      assert.equal((await post({menubar:{...menu,...invalid}})).response.status,400);
+    }
+    assert.equal((await post({widget:{...widget,layout:"desktop"}})).response.status,400);
+    const first = await post({menubar:{...menu,account:"hidden",css:"anything"}});
+    assert.equal(first.response.status,201);
+    const second = await post({menubar:menu,widget});
+    assert.equal(second.response.status,201);
+    const read = async (query,account) => (await host.request(slug+"?"+query,undefined,account)).data.items;
+    const bars = await read("part=menubar&q=mint");
+    assert.deepEqual(bars.map(b=>b.id),[second.data.id,first.data.id]);
+    assert.deepEqual(bars[1].pack.menubar,menu);
+    assert.equal(bars[1].pack.widget,undefined);
+    assert.deepEqual(bars[0].pack.widget,widget);
+    assert.equal((await read("part=widget")).length,1);
+    assert.equal((await read("part=menubar&scope=mine",viewer)).length,0);
+    await host.request(slug,{action:"star",id:first.data.id},viewer);
+    assert.equal((await read("part=menubar&scope=starred",viewer))[0].id,first.data.id);
+    assert.equal((await host.request(slug,{action:"remove",id:first.data.id},viewer)).response.status,404);
+    assert.equal((await host.request(slug,{action:"remove",id:first.data.id},owner)).response.status,200);
+    assert.equal((await read("part=menubar&scope=starred",viewer)).length,0);
+  } finally { await host.close(); }
+});

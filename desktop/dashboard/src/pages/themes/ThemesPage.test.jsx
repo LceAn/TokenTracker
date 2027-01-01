@@ -108,7 +108,7 @@ describe("ThemesPage (this fork)", () => {
 
   it("keeps the file formats behind help and offers suggestions separately from publishing", () => {
     mount();
-    expect(screen.getAllByRole("button", { name: /^studio.download ·/ })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: /^studio.download ·/ })).toHaveLength(6);
     const how = screen.getByRole("region", { name: "themes.how.title" });
     expect(within(how).getByText("themes.how.body")).not.toBeVisible();
     expect(within(how).getByText("themes.how.start")).not.toBeVisible();

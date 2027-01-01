@@ -9,3 +9,7 @@
 .tt-desk-meter .tt-desk-row {margin-top:12px;gap:6px}
 .tt-desk-meter button:first-child {flex:1}
 @media (max-width:520px) {.tt-web-desk {bottom:10px;right:10px}.tt-desk-row button{min-height:36px;min-width:36px}}
+.tt-desk-manage { display:grid; gap:3px; padding-block:4px; }
+.tt-desk-manage button { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:34px; border-radius:9px; padding:5px 9px; text-align:start; }
+.tt-desk-manage button:is(:hover,:focus-visible) { background:color-mix(in srgb,currentColor 8%,transparent); }
+.tt-web-desk .tt-desk-row button:focus-visible,.tt-web-desk .tt-pinned-bar :focus-visible { outline:2px solid var(--brand-primary,currentColor); outline-offset:1px; }

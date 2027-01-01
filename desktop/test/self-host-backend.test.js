@@ -207,7 +207,7 @@ test("the policy migration keeps hosted charging semantics and leaves installed 
     const allSteps=steps();
     const policy=allSteps.find(step=>step.id==="10-self-hosted-policy");
     assert.ok(policy);
-    assert.deepEqual(allSteps.slice(-4).map(step=>step.id),["23-self-host-themes","23-gemini-flash-time-pricing","24-hy4-discount-time-pricing","25-self-host-community"]);
+    assert.deepEqual(allSteps.slice(-5).map(step=>step.id),["23-self-host-themes","23-gemini-flash-time-pricing","24-hy4-discount-time-pricing","25-self-host-community","26-self-host-menubar"]);
     const provenanceIndex=allSteps.findIndex(step=>step.id==="14-usage-cost-provenance");
     assert.ok(provenanceIndex>=0);
     // Deliberately hold back the policy so both the provenance migration and

@@ -15,7 +15,7 @@ function Recent() {
   const { mode } = useThemeSchema();
   const { items, status, load } = useMarket();
   const starters = !items.length;
-  const selected = starters ? examples() : items.slice(0,3);
+  const selected = (starters ? examples() : items).slice(0,3);
   return (
     <section className="tt-c-recent">
       <div className="tt-c-line">

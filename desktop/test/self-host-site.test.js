@@ -24,12 +24,14 @@ test("every published example passes the exact public theme pack parser", t => {
   const { parsePack }=require(outfile);
   const markdown=fs.readFileSync(path.join(server,"../docs/theme-packs.md"),"utf8");
   const examples=[...markdown.matchAll(/```json([\s\S]+?)```/g)].map(match=>JSON.parse(match[1]));
-  assert.equal(examples.length,3);
-  const [timer,pet,paper]=examples.map(input=>parsePack(input,true));
+  assert.equal(examples.length,5);
+  const [bar,timer,calendar,pet,paper]=examples.map(input=>parsePack(input,true));
+  assert.deepEqual(bar.menubar.shortcuts,["themes","community","dashboard"]);
+  assert.equal(calendar.widget.kind,"calendar");
   assert.equal(timer.widget.minutes,35);
   assert.equal(pet.pet.sprite.rows.length,12);
   assert.equal(paper.dashboard.edge,"outline");
-  for (const value of [timer,pet,paper]) assert.deepEqual(value,parsePack(JSON.parse(JSON.stringify(value)),true));
+  for (const value of [bar,timer,calendar,pet,paper]) assert.deepEqual(value,parsePack(JSON.parse(JSON.stringify(value)),true));
 });
 
 test("site metadata, sitemap, guides and script hashes survive direct navigation", t => {

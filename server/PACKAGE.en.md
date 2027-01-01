@@ -51,7 +51,7 @@ node deploy-functions.cjs --api "$API" --key-file "$PRIVATE/admin-key" \
 
 ## Upgrade an existing theme service
 
-For an installation with step 22 or 23, apply the incremental update. It checks recorded steps, retains existing designs, adds community tables and updates only the theme function. Investigate checksum differences before proceeding. Test other baselines against a database copy first.
+For an installation with step 22, 23 or 25, apply the incremental update. It checks recorded steps, adds missing community tables and deploys only the theme function. Step `26-self-host-menubar` updates the list query for menu bar filtering. Existing designs, identifiers, stars and reports are preserved. Investigate checksum differences before proceeding. Test other baselines against a database copy first.
 
 ```sh
 psql -X -c "SELECT step FROM public.tokentracker_self_host_installations ORDER BY installed_at DESC LIMIT 6"
@@ -97,6 +97,8 @@ location / { try_files $uri $uri.html $uri/ /index.html; expires -1; }
 ```
 
 Validate the HTTPS server block with `nginx -t` before activation. Check deep links in a fresh browser. The home page, features, community, themes, leaderboard, installation and about pages should be public. Personal usage requires a session. Try exporting a timer or a pixel companion and importing it again. Confirm account isolation and device sync with dedicated test accounts. Verify the headers on direct page loads.
+
+Visit `/themes?part=menubar` as a guest, export and import a menu bar, and test the shortcuts. Pin a widget alongside it. A shared design link should show a preview before any changes are applied.
 
 ## Restore or release
 

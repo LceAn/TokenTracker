@@ -16,7 +16,7 @@ The original platform rehearsal used InsForge v2.3.3. Verify your current image,
 | TokenTracker's application part | installed into InsForge | Tables, permissions and 24 backend functions |
 | Web dashboard (optional) | `dashboard.example.com` | A set of static files for signing in and viewing usage in a browser |
 
-The community upgrade accepts steps 22 and 23 and installs step 25. See the [pack guide](../docs/theme-packs.md).
+The community upgrade accepts steps 22, 23 and 25. It installs `26-self-host-menubar` and preserves designs, saved items and links. See the [pack guide](../docs/theme-packs.md).
 
 - Clients (the desktop app, the command line, the web page) talk only to `api.example.com`, over HTTPS. No other port is exposed; see step 1 for port 7130.
 - Accounts are separate: nothing is shared with the official accounts or the official public leaderboard, and no data goes to the official backend. The instance has a leaderboard of its own; see "The leaderboard and profile pages".
@@ -87,7 +87,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-The installer holds a transaction and an installation lock. A complete run ends with `COMMIT`. This release has 28 recorded steps, including dated migrations and `25-self-host-community`.
+The installer holds a transaction and an installation lock. A complete run ends with `COMMIT`. This release has 29 recorded steps, including dated migrations and `26-self-host-menubar`.
 
 Check the installed step names and timestamps.
 

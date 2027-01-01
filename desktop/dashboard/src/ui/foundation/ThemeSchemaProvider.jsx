@@ -18,6 +18,7 @@ import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { unlockOf } from "../theme/unlock.js";
 import { LOOK_STORAGE_KEY, lookCss, lookOf, mergeLook, parseLookValue, wornTheme } from "../../lib/theme/look";
 import { DEFAULT_LAYOUT, DEFAULT_WIDGET, DEFAULT_PET, parseLayout, parsePack, parseWidget, parsePet } from "../../lib/theme/pack";
+import { DEFAULT_MENUBAR, nativeMenuSettings, parseMenuBar } from "../../lib/theme/chrome";
 import "./pack-layout.css";
 import { themeCss } from "../../lib/theme/tokens";
 
@@ -31,6 +32,7 @@ function readModules() {
     layout: parseLayout(raw?.layout) ?? DEFAULT_LAYOUT,
     widget: parseWidget(raw?.widget) ?? DEFAULT_WIDGET,
     pet: parsePet(raw?.pet) ?? DEFAULT_PET,
+    menubar: parseMenuBar(raw?.menubar) ?? DEFAULT_MENUBAR,
   };
 }
 
@@ -242,6 +244,12 @@ export function ThemeSchemaProvider({ children }) {
       next.widget = pack.widget;
       const { accent, bar, showReset } = pack.widget;
       setNativeSetting("widgetTheme", JSON.stringify({ accent, bar, showReset }));
+    }
+    if (pack.menubar) {
+      next.menubar = pack.menubar;
+      if (isNativeEmbed()) {
+        for (const [key,value] of nativeMenuSettings(pack.menubar)) setNativeSetting(key, value);
+      }
     }
     if (pack.pet) {
       next.pet = pack.pet;

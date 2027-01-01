@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Clipboard, Download, Monitor, Palette, PanelTop, PawPrint, Pipette, RotateCcw, Share2 } from "lucide-react";
+import { Check, Clipboard, Download, Link2, Monitor, Palette, PanelTop, PawPrint, Pin, Pipette, RectangleEllipsis, RotateCcw, Share2 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { safeWriteClipboard } from "../../lib/safe-browser";
 import { CARD_EDGES, WIDGET_KINDS, BARS, BOT_COLORS, CARDS, CHARACTERS, FONTS, MODULES, SIZES } from "../../lib/theme/pack";
@@ -9,14 +9,16 @@ import { DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
 import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
 import { ClawdAnimated } from "../../ui/foundation/ClawdAnimated.jsx";
 import { usePackDraft } from "../../ui/theme/PackEditor.jsx";
-import { Pin } from "lucide-react";
+import { MenuControls } from "../../ui/theme/MenuBar.jsx";
+import { SKINS, WIDGET_LAYOUTS } from "../../lib/theme/chrome";
+import { designUrl, selectPart } from "./design-link.js";
 import { PixelEditor } from "./PixelEditor.jsx";
 import { pinDesk } from "../../ui/theme/web-desk.js";
 import { SiteContext } from "../../ui/public/SiteContext.jsx";
 import { WorkshopPreview } from "./WorkshopPreview.jsx";
 import { PaletteTools, unreadableMode } from "./PaletteTools.jsx";
 
-const titles = { dashboard: Monitor, widget: PanelTop, pet: PawPrint };
+const titles = { dashboard: Monitor, widget: PanelTop, menubar: RectangleEllipsis, pet: PawPrint };
 const label = id => copy(`studio.${id}`);
 const palette = [1, 6, 0, 7, 2, 3, 5, 4].map(i => ACCENT_PRESETS[i]);
 
@@ -129,26 +131,48 @@ function DashboardTools({ part, change, fine, onFine, mode, onMode }) {
   );
 }
 
-function WidgetTools({ part, dashboard, change, mode }) {
+function InstrumentTint({ part, dashboard, change, mode }) {
   const accent = dashboard?.theme?.colors[mode].accent ?? DEFAULT_PREVIEW[mode].accent;
+  return (
+    <>
+      <Swatches value={part.accent === "auto" ? accent : part.accent} onChange={color => change({ accent: color })} />
+      <label className="tw-check">
+        <input type="checkbox" checked={part.accent === "auto"} onChange={e => change({ accent: e.target.checked ? "auto" : accent })} />
+        {copy("themes.follow")}
+      </label>
+    </>
+  );
+}
+
+function MenuTools(props) {
+  return <><MenuControls {...props} /><InstrumentTint {...props} /></>;
+}
+
+function WidgetTools({ part, dashboard, change, mode }) {
   return (
     <>
       <div className="tw-pair">
         <Choice title={label("kind")} value={part.kind ?? "quota"} options={WIDGET_KINDS} onChange={kind => change({ kind })} />
-        <Choice title={label("face")} value={!part.face || part.face === "bar" ? "line" : part.face}
-          options={["line","ring","segments"]} onChange={face => change({ face: face === "line" ? "bar" : face })} />
+        <Choice title={label("layout")} value={part.layout ?? "wide"} options={WIDGET_LAYOUTS} prefix="studio.frame."
+          onChange={layout => change({layout})} />
+      </div>
+      <div className="tw-pair">
+        <Choice title={label("skin")} value={part.skin ?? "plain"} options={SKINS} prefix="studio.finish." onChange={skin => change({skin})} />
+        {part.kind !== "calendar" && (
+          <Choice title={label("face")} value={!part.face || part.face === "bar" ? "line" : part.face}
+            options={["line","ring","segments"]} onChange={face => change({ face: face === "line" ? "bar" : face })} />
+        )}
       </div>
       <label className="tw-caption"><span>{label("caption")}</span>
         <input maxLength={24} value={part.caption ?? ""} onChange={event => change({ caption:event.target.value })} />
       </label>
       {part.kind === "focus" && <Slider title={label("minutes")} min={5} max={90} step={1}
         value={part.minutes ?? 25} output={part.minutes ?? 25} onChange={minutes => change({ minutes })} />}
-      <Swatches value={part.accent === "auto" ? accent : part.accent} onChange={color => change({ accent: color })} />
-      <label className="tw-check">
-        <input type="checkbox" checked={part.accent === "auto"} onChange={e => change({ accent: e.target.checked ? "auto" : accent })} />
-        {copy("themes.follow")}
-      </label>
-      {part.face !== "ring" && <Choice title={label("bar")} value={part.bar} options={BARS} onChange={bar => change({ bar })} />}
+      {part.kind === "clock" && <label className="tw-check">
+        <input type="checkbox" checked={!!part.seconds} onChange={e => change({seconds:e.target.checked})} />{label("seconds")}
+      </label>}
+      <InstrumentTint part={part} dashboard={dashboard} change={change} mode={mode} />
+      {part.kind !== "calendar" && part.face !== "ring" && <Choice title={label("bar")} value={part.bar} options={BARS} onChange={bar => change({ bar })} />}
       {(!part.kind || part.kind === "quota") && <label className="tw-check">
         <input type="checkbox" checked={part.showReset !== false} onChange={e => change({ showReset: e.target.checked })} />
         {label("showReset")}
@@ -177,11 +201,39 @@ function PetTools({ part, change }) {
   );
 }
 
-const controls = { dashboard: DashboardTools, widget: WidgetTools, pet: PetTools };
+const controls = { dashboard: DashboardTools, widget: WidgetTools, menubar: MenuTools, pet: PetTools };
 
-export function WorkshopEditor({ dirty, initial, onReset, onPublish, onSignIn, busy, signedIn }) {
+function ShareLink({ pack }) {
+  const [shown, setShown] = useState(false);
+  const [done, setDone] = useState(false);
+  const url = pack ? designUrl(pack) : null;
+  return (
+    <div className="tw-link-export">
+      <button type="button" className="tw-button" disabled={!pack} aria-expanded={shown}
+        onClick={() => {setShown(!shown); setDone(false);}}>
+        <Link2 size={15} />{label("send")}
+      </button>
+      {shown && pack && (
+        <div className="tw-link-transfer">
+          <p>{url ? label("transfer") : label("length")}</p>
+          {url && <>
+            <input aria-label={label("linkUrl")} value={url} readOnly onFocus={e => e.target.select()} />
+            <button type="button" onClick={async e => {
+              const input = e.currentTarget.previousElementSibling;
+              const ok = await safeWriteClipboard(url);
+              if (!ok) { input?.focus(); input?.select(); }
+              setDone(ok);
+            }}>{done ? label("copied") : label("copyLink")}</button>
+          </>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function WorkshopEditor({ dirty, initial, starters = [], onReset, onPublish, onSignIn, busy, signedIn }) {
   const { draft, preview, parts, pack, shareable, selected, text, edit, toggle, updatePart,
-    mode, applyPack, confirm, message, setMessage, publish, clear } = usePackDraft(initial, onPublish);
+    mode, applyPack, confirm, message, setMessage, publish, clear, replacePart } = usePackDraft(initial, onPublish);
   const first = React.useRef(text);
   React.useEffect(() => { if (dirty) dirty.current = text !== first.current; }, [dirty, text]);
   const { hosted } = React.useContext(SiteContext);
@@ -230,6 +282,21 @@ export function WorkshopEditor({ dirty, initial, onReset, onPublish, onSignIn, b
               );
             })}
           </div>
+          {enabled && Boolean(starters.length) && (
+            <label className="tt-style-switch">
+              <span>{label("swap")}</span>
+              <select value="" aria-label={label("swap")} onChange={event => {
+                const entry = starters.find(item => item.id === event.target.value);
+                if (entry?.pack[tab]) {
+                  const part = tab === "dashboard" || !preview.dashboard ? selectPart(entry.pack,tab)?.[tab] : entry.pack[tab];
+                  if (part) replacePart(tab, part);
+                }
+              }}>
+                <option value="" disabled>{copy("studio.swapHint",{part:label(tab)})}</option>
+                {starters.filter(item => item.pack[tab]).map(({id,pack}) => <option key={id} value={id}>{pack.name}</option>)}
+              </select>
+            </label>
+          )}
           <div className="tw-tools">
             {enabled
               ? <Tools part={parts[tab]} dashboard={preview.dashboard} change={patch => updatePart(tab, patch)}
@@ -245,11 +312,11 @@ export function WorkshopEditor({ dirty, initial, onReset, onPublish, onSignIn, b
           <label><span>{label("credit")}</span><input maxLength={100} value={draft.credit ?? ""} onChange={e => edit({ credit:e.target.value })} /></label>
         </div>
       </details>
-      {hosted && (preview.pet || preview.widget) && (
+      {hosted && (preview.pet || preview.widget || preview.menubar) && (
         <div className="tw-desk-option">
           <p>{label("portable")}</p>
           <button type="button" className="tw-button" disabled={!pack} onClick={() => {
-            clear(); pinDesk(pack); setMessage("pinned");
+            clear(); pinDesk(pack, previewMode ?? mode); setMessage("pinned");
           }}><Pin size={15} />{label("pin")}</button>
         </div>
       )}
@@ -267,6 +334,7 @@ export function WorkshopEditor({ dirty, initial, onReset, onPublish, onSignIn, b
             onClick={() => { clear(); setMessage(applyPack(pack) ? "applied" : "locked"); }}>
             <Check size={16} />{label("apply")}
           </button>
+          {hosted && <ShareLink key={text} pack={shareable} />}
           {signedIn
             ? <button type="button" className="tw-button tw-share" disabled={!shareable || busy || confirm} onClick={publish}><Share2 size={15} />{label("publish")}</button>
             : <button type="button" className="tw-button tw-share" disabled={!shareable} onClick={() => onSignIn(shareable)}>

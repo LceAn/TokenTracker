@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Download, Clipboard, Check, Upload } from "lucide-react";
+import { DEFAULT_MENUBAR } from "../../lib/theme/chrome";
+import { MenuControls } from "./MenuBar.jsx";
 import { copy } from "../../lib/copy";
 import { safeWriteClipboard } from "../../lib/safe-browser";
 import { BARS, BOT_COLORS, CARDS, CHARACTERS, FONTS, MODULES, PACK_SCHEMA, SIZES, parsePack, parsePet } from "../../lib/theme/pack";
@@ -66,7 +68,7 @@ function PetFields({ part, change }) {
   );
 }
 
-const fields = { dashboard: DesktopFields, widget: WidgetFields, pet: PetFields };
+const fields = { dashboard: DesktopFields, widget: WidgetFields, menubar: MenuControls, pet: PetFields };
 
 function inspectPack(text) {
   let value;
@@ -111,7 +113,8 @@ export function usePackDraft(initial, onPublish) {
   const [petEdited, setPetEdited] = useState(false);
   const [draft, setDraft] = useState(() => ({
     schema: PACK_SCHEMA, name: worn ? themeName(worn.id, worn.name) : copy("studio.custom"), author: "",
-    dashboard: { ...modules.layout, theme: worn, look }, pet: modules.pet, widget: modules.widget, ...initial,
+    dashboard: { ...modules.layout, theme: worn, look }, pet: modules.pet, widget: modules.widget,
+    menubar: modules.menubar ?? DEFAULT_MENUBAR, ...initial,
   }));
   const [selected, setSelected] = useState(() => MODULES.filter(id => initial ? initial[id] : id === "dashboard"));
   const [message, setMessage] = useState("");
@@ -139,13 +142,17 @@ export function usePackDraft(initial, onPublish) {
     if (id === "pet") setPetEdited(true);
     edit({ [id]: { ...parts[id], ...values } });
   }
+  function replacePart(id, part) {
+    if (id === "pet") setPetEdited(true);
+    edit({ [id]: part });
+  }
   async function publish() {
     if (!confirm) return setConfirm(true);
     setConfirm(false);
     const result = await onPublish(shareable);
     setMessage(result);
   }
-  return { draft, preview, parts, pack, shareable, selected, text, edit, toggle, updatePart,
+  return { draft, preview, parts, pack, shareable, selected, text, edit, toggle, updatePart, replacePart,
     mode, applyPack, confirm, message, setMessage, publish, clear };
 }
 

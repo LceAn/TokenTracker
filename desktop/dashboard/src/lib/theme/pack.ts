@@ -1,16 +1,17 @@
 // The portable subset of appearance settings. Used by both the browser and
 // the self-host function. Never spread an input object into the result.
+import { choice, isAccent, parseMenuBar, SKINS, WIDGET_LAYOUTS, type MenuBar, type Skin } from "./chrome";
 import { parseLook, parseTheme, type Theme, type ThemeLook } from "./schema";
 
 export const PACK_SCHEMA = "tt-pack/v1";
-export const MODULES = ["dashboard", "widget", "pet"] as const;
+export const MODULES = ["dashboard", "widget", "menubar", "pet"] as const;
 export const FONTS = ["system", "serif", "mono"] as const;
 export const CARDS = ["default", "flat", "raised"] as const;
 export const BARS = ["round", "square", "slim"] as const;
 export const CHARACTERS = ["clawd", "bot", "sprout", "byte", "ember"] as const;
 export const SIZES = ["small", "medium", "large"] as const;
 export const BOT_COLORS = ["auto", "bleu", "turquoise", "vert", "ambre", "rose", "violet"] as const;
-export const WIDGET_KINDS = ["quota", "clock", "focus"] as const;
+export const WIDGET_KINDS = ["quota", "clock", "focus", "calendar"] as const;
 export const WIDGET_FACES = ["bar", "ring", "segments"] as const;
 export const CARD_EDGES = ["plain", "outline", "stripe"] as const;
 export const MOTIONS = ["still", "float", "hop"] as const;
@@ -21,6 +22,7 @@ export const DEFAULT_WIDGET = { accent: "auto", bar: "round" } as const;
 export const DEFAULT_PET = { character: "clawd", size: "medium", botColor: "auto" } as const;
 export type Layout = { font: typeof FONTS[number]; scale: number; cards: typeof CARDS[number]; edge?: typeof CARD_EDGES[number] };
 export type Widget = { accent: string; bar: typeof BARS[number]; showReset?: boolean;
+  skin?: Skin; layout?: typeof WIDGET_LAYOUTS[number]; seconds?: boolean;
   kind?: typeof WIDGET_KINDS[number]; face?: typeof WIDGET_FACES[number]; caption?: string; minutes?: number };
 export type Sprite = { colors: string[]; rows: string[]; motion: typeof MOTIONS[number] };
 export type Pet = { character: typeof CHARACTERS[number]; size: typeof SIZES[number]; botColor: typeof BOT_COLORS[number]; sprite?: Sprite };
@@ -32,14 +34,12 @@ export type Pack = {
   credit?: string;
   dashboard?: Layout & ({ theme: Theme } | { theme: null; look: ThemeLook });
   widget?: Widget;
+  menubar?: MenuBar;
   pet?: Pet;
 };
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
-}
-function choice<T extends string>(value: unknown, options: readonly T[]): value is T {
-  return typeof value === "string" && options.includes(value as T);
 }
 
 export function parseLayout(value: unknown): Layout | null {
@@ -58,8 +58,7 @@ export function parseLayout(value: unknown): Layout | null {
 export function parseWidget(value: unknown): Widget | null {
   if (!record(value)) return null;
   const { accent, bar } = value;
-  if (!choice(bar, BARS) || typeof accent !== "string" ||
-      (accent !== "auto" && !/^#[a-f0-9]{6}$/i.test(accent))) return null;
+  if (!choice(bar, BARS) || !isAccent(accent)) return null;
   if (value.showReset !== undefined && typeof value.showReset !== "boolean") return null;
   const widget: Widget = { accent, bar };
   if (value.showReset === false) widget.showReset = false;
@@ -80,6 +79,18 @@ export function parseWidget(value: unknown): Widget | null {
     const n = value.minutes;
     if (typeof n !== "number" || !Number.isInteger(n) || n < 5 || n > 90) return null;
     if (widget.kind === "focus") widget.minutes = n;
+  }
+  if (value.skin !== undefined) {
+    if (!choice(value.skin, SKINS)) return null;
+    if (value.skin !== "plain") widget.skin = value.skin;
+  }
+  if (value.layout !== undefined) {
+    if (!choice(value.layout, WIDGET_LAYOUTS)) return null;
+    if (value.layout !== "wide") widget.layout = value.layout;
+  }
+  if (value.seconds !== undefined) {
+    if (typeof value.seconds !== "boolean") return null;
+    if (widget.kind === "clock" && value.seconds) widget.seconds = true;
   }
   return widget;
 }
@@ -149,6 +160,11 @@ export function parsePack(value: unknown, shared = false): Pack | null {
     const pet = parsePet(value.pet);
     if (!pet) return null;
     pack.pet = pet;
+  }
+  if (value.menubar !== undefined) {
+    const menubar = parseMenuBar(value.menubar);
+    if (!menubar) return null;
+    pack.menubar = menubar;
   }
   if (!MODULES.some(key => pack[key])) return null;
   if (shared && new TextEncoder().encode(JSON.stringify(pack)).length > SHARE_BYTES) return null;

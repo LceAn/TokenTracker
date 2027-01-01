@@ -4,6 +4,8 @@ import { copy } from "../../lib/copy";
 import { DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
 import { WidgetFace, PackCompanion } from "../../ui/theme/PortableParts.jsx";
 
+import { MenuStrip, ShortcutPreview } from "../../ui/theme/MenuBar.jsx";
+
 const bars = [28,44,30,62,46,33,40,73,84,48,62,54,40,78,65,89,72,55,77,100,85,72,88,58];
 const sizes = { small: 66, medium: 86, large: 105 };
 
@@ -43,18 +45,20 @@ function SampleDashboard({ dashboard }) {
 
 function SampleWidget({ widget }) {
   return (
-    <div className="tw-meter" data-bar={widget.bar}>
+    <div className="tw-meter" data-layout={widget.layout} data-skin={widget.skin} data-bar={widget.bar}>
       <WidgetFace widget={widget} />
     </div>
   );
 }
 
 export function WorkshopPreview({ pack, mode, onMode }) {
-  const { dashboard, widget, pet } = pack;
+  const { dashboard, widget, pet, menubar } = pack;
   const look = dashboard?.theme ?? dashboard?.look;
   const palette = (dashboard?.theme?.colors ?? DEFAULT_PREVIEW)[mode];
-  const tint = widget && widget.accent !== "auto" ? widget.accent : palette.accent;
+  const tone = widget?.accent ?? menubar?.accent;
+  const tint = tone && tone !== "auto" ? tone : palette.accent;
   const style = {
+    "--instrument-accent": palette.accent,
     "--tw-tint": dashboard ? palette.accent : tint, "--tw-ink": palette.text,
     "--tw-bg": palette.bg, "--tw-paper": palette.surface, "--tw-quota": tint,
     "--tw-edge": palette.border, "--tw-caption": palette.muted,
@@ -79,7 +83,13 @@ export function WorkshopPreview({ pack, mode, onMode }) {
           ))}
         </div>
       </div>
-      <div className="tw-objects" aria-hidden="true" data-window={!!dashboard} data-widget={!!widget} data-pet={!!pet}>
+      <div className="tw-objects" aria-hidden="true" data-window={!!dashboard} data-widget={!!widget} data-pet={!!pet} data-menu={!!menubar}>
+        {menubar && (
+          <div className="tw-bar">
+            <MenuStrip bar={menubar} pet={pet} dropdown />
+            {!dashboard && !widget && !pet && <ShortcutPreview bar={menubar} />}
+          </div>
+        )}
         {dashboard && <SampleDashboard dashboard={dashboard} />}
         {widget && <SampleWidget widget={widget} />}
         {pet && (
@@ -88,7 +98,7 @@ export function WorkshopPreview({ pack, mode, onMode }) {
           </div>
         )}
       </div>
-      {!dashboard && !widget && !pet && <p className="tw-none">{copy("themes.choose")}</p>}
+      {!dashboard && !widget && !pet && !menubar && <p className="tw-none">{copy("themes.choose")}</p>}
     </div>
   );
 }

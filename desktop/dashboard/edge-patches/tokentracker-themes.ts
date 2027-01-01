@@ -1,6 +1,6 @@
 import { createClient } from "npm:@insforge/sdk";
 import { verifiedUserIdFromJwt } from "./verified-user";
-import { parsePack, SHARE_BYTES } from "../src/lib/theme/pack";
+import { MODULES, parsePack, SHARE_BYTES } from "../src/lib/theme/pack";
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -74,7 +74,7 @@ export default async function (req: Request): Promise<Response> {
     const part = query.get("part") || "";
     const scope = query.get("scope") || "";
     if (q.length > 64 || /[\u0000-\u001f\u007f]/.test(q) ||
-        !["","widget","dashboard","pet"].includes(part) || !["","mine","starred"].includes(scope)) {
+        (part !== "" && !MODULES.some(key => key === part)) || !["","mine","starred"].includes(scope)) {
       return reply({ error: "filter" }, 400);
     }
     if (scope && !user) return reply({ error: "unauthorized" }, 401);

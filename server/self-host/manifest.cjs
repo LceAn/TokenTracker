@@ -155,8 +155,20 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     {id:"23-gemini-flash-time-pricing",sql:readMigration("migrations/20261229120000_gemini-flash-time-pricing.sql")},
     {id:"24-hy4-discount-time-pricing",sql:readMigration("migrations/20261231070000_hy4-discount-time-pricing.sql")},
     {id:"25-self-host-community",sql:readOwn("community.sql")},
+    {id:"26-self-host-menubar",sql:menuBarFilterSql()},
   ];
 }
+
+// Step 25 is immutable. Reuse only its original RPC and grants, never the
+// table DDL. Both the full and scoped installers record the same new hash.
+function menuBarFilterSql() {
+  const source = readOwn("community.sql");
+  const index = source.indexOf("CREATE OR REPLACE FUNCTION public.self_host_themes(");
+  const old = "part NOT IN ('','dashboard','widget','pet')";
+  if (index < 0 || source.slice(index).split(old).length !== 2) throw Error("Unexpected step 25 RPC");
+  return source.slice(index).replace(old, "part NOT IN ('','dashboard','widget','pet','menubar')");
+}
+
 // The twelve achievements the official cloud works out. Upstream defines and
 // evaluates them in one file, scripts/ops/user-badges.sql; their storage, their
 // arithmetic and their reads are taken from it as they are, each between two

@@ -5,7 +5,7 @@ const path=require("node:path");
 const pages = [
   ["index","Token Tracker 社区版","跨工具分析 AI 编程用量和费用。桌面端从本机记录开始，支持按需同步、自部署和开放的主题市场。"],
   ["features","产品与功能","按项目、模型和时间分析用量。比较本地使用、社区服务与其他部署方式。"],
-  ["themes","主题市场","浏览、改作并下载界面、小组件和像素桌宠。访客可直接使用创作工坊。"],
+  ["themes","主题市场","自由搭配界面、小组件、菜单栏和像素桌宠。无需登录就能预览、改作和分享设计链接。"],
   ["community","开源社区","浏览本站发布的设计，了解如何参与主题创作、测试、翻译和开发。"],
   ["about","关于社区版","了解项目来源、开源许可、维护方向以及桌面端和服务端版本。"],
   ["self-host","自部署","独立安装 Token Tracker Server，配置数据库、函数、网页、账号和第三方登录。"],
@@ -31,7 +31,7 @@ function prepareSite(web,origin,version) {
     const feed=fs.readFileSync(file,"utf8").replace(/<lastBuildDate>.*?<\/lastBuildDate>/,
       "<lastBuildDate>"+date+"</lastBuildDate>\n    <item><title>Token Tracker Server "+version+"</title>"+
       "<link>"+origin+"/about</link><guid isPermaLink=\"false\">server-"+version+"</guid><pubDate>"+date+"</pubDate>"+
-      "<description>社区站点、主题创作、独立部署与第三方登录指南。</description></item>");
+      "<description>主题工坊支持单独编辑菜单栏和小组件，也可以分享整套设计。</description></item>");
     fs.writeFileSync(file,feed);
   }
   const doc=fs.readFileSync(path.join(web,"index.html"),"utf8");

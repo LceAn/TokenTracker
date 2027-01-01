@@ -1700,7 +1700,7 @@ features.highlight.updates.body,ui,FeaturesPage,FeatureGuide,hl_updates_body,"Ch
 features.highlight.prices.title,ui,FeaturesPage,FeatureGuide,hl_prices_title,"Set model prices",,active
 features.highlight.prices.body,ui,FeaturesPage,FeatureGuide,hl_prices_body,"Inspect reference prices or match your own rates. Estimates can differ from your provider’s invoice.",,active
 features.highlight.layout.title,ui,FeaturesPage,FeatureGuide,hl_layout_title,"Personalize the workspace",,active
-features.highlight.layout.body,ui,FeaturesPage,FeatureGuide,hl_layout_body,"Change type, cards and colors. Add a widget or pixel companion, then back up the design or share it in the market.",,active
+features.highlight.layout.body,ui,FeaturesPage,FeatureGuide,hl_layout_body,"Pair custom type and cards with a widget, menu bar or pixel pet. Save a file or share your design in the market.",,active
 features.since,ui,FeaturesPage,FeatureGuide,since,Since {{version}},,active
 features.choose.title,ui,FeaturesPage,FeatureGuide,choose_title,"Get started",,active
 features.choose.local.title,ui,FeaturesPage,FeatureGuide,choose_local_title,"On one computer",,active
@@ -3031,12 +3031,12 @@ features.web.searchNone,ui,FeaturesPage,CompareTable,searchNone,"No matching fea
 features.web.oneColumn,ui,FeaturesPage,CompareTable,oneColumn,"Select an option above to change the comparison column.",,active
 features.web.view,ui,SettingsPage,FeatureGuide,view,"See it on the web",,active
 themes.title,ui,ThemesPage,ThemesPage,title,"Theme market",,active
-themes.lead,ui,ThemesPage,ThemesPage,lead,"Combine a dashboard, widget and companion. Edit and download as a guest.",,active
+themes.lead,ui,ThemesPage,ThemesPage,lead,"Style your dashboard, widgets, menu bar and pet. Start with a template and share a link, even without an account.",,active
 themes.copy,ui,ThemesPage,ThemesPage,copy,"Copy theme code",,active
 themes.copied,ui,ThemesPage,ThemesPage,copied,"Theme code copied. Paste it under Settings → Appearance → Theme.",,active
 themes.how.title,ui,ThemesPage,ThemesPage,title,"Using and sharing themes",,active
-themes.how.body,ui,ThemesPage,ThemesPage,body,"Import a downloaded pack in Settings → Appearance on compatible desktop versions. Use the color export for older versions. Pin clocks, timers and pixel companions to the web app from the studio.",,active
-themes.how.start,ui,ThemesPage,ThemesPage,start,"Select just the parts you want below the preview and download the pack. Importing leaves everything else unchanged.",,active
+themes.how.body,ui,ThemesPage,ThemesPage,body,"Pin widgets, menu bars and pets on this site. Desktop 2.2.13 accepts color files. Use Export colors for that version. Newer compatible apps can import a pack under Settings → Appearance.",,active
+themes.how.start,ui,ThemesPage,ThemesPage,start,"Choose a category to edit only that part. Select more parts below the preview to combine them. A preset changes the active tab only.",,active
 themes.how.unlock,ui,ThemesPage,ThemesPage,unlock,"Open a local file to validate it. Public designs only contain supported settings. External images and executable code are excluded.",,active
 themes.share,ui,ThemesPage,ThemesPage,share,"Suggest a built-in theme on GitHub",,active
 themes.unlock_note,ui,ThemesPage,ThemesPage,unlock_note,"Earn the badge shown on a locked palette to use it.",,active
@@ -3454,16 +3454,16 @@ themes.checking,ui,ThemesPage,ThemesPage,checking,"Checking badges…",,active
 themes.legacy,ui,ThemesPage,ThemesPage,legacy,"Using an older desktop version?",,active
 themes.exportColors,ui,ThemesPage,ThemesPage,exportColors,"Download colors only",,active
 themes.how.desktop,ui,ThemesPage,ThemesPage,desktop,"How do I use a theme on my desktop?",,active
-themes.how.part,ui,ThemesPage,ThemesPage,part,"Can I keep just the pet or widget?",,active
+themes.how.part,ui,ThemesPage,ThemesPage,part,"Can I use a single part?",,active
 themes.how.community,ui,ThemesPage,ThemesPage,community,"Who can see a shared theme?",,active
-themes.how.publish,ui,ThemesPage,ThemesPage,publish,"Visitors can browse, download and remix. Check your title, attribution and preview before publishing. Withdraw a design under My designs. Downloaded copies will remain.",,active
+themes.how.publish,ui,ThemesPage,ThemesPage,publish,"Share a link directly or sign in to publish to the market. Check the preview and credits before confirming. Withdrawing a post leaves existing copies and direct links intact.",,active
 themes.how.files,ui,ThemesPage,ThemesPage,files,"Which file formats can I import?",,active
-themes.how.pack,ui,ThemesPage,ThemesPage,pack,"A theme pack can include the interface, widget and pet in any combination.",,active
+themes.how.pack,ui,ThemesPage,ThemesPage,pack,"Combine any of the dashboard, widget, menu bar and pet in a theme pack.",,active
 themes.how.palette,ui,ThemesPage,ThemesPage,palette,"A color file contains light and dark palettes, glass settings, corners and background.",,active
 themes.lowContrast,ui,ThemesPage,ThemesPage,lowContrast,"The text blends into the background. Change the text or background color and try again.",,active
 themes.tooLarge,ui,ThemesPage,ThemesPage,tooLarge,"This file is too large. Use a smaller background image or remove it.",,active
 studio.title,ui,ThemesPage,ThemeStudio,title,Theme studio,,active
-studio.hint,ui,ThemesPage,ThemeStudio,hint,"Combine a dashboard, quota widget and pet. Open a pack below to choose which parts to use.",,active
+studio.hint,ui,ThemesPage,ThemeStudio,hint,"Start from any design and choose the parts to keep.",,active
 studio.create,ui,ThemesPage,ThemeStudio,create,Create a pack,,active
 studio.import,ui,ThemesPage,ThemeStudio,import,Open a file,,active
 studio.invalid,ui,ThemesPage,ThemeStudio,invalid,"This file could not be opened. Choose a theme pack or a color file in JSON format.",,active
@@ -3491,7 +3491,7 @@ studio.auto,ui,ThemesPage,ThemeStudio,auto,Reset colour,,active
 studio.character,ui,ThemesPage,ThemeStudio,character,Character,,active
 studio.size,ui,ThemesPage,ThemeStudio,size,Size,,active
 studio.body,ui,ThemesPage,ThemeStudio,body,Body colour,,active
-studio.scope,ui,ThemesPage,ThemeStudio,scope,"Only checked parts change. To use widgets and pets on your desktop, open the pack in the app under Settings → Appearance → Theme.",,active
+studio.scope,ui,ThemesPage,ThemeStudio,scope,"Only checked parts are applied. Native menu bars use compatible icons and metrics. Web shortcuts stay in the browser.",,active
 studio.apply,ui,ThemesPage,ThemeStudio,apply,Apply selection,,active
 studio.download,ui,ThemesPage,ThemeStudio,download,Download pack,,active
 studio.copy,ui,ThemesPage,ThemeStudio,copy,Copy pack,,active
@@ -3507,7 +3507,7 @@ studio.orbit,ui,ThemesPage,ThemeStudio,orbit,Blue orbit,,active
 studio.sunset,ui,ThemesPage,ThemeStudio,sunset,Warm embers,,active
 studio.edit,ui,ThemesPage,ThemeStudio,edit,"Edit",,active
 studio.loading,ui,ThemesPage,ThemeStudio,loading,Loading themes…,,active
-studio.empty,ui,ThemesPage,ThemeStudio,empty,"No public designs yet. Try a starter kit below.",,active
+studio.empty,ui,ThemesPage,ThemeStudio,empty,"No public designs yet. Share the first one.",,active
 studio.offline,ui,ThemesPage,ThemeStudio,offline,Community themes are unavailable. You can still edit and download packs.,,active
 studio.retry,ui,ThemesPage,ThemeStudio,retry,Retry,,active
 studio.more,ui,ThemesPage,ThemeStudio,more,Load more,,active
@@ -3530,7 +3530,7 @@ home.days,ui,CommunityHome,CommunityHome,days,{{n}} days,,active
 home.download,ui,CommunityHome,CommunityHome,download,Download desktop app,,active
 home.dashboard,ui,CommunityHome,CommunityHome,dashboard,Open dashboard,,active
 home.compare,ui,CommunityHome,CommunityHome,compare,"Explore features and setup options",,active
-home.themes,ui,CommunityHome,CommunityHome,themes,"Try interface styles, quota widgets and desktop pets. Download only the parts you like.",,active
+home.themes,ui,CommunityHome,CommunityHome,themes,"Style a dashboard, widget, menu bar or pet. Download just the parts you want.",,active
 home.leaderboard,ui,CommunityHome,CommunityHome,leaderboard,"Explore weekly, monthly and all-time rankings from people who share their usage.",,active
 home.selfhost,ui,CommunityHome,CommunityHome,selfhost,Run your own site and keep accounts and usage on your server.,,active
 home.status,ui,CommunityHome,CommunityHome,status,Service status,,active
@@ -3553,7 +3553,7 @@ home.sync.title,ui,CommunityHome,CommunityHome,title,"Connect more devices",,act
 home.sync.body,ui,CommunityHome,CommunityHome,body,"Connect each computer to the same account on the same instance for a combined view. You can also run the service on your own server.",,active
 home.sync.action,ui,CommunityHome,CommunityHome,action,"Host your own instance",,active
 home.create.title,ui,CommunityHome,CommunityHome,title,"Build your own workspace",,active
-home.create.body,ui,CommunityHome,CommunityHome,body,"Tune the layout, design a quota widget or draw a pixel companion. Export individual parts or review the public details before sharing.",,active
+home.create.body,ui,CommunityHome,CommunityHome,body,"Build a focus timer, arrange a menu bar or draw a pixel pet. Send a link to a friend or publish your work to the community.",,active
 home.create.action,ui,CommunityHome,CommunityHome,action,"Open the studio",,active
 home.more,ui,CommunityHome,CommunityHome,more,"Built with the community",,active
 home.together,ui,CommunityHome,CommunityHome,together,"Explore community designs and help with feedback, testing or development.",,active
@@ -3572,7 +3572,7 @@ about.local.body,ui,AboutPage,AboutPage,body,"Read usage from local logs without
 about.open.title,ui,AboutPage,AboutPage,title,"Control over your tools",,active
 about.open.body,ui,AboutPage,AboutPage,body,"The community edition is free under the MIT license. Inspect the parsers, change the dashboard or host your own site. Each instance manages its own accounts and data.",,active
 about.create.title,ui,AboutPage,AboutPage,title,"Build on each other’s work",,active
-about.create.body,ui,AboutPage,AboutPage,body,"Themes, widgets and companions share a readable design format. Include the source when publishing and credit the original creator when remixing.",,active
+about.create.body,ui,AboutPage,AboutPage,body,"Interfaces, widgets, menu bars and pets share a readable file format. Credit the original creators when you remix their work.",,active
 about.join,ui,AboutPage,AboutPage,join,"Get involved",,active
 about.server.notes,ui,AboutPage,AboutPage,notes,"This website and API are updated independently. The notes below cover the desktop version paired with this build.",,active
 self_host.link.package,ui,SelfHostPage,SelfHostPage,package,"Browse releases",,active
@@ -3616,7 +3616,7 @@ studio.credit,ui,WorkshopEditor,WorkshopEditor,credit,"Original work and credit 
 studio.info,ui,WorkshopEditor,WorkshopEditor,info,"Description and attribution",,active
 studio.demo,ui,WorkshopEditor,WorkshopEditor,demo,"Sample quota",,active
 studio.pin,ui,WorkshopEditor,WorkshopEditor,pin,"Pin to site",,active
-studio.pinned,ui,WorkshopEditor,WorkshopEditor,pinned,"Pinned in this browser. Close the panel to remove it.",,active
+studio.pinned,ui,WorkshopEditor,WorkshopEditor,pinned,"Pinned in this browser. Close the panel to unpin everything.",,active
 studio.desk,ui,WorkshopEditor,WorkshopEditor,desk,"My web widgets",,active
 studio.unpin,ui,WorkshopEditor,WorkshopEditor,unpin,"Unpin from site",,active
 studio.collapse,ui,WorkshopEditor,WorkshopEditor,collapse,"Collapse panel",,active
@@ -3626,11 +3626,11 @@ studio.start,ui,WorkshopEditor,WorkshopEditor,start,"Start",,active
 studio.pause,ui,WorkshopEditor,WorkshopEditor,pause,"Pause",,active
 studio.restart,ui,WorkshopEditor,WorkshopEditor,restart,"Reset timer",,active
 studio.complete,ui,WorkshopEditor,WorkshopEditor,complete,"Focus session complete",,active
-studio.portable,ui,WorkshopEditor,WorkshopEditor,portable,"Pin pixel art, clocks and timers to this site. Desktop support depends on the app version.",,active
+studio.portable,ui,WorkshopEditor,WorkshopEditor,portable,"Pin these tools in this browser. Other pinned items stay in place. Usage and quota figures are examples.",,active
 studio.emptyArt,ui,WorkshopEditor,WorkshopEditor,emptyArt,"Paint at least one pixel.",,active
 community.kicker,ui,CommunityPage,CommunityPage,kicker,"Token Tracker · Open community",,active
 community.title,ui,CommunityPage,CommunityPage,title,"Share your workspace",,active
-community.lead,ui,CommunityPage,CommunityPage,lead,"Start with a theme, a widget or a companion. Anyone can browse and remix. Sign in to publish, star designs or withdraw your work.",,active
+community.lead,ui,CommunityPage,CommunityPage,lead,"Start with an interface, widget, menu bar or pet. Browse, remix and share a link as a guest. Sign in to publish, save or withdraw your work.",,active
 community.create,ui,CommunityPage,CommunityPage,create,"Start creating",,active
 community.explore,ui,CommunityPage,CommunityPage,explore,"Explore the market",,active
 community.recent,ui,CommunityPage,CommunityPage,recent,"Recently published",,active
@@ -3718,3 +3718,57 @@ market.docs,ui,ThemesPage,ThemesPage,docs,"View pack examples and API",,active
 self_host.security,ui,SelfHostPage,SelfHostPage,security,"Security and operations",,active
 radar.site.notice,ui,ResetRadarPage,ResetRadarPage,notice,"Loading the public feed contacts api.tokentracker.cc, which can see your IP address. Your credentials and usage are excluded. The page refreshes the feed every five minutes.",,active
 radar.site.load,ui,ResetRadarPage,ResetRadarPage,load,"Load public feed",,active
+studio.menubar,ui,ThemesPage,WorkshopEditor,menubar,"Menu bar",,active
+studio.calendar,ui,ThemesPage,WorkshopEditor,calendar,"Weekly calendar",,active
+studio.weekdays,ui,ThemesPage,WorkshopEditor,weekdays,"MTWTFSS",,active
+studio.date,ui,ThemesPage,WorkshopEditor,date,"Local date",,active
+studio.seconds,ui,ThemesPage,WorkshopEditor,seconds,"Show seconds",,active
+studio.layout,ui,ThemesPage,WorkshopEditor,layout,"Layout",,active
+studio.inline,ui,ThemesPage,WorkshopEditor,inline,"Single row",,active
+studio.stack,ui,ThemesPage,WorkshopEditor,stack,"Two rows",,active
+studio.frame.wide,ui,ThemesPage,WorkshopEditor,frame_wide,"Landscape",,active
+studio.frame.square,ui,ThemesPage,WorkshopEditor,frame_square,"Square",,active
+studio.skin,ui,ThemesPage,WorkshopEditor,skin,"Surface",,active
+studio.finish.plain,ui,ThemesPage,WorkshopEditor,finish_plain,"Solid",,active
+studio.finish.glass,ui,ThemesPage,WorkshopEditor,finish_glass,"Frosted",,active
+studio.finish.ink,ui,ThemesPage,WorkshopEditor,finish_ink,"Ink",,active
+studio.finish.outline,ui,ThemesPage,WorkshopEditor,finish_outline,"Offset border",,active
+studio.shape,ui,ThemesPage,WorkshopEditor,shape,"Corners",,active
+studio.pill,ui,ThemesPage,WorkshopEditor,pill,"Capsule",,active
+studio.tile,ui,ThemesPage,WorkshopEditor,tile,"Soft corners",,active
+studio.divider,ui,ThemesPage,WorkshopEditor,divider,"Separator",,active
+studio.rule,ui,ThemesPage,WorkshopEditor,rule,"Thin line",,active
+studio.dot,ui,ThemesPage,WorkshopEditor,dot,"Dot",,active
+studio.space,ui,ThemesPage,WorkshopEditor,space,"Space",,active
+studio.slotOne,ui,ThemesPage,WorkshopEditor,slotOne,"First item",,active
+studio.slotTwo,ui,ThemesPage,WorkshopEditor,slotTwo,"Second item",,active
+studio.picks,ui,ThemesPage,WorkshopEditor,picks,"Web shortcuts · Pick 1–4 in order",,active
+studio.shortcuts,ui,ThemesPage,WorkshopEditor,shortcuts,"Menu bar shortcuts",,active
+studio.to.dashboard,ui,ThemesPage,WorkshopEditor,to_dashboard,"Dashboard",,active
+studio.to.themes,ui,ThemesPage,WorkshopEditor,to_themes,"Themes",,active
+studio.to.community,ui,ThemesPage,WorkshopEditor,to_community,"Community",,active
+studio.to.leaderboard,ui,ThemesPage,WorkshopEditor,to_leaderboard,"Leaderboard",,active
+studio.to.service-status,ui,ThemesPage,WorkshopEditor,to_service-status,"Service status",,active
+studio.to.self-host,ui,ThemesPage,WorkshopEditor,to_self-host,"Self-hosting",,active
+studio.sourceNote,ui,ThemesPage,WorkshopEditor,sourceNote,"Pin the bar to open its shortcuts. Time and date are local. Usage on the web is sample data.",,active
+studio.sample,ui,ThemesPage,WorkshopEditor,sample,"Demo",,active
+studio.swap,ui,ThemesPage,WorkshopEditor,swap,"Try a preset",,active
+studio.swapHint,ui,ThemesPage,WorkshopEditor,swapHint,"Replace {{part}} only",,active
+studio.send,ui,ThemesPage,WorkshopEditor,send,"Share via link",,active
+studio.transfer,ui,ThemesPage,WorkshopEditor,transfer,"Anyone with this link can see your design, name, description and credits. It stays off the public feed.",,active
+studio.length,ui,ThemesPage,WorkshopEditor,length,"This design is too large for a link. Share the downloaded file instead.",,active
+studio.linkUrl,ui,ThemesPage,WorkshopEditor,linkUrl,"Design link",,active
+studio.copyLink,ui,ThemesPage,WorkshopEditor,copyLink,"Copy link",,active
+studio.badLink,ui,ThemesPage,WorkshopEditor,badLink,"This link is incomplete or uses unsupported content. Request a new link or the original file.",,active
+studio.received,ui,ThemesPage,WorkshopEditor,received,"Shared with you · Preview only",,active
+studio.previous,ui,ThemesPage,WorkshopEditor,previous,"Previous design",,active
+studio.next,ui,ThemesPage,WorkshopEditor,next,"Next design",,active
+studio.openDesign,ui,ThemesPage,WorkshopEditor,openDesign,"Edit {{name}}",,active
+studio.extracted,ui,ThemesPage,WorkshopEditor,extracted,"{{part}} from a pack · Title opens the full design",,active
+studio.windowCat,ui,ThemesPage,WorkshopEditor,windowCat,"Window cat",,active
+studio.catFocus,ui,ThemesPage,WorkshopEditor,catFocus,"Deep work",,active
+studio.postcard,ui,ThemesPage,WorkshopEditor,postcard,"Lilac postcard",,active
+studio.terminal,ui,ThemesPage,WorkshopEditor,terminal,"Night terminal",,active
+studio.manage,ui,ThemesPage,WorkshopEditor,manage,"Manage pinned items",,active
+studio.detach,ui,ThemesPage,WorkshopEditor,detach,"Unpin {{part}}",,active
+studio.sourceLink,ui,ThemesPage,WorkshopEditor,sourceLink,"Copy link to the full design",,active

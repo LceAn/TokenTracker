@@ -2,7 +2,7 @@
 
 Server 可以独立更新。它提供社区网站、登录与同步接口、主题市场、数据库脚本和运维工具。桌面应用、InsForge 平台和数据库分别维护。更新网页和社区功能时，现有桌面用户无需重装。
 
-**第一次部署**按第 1、2、3、5、6、7 节操作。**已开启设备同步并安装步骤 22 或 23**，按第 1、2、4、5、6、7 节升级。只开通第三方登录可直接阅读[登录指南](SIGNIN.md)。[English](PACKAGE.en.md)
+**第一次部署**按第 1、2、3、5、6、7 节操作。**已有步骤 22、23 或 25**，按第 1、2、4、5、6、7 节升级。只开通第三方登录可直接阅读[登录指南](SIGNIN.md)。[English](PACKAGE.en.md)
 
 ## 1. 核对版本与校验文件
 
@@ -58,7 +58,7 @@ node deploy-functions.cjs --api "$API" --key-file "$PRIVATE/admin-key" \
 
 ## 4. 现有实例增量升级
 
-先确认步骤。23 开始已有作品的实例也走此流程。
+先确认已登记的步骤。已启用作品发布或收藏的实例也走此流程。
 
 ```sh
 psql -X -c "SELECT step, installed_at FROM public.tokentracker_self_host_installations ORDER BY installed_at DESC LIMIT 6"
@@ -66,7 +66,7 @@ psql -X -v ON_ERROR_STOP=1 -f themes/upgrade.sql
 node deploy-functions.cjs --api "$API" --key-file "$PRIVATE/admin-key" themes
 ```
 
-增量校验 `22-self-host-model-groups`，按需应用 `23-self-host-themes` 和 `25-self-host-community`，保留旧作品与编号。编号按完整步骤名识别。独立的 Gemini 和 HY4 计价步骤仅随完整安装应用。增量只更新主题函数，可以重复执行。校验不一致时停止，用原始版本和备份核对差异，保留历史摘要。其他旧版本先在副本验证完整的 `install.sql` 和函数更新。
+增量校验 `22-self-host-model-groups`，按需应用 `23-self-host-themes`、`25-self-host-community` 和 `26-self-host-menubar`。已有第 25 步的实例仅更新作品列表函数以支持菜单栏筛选，保留原有作品编号、收藏与举报记录。编号按完整步骤名识别。独立的 Gemini 和 HY4 计价步骤仅随完整安装应用。增量只更新主题函数，可以重复执行。校验不一致时停止，用原始版本和备份核对差异，保留历史摘要。其他旧版本先在副本验证完整的 `install.sql` 和函数更新。
 
 ## 5. 设置登录并生成网页
 
@@ -111,7 +111,7 @@ location / { try_files $uri $uri.html $uri/ /index.html; expires -1; }
 每次构建重新生成安全头。切换期间可用 `node security-headers.cjs ./web-ready ./transition.conf /path/to/previous-web` 同时兼容旧脚本。先 `nginx -t`，再切换目录和加载配置。将站点的运营者、联系方式、隐私与条款换成自己的信息。对照[安全与运维](SECURITY.md)复核代理和权限。
 
 1. 用未登录的浏览器打开首页、产品、主题、社区、排行榜、关于及自部署页。直接刷新深层地址，核对标题、导航和站点图标。首次访问个人仪表盘应进入登录页。
-2. 从模板单独导出小组件或桌宠，再导入，检查预览和网页固定功能。使用授权的测试账号发布和撤下测试作品。作品格式见[主题包指南](../docs/theme-packs.md)。
+2. 打开 `/themes?part=menubar`，单独导出菜单栏，导入后检查快捷入口。再固定一个小组件，核对两者都在。匿名打开分享链接应先显示预览。使用授权的测试账号发布和撤下测试作品。作品格式见[主题包指南](../docs/theme-packs.md)。
 3. 从桌面端设置选择自部署实例，填写 API 地址和公开 anon key。使用测试账号登录、配对一台设备，确认网页只展示该账号的数据。在测试实例核对登出与找回密码。
 4. 检查浏览器控制台、HTTPS 响应头和服务器错误日志。HTML 应及时更新，缺失的 JS 文件应返回 404。安装包、数据库、配置和备份均留在站点目录之外。
 

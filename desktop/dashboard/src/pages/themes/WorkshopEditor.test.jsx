@@ -170,6 +170,10 @@ describe("interactive theme workshop",()=>{
     expect(pack.pet).toMatchObject({size:"large",character:"ember"});
     fireEvent.click(checked("pet"));
     fireEvent.click(checked("widget"));
+    const menuOnly = await clip();
+    expect(menuOnly.menubar).toBeDefined();
+    for (const part of ["dashboard","widget","pet"]) expect(menuOnly[part]).toBeUndefined();
+    fireEvent.click(checked("menubar"));
     expect(button("studio.download")).toBeDisabled();
     expect(button("studio.apply")).toBeDisabled();
     fireEvent.click(button("themes.reset"));
@@ -222,4 +226,47 @@ describe("interactive theme workshop",()=>{
     expect(readLoginDraft()).toBeNull();
     expect(sessionStorage.length).toBe(0);
   });
+});
+it("edits a single menu, rejects empty or repeated choices and exports only the configured shortcuts", async () => {
+  render(<ThemeSchemaProvider><ThemeGallery starter="window-cat" initialPart="menubar" /></ThemeSchemaProvider>);
+  await screen.findByText(copy("studio.menubar"), {selector:".tw-check"});
+  expect(checked("menubar")).toBeChecked();
+  expect(checked("widget")).not.toBeChecked();
+  const first = input("studio.slotOne");
+  const second = input("studio.slotTwo");
+  expect(first.querySelector('[value="clock"]')).toBeDisabled();
+  fireEvent.change(first,{target:{value:"todayTokens"}});
+  fireEvent.change(second,{target:{value:"totalCost"}});
+  fireEvent.change(input("studio.layout"),{target:{value:"stack"}});
+  fireEvent.change(input("studio.skin"),{target:{value:"glass"}});
+  const picks = document.querySelector(".tt-menu-picks");
+  fireEvent.click(picks.querySelectorAll("button")[3]);
+  expect(picks.querySelectorAll("button")[4]).toBeDisabled();
+  const pack = await clip();
+  expect(pack.widget).toBeUndefined();
+  expect(pack.pet).toBeUndefined();
+  expect(pack.dashboard).toBeUndefined();
+  expect(pack.menubar).toMatchObject({
+    items:["todayTokens","totalCost"], layout:"stack", skin:"glass",
+    shortcuts:["themes","community","dashboard","leaderboard"],
+  });
+  const entries = document.querySelectorAll(".tt-shortcut-preview span");
+  expect(entries).toHaveLength(4);
+  expect(entries[3]).toHaveTextContent(copy("studio.to.leaderboard"));
+  expect(mocks.open).not.toHaveBeenCalled();
+});
+
+it("can swap just the widget or menu and keep other modules and custom metadata",async()=>{
+  await mount();
+  fireEvent.change(name(),{target:{value:"Calm space"}});
+  fireEvent.click(button("studio.widget"));
+  fireEvent.change(input("studio.swap"),{target:{value:"postcard"}});
+  fireEvent.click(button("studio.menubar"));
+  fireEvent.change(input("studio.swap"),{target:{value:"terminal"}});
+  const pack = await clip();
+  expect(pack.name).toBe("Calm space");
+  expect(pack.widget).toMatchObject({kind:"calendar",layout:"square",skin:"outline"});
+  expect(pack.menubar.items).toEqual(["codex5h","claude5h"]);
+  expect(pack.pet.character).toBe("sprout");
+  expect(pack.dashboard.font).toBe("serif");
 });

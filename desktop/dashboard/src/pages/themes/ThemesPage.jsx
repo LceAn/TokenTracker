@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { readDesignHash } from "./design-link";
 import { ThemeGallery } from "./ThemeGallery.jsx";
 import { DEFAULT_LAYOUT, PACK_SCHEMA, parsePack } from "../../lib/theme/pack";
 import { ArrowUpRight, ChevronDown, Clipboard, ExternalLink, Lock } from "lucide-react";
@@ -119,10 +120,11 @@ function WorkshopHelp() {
 }
 
 export function ThemesPage() {
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const query = new URLSearchParams(search);
   const raw = Number(query.get("pack"));
   const packId = Number.isInteger(raw) && raw <= 2147483647 && raw > 0 ? raw : undefined;
+  const incoming = useMemo(() => readDesignHash(hash), [hash]);
   const pageRef = useRef(null);
   useLayoutEffect(() => {
     const scroller = pageRef.current?.parentElement;
@@ -131,8 +133,8 @@ export function ThemesPage() {
   return (
     <div ref={pageRef}>
       <PublicPageShell active="themes" share={siteUrl("/themes")} wide>
-        <ThemeGallery key={search} studio={query.get("studio") === "1"} starter={query.get("starter")} packId={packId}>
-          {open => <><ThemeShowcase open={open} /><WorkshopHelp /></>}
+        <ThemeGallery key={search} initialPart={query.get("part")} incoming={incoming} studio={query.get("studio") === "1"} starter={query.get("starter")} packId={packId}>
+          {(open,part) => <>{(!part || part === "dashboard") && <ThemeShowcase open={open} />}<WorkshopHelp /></>}
         </ThemeGallery>
       </PublicPageShell>
     </div>

@@ -1,0 +1,99 @@
+{
+  "schema": "tt-pack/v1",
+  "name": "窗边橘猫",
+  "dashboard": {
+    "font": "mono",
+    "scale": 105,
+    "cards": "raised",
+    "edge": "stripe",
+    "theme": {
+      "schema": "tt-theme/v1",
+      "id": "window-cat",
+      "name": "窗边橘猫",
+      "author": "",
+      "version": 1,
+      "colors": {
+        "light": {
+          "accent": "#0D7069",
+          "bg": "#F6F5EC",
+          "surface": "#FFFEF8",
+          "text": "#173636",
+          "muted": "#4B6966",
+          "border": "#CCDCD4"
+        },
+        "dark": {
+          "accent": "#78DEBB",
+          "bg": "#101F25",
+          "surface": "#193137",
+          "text": "#FEF7E3",
+          "muted": "#A7BFBA",
+          "border": "#365153"
+        }
+      },
+      "shape": {
+        "radius": 1.15
+      },
+      "glass": {
+        "controls": true,
+        "surfaces": true,
+        "blur": 14,
+        "transparency": 0.15
+      },
+      "backdrop": {
+        "kind": "aurora"
+      }
+    }
+  },
+  "widget": {
+    "kind": "focus",
+    "minutes": 35,
+    "face": "ring",
+    "bar": "round",
+    "accent": "auto"
+  },
+  "pet": {
+    "character": "ember",
+    "size": "medium",
+    "botColor": "ambre",
+    "sprite": {
+      "motion": "float",
+      "colors": [
+        "#382C32",
+        "#F7994B",
+        "#FFF0C2",
+        "#0A8B81"
+      ],
+      "rows": [
+        "001000000100",
+        "012100001210",
+        "012211112210",
+        "012222222210",
+        "122122221221",
+        "122123321221",
+        "123331133321",
+        "012333333210",
+        "001444444100",
+        "001223322101",
+        "001323323121",
+        "000111111110"
+      ]
+    }
+  },
+  "menubar": {
+    "items": [
+      "date",
+      "clock"
+    ],
+    "icon": "cat",
+    "accent": "auto",
+    "skin": "ink",
+    "shape": "pill",
+    "divider": "dot",
+    "layout": "inline",
+    "shortcuts": [
+      "themes",
+      "community",
+      "dashboard"
+    ]
+  }
+}

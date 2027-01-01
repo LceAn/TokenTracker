@@ -16,7 +16,7 @@
 | TokenTracker 的应用部分 | 装在 InsForge 里 | 数据表、权限，和 24 个后端函数 |
 | 网页仪表盘（可选） | `dashboard.example.com` | 一组静态文件，在浏览器里登录和查看用量 |
 
-已有步骤 22 或 23 的实例可以直接升级至 25-self-host-community。详见[主题包与接口](../docs/theme-packs.md)。
+已有步骤 22、23 或 25 的实例可增量升级到 `26-self-host-menubar`，继续使用原有作品、收藏和链接。详见[主题包与接口](../docs/theme-packs.md)。
 
 - 客户端（桌面程序、命令行、网页）只和 `api.example.com` 说话，走 HTTPS。其余端口不对外开放，7130 的处理见第 1 步。
 - 账号体系是独立的：和官方账号、官方的公开排行榜都没有关系，数据不会流向官方。实例自己有一个排行榜，见「排行榜和公开主页」一节。
@@ -87,7 +87,7 @@ docker compose exec -T postgres psql -U postgres -d insforge -v ON_ERROR_STOP=1 
   --file - < /path/to/tokentracker-install.sql
 ```
 
-安装文件带事务和安装锁，成功后输出 `COMMIT`。本版完整安装记录共 28 项，包括按日期命名的步骤和 `25-self-host-community`。以清单的完整步骤名为准。
+安装文件带事务和安装锁，成功后输出 `COMMIT`。本版完整安装记录共 29 项，包括按日期命名的步骤和 `26-self-host-menubar`。以清单的完整步骤名为准。
 
 核对已经安装的步骤名称和时间。
 
