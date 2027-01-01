@@ -1752,5 +1752,7 @@
   "settings.usage.list": "清單",
   "settings.search.quick": "常用設定",
   "settings.theme.hex": "強調色色碼",
-  "settings.theme.hex_invalid": "請輸入 3 位或 6 位十六進位色碼，例如 #247AC8。"
+  "settings.theme.hex_invalid": "請輸入 3 位或 6 位十六進位色碼，例如 #247AC8。",
+  "settings.theme.look.number": "{{label}}數值",
+  "settings.theme.look.bounds": "請輸入 {{min}} 到 {{max}} 之間的整數。"
 }

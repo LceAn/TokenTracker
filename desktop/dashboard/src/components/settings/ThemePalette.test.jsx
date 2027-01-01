@@ -342,6 +342,31 @@ describe("the glass and the corners on the Theme page (this fork)", () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
+  it("accepts a precise blur without storing partial, empty or out-of-range values", async () => {
+    mount();
+    const user = userEvent.setup({ delay: null });
+    const label = copy("settings.theme.look.blur");
+    const number = screen.getByRole("spinbutton", { name: copy("settings.theme.look.number", { label }) });
+    await user.clear(number);
+    await user.type(number, "27");
+    expect(slider(label)).toHaveValue("18");
+    await user.keyboard("{Enter}");
+    expect(kept().glass.blur).toBe(27);
+    expect(slider(label)).toHaveAttribute("aria-valuetext", copy("settings.theme.look.px", { n: 27 }));
+    await user.clear(number);
+    await user.keyboard("41{Enter}");
+    expect(number).toHaveAttribute("aria-invalid", "true");
+    expect(kept().glass.blur).toBe(27);
+    await user.keyboard("{Escape}");
+    expect(number).toHaveValue(27);
+    await user.clear(number);
+    await user.tab();
+    expect(kept().glass.blur).toBe(27);
+    move(label, "0");
+    expect(number).toHaveValue(0);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("moves the transparency from its slider, and the page wears the new value at once", () => {
     mount();
 

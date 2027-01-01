@@ -1518,5 +1518,7 @@
   "settings.usage.list": "목록",
   "settings.search.quick": "자주 쓰는 설정",
   "settings.theme.hex": "강조 색상 코드",
-  "settings.theme.hex_invalid": "3자리 또는 6자리 16진수 색상 코드를 입력하세요. 예시 #247AC8"
+  "settings.theme.hex_invalid": "3자리 또는 6자리 16진수 색상 코드를 입력하세요. 예시 #247AC8",
+  "settings.theme.look.number": "{{label}} 값",
+  "settings.theme.look.bounds": "{{min}}~{{max}} 사이의 정수를 입력하세요."
 }

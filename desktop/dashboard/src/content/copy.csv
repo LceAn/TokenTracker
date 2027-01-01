@@ -3434,3 +3434,5 @@ radar.sidebar.active_aria,ui,*,Sidebar,sidebar_active_radar,"Active reset signal
 settings.search.quick,ui,SettingsPage,SettingsSearch,search_quick,Frequently used,,active
 settings.theme.hex,ui,SettingsPage,ThemePalette,theme_hex,Accent color in hex,,active
 settings.theme.hex_invalid,ui,SettingsPage,ThemePalette,theme_hex_invalid,"Enter 3 or 6 hex digits, e.g. #247AC8.",,active
+settings.theme.look.number,ui,SettingsPage,Controls,theme_look_number,{{label}} value,,active
+settings.theme.look.bounds,ui,SettingsPage,Controls,theme_look_bounds,Enter a whole number from {{min}} to {{max}}.,,active

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useId, useState } from "react";
+import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { Card } from "../../ui/components";
 import { useGlass } from "../../ui/foundation/AppearanceProvider.jsx";
@@ -143,27 +144,75 @@ export function SegmentedControl({ options, value, onChange, disabled = false, a
   );
 }
 
-/**
- * A slider for one value between two others — this fork, for the glass of the
- * Theme page. A plain range input, drawn by surface-glass.css in the theme's
- * colour; `text` says what it is set to, beside it.
- */
+// Drag for a live preview, or type an exact number. A half-typed value
+// never reaches the persistent theme. The input and slider have distinct names.
 export function Slider({ label, value, min, max, step = 1, text, onChange }) {
   const along = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const [draft, setDraft] = useState(null);
+  const [invalid, setInvalid] = useState(false);
+  const errorId = useId();
+
+  function cancel() {
+    setDraft(null);
+    setInvalid(false);
+  }
+
+  function commit() {
+    if (draft === null) return;
+    const next = Number(draft);
+    if (!draft.trim() || !Number.isInteger(next) || next < min || next > max || (next - min) % step) {
+      setInvalid(true);
+      return;
+    }
+    cancel();
+    if (next !== value) onChange(next);
+  }
+
   return (
-    <span className="inline-flex max-w-full items-center gap-3">
+    <span className="tt-settings-slider">
       <input
         type="range"
-        className="tt-range w-40 min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
+        className="tt-range min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oai-brand-500"
         aria-label={label}
+        aria-valuetext={text}
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        style={{ "--tt-fill": `${along * 100}%` }}
+        onChange={(event) => { cancel(); onChange(Number(event.target.value)); }}
+        style={{ "--tt-fill": along * 100 + "%" }}
       />
-      <span className="w-11 text-right text-xs tabular-nums text-oai-gray-500 dark:text-oai-gray-400">{text}</span>
+      <span className="tt-slider-field">
+        <input
+          type="number"
+          inputMode="numeric"
+          className="tt-settings-entry tabular-nums"
+          min={min}
+          max={max}
+          step={step}
+          value={draft ?? value}
+          aria-label={copy("settings.theme.look.number", { label })}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errorId : undefined}
+          onChange={(event) => { setDraft(event.target.value); setInvalid(false); }}
+          onFocus={(event) => event.target.select()}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commit();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              cancel();
+            }
+          }}
+        />
+        <span aria-hidden="true">{text.replace(String(value), "").trim()}</span>
+      </span>
+      {invalid && (
+        <span role="alert" id={errorId}>{copy("settings.theme.look.bounds", { min, max })}</span>
+      )}
     </span>
   );
 }
