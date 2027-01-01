@@ -38,6 +38,10 @@ const LABELS = {
   "settings.appearance.view.theme": "Display & format",
   "settings.appearance.view.glass": "Glass & backdrop",
   "settings.theme.look.blur": "Blur",
+  "settings.theme.look.liquid": "Glass strength",
+  "settings.theme.look.transparency": "Glass transparency",
+  "settings.theme.look.surfaces": "Glass for cards",
+  "settings.appearance.currency.label": "Monnaie préférée",
   "settings.about.view.updates": "Updates",
   "settings.cloud.view.server": "Server",
   "settings.account.view.profile": "Public profile",
@@ -381,6 +385,23 @@ describe("SettingsPage category navigation", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/settings?view=theme&source=trial");
     expect(search).toHaveValue("");
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("finds multiple controls on one page, including a section plus a setting", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderSettings();
+    const search = screen.getByRole("combobox", { name: "Search settings" });
+    await user.type(search, "glass");
+    const results = within(screen.getByRole("listbox"));
+    expect(results.getByRole("option", { name: /Glass transparency/ })).toBeVisible();
+    expect(results.getByRole("option", { name: /Glass strength/ })).toBeVisible();
+    await user.clear(search);
+    await user.type(search, "appearance / blur");
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(1);
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("location")).toHaveTextContent("/settings?view=glass");
+    await user.type(search, "preferee");
+    expect(screen.getByRole("option", { name: /Monnaie préférée/ })).toBeVisible();
   });
 
   it("keeps slash input and the global command shortcut available while editing", async () => {

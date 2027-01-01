@@ -1,0 +1,105 @@
+import { copy } from "../../lib/copy";
+import { isNativeWindowsApp } from "../../lib/native-bridge.js";
+
+// Index the translated names of settings, never the values entered by the user.
+// A blank view opens the section's default, just like a click in the rail.
+function destinations({ native, local, hasServer, signedIn }) {
+  const windows = isNativeWindowsApp() || native.settings?.platform === "windows";
+  return {
+    appearance: [
+      ["", "settings.appearance.view.palette", "settings.theme.style.title",
+        "settings.theme.style.material", "settings.theme.style.standard",
+        "settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system",
+        "settings.theme.accent", "settings.theme.tone", "settings.theme.custom_title",
+        "settings.theme.import", "settings.theme.export", "settings.theme.io_title"],
+      ["glass", "settings.appearance.view.glass", "settings.appearance.glass.label",
+        "settings.theme.look.surfaces", "settings.theme.look.backdrop_dunes", "settings.theme.look.transparency", "settings.theme.look.blur",
+        "settings.theme.look.liquid", "settings.theme.look.backdrop", "settings.theme.look.radius"],
+      ["theme", "settings.appearance.view.theme", "settings.appearance.language.label",
+        "settings.usage.layout", "settings.usage.toolbar", "settings.usage.classic", "usage.overview.tablist_aria",
+        "settings.usage.density", "settings.usage.standard", "settings.usage.compact", "settings.usage.list",
+        "settings.appearance.currency.label", "settings.appearance.overview_period.label",
+        "settings.appearance.token_format.label", "settings.appearance.token_unit.label",
+        "settings.appearance.token_grouping.label"],
+      ["sidebar", "settings.appearance.view.sidebar", "settings.appearance.sidebar.label",
+        "settings.appearance.sidebar_layout.label", "settings.appearance.sidebar.items"],
+      native.available && !windows && ["alerts", "settings.appearance.view.alerts",
+        "settings.menubar.toastOnReset", "settings.menubar.confettiOnReset"],
+    ],
+    "native-app": [["", null,
+      !windows && "settings.menubar.appearance",
+      native.settings?.launchAtLoginSupported !== false && "settings.menubar.launchAtLogin",
+      native.settings?.launchSilentlySupported !== false && "settings.menubar.silentStart"]],
+    limits: [
+      ["", "settings.limits.view.display", "limits.settings.display_mode_label",
+        "settings.limits.showSubscriptions", "limits.settings.hideUnconnected"],
+      local && ["custom", "settings.limits.view.custom"],
+      ["providers", "settings.limits.providers"],
+    ],
+    prices: [["", null, "settings.prices.title", "settings.prices.rules.title", "settings.model_groups.title"]],
+    "local-data": [["", null, "settings.local_data.import", "settings.local_data.export",
+      "settings.local_data.sources", native.available && "settings.menubar.syncNow",
+      windows && "settings.local_data.wsl.title"]],
+    account: [
+      ["", null, !signedIn && "settings.account.signIn"],
+      signedIn && ["profile", "settings.account.view.profile"],
+    ],
+    cloud: [
+      hasServer && ["", "settings.cloud.view.server"],
+      ["account", "settings.cloud.view.account"],
+      ["tools", "settings.cloud.view.tools", "settings.account.cloudSync"],
+    ],
+    network: [["", null, "settings.network.mode.label", "settings.network.host.label", "settings.network.port.label"]],
+    labs: [["", null, "settings.labs.qpd.label", "settings.labs.sessions.label",
+      native.settings?.dynamicIslandSupported && "settings.labs.island.label"]],
+    about: [
+      ["", null],
+      ["updates", "settings.about.view.updates", "settings.update.enabled.label", "settings.update.auto.label",
+        "settings.update.channel.label", "settings.update.interval.label", "settings.update.whatsNew.label",
+        "settings.menubar.checkUpdates"],
+      ["features", "settings.about.view.features"],
+      ["pulls", "settings.about.view.pulls"],
+      ["roadmap", "settings.about.view.roadmap"],
+    ],
+  };
+}
+
+// Fold accents in Latin text without removing kana voicing marks.
+function normalize(value) {
+  return value.normalize("NFKC").toLowerCase().normalize("NFD")
+    .replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC")
+    .replace(/[\s/›>]+/g, " ").trim();
+}
+
+function rank(name, path, terms) {
+  const leaf = normalize(name).replaceAll(" ", "");
+  const query = terms.join("");
+  if (leaf === query) return 0;
+  if (leaf.startsWith(query)) return 1;
+  if (leaf.includes(query)) return 2;
+  if (terms.length < 2 || !terms.some((term) => leaf.includes(term))) return -1;
+  if (terms.every((term) => leaf.includes(term))) return 3;
+  const route = normalize(path).replaceAll(" ", "");
+  return terms.every((term) => leaf.includes(term) || route.includes(term)) ? 4 : -1;
+}
+
+export function findSettings(text, sections, availability) {
+  const query = normalize(text);
+  if (!query) return [];
+  const terms = query.split(" ");
+  const pages = destinations(availability);
+  const results = [];
+  for (const { id, label, Icon } of sections) {
+    for (const [view, title, ...keys] of (pages[id] || []).filter(Boolean)) {
+      const page = title ? copy(title) : label;
+      const names = new Set([page, ...keys.filter(Boolean).map((key) => copy(key))]);
+      if (!view) names.add(label);
+      for (const match of names) {
+        const path = [...new Set([label, page])].filter((item) => item !== match).join(" / ");
+        const score = rank(match, path, terms);
+        if (score >= 0) results.push({ id, view, Icon, match, path, score });
+      }
+    }
+  }
+  return results.sort((a, b) => a.score - b.score);
+}

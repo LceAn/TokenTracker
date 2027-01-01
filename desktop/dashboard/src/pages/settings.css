@@ -69,8 +69,21 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
 .tt-settings-results {
   top: calc(100% - 0.5rem);
   right: var(--settings-inset);
-  width: min(100%, 24rem);
+  width: min(calc(100% - 2 * var(--settings-inset)), 26rem);
   max-height: min(52dvh, 22rem);
+}
+.tt-settings-results .tt-search-symbol {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 0.625rem;
+  width: 2rem;
+  height: 2rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.tt-settings-results [aria-selected="true"] .tt-search-symbol {
+  color: var(--brand-primary);
+  background-color: var(--settings-tint);
 }
 .tt-settings-results [aria-selected="true"],
 .tt-number-sample {
