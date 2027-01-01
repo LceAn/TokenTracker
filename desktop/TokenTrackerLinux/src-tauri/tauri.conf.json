@@ -17,6 +17,7 @@
   },
   "bundle": {
     "active": true,
+    "category": "DeveloperTool",
     "targets": [
       "appimage",
       "deb",
@@ -27,6 +28,8 @@
     ],
     "linux": {
       "deb": {
+        "conflicts": ["token-tracker"],
+        "replaces": ["token-tracker"],
         "desktopTemplate": "linux/tokentracker.desktop.hbs",
         "files": {
           "/usr/share/gnome-shell/extensions/tokentracker@tokentracker.cc/metadata.json": "../gnome-extension/tokentracker@tokentracker.cc/metadata.json",
@@ -35,6 +38,7 @@
         }
       },
       "rpm": {
+        "obsoletes": ["token-tracker"],
         "desktopTemplate": "linux/tokentracker.desktop.hbs",
         "files": {
           "/usr/share/gnome-shell/extensions/tokentracker@tokentracker.cc/metadata.json": "../gnome-extension/tokentracker@tokentracker.cc/metadata.json",

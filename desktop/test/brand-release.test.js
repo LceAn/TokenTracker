@@ -38,6 +38,18 @@ test("the Windows upgrade keeps the installation identity and offers a 2.x alias
   assert.equal(JSON.parse(read("desktop/TokenTrackerLinux/src-tauri/tauri.conf.json")).productName, "DuneTally");
 });
 
+test("Linux packages replace the previous owner of the shared launcher and locate the renamed runtime", () => {
+  const root = "desktop/TokenTrackerLinux/src-tauri/";
+  const { productName, bundle } = JSON.parse(read(root + "tauri.conf.json"));
+  const legacy = "token-tracker";
+  assert.ok(bundle.linux.deb.conflicts.includes(legacy));
+  assert.ok(bundle.linux.deb.replaces.includes(legacy));
+  assert.ok(bundle.linux.rpm.obsoletes.includes(legacy));
+  const rust = read(root + "src/paths.rs");
+  assert.equal(rust.match(/const PRODUCT_DIR_NAME: &str = "([^"]+)";/)[1], productName);
+  assert.match(read(root + "linux/tokentracker.desktop.hbs"), /MimeType=x-scheme-handler\/tokentracker;/);
+});
+
 test("3.0 notes name the shipped assets without promising a coupled server download", () => {
   const notes = parseChangelog(read("CHANGELOG.md"));
   const body = releaseBody(notes.find(entry => entry.version === "3.0.0"));

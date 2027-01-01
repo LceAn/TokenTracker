@@ -488,6 +488,8 @@ jobs:
             [ -x "$root/usr/bin/tokentracker-linux" ] || fail "$label is missing usr/bin/tokentracker-linux"
             file "$root/usr/bin/tokentracker-linux" | grep -Eq 'ELF 64-bit.*x86-64' || fail "$label binary is not a 64-bit x86-64 ELF"
             server="$(embedded_server "$root" "$label")"
+            [ "$server" = "$root/usr/lib/DuneTally/EmbeddedServer" ] || fail "$label uses an unexpected runtime location"
+            [ "$(cat "$server/tokentracker/FORK_VERSION")" = "$FORK_VERSION" ] || fail "$label CLI version is stale"
             for required in \
               "tokentracker/bin/tracker.js" \
               "tokentracker/package.json" \
@@ -518,6 +520,7 @@ jobs:
           verify_scheme_handler() {
             local desktop="$2/usr/share/applications/DuneTally.desktop"
             [ -f "$desktop" ] || fail "$1 is missing usr/share/applications/DuneTally.desktop"
+            grep -Fxq 'Name=DuneTally' "$desktop" || fail "$1 still shows the old name"
             grep -Fxq 'MimeType=x-scheme-handler/tokentracker;' "$desktop" || fail "$1 desktop entry does not register tokentracker://"
             grep -Fxq 'Exec=tokentracker-linux %u' "$desktop" || fail "$1 desktop entry has an unexpected Exec line"
           }
@@ -535,6 +538,11 @@ jobs:
           # --- deb ----------------------------------------------------------
           deb="$(pick_one deb "$bundle_root"/deb/*.deb)"
           [ "$(dpkg-deb -f "$deb" Version)" = "$FORK_VERSION" ] || fail "deb version is $(dpkg-deb -f "$deb" Version), expected $FORK_VERSION"
+          # 2.x and 3.x share the launcher, icons and GNOME extension.
+          # Identify the replacement before the package manager unpacks them.
+          [ "$(dpkg-deb -f "$deb" Package)" = "dune-tally" ] || fail "deb package name mismatch"
+          [ "$(dpkg-deb -f "$deb" Replaces)" = "token-tracker" ] || fail "deb cannot replace 2.x"
+          [ "$(dpkg-deb -f "$deb" Conflicts)" = "token-tracker" ] || fail "deb allows overlapping installations"
           mkdir -p "$workdir/deb"
           dpkg-deb -x "$deb" "$workdir/deb"
           verify_payload "deb" "$workdir/deb"
@@ -545,6 +553,8 @@ jobs:
           # --- rpm ----------------------------------------------------------
           rpm_pkg="$(pick_one rpm "$bundle_root"/rpm/*.rpm)"
           [ "$(rpm -qp --qf '%{VERSION}' "$rpm_pkg")" = "$FORK_VERSION" ] || fail "rpm version is $(rpm -qp --qf '%{VERSION}' "$rpm_pkg"), expected $FORK_VERSION"
+          [ "$(rpm -qp --qf '%{NAME}' "$rpm_pkg")" = "dune-tally" ] || fail "rpm package name mismatch"
+          rpm -qp --obsoletes "$rpm_pkg" | grep -Fxq 'token-tracker' || fail "rpm cannot replace 2.x"
           mkdir -p "$workdir/rpm"
           # Resolved before the subshell changes directory.
           rpm_abs="$(realpath "$rpm_pkg")"
@@ -614,10 +624,10 @@ jobs:
             echo "$sums"
           } | tee dist-linux/BUILD-INFO.txt
 
-      - name: Test Linux usage exports
+      - name: Test Linux desktop and bundled runtime discovery
         if: inputs.run_tests
         working-directory: desktop/TokenTrackerLinux/src-tauri
-        run: cargo test --release --locked --lib cloud_export::tests
+        run: cargo test --release --locked --lib --test paths --test oauth
 
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7

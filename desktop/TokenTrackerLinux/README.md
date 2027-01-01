@@ -15,6 +15,12 @@ Two distribution paths are supported:
 
 All three release packages carry the same embedded Node runtime and dashboard.
 
+**Upgrading from 2.x** — Quit the running app before installing. The DEB and RPM
+package name changes from `token-tracker` to `dune-tally`. Both versions share
+the launcher and GNOME extension. Review the replacement proposed by apt or dnf.
+Your local history stays in `~/.tokentracker`. For an AppImage, replace the old file
+and start the new one once to register the sign-in callback.
+
 ### AppImage
 
 Self-contained — besides the Node runtime and the built dashboard it carries
@@ -45,8 +51,8 @@ run without FUSE at all:
 sudo apt install ./DuneTally-linux-x86_64.deb
 ```
 
-Needs `libappindicator3-1`, which lives in Ubuntu's **universe** component and
-is absent from Debian 12; use the AppImage there, which carries its own copy.
+The DEB declares its GTK 3, WebKitGTK 4.1 and Ayatana AppIndicator dependencies.
+If your distribution lacks a required library, use the AppImage.
 
 ### Fedora / RHEL (dnf)
 
@@ -54,12 +60,8 @@ is absent from Debian 12; use the AppImage there, which carries its own copy.
 sudo dnf install ./DuneTally-linux-x86_64.rpm
 ```
 
-The `.deb` and `.rpm` link against the system GTK/WebKit rather than bundling
-them — ~55MB against the AppImage's ~120MB, at the cost of a real dependency
-list. The `.deb` declares `libwebkit2gtk-4.1-0`, `libgtk-3-0`,
-`libayatana-appindicator3-1` and `libappindicator3-1`; the `.rpm` requires the
-equivalent `libwebkit2gtk-4.1.so.0`, `libgtk-3.so.0` and
-`libappindicator3.so.1`.
+The RPM uses the system GTK 3, WebKitGTK 4.1 and AppIndicator libraries.
+The AppImage bundles these libraries.
 
 ## Build the Arch package
 
@@ -77,7 +79,7 @@ Uninstall with `sudo pacman -R tokentracker-linux`.
 ## Run
 
 Start **DuneTally** from your application launcher, or run
-`tokentracker-linux` (Arch package) / the AppImage directly.
+`tokentracker-linux` (DEB, RPM or Arch). You can also run the AppImage directly.
 
 On launch the window shows a loading screen while the bundled server starts, then
 navigates to the dashboard. If the runtime cannot be found the window reports the

@@ -10,7 +10,9 @@ const INSTALL_DIR_NAME: &str = "tokentracker-linux";
 ///
 /// Probed in addition to Tauri's `resource_dir()` so an AppImage still resolves
 /// if that lookup is unavailable for any reason.
-const PRODUCT_DIR_NAME: &str = "TokenTracker";
+const PRODUCT_DIR_NAME: &str = "DuneTally";
+/// Old bundles and Arch installs can survive an upgrade in a custom prefix.
+const RESOURCE_DIRS: [&str; 3] = [PRODUCT_DIR_NAME, "TokenTracker", INSTALL_DIR_NAME];
 
 /// Subdirectory that `scripts/bundle-node-linux.sh` writes and that
 /// `bundle.resources` in `tauri.conf.json` maps into the bundle.
@@ -48,7 +50,7 @@ pub struct RuntimeRoots {
     ///
     /// Authoritative for bundled builds: it is derived from the same
     /// `package_info.name` the bundler used, so it stays correct even though
-    /// the product name ("TokenTracker") differs from the Arch package
+    /// the product name ("DuneTally") differs from the Arch package
     /// directory name ("tokentracker-linux").
     pub resource_dir: Option<PathBuf>,
     /// `$APPDIR`, exported by the AppImage runtime after it mounts the image
@@ -107,8 +109,8 @@ pub fn candidate_runtime_roots(roots: &RuntimeRoots) -> Vec<PathBuf> {
     }
 
     // AppImage: `$APPDIR/usr/lib/<name>`, trying Tauri's product-name layout
-    // before the Arch-style name.
-    for dir_name in [PRODUCT_DIR_NAME, INSTALL_DIR_NAME] {
+    // before the legacy and Arch layouts.
+    for dir_name in RESOURCE_DIRS {
         for suffix in [Some(EMBEDDED_DIR_NAME), None] {
             push_unique(
                 &mut candidates,
@@ -126,7 +128,7 @@ pub fn candidate_runtime_roots(roots: &RuntimeRoots) -> Vec<PathBuf> {
     // An installed prefix reached relatively from the executable
     // (`<prefix>/bin/../lib/<name>`), which also covers an AppImage whose
     // `$APPDIR` was not exported.
-    for dir_name in [PRODUCT_DIR_NAME, INSTALL_DIR_NAME] {
+    for dir_name in RESOURCE_DIRS {
         for suffix in [Some(EMBEDDED_DIR_NAME), None] {
             push_unique(
                 &mut candidates,

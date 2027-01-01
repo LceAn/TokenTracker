@@ -59,7 +59,7 @@ fn index_of(candidates: &[PathBuf], needle: &Path) -> Option<usize> {
 #[test]
 fn appimage_resource_dir_is_probed_first() {
     let roots = RuntimeRoots {
-        resource_dir: Some(PathBuf::from("/tmp/.mount_abc123/usr/lib/TokenTracker")),
+        resource_dir: Some(PathBuf::from("/tmp/.mount_abc123/usr/lib/DuneTally")),
         appdir: Some(PathBuf::from("/tmp/.mount_abc123")),
         exe_dir: Some(PathBuf::from("/tmp/.mount_abc123/usr/bin")),
         project_dir: Some(PathBuf::from("/repo/TokenTrackerLinux")),
@@ -70,7 +70,7 @@ fn appimage_resource_dir_is_probed_first() {
     assert_eq!(
         candidates.first(),
         Some(&PathBuf::from(
-            "/tmp/.mount_abc123/usr/lib/TokenTracker/EmbeddedServer"
+            "/tmp/.mount_abc123/usr/lib/DuneTally/EmbeddedServer"
         )),
         "Tauri's own resource directory is authoritative for bundled builds"
     );
@@ -91,9 +91,14 @@ fn appimage_appdir_is_probed_when_no_resource_dir_is_available() {
     // product-name variant must be probed and must come before the Arch name.
     let product = index_of(
         &candidates,
-        &PathBuf::from("/tmp/.mount_xyz789/usr/lib/TokenTracker/EmbeddedServer"),
+        &PathBuf::from("/tmp/.mount_xyz789/usr/lib/DuneTally/EmbeddedServer"),
     )
     .expect("the productName layout must be a candidate");
+    let legacy = index_of(
+        &candidates,
+        &PathBuf::from("/tmp/.mount_xyz789/usr/lib/TokenTracker/EmbeddedServer"),
+    )
+    .expect("2.x runtime paths must remain discoverable");
     let arch = index_of(
         &candidates,
         &PathBuf::from("/tmp/.mount_xyz789/usr/lib/tokentracker-linux"),
@@ -101,7 +106,7 @@ fn appimage_appdir_is_probed_when_no_resource_dir_is_available() {
     .expect("the Arch-style name must remain a candidate");
 
     assert!(
-        product < arch,
+        product < legacy && legacy < arch,
         "AppImage bundles use productName; got {candidates:?}"
     );
 }
@@ -109,7 +114,7 @@ fn appimage_appdir_is_probed_when_no_resource_dir_is_available() {
 /// `resource_dir()` is the primary lookup, but it is not the only one: an
 /// AppImage must still resolve from `$APPDIR` alone.
 #[test]
-fn appimage_resolves_from_appdir_without_a_resource_dir() {
+fn legacy_appimage_resolves_from_appdir_without_a_resource_dir() {
     let temp = TempDir::new("appimage");
     let appdir = temp.path().join("mount");
     install_runtime(&appdir.join("usr/lib/TokenTracker/EmbeddedServer"));
@@ -126,6 +131,46 @@ fn appimage_resolves_from_appdir_without_a_resource_dir() {
         resolved,
         runtime_paths_in(&appdir.join("usr/lib/TokenTracker/EmbeddedServer"))
     );
+}
+
+#[test]
+fn branded_runtime_wins_for_mounts_and_relocated_installs() {
+    let temp = TempDir::new("renamed");
+    let mount = temp.path().join("mount");
+    let bin = mount.join("usr/bin");
+    fs::create_dir_all(&bin).expect("executable directory");
+    let brand = mount.join("usr/lib/DuneTally/EmbeddedServer");
+    let legacy = mount.join("usr/lib/TokenTracker/EmbeddedServer");
+    install_runtime(&brand);
+    install_runtime(&legacy);
+    let cases = [
+        RuntimeRoots {
+            appdir: Some(mount.clone()),
+            ..Default::default()
+        },
+        RuntimeRoots {
+            exe_dir: Some(bin),
+            ..Default::default()
+        },
+    ];
+
+    let check = |expected: &Path| {
+        let correct = runtime_paths_in(expected);
+        for roots in &cases {
+            let found = resolve_runtime_paths_from(roots).expect("a complete runtime");
+            assert_eq!(
+                found.node.canonicalize().unwrap(),
+                correct.node.canonicalize().unwrap()
+            );
+            assert_eq!(
+                found.tracker.canonicalize().unwrap(),
+                correct.tracker.canonicalize().unwrap()
+            );
+        }
+    };
+    check(&brand);
+    fs::remove_file(brand.join("node")).expect("simulate an incomplete upgrade");
+    check(&legacy);
 }
 
 #[test]

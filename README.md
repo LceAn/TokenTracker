@@ -29,7 +29,7 @@
 | macOS | 将 `DuneTally.dmg` 中的应用拖到「应用程序」。Apple 芯片和 Intel 通用，使用临时签名 |
 | Linux x86_64 | 选择 AppImage、Debian / Ubuntu 的 DEB 或 Fedora / RHEL 的 RPM |
 
-从 2.x 升级时，保留已有数据目录和更新通道。Windows 可以在「设置 → 关于 → 更新」检查更新。首次切换到 3.0 需要重启桌面程序。带旧名称的兼容安装包和增量包供更新器使用，手动安装只选上表中的一份。
+从 2.x 升级时，保留已有数据目录和更新通道。Windows 可以在「设置 → 关于 → 更新」检查更新。首次切换到 3.0 需要重启桌面程序。带旧名称的兼容安装包和增量包供更新器使用，手动安装只选上表中的一份。Linux 上，DEB 和 RPM 会将 `token-tracker` 替换为 `dune-tally`，详见[升级说明](desktop/TokenTrackerLinux/README.md#install)。
 
 ## 从总量找到具体的一笔
 

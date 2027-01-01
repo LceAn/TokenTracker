@@ -238,7 +238,7 @@ where
 }
 
 /// Surface a startup failure in the loading page instead of leaving the user
-/// with a window stuck on "Starting TokenTracker…".
+/// with a window stuck on "Starting DuneTally…".
 ///
 /// Known boundary (spec §7): under Silent Start the window is hidden, so this
 /// failure surface is invisible too — accepted; the tray stays functional.

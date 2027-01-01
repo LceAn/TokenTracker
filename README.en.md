@@ -29,7 +29,7 @@ The screenshots show the current source tree. Check the release page for the ava
 | macOS | Open `DuneTally.dmg` and drag the app to Applications. The universal build for Apple silicon and Intel is ad-hoc signed |
 | Linux x86_64 | Choose AppImage, DEB for Debian / Ubuntu, or RPM for Fedora / RHEL |
 
-Upgrading from 2.x keeps the data directory and update channel. On Windows, go to Settings → About → Updates. The first upgrade to 3.0 requires a restart of the desktop app. The updater also uses compatibility files under legacy names. For manual installation, choose one package from the table.
+Upgrading from 2.x keeps the data directory and update channel. On Windows, go to Settings → About → Updates. The first upgrade to 3.0 requires a restart of the desktop app. The updater also uses compatibility files under legacy names. For manual installation, choose one package from the table. On Linux, [review the DEB or RPM upgrade](desktop/TokenTrackerLinux/README.md#install) from `token-tracker` to `dune-tally`.
 
 ## Follow usage from a trend to a single day
 
