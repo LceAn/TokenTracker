@@ -371,7 +371,7 @@
   "settings.network.save": "保存",
   "settings.network.saving": "保存中…",
   "settings.network.saved": "プロキシ設定を保存しました。",
-  "settings.network.error.host": "http:// やパスを付けずにホストを入力してください。",
+  "settings.network.error.host": "ホスト名または IP アドレスのみを入力してください。",
   "settings.network.error.port": "1〜65535 のポートを入力してください。",
   "settings.network.effective.manual": "手動プロキシを使用しています。",
   "settings.network.effective.env": "環境変数のプロキシを使用しています。",
@@ -1545,5 +1545,8 @@
   "settings.prices.copy_failed": "モデル ID を選択して手動でコピーしてください。",
   "settings.model_groups.pick.summary": "該当 {{matches}} 件 · 選択 {{count}} 件",
   "settings.model_groups.pick.unselect": "{{model}} の選択を解除",
-  "settings.model_groups.pick.clear": "選択をすべて解除"
+  "settings.model_groups.pick.clear": "選択をすべて解除",
+  "settings.network.unsaved": "未保存の変更あり",
+  "settings.network.discard": "変更を破棄",
+  "settings.network.test.connected": "接続に成功しました。"
 }

@@ -371,7 +371,7 @@
   "settings.network.save": "저장",
   "settings.network.saving": "저장 중…",
   "settings.network.saved": "프록시 설정이 저장되었습니다.",
-  "settings.network.error.host": "http://나 경로 없이 호스트를 입력하세요.",
+  "settings.network.error.host": "호스트 이름이나 IP 주소만 입력하세요.",
   "settings.network.error.port": "1에서 65535 사이의 포트를 입력하세요.",
   "settings.network.effective.manual": "현재 수동 프록시를 사용 중입니다.",
   "settings.network.effective.env": "현재 환경 변수 프록시를 사용 중입니다.",
@@ -1545,5 +1545,8 @@
   "settings.prices.copy_failed": "모델 ID를 선택해 직접 복사하세요.",
   "settings.model_groups.pick.summary": "검색 결과 {{matches}}개 · 선택 {{count}}개",
   "settings.model_groups.pick.unselect": "{{model}} 선택 해제",
-  "settings.model_groups.pick.clear": "선택 초기화"
+  "settings.model_groups.pick.clear": "선택 초기화",
+  "settings.network.unsaved": "저장되지 않은 변경사항",
+  "settings.network.discard": "변경 취소",
+  "settings.network.test.connected": "연결에 성공했습니다."
 }

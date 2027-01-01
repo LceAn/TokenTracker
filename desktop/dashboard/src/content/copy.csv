@@ -563,7 +563,7 @@ settings.network.test.fail,ui,SettingsPage,NetworkSection,test_fail,"Could not c
 settings.network.save,ui,SettingsPage,NetworkSection,save,"Save",,active
 settings.network.saving,ui,SettingsPage,NetworkSection,saving,"Saving…",,active
 settings.network.saved,ui,SettingsPage,NetworkSection,saved,"Proxy settings saved.",,active
-settings.network.error.host,ui,SettingsPage,NetworkSection,error_host,"Enter a host without http:// or a path.",,active
+settings.network.error.host,ui,SettingsPage,NetworkSection,error_host,Enter only a hostname or IP address.,,active
 settings.network.error.port,ui,SettingsPage,NetworkSection,error_port,"Enter a port between 1 and 65535.",,active
 settings.network.effective.manual,ui,SettingsPage,NetworkSection,effective_manual,"Currently using the manual proxy.",,active
 settings.network.effective.env,ui,SettingsPage,NetworkSection,effective_env,"Currently using an environment-variable proxy.",,active
@@ -3461,3 +3461,6 @@ settings.prices.copy_failed,ui,SettingsPage,PriceCatalog,prices_copy_failed,Sele
 settings.model_groups.pick.summary,ui,SettingsPage,ModelGroupsCard,model_groups_pick_summary,{{matches}} matching · {{count}} selected,,active
 settings.model_groups.pick.unselect,ui,SettingsPage,ModelGroupsCard,model_groups_pick_unselect,Deselect {{model}},,active
 settings.model_groups.pick.clear,ui,SettingsPage,ModelGroupsCard,model_groups_pick_clear,Clear selection,,active
+settings.network.unsaved,ui,SettingsPage,NetworkSection,network_unsaved,Unsaved changes,,active
+settings.network.discard,ui,SettingsPage,NetworkSection,network_discard,Discard changes,,active
+settings.network.test.connected,ui,SettingsPage,NetworkSection,network_test_connected,Connection successful.,,active

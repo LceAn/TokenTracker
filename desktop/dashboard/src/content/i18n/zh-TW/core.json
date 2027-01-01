@@ -333,7 +333,7 @@
   "settings.network.save": "儲存",
   "settings.network.saving": "正在儲存…",
   "settings.network.saved": "代理設定已儲存。",
-  "settings.network.error.host": "請填寫主機，不要帶 http:// 或路徑。",
+  "settings.network.error.host": "只輸入主機名稱或 IP 位址。",
   "settings.network.error.port": "請填寫 1 到 65535 之間的連接埠。",
   "settings.network.effective.manual": "目前正在使用手動代理。",
   "settings.network.effective.env": "目前正在使用環境變數中的代理。",
@@ -1779,5 +1779,8 @@
   "settings.prices.copy_failed": "複製失敗，請選取模型 ID 手動複製。",
   "settings.model_groups.pick.summary": "符合 {{matches}} 個 · 已選 {{count}} 個",
   "settings.model_groups.pick.unselect": "取消選取 {{model}}",
-  "settings.model_groups.pick.clear": "清除選取"
+  "settings.model_groups.pick.clear": "清除選取",
+  "settings.network.unsaved": "有未儲存的變更",
+  "settings.network.discard": "捨棄變更",
+  "settings.network.test.connected": "測試連線成功。"
 }

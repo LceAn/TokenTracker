@@ -57,7 +57,8 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
       [hasServer ? "account" : "", "settings.cloud.view.account"],
       ["tools", "settings.cloud.view.tools", showCloudSync && "settings.account.cloudSync"],
     ],
-    network: [["", null, "settings.network.mode.label", "settings.network.host.label", "settings.network.port.label"]],
+    network: [["", null, "settings.network.mode.label", "settings.network.protocol.label",
+      "settings.network.host.label", "settings.network.port.label", "settings.network.test"]],
     labs: [["", null, "settings.labs.qpd.label", "settings.labs.sessions.label",
       native.available && native.settings?.dynamicIslandSupported && "settings.labs.island.label",
       native.available && native.settings?.dynamicIslandSupported && native.settings?.dynamicIslandEnabled &&

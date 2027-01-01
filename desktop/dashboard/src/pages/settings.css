@@ -641,3 +641,28 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
 @media (pointer: coarse) {
   .tt-settings-model-option, .tt-settings-filter input, .tt-settings-unpick { min-height: 2.75rem; }
 }
+
+.tt-settings-card-header:has(.tt-network-unsaved) > :first-child { flex-basis: 8rem; }
+.tt-network-unsaved {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--settings-tint);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.tt-settings-proxy > * + * { border-top: 1px solid var(--settings-rule); }
+.tt-settings-proxy .tt-setting-control:has(input, [role="combobox"]) {
+  width: min(17.25rem, 52%);
+}
+.tt-settings-proxy .tt-settings-row:has([aria-invalid]) > :first-child span,
+.tt-settings-proxy [data-connected="false"] { color: var(--settings-error); }
+.tt-settings-proxy [role="status"] { overflow-wrap: anywhere; }
+@container settings-card (max-width: 440px) {
+  .tt-settings-proxy .tt-settings-row:has(input, [role="combobox"]) {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tt-settings-proxy .tt-setting-control:has(input, [role="combobox"]) { width: 100%; }
+  .tt-settings-proxy .tt-settings-row:has(input, [role="combobox"]) > :first-child { flex-basis: 100%; }
+}

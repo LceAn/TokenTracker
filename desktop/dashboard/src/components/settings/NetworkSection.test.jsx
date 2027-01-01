@@ -60,6 +60,13 @@ describe("NetworkSection", () => {
     expect(hookMock.save).not.toHaveBeenCalled();
     expect(screen.getByText("settings.network.error.host")).toBeInTheDocument();
     expect(screen.getByText("settings.network.error.port")).toBeInTheDocument();
+    const host = screen.getByLabelText("settings.network.host.label");
+    expect(host).toHaveFocus();
+    expect(host).toHaveAccessibleDescription("settings.network.error.host");
+    await user.type(host, "localhost{Enter}");
+    expect(screen.getByLabelText("settings.network.port.label")).toHaveFocus();
+    expect(screen.queryByText("settings.network.error.host")).toBeNull();
+    expect(hookMock.save).not.toHaveBeenCalled();
   });
 
   it("does not save when the host includes a protocol prefix", async () => {
@@ -79,6 +86,62 @@ describe("NetworkSection", () => {
 
     expect(hookMock.save).not.toHaveBeenCalled();
     expect(screen.getByText("settings.network.error.host")).toBeInTheDocument();
+  });
+
+  it("restores all the saved values, clears errors and discards without a request", async () => {
+    const user = userEvent.setup();
+    hookMock.config = { ...hookMock.config, host: "localhost", port: "7890" };
+    render(<NetworkSection proxySettings={hookMock} />);
+    const host = screen.getByLabelText("settings.network.host.label");
+    await user.type(host, " bad");
+    await user.click(screen.getByRole("button", { name: "settings.network.test" }));
+    expect(host).toHaveFocus();
+    expect(screen.getByText("settings.network.unsaved")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "settings.network.discard" }));
+    expect(screen.queryByText("settings.network.unsaved")).toBeNull();
+    expect(host).toHaveValue("localhost");
+    expect(host).not.toHaveAttribute("aria-invalid");
+    await user.click(screen.getByRole("button", { name: "settings.network.mode.off" }));
+    expect(screen.queryByLabelText("settings.network.host.label")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "settings.network.discard" }));
+    expect(screen.getByLabelText("settings.network.port.label")).toHaveValue("7890");
+    expect(hookMock.testConnection).not.toHaveBeenCalled();
+    expect(hookMock.save).not.toHaveBeenCalled();
+  });
+
+  it("ignores a slow connection result after editing and retrying the test", async () => {
+    const user = userEvent.setup();
+    hookMock.config = { ...hookMock.config, host: "localhost", port: "789" };
+    let resolve;
+    hookMock.testConnection.mockImplementationOnce(() => new Promise((done) => { resolve = done; }));
+    hookMock.testConnection.mockResolvedValueOnce({ ok: true, status: 204 });
+    render(<NetworkSection proxySettings={hookMock} />);
+    const test = () => screen.getByRole("button", { name: "settings.network.test" });
+    await user.click(test());
+    await user.type(screen.getByLabelText("settings.network.port.label"), "0");
+    await user.click(test());
+    expect(screen.getByText(/network.test.ok/)).toHaveTextContent("204");
+    await act(async () => resolve({ ok: false, error: "old attempt" }));
+    expect(screen.getByText(/network.test.ok/)).toHaveTextContent("204");
+    expect(screen.queryByText(/old attempt/)).toBeNull();
+    expect(hookMock.save).not.toHaveBeenCalled();
+  });
+
+  it("saves once on Enter and locks the draft until the response arrives", async () => {
+    const user = userEvent.setup();
+    hookMock.config = { ...hookMock.config, host: "localhost", port: "789" };
+    let resolve;
+    hookMock.save.mockImplementationOnce(() => new Promise((done) => { resolve = done; }));
+    render(<NetworkSection proxySettings={hookMock} />);
+    const port = screen.getByLabelText("settings.network.port.label");
+    await user.type(port, "0{Enter}");
+    expect(hookMock.save).toHaveBeenCalledTimes(1);
+    expect(hookMock.save).toHaveBeenCalledWith(expect.objectContaining({ port: "7890" }));
+    expect(port).toBeDisabled();
+    expect(screen.getByRole("button", { name: "settings.network.mode.off" })).toBeDisabled();
+    await act(async () => resolve({}));
+    expect(port).toBeEnabled();
+    expect(screen.getByText("settings.network.saved")).toBeVisible();
   });
 
   it("surfaces a last-apply failure from the local API", () => {

@@ -1,6 +1,5 @@
 import { GlassTextField } from "../../ui/components/GlassControls.jsx";
-import React, { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { Select } from "../../ui/components";
@@ -22,7 +21,7 @@ const PROTOCOL_OPTIONS = () => [
 function validateManualDraft(draft) {
   const errors = {};
   const host = String(draft.host || "").trim();
-  if (!host || /:\/\//.test(host) || host.includes("/")) {
+  if (!host || /[\/@?#\\\s]/.test(host)) {
     errors.host = copy("settings.network.error.host");
   }
   const portRaw = String(draft.port ?? "").trim();
@@ -35,12 +34,18 @@ function validateManualDraft(draft) {
 
 export function NetworkSection({ proxySettings }) {
   const { config, save, testConnection } = proxySettings;
-  const [draft, setDraft] = useState(() => ({
-    mode: config.mode,
-    protocol: config.protocol || "http",
-    host: config.host || "",
-    port: config.port || "",
-  }));
+  const { mode, protocol, host, port } = config;
+  const initial = useMemo(() => ({
+    mode,
+    protocol: protocol || "http",
+    host: host || "",
+    port: port ? String(port) : "",
+  }), [mode, protocol, host, port]);
+  const [draft, setDraft] = useState(initial);
+  const form = useRef(null);
+  const hostError = useId();
+  const portError = useId();
+  const request = useRef(0);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [saveState, setSaveState] = useState("");
@@ -49,13 +54,12 @@ export function NetworkSection({ proxySettings }) {
   const [testState, setTestState] = useState(null);
 
   useEffect(() => {
-    setDraft({
-      mode: config.mode,
-      protocol: config.protocol || "http",
-      host: config.host || "",
-      port: config.port || "",
-    });
-  }, [config.mode, config.protocol, config.host, config.port]);
+    setDraft(initial);
+    setErrors({});
+    setTesting(false);
+    setTestState(null);
+    return () => { request.current++; };
+  }, [initial]);
 
   const effectiveHint = useMemo(() => {
     if (config.effective === "manual") return copy("settings.network.effective.manual");
@@ -65,34 +69,40 @@ export function NetworkSection({ proxySettings }) {
     return copy("settings.network.effective.none");
   }, [config.effective]);
 
-  const isDirty = useMemo(() => {
-    if (draft.mode !== config.mode) return true;
-    if (draft.mode === "manual") {
-      return (
-        (draft.protocol || "http") !== (config.protocol || "http") ||
-        (draft.host || "") !== (config.host || "") ||
-        String(draft.port ?? "") !== String(config.port ?? "")
-      );
-    }
-    return false;
-  }, [draft, config]);
+  const manual = draft.mode === "manual";
+  const isDirty = draft.mode !== initial.mode || (manual && (
+    draft.protocol !== initial.protocol || draft.host !== initial.host || draft.port !== initial.port
+  ));
 
-  const updateDraft = (patch) => {
+  function updateDraft(patch, reset = false) {
+    if (saving) return;
+    request.current++;
     setDraft((prev) => ({ ...prev, ...patch }));
-    setErrors({});
+    setErrors((current) => {
+      if (reset || "mode" in patch) return {};
+      const next = { ...current };
+      for (const field of Object.keys(patch)) delete next[field];
+      return next;
+    });
     setSaveState("");
     setSaveError(null);
+    setTesting(false);
     setTestState(null);
-  };
+  }
 
-  const handleSave = async () => {
-    if (draft.mode === "manual") {
-      const nextErrors = validateManualDraft(draft);
-      if (Object.keys(nextErrors).length) {
-        setErrors(nextErrors);
-        return;
-      }
-    }
+  function validate() {
+    if (!manual) return true;
+    const next = validateManualDraft(draft);
+    setErrors(next);
+    const [first] = Object.keys(next);
+    if (!first) return true;
+    form.current?.elements.namedItem(first)?.focus();
+    return false;
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+    if (saving || testing || (!manual && !isDirty) || !validate()) return;
     setSaving(true);
     setSaveState("");
     setSaveError(null);
@@ -105,64 +115,58 @@ export function NetworkSection({ proxySettings }) {
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  const handleTest = async () => {
-    const nextErrors = validateManualDraft(draft);
-    if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors);
-      return;
-    }
+  async function handleTest() {
+    if (!manual || saving || testing || !validate()) return;
+    // A response only describes the draft it was sent for. Edits, reset,
+    // leaving manual mode and newer requests all invalidate it.
+    const id = ++request.current;
     setTesting(true);
     setTestState(null);
     try {
       const result = await testConnection(draft);
-      setTestState(result);
+      if (id === request.current) setTestState(result);
     } catch (error) {
-      setTestState({ ok: false, error: error?.message || String(error) });
+      if (id === request.current) setTestState({ ok: false, error: error?.message || String(error) });
     } finally {
-      setTesting(false);
+      if (id === request.current) setTesting(false);
     }
-  };
+  }
+
+  const changes = isDirty && !saving ? (
+    <span role="status" className="tt-network-unsaved">{copy("settings.network.unsaved")}</span>
+  ) : null;
 
   return (
-    <SectionCard title={copy("settings.section.network")} subtitle={effectiveHint}>
+    <SectionCard title={copy("settings.section.network")} subtitle={effectiveHint} action={changes}>
       {config.applyError ? (
         <p role="alert" className="mb-3 text-xs text-red-600 dark:text-red-400">
           {copy("settings.network.apply_error", { error: config.applyError })}
         </p>
       ) : null}
-      <SettingsRow
-        label={copy("settings.network.mode.label")}
-        hint={copy("settings.network.mode.hint")}
-        control={
-          <SegmentedControl
-            ariaLabel={copy("settings.network.mode.label")}
-            options={MODE_OPTIONS()}
-            value={draft.mode}
-            onChange={(mode) => updateDraft({ mode })}
-          />
-        }
-      />
-      <AnimatePresence initial={false}>
-        {draft.mode === "manual" ? (
-          <motion.div
-            key="manual-proxy-fields"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{
-              height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-              opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-            }}
-            style={{ overflow: "hidden" }}
-            className="divide-y divide-oai-gray-200/60 dark:divide-oai-gray-800/60"
-          >
+      <form ref={form} onSubmit={handleSave} className="tt-settings-proxy">
+        <SettingsRow
+          label={copy("settings.network.mode.label")}
+          hint={copy("settings.network.mode.hint")}
+          control={
+            <SegmentedControl
+              ariaLabel={copy("settings.network.mode.label")}
+              options={MODE_OPTIONS()}
+              value={draft.mode}
+              disabled={saving}
+              onChange={(mode) => updateDraft({ mode })}
+            />
+          }
+        />
+        {manual && (
+          <>
             <SettingsRow
               label={copy("settings.network.protocol.label")}
               control={
                 <Select
                   value={draft.protocol}
+                  disabled={saving}
                   onValueChange={(protocol) => updateDraft({ protocol })}
                   options={PROTOCOL_OPTIONS()}
                   ariaLabel={copy("settings.network.protocol.label")}
@@ -172,16 +176,19 @@ export function NetworkSection({ proxySettings }) {
             />
             <SettingsRow
               label={copy("settings.network.host.label")}
-              hint={errors.host}
+              hint={errors.host && <span id={hostError}>{errors.host}</span>}
               control={
                 <GlassTextField
                   type="text"
+                  name="host"
                   value={draft.host}
+                  disabled={saving}
                   onValueChange={(value) => updateDraft({ host: value })}
                   placeholder={copy("settings.network.host.placeholder")}
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={errors.host ? true : undefined}
+                  aria-describedby={errors.host ? hostError : undefined}
                   aria-label={copy("settings.network.host.label")}
                   className={SETTINGS_INPUT_CLASS}
                 />
@@ -189,88 +196,62 @@ export function NetworkSection({ proxySettings }) {
             />
             <SettingsRow
               label={copy("settings.network.port.label")}
-              hint={errors.port}
+              hint={errors.port && <span id={portError}>{errors.port}</span>}
               control={
                 <GlassTextField
                   type="text"
+                  name="port"
                   inputMode="numeric"
                   value={draft.port}
+                  disabled={saving}
                   onValueChange={(value) => updateDraft({ port: value })}
                   placeholder={copy("settings.network.port.placeholder")}
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={errors.port ? true : undefined}
+                  aria-describedby={errors.port ? portError : undefined}
                   aria-label={copy("settings.network.port.label")}
                   className={SETTINGS_INPUT_CLASS}
                 />
               }
             />
-            <div className="flex flex-wrap items-center justify-end gap-2 py-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleTest}
-                disabled={testing || saving}
-                className="gap-1.5"
-              >
-                {testing ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                    <span>{copy("settings.network.test.testing")}</span>
-                  </>
-                ) : (
-                  copy("settings.network.test")
-                )}
+          </>
+        )}
+        {(manual || isDirty || saving) && (
+          <div className="flex flex-wrap items-center justify-end gap-2 py-3">
+            {isDirty && (
+              <Button type="button" variant="ghost" size="sm" disabled={saving}
+                onClick={() => updateDraft(initial, true)}>
+                {copy("settings.network.discard")}
               </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleSave}
-                disabled={saving || testing}
-                className="gap-1.5"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                    <span>{copy("settings.network.saving")}</span>
-                  </>
-                ) : (
-                  copy("settings.network.save")
-                )}
-              </Button>
-            </div>
-            {testState ? (
-              <p className="py-2 text-xs text-oai-gray-500 dark:text-oai-gray-400">
-                {testState.ok
-                  ? copy("settings.network.test.ok", { status: String(testState.status ?? "") })
-                  : copy("settings.network.test.fail", { error: testState.error || "" })}
-              </p>
-            ) : null}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-      {draft.mode !== "manual" && (isDirty || saving) ? (
-        <div key="non-manual-save" className="flex justify-end py-3">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleSave}
-            disabled={saving}
-            className="gap-1.5"
-          >
-            {saving ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                <span>{copy("settings.network.saving")}</span>
-              </>
-            ) : (
-              copy("settings.network.save")
             )}
-          </Button>
-        </div>
-      ) : null}
+            {manual && (
+              <span data-settings-label={copy("settings.network.test")}>
+                <Button type="button" variant="secondary" size="sm" className="gap-1.5"
+                  onClick={handleTest} disabled={testing || saving}>
+                  {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                  {testing ? copy("settings.network.test.testing") : copy("settings.network.test")}
+                </Button>
+              </span>
+            )}
+            <Button type="submit" variant="primary" size="sm" disabled={saving || testing} className="gap-1.5">
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {saving ? copy("settings.network.saving") : copy("settings.network.save")}
+            </Button>
+          </div>
+        )}
+        {testState && (
+          <p role="status" className="py-2 text-xs" data-connected={testState.ok}>
+            {testState.ok
+              ? testState.status == null
+                ? copy("settings.network.test.connected")
+                : copy("settings.network.test.ok", { status: String(testState.status) })
+              : copy("settings.network.test.fail", { error: testState.error || "" })}
+          </p>
+        )}
+      </form>
       {saveState === "saved" ? (
-        <p className="py-2 text-xs text-emerald-600 dark:text-emerald-400">
+        <p role="status" className="py-2 text-xs text-emerald-600 dark:text-emerald-400">
           {copy("settings.network.saved")}
         </p>
       ) : null}

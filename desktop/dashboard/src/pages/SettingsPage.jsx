@@ -104,6 +104,11 @@ function revealSetting(panel, match) {
   const locate = () => {
     found = [...panel.querySelectorAll("[data-settings-label]")]
       .find((node) => node.dataset.settingsLabel === match && !node.closest("[hidden]"));
+    // Manual proxy fields are conditional. When hidden, show how to
+    // enable them without changing the active connection or its draft.
+    if (!found && panel.dataset.settingsPanel === SETTINGS_SECTION_IDS.NETWORK) {
+      found = panel.querySelector(".tt-settings-proxy .tt-settings-row");
+    }
     if (!found) return;
     observer?.disconnect();
     clearTimeout(timer);

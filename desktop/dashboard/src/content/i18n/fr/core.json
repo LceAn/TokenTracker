@@ -419,7 +419,7 @@
   "settings.network.save": "Enregistrer",
   "settings.network.saving": "Enregistrement…",
   "settings.network.saved": "Paramètres du proxy enregistrés.",
-  "settings.network.error.host": "Saisissez un hôte sans http:// ni chemin.",
+  "settings.network.error.host": "Saisissez uniquement le nom d’hôte ou l’adresse IP.",
   "settings.network.error.port": "Saisissez un port compris entre 1 et 65535.",
   "settings.network.effective.manual": "Proxy manuel actuellement utilisé.",
   "settings.network.effective.env": "Proxy défini par variable d'environnement actuellement utilisé.",
@@ -1504,5 +1504,8 @@
   "settings.prices.copy_failed": "Sélectionnez l’identifiant du modèle pour le copier manuellement.",
   "settings.model_groups.pick.summary": "{{matches}} résultats · sélection de {{count}}",
   "settings.model_groups.pick.unselect": "Désélectionner {{model}}",
-  "settings.model_groups.pick.clear": "Effacer la sélection"
+  "settings.model_groups.pick.clear": "Effacer la sélection",
+  "settings.network.unsaved": "Modifications non enregistrées",
+  "settings.network.discard": "Annuler les modifications",
+  "settings.network.test.connected": "Connexion réussie."
 }
