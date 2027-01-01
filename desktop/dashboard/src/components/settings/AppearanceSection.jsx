@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Info, Languages, Monitor, Moon, Sun } from "lucide-react";
+import { Check, Info, Languages, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme.js";
 import { useLocale } from "../../hooks/useLocale.js";
 import { useCurrency } from "../../hooks/useCurrency.js";
@@ -146,6 +146,37 @@ const VIEW_OPTIONS = [
   { id: ALERTS_VIEW, label: "settings.appearance.view.alerts" },
 ];
 
+function CardDensityPicker({ value, onChange }) {
+  const label = copy("settings.usage.density");
+  const modes = [
+    ["standard", copy("settings.usage.standard")],
+    ["compact", copy("settings.usage.compact")],
+    ["list", copy("settings.usage.list")],
+  ];
+  return (
+    <div className="tt-density-row" data-settings-label={label}>
+      <h3 className="text-sm font-medium">{label}</h3>
+      <p className="mt-1 text-[13px] leading-5 text-oai-gray-500 dark:text-oai-gray-400">
+        {copy("settings.usage.density_hint")}
+      </p>
+      <div role="group" aria-label={label} className="tt-density-options">
+        {modes.map(([mode, name]) => (
+          <button key={mode} type="button" aria-pressed={value === mode} onClick={() => onChange(mode)}>
+            <span className="tt-density-sketch" data-choice={mode} aria-hidden="true">
+              <i /><i /><i /><i />
+              {mode === "compact" && <><i /><i /></>}
+            </span>
+            <span className="flex items-center justify-between gap-1">
+              {name}
+              {value === mode && <Check size={15} strokeWidth={2.5} className="shrink-0" aria-hidden />}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function UsageAppearance() {
   const [layout, setLayout] = useUsageLayout();
   const [density, setDensity] = useModelDensity();
@@ -163,27 +194,17 @@ function UsageAppearance() {
             <span className="tt-layout-sketch" data-choice={mode} aria-hidden="true">
               <i /><i /><i /><i />
             </span>
-            <span className="block text-sm font-semibold">{copy(`settings.usage.${mode}`)}</span>
+            <span className="flex items-center justify-between gap-1 text-sm font-semibold">
+              {copy(`settings.usage.${mode}`)}
+              {layout === mode && <Check size={16} strokeWidth={2.5} className="shrink-0" aria-hidden />}
+            </span>
             <span className="mt-1 block text-xs leading-relaxed text-oai-gray-600 dark:text-oai-gray-400">
               {copy(`settings.usage.${mode}_hint`)}
             </span>
           </button>
         ))}
       </div>
-      <SettingsRow
-        label={copy("settings.usage.density")}
-        hint={copy("settings.usage.density_hint")}
-        control={
-          <SegmentedControl
-            ariaLabel={copy("settings.usage.density")}
-            options={["standard", "compact", "list"].map(value => ({
-              value, label: copy(`settings.usage.${value}`),
-            }))}
-            value={density}
-            onChange={setDensity}
-          />
-        }
-      />
+      <CardDensityPicker value={density} onChange={setDensity} />
     </SectionCard>
   );
 }

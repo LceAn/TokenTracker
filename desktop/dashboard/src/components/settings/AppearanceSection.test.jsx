@@ -113,6 +113,26 @@ describe("AppearanceSection", () => {
     expect(screen.queryByTestId("theme-palette")).toBeNull();
   });
 
+  it("shows distinct model card previews and persists the layout and density independently", async () => {
+    const user = userEvent.setup({ delay: null });
+    const view = mount("/settings?view=theme");
+    const group = () => within(screen.getByRole("group", { name: "settings.usage.density" }));
+    for (const mode of ["standard", "compact", "list"]) {
+      const button = group().getByRole("button", { name: "settings.usage." + mode });
+      expect(button.querySelector("[data-choice]")).toHaveAttribute("data-choice", mode);
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-pressed", "true");
+      expect(window.localStorage.getItem("tt.modelDensity.v1")).toBe(mode);
+    }
+    await user.click(screen.getByRole("button", { name: /settings.usage.toolbar/ }));
+    view.unmount();
+    mount("/settings?view=theme");
+    expect(group().getByRole("button", { pressed: true })).toHaveTextContent("settings.usage.list");
+    expect(screen.getByRole("button", { name: /settings.usage.toolbar/ })).toHaveAttribute("aria-pressed", "true");
+    window.localStorage.removeItem("tt.modelDensity.v1");
+    window.localStorage.removeItem("tt.usageLayout.v1");
+  });
+
   it("keeps display and number formatting on their original link", () => {
     mount("/settings?view=theme");
 
