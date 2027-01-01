@@ -203,6 +203,8 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 
 ### 发布 macOS 和 Linux 版
 
+发版前可选 `only=preview`，填写与 `desktop/FORK_VERSION` 一致的预期版本（例如 `v3.0.0`）。它从工作流启动时的提交构建，产物仅保存在 Actions 的 `preview-<sha>-*` 下。创建正式版本时仍需使用标签重新构建。
+
 使用 `DuneTally.dmg` 和 `DuneTally-linux-x86_64.{AppImage,deb,rpm}`。同时保留旧版更新所需的 `TokenTrackerBar.dmg` 副本，校验表中列出两份 DMG 的相同摘要。
 
 这两个平台需要 macOS/Xcode 和 Linux 的工具链，本机没有，所以在 GitHub 上构建：`.github/workflows/fork-build-mac-linux.yml` 从**已有的发布标签**取源码（标签处的 `desktop/FORK_VERSION` 必须和标签一致），不改任何源码。构建时把分支的版本号传进去（macOS 用 `MARKETING_VERSION`，Linux 用合并进 Tauri 的配置），并让网页面板指向本分支的发布。上游的版本号文件原样保留。
@@ -421,6 +423,8 @@ The release notes have a fixed shape, because the dashboard reads them: Chinese 
 The dialog summarizes the notes first: a version's changes go in one section, grouped under 新增 / 改进 / 修复 (Added / Improved / Fixed), and the dialog follows those three groups, ten items each at most. Without those headings it takes that section's bullets and sorts them roughly by their wording.
 
 ### Releasing the macOS and Linux builds
+
+To test packaging before creating a tag, use `only=preview` with the expected version (e.g. `v3.0.0`). The workflow builds the dispatch commit and stores `preview-<sha>-*` artifacts in Actions. Release artifacts still require a new build from a tag.
 
 Use `DuneTally.dmg` and `DuneTally-linux-x86_64.{AppImage,deb,rpm}`. Keep the identical `TokenTrackerBar.dmg` alias for earlier updates and list both disk images in the checksums.
 

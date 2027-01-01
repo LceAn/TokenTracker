@@ -1,4 +1,4 @@
-name: fork build (macOS + Linux)
+name: DuneTally · macOS and Linux
 
 # Builds the fork's macOS DMG and Linux packages for a fork release tag and
 # uploads them as workflow artifacts. Publishing is a separate, manual step, so
@@ -14,15 +14,15 @@ name: fork build (macOS + Linux)
 # points the dashboard at the fork's releases (VITE_RELEASE_REPO). Upstream's
 # version files keep upstream's number; they are only checked against each other.
 #
-# The build jobs work from the tag alone. The test jobs can be pointed at a
-# branch or commit instead (`ref`, with `only: tests` so nothing is built):
-# that is how a fix is tried on both platforms before it has a tag of its own.
+# Release artifacts are always built from a tag. Preview jobs pin all four
+# jobs to the immutable dispatch SHA, keep contents read-only and use names
+# the release attachment workflow never selects. Tests can also use a ref.
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Fork release tag to build (e.g. v3.0.0). Its desktop/FORK_VERSION must match."
+        description: "Expected version, such as v3.0.0. Preview verifies this version without needing a tag."
         required: true
         type: string
       run_tests:
@@ -31,7 +31,7 @@ on:
         type: boolean
         default: true
       only:
-        description: "Build one platform on its own, for example after a failed check; tests runs the test suites and builds nothing"
+        description: "Release platforms, test suites only, or an unpublished preview of the selected commit"
         required: false
         type: choice
         options:
@@ -39,6 +39,7 @@ on:
           - macos
           - linux
           - tests
+          - preview
         default: all
       ref:
         description: "Branch or commit the test jobs check out instead of the tag, to try a fix before the tag exists"
@@ -61,7 +62,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fork-build-${{ inputs.tag }}
+  group: fork-build-${{ inputs.only == 'preview' && github.sha || inputs.tag }}
   cancel-in-progress: false
 
 env:
@@ -78,10 +79,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ inputs.only == 'preview' && github.sha || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
-      - name: Read the fork version from the tagged source
+      - name: Verify the DuneTally version
         id: fork
         env:
           TAG: ${{ inputs.tag }}
@@ -98,7 +99,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           upstream="$(sed -nE 's/^  "version": "([^"]+)",$/\1/p' desktop/package.json)"
-          echo "Fork $version, carrying upstream $upstream, from $(git rev-parse HEAD)"
+          echo "DuneTally $version, engine $upstream, from $(git rev-parse HEAD)"
 
       - uses: actions/setup-node@v7
         with:
@@ -325,7 +326,7 @@ jobs:
           {
             echo "fork version:     $FORK_VERSION"
             echo "upstream version: $(node -p "require('./desktop/package.json').version")"
-            echo "tag: $TAG   commit: $(git rev-parse HEAD)"
+            echo "version: $TAG   commit: $(git rev-parse HEAD)"
             echo "runner: $ImageOS-$ImageVersion ($(uname -m))   macOS: $(sw_vers -productVersion)   $(xcodebuild -version | head -1)"
             echo "node (build): $(node --version)   embedded node: $(desktop/TokenTrackerBar/EmbeddedServer/node --version)"
             echo "$sums"
@@ -334,7 +335,7 @@ jobs:
       - name: Upload DMG
         uses: actions/upload-artifact@v7
         with:
-          name: fork-${{ inputs.tag }}-macos
+          name: ${{ inputs.only == 'preview' && format('preview-{0}', github.sha) || format('fork-{0}', inputs.tag) }}-macos
           path: |
             out/DuneTally.dmg
             out/BUILD-INFO.txt
@@ -350,10 +351,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ inputs.only == 'preview' && github.sha || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
-      - name: Read the fork version from the tagged source
+      - name: Verify the DuneTally version
         id: fork
         env:
           TAG: ${{ inputs.tag }}
@@ -372,7 +373,7 @@ jobs:
           node desktop/scripts/validate-versions.cjs
           echo "version=$version" >> "$GITHUB_OUTPUT"
           upstream="$(sed -nE 's/^  "version": "([^"]+)",$/\1/p' desktop/package.json)"
-          echo "Fork $version, carrying upstream $upstream, from $(git rev-parse HEAD)"
+          echo "DuneTally $version, engine $upstream, from $(git rev-parse HEAD)"
 
       - uses: actions/setup-node@v7
         with:
@@ -606,7 +607,7 @@ jobs:
           {
             echo "fork version:     $FORK_VERSION"
             echo "upstream version: $(node -p "require('./desktop/package.json').version")"
-            echo "tag: $TAG   commit: $(git rev-parse HEAD)"
+            echo "version: $TAG   commit: $(git rev-parse HEAD)"
             echo "runner: $ImageOS-$ImageVersion   $(lsb_release -ds 2>/dev/null || uname -sr)   $(uname -m)"
             echo "node (build): $(node --version)   rust: $(rustc --version)   tauri cli: $(desktop/TokenTrackerLinux/node_modules/.bin/tauri --version)"
             echo "embedded node: $(desktop/TokenTrackerLinux/EmbeddedServer/node --version)"
@@ -616,7 +617,7 @@ jobs:
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
-          name: fork-${{ inputs.tag }}-linux
+          name: ${{ inputs.only == 'preview' && format('preview-{0}', github.sha) || format('fork-{0}', inputs.tag) }}-linux
           path: |
             dist-linux/DuneTally-linux-x86_64.AppImage
             dist-linux/DuneTally-linux-x86_64.deb
@@ -639,10 +640,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || format('refs/tags/{0}', inputs.tag) }}
+          ref: ${{ inputs.only == 'preview' && github.sha || inputs.ref || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
-      - name: Read the fork version from the tagged source
+      - name: Verify the DuneTally version
         id: fork
         env:
           TAG: ${{ inputs.tag }}
@@ -716,10 +717,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || format('refs/tags/{0}', inputs.tag) }}
+          ref: ${{ inputs.only == 'preview' && github.sha || inputs.ref || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
 
-      - name: Read the fork version from the tagged source
+      - name: Verify the DuneTally version
         id: fork
         env:
           TAG: ${{ inputs.tag }}

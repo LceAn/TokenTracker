@@ -1,6 +1,6 @@
-name: fork attach packages (draft release)
+name: DuneTally · attach packages to a release
 
-# Copies the packages a "fork build (macOS + Linux)" run produced onto the
+# Copies the packages a tagged DuneTally build produced onto the
 # fork's DRAFT release for that tag, through the API, from GitHub's own
 # network: the packages never have to cross the maintainer's uplink.
 #
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Fork release tag (e.g. v2.1.0). Its release must be a draft, or public with `published` set."
+        description: "DuneTally release tag (e.g. v3.0.0). Its release must be a draft, or public with `published` set."
         required: true
         type: string
       run_id:
