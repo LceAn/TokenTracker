@@ -4,7 +4,7 @@ import { useLoginModal } from "../../contexts/LoginModalContext.jsx";
 import { copy } from "../../lib/copy";
 import { formatTokenCount } from "../../lib/token-format";
 import { Button } from "../../ui/components/Button.jsx";
-import { SectionCard, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
+import { PriceSettingsStatus, SectionCard, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { useModelGroups } from "../../hooks/use-model-groups.js";
 import { useRecordedModels } from "../../hooks/use-recorded-models.js";
 
@@ -80,7 +80,7 @@ function groupFromPicked(picked, mainName) {
   return { name, members };
 }
 
-export function ModelGroupsCard({ active = true }) {
+export function ModelGroupsCard({ active = true, onRetry }) {
   const { loading, loaded, busy, error, saved, where, signedIn, add, remove, removeMember } = useModelGroups({ active });
   const recorded = useRecordedModels({ active, enabled: Boolean(loaded) });
   const { openLoginModal } = useLoginModal();
@@ -113,7 +113,7 @@ export function ModelGroupsCard({ active = true }) {
 
   // Nothing to show: signed out on a site with no local server, or an
   // instance whose build does not carry the function yet.
-  if (loading) return null;
+  if (loading) return active ? <PriceSettingsStatus loading /> : null;
   if (!loaded) {
     if (where === null && !signedIn) {
       return (
@@ -129,7 +129,7 @@ export function ModelGroupsCard({ active = true }) {
         </SectionCard>
       );
     }
-    return null;
+    return active ? <PriceSettingsStatus onRetry={onRetry} /> : null;
   }
 
   const fileError = !loaded.fileError ? null

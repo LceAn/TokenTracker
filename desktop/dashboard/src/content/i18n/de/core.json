@@ -1523,5 +1523,9 @@
   "settings.theme.look.undo": "Zurücksetzen rückgängig machen",
   "settings.theme.style.resume": "Zum Standard wechseln",
   "settings.appearance.sidebar.shown_count": "{{visible}} von {{total}} sichtbar",
-  "settings.appearance.sidebar.hidden_items": "Ausgeblendet"
+  "settings.appearance.sidebar.hidden_items": "Ausgeblendet",
+  "settings.prices.view.table": "Preisliste",
+  "settings.prices.view.groups": "Modelle bündeln",
+  "settings.prices.unavailable": "Diese Einstellungen konnten nicht vom Dienst geladen werden.",
+  "settings.prices.loading_settings": "Einstellungen werden geladen…"
 }

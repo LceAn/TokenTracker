@@ -1,4 +1,5 @@
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,8 +58,9 @@ function serve({ rules = [ALIAS, RATES, TIMES], sources = ["claude", "dsh", "ope
 }
 
 async function openPage() {
-  render(<ModelPricesPage />);
-  // The rules, then the table: each answer settles a render.
+  render(
+    <MemoryRouter initialEntries={["/settings?section=prices&view=rules"]}><ModelPricesPage /></MemoryRouter>,
+  );
   await act(async () => {});
   await act(async () => {});
 }
@@ -78,8 +80,21 @@ describe("ModelPricesPage", () => {
     vi.unstubAllGlobals();
   });
 
+  it("can look up a price without dropping a custom rule draft", async () => {
+    const calls = serve({ rules: [] });
+    await openPage();
+    const user = fastUser();
+    expect(calls.some((call) => call.url.includes("model-prices.json"))).toBe(false);
+    await user.type(screen.getByLabelText(KEY + ".form.model"), "local-draft");
+    await user.click(screen.getByRole("tab", { name: "settings.prices.view.table" }));
+    expect(await screen.findByRole("table")).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: KEY + ".title" }));
+    expect(screen.getByLabelText(KEY + ".form.model")).toHaveValue("local-draft");
+    expect(posts(calls)).toHaveLength(0);
+  });
+
   it("loads the bundled table and lists a row per model", async () => {
-    render(<ModelPricesPage />);
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});
 
     const rows = within(screen.getByRole("table")).getAllByRole("row");
@@ -100,7 +115,7 @@ describe("ModelPricesPage", () => {
       return answer();
     }));
     const page = (active) => <ModelPricesPage active={active} />;
-    const { rerender } = render(page(true));
+    const { rerender } = render(page(true), { wrapper: MemoryRouter });
     rerender(page(false));
     rerender(page(true));
     await act(async () => { finish(json({ models: [] })); });
@@ -111,7 +126,7 @@ describe("ModelPricesPage", () => {
   });
 
   it("filters by model or provider", async () => {
-    render(<ModelPricesPage />);
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});
 
     await act(async () => {
@@ -125,7 +140,7 @@ describe("ModelPricesPage", () => {
   });
 
   it("says so when nothing matches", async () => {
-    render(<ModelPricesPage />);
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});
 
     await act(async () => {
@@ -137,7 +152,7 @@ describe("ModelPricesPage", () => {
 
   it("reports a table that cannot be read", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, status: 404 })));
-    render(<ModelPricesPage />);
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});
 
     expect(screen.getByRole("alert")).toHaveTextContent("settings.prices.error");
@@ -145,7 +160,7 @@ describe("ModelPricesPage", () => {
     expect(screen.queryByRole("button", { name: `${KEY}.form.submit` })).toBeNull();
   });
 
-  it("lists the saved rules above the table, each with what it does", async () => {
+  it("lists the saved rules with their purpose and keeps the table a tab away", async () => {
     const calls = serve({
       rules: [
         ALIAS,
@@ -173,8 +188,8 @@ describe("ModelPricesPage", () => {
     expect(screen.getByText(`${KEY}.times:{"factor":"0.1"}`)).toBeInTheDocument();
     expect(screen.getByText(`${KEY}.no_effect:{"model":"gpt-6.2-astra"}`)).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: `${KEY}.remove:{"model":"gpt-6.2-sol-example-gateway"}` })).toHaveLength(1);
-    // The table is still there below.
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    await fastUser().click(screen.getByRole("tab", { name: "settings.prices.view.table" }));
+    expect(await screen.findByRole("table")).toBeInTheDocument();
   });
 
   it("has the editor, and nothing saved, on a fresh install", async () => {
@@ -407,9 +422,10 @@ describe("ModelPricesPage", () => {
       return answer();
     }));
 
-    render(<ModelPricesPage />);
+    render(<ModelPricesPage />, { wrapper: MemoryRouter });
     await act(async () => {});
 
+    expect(screen.queryByRole("tab", { name: KEY + ".title" })).not.toBeInTheDocument();
     // Only the table is asked for.
     expect(calls).toHaveLength(1);
     expect(calls[0][0]).toMatch(/model-prices\.json$/);

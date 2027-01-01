@@ -1484,5 +1484,9 @@
   "settings.theme.look.undo": "Annuler la réinitialisation",
   "settings.theme.style.resume": "Revenir au style standard",
   "settings.appearance.sidebar.shown_count": "{{visible}} sur {{total}} visibles",
-  "settings.appearance.sidebar.hidden_items": "Éléments masqués"
+  "settings.appearance.sidebar.hidden_items": "Éléments masqués",
+  "settings.prices.view.table": "Tarifs intégrés",
+  "settings.prices.view.groups": "Fusion de modèles",
+  "settings.prices.unavailable": "Ce service n’a pas pu charger ces réglages.",
+  "settings.prices.loading_settings": "Chargement des réglages…"
 }

@@ -1759,5 +1759,9 @@
   "settings.theme.look.undo": "復原還原操作",
   "settings.theme.style.resume": "切回標準風格",
   "settings.appearance.sidebar.shown_count": "已顯示 {{visible}} / {{total}} 項",
-  "settings.appearance.sidebar.hidden_items": "已隱藏"
+  "settings.appearance.sidebar.hidden_items": "已隱藏",
+  "settings.prices.view.table": "內建價格",
+  "settings.prices.view.groups": "合併模型",
+  "settings.prices.unavailable": "目前的服務未能載入這組設定。",
+  "settings.prices.loading_settings": "正在讀取設定…"
 }

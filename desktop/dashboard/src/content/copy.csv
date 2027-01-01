@@ -3441,3 +3441,7 @@ settings.theme.look.undo,ui,SettingsPage,ThemePalette,theme_look_undo,Undo reset
 settings.theme.style.resume,ui,SettingsPage,ThemePalette,theme_style_resume,Switch to Standard,,active
 settings.appearance.sidebar.shown_count,ui,SettingsPage,SidebarNavManager,appearance_sidebar_shown_count,{{visible}} of {{total}} shown,,active
 settings.appearance.sidebar.hidden_items,ui,SettingsPage,SidebarNavManager,appearance_sidebar_hidden_items,Hidden items,,active
+settings.prices.view.table,ui,SettingsPage,ModelPricesPage,prices_view_table,Price list,,active
+settings.prices.view.groups,ui,SettingsPage,ModelPricesPage,prices_view_groups,Merge models,,active
+settings.prices.unavailable,ui,SettingsPage,ModelPricesPage,prices_unavailable,These settings could not be loaded from this service.,,active
+settings.prices.loading_settings,ui,SettingsPage,ModelPricesPage,prices_loading_settings,Loading settings…,,active

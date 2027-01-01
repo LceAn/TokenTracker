@@ -3,10 +3,10 @@ import { copy } from "../../lib/copy";
 import { formatProviderDisplayName } from "../../lib/provider-display";
 import { Button } from "../../ui/components/Button.jsx";
 import { Select } from "../../ui/components/Select.jsx";
-import { SectionCard, SegmentedControl, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
+import { PriceSettingsStatus, SectionCard, SegmentedControl, SETTINGS_INPUT_CLASS } from "./Controls.jsx";
 import { usePricingRules } from "../../hooks/use-pricing-rules.js";
 
-// The prices the user sets, above the built-in table: the saved rules, and a
+// The prices the user sets: the saved rules, and a
 // form that adds one. Each rule prices one model under one tool, and every
 // save sends the whole list, which replaces the saved one.
 
@@ -110,15 +110,14 @@ function describeRule(rule) {
 const DECIMAL_INPUT = { type: "text", inputMode: "decimal", autoComplete: "off" };
 const ID_INPUT = { type: "text", autoComplete: "off", spellCheck: false, maxLength: 200 };
 
-export function PricingRulesCard({ active = true }) {
+export function PricingRulesCard({ active = true, onRetry }) {
   const { loading, loaded, busy, error, saved, add, remove } = usePricingRules({ active });
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   // What was wrong with the last rule the form sent, if anything.
   const [rejected, setRejected] = useState(null);
   const toolId = useId();
 
-  // Nothing to show: not the local server, or one that does not know the route.
-  if (loading || !loaded) return null;
+  if (loading || !loaded) return active ? <PriceSettingsStatus loading={loading} onRetry={onRetry} /> : null;
 
   const rules = loaded.rules;
   const toolOptions = [

@@ -95,6 +95,23 @@ export function SectionCard({ title, subtitle, action, children }) {
   );
 }
 
+export function PriceSettingsStatus({ loading, onRetry }) {
+  return (
+    <Card className="tt-settings-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        {loading ? <span role="status">{copy("settings.prices.loading_settings")}</span> : (
+          <>
+            <span role="alert">{copy("settings.prices.unavailable")}</span>
+            <button type="button" onClick={onRetry} className="rounded-lg border px-3 py-2">
+              {copy("cloud.action.retry")}
+            </button>
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 export const SETTINGS_INPUT_CLASS =
   "w-full rounded-md border border-oai-gray-300 bg-transparent px-2.5 py-1.5 text-sm text-oai-black outline-none transition-colors focus:border-oai-brand-500 focus:ring-1 focus:ring-inset focus:ring-oai-brand-500 dark:border-oai-gray-700 dark:text-white";
 

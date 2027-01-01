@@ -1818,5 +1818,9 @@
   "settings.theme.look.undo": "撤销还原",
   "settings.theme.style.resume": "切回标准风格",
   "settings.appearance.sidebar.shown_count": "已显示 {{visible}} / {{total}} 项",
-  "settings.appearance.sidebar.hidden_items": "已隐藏"
+  "settings.appearance.sidebar.hidden_items": "已隐藏",
+  "settings.prices.view.table": "内置价格",
+  "settings.prices.view.groups": "模型合并",
+  "settings.prices.unavailable": "当前服务未能加载这组设置。",
+  "settings.prices.loading_settings": "正在读取设置…"
 }

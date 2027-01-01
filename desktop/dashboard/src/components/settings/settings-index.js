@@ -40,7 +40,11 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
       local && ["custom", "settings.limits.view.custom"],
       ["providers", "settings.limits.providers"],
     ],
-    prices: [["", null, "settings.prices.title", local && "settings.prices.rules.title", "settings.model_groups.title"]],
+    prices: [
+      ["", "settings.prices.view.table", "settings.prices.title", "settings.prices.search"],
+      local && ["rules", "settings.prices.rules.title"],
+      ["groups", "settings.prices.view.groups", "settings.model_groups.title", "settings.model_groups.pick.search"],
+    ],
     "local-data": [["", null, "settings.local_data.import", "settings.local_data.export",
       "settings.local_data.sources", native.available && "settings.menubar.syncNow",
       windows && "settings.local_data.wsl.title"]],
@@ -75,6 +79,8 @@ function destinations({ native, local, hasServer, signedIn, showCloudSync, mater
 // An option is searchable in its own words, but the landing point is
 // its row. Selecting a search result must never toggle the option.
 const rowFor = new Map([
+  ["settings.prices.title", ["settings.prices.search"]],
+  ["settings.model_groups.title", ["settings.model_groups.pick.search"]],
   ["settings.theme.look_title", ["settings.theme.look.restore"]],
   ["settings.theme.accent", ["settings.theme.hex"]],
   ["settings.theme.style.title", ["settings.theme.style.standard", "settings.theme.style.material"]],
