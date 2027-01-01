@@ -858,9 +858,8 @@ export function AppLayout({ children }) {
     return isNativeEmbed() || isNativeApp();
   }, []);
   const appearanceControls = useAppearance();
-  const material = useMaterialDesktop();
   const [usageLayout] = useUsageLayout();
-  const isWindowsClassic = isNativeWindowsApp() && (material || appearanceControls?.appearance === "classic");
+  const isWindowsClassic = isNativeWindowsApp() && appearanceControls?.appearance === "classic";
 
   return (
     <div
@@ -873,7 +872,7 @@ export function AppLayout({ children }) {
         nativeEmbed && !isWindowsClassic ? "bg-transparent" : "bg-oai-gray-100 dark:bg-oai-gray-950",
       )}
     >
-      {!material && <DuneBackdrop />}
+      <DuneBackdrop />
       {nativeEmbed && (
         <div
           className="h-7 shrink-0"

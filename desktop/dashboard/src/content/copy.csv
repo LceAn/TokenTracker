@@ -2864,7 +2864,7 @@ settings.nav.choose,ui,SettingsPage,SettingsPage,choose,"Choose a settings categ
 settings.search.label,ui,SettingsPage,SettingsSearch,search,"Search settings",,active
 settings.search.clear,ui,SettingsPage,SettingsSearch,search_clear,"Clear search",,active
 settings.search.empty,ui,SettingsPage,SettingsSearch,search_empty,"No settings found. Try another keyword.",,active
-settings.appearance.view.glass,ui,SettingsPage,AppearanceSection,view_glass,"Glass & backdrop",,active
+settings.appearance.view.glass,ui,SettingsPage,AppearanceSection,view_glass,"Desktop & surfaces",,active
 settings.appearance.display,ui,SettingsPage,AppearanceSection,display,"Language & display",,active
 settings.appearance.numbers,ui,SettingsPage,AppearanceSection,numbers,"Token numbers",,active
 settings.appearance.preview,ui,SettingsPage,AppearanceSection,preview,"Preview",,active
@@ -2894,13 +2894,13 @@ limits.customCredits.reference,ui,*,CustomCredits,reference,Dashed line: current
 limits.customCredits.partialDay,ui,*,CustomCredits,partialDay,{{amount}} credits · some models unpriced,,active
 limits.customCredits.positive,ui,*,CustomCredits,positive,Enter at least one credit limit. Each limit must be greater than zero.,,active
 settings.about.view.updates,ui,SettingsPage,AboutSection,view_updates,Updates,,active
-settings.appearance.view.palette,ui,SettingsPage,AppearanceSection,view_palette,"Theme",,active
+settings.appearance.view.palette,ui,SettingsPage,AppearanceSection,view_palette,"Colors",,active
 settings.theme.style.title,ui,SettingsPage,ThemePalette,settings_theme_style_title,"Interface style",,active
-settings.theme.style.hint,ui,SettingsPage,ThemePalette,settings_theme_style_hint,"Choose a layout, then pair it with any colour theme below.",,active
+settings.theme.style.hint,ui,SettingsPage,ThemePalette,settings_theme_style_hint,"Choose the shape of the controls. Background, glass and sidebar stay as you set them.",,active
 settings.theme.style.standard,ui,SettingsPage,ThemePalette,settings_theme_style_standard,"Standard",,active
-settings.theme.style.standard_hint,ui,SettingsPage,ThemePalette,settings_theme_style_standard_hint,"Full sidebar and adjustable glass",,active
+settings.theme.style.standard_hint,ui,SettingsPage,ThemePalette,settings_theme_style_standard_hint,"Fine borders and subtle depth",,active
 settings.theme.style.material,ui,SettingsPage,ThemePalette,settings_theme_style_material,"Material desktop",,active
-settings.theme.style.material_hint,ui,SettingsPage,ThemePalette,settings_theme_style_material_hint,"Narrow rail and solid cards",,active
+settings.theme.style.material_hint,ui,SettingsPage,ThemePalette,settings_theme_style_material_hint,"Rounded cards and tonal accents",,active
 settings.theme.style.paused,ui,SettingsPage,ThemePalette,settings_theme_style_paused,"Glass and backdrop settings are saved. Switch to Standard to use them again.",,active
 nav.rail.widgets,shared,*,Sidebar,nav_rail_widgets,"Widgets",,active
 nav.rail.radar,shared,*,Sidebar,nav_rail_radar,"Radar",,active
@@ -3479,3 +3479,5 @@ settings.limits.filter.hidden,ui,SettingsPage,LimitsSettingsPanel,limits_filter_
 settings.limits.filter.matches,ui,SettingsPage,LimitsSettingsPanel,limits_filter_matches,{{count}} of {{total}} providers match,,active
 settings.limits.filter.empty,ui,SettingsPage,LimitsSettingsPanel,limits_filter_empty,No providers match these filters.,,active
 settings.nav.all_tabs,ui,SettingsPage,SectionTabs,nav_all_tabs,All pages in {{section}},,active
+settings.theme.lockMaterial,ui,SettingsPage,AppearanceSection,settings_theme_lockMaterial,"Keep surfaces when switching colors",,active
+settings.theme.lockMaterialHint,ui,SettingsPage,AppearanceSection,settings_theme_lockMaterialHint,"Keep your background, glass and corners when choosing a built-in theme.",,active

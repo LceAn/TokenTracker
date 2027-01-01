@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// A device preference, not a field of a portable colour theme. Only this
-// switch can opt in; importing a theme never changes the navigation.
+// Device preferences stay independent of portable theme files.
 const KEY = "tt.interfaceStyle.v1";
 const CHANGED = "tt:interface-style";
 let transient;
@@ -43,4 +42,31 @@ export function setMaterialDesktop(enabled) {
     transient = enabled;
   }
   window.dispatchEvent(new Event(CHANGED));
+}
+
+// When selecting built-in colors, optionally retain the current surface recipe.
+const RETAIN_KEY = "tt.keepSurface.v1";
+function readRetain() {
+  try {
+    return localStorage.getItem(RETAIN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function subscribeRetain(notify) {
+  window.addEventListener(RETAIN_KEY, notify);
+  window.addEventListener("storage", notify);
+  return () => {
+    window.removeEventListener(RETAIN_KEY, notify);
+    window.removeEventListener("storage", notify);
+  };
+}
+export function useKeepSurface() {
+  const retain = useSyncExternalStore(subscribeRetain, readRetain, () => false);
+  return [retain, (value) => {
+    try {
+      localStorage.setItem(RETAIN_KEY, value ? "1" : "0");
+      window.dispatchEvent(new Event(RETAIN_KEY));
+    } catch { /* no local storage */ }
+  }];
 }

@@ -87,7 +87,7 @@
   background: rgb(255 255 255 / 0.35);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
 }
-[data-style-preview="material"] .tt-style-rail { width: 20%; }
+[data-style-preview="material"] .tt-style-body i { border-radius: 9px; }
 [data-style-preview="material"] .tt-style-body i:first-child {
   background: color-mix(in srgb, currentColor 24%, var(--oai-white));
 }
@@ -100,8 +100,7 @@
   .tt-style-options { grid-template-columns: 1fr; }
 }
 
-/* Tonal surfaces: the elevated sheet, the recessed canvas and the selected
-   container are opaque. No backdrop filters or individual card shaders. */
+/* Shape and tonal accents stay in effect on both solid and frosted surfaces. */
 html[data-tt-style="material"] {
   --md-base: rgb(var(--tt-rgb-white, 255 255 255));
   --md-ink: rgb(var(--tt-rgb-oai-gray-900, 23 23 23));
@@ -122,8 +121,8 @@ html.dark[data-tt-style="material"] {
   --md-selected: color-mix(in srgb, var(--brand-primary) 28%, var(--md-card));
 }
 
-[data-tt-style="material"] [data-tt-shell],
-[data-tt-style="material"] [data-tt-surface="page"] {
+[data-tt-style="material"][data-tt-backdrop="none"] [data-tt-shell],
+[data-tt-style="material"][data-tt-surfaces="off"] [data-tt-surface="page"] {
   background: var(--md-canvas);
   border-color: transparent;
   box-shadow: none;
@@ -180,12 +179,15 @@ html.dark[data-tt-style="material"] {
 }
 
 [data-tt-style="material"] #app-main-content :is([data-tt-card], .tt-leaderboard-list, .tt-empty-state, [data-tt-ranked-tool]) {
+  border-radius: var(--md-radius);
+}
+[data-tt-style="material"][data-tt-surfaces="off"] #app-main-content :is([data-tt-card], .tt-leaderboard-list, .tt-empty-state, [data-tt-ranked-tool]) {
   background-color: var(--md-card);
   border-color: transparent;
   border-radius: var(--md-radius);
   box-shadow: none;
 }
-[data-tt-style="material"] #app-main-content [data-usage-overview] {
+[data-tt-style="material"][data-tt-surfaces="off"] #app-main-content [data-usage-overview] {
   background-color: var(--md-tonal);
 }
 [data-tt-style="material"] #app-main-content .tt-heatmap-label {

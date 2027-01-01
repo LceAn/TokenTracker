@@ -62,8 +62,8 @@ describe("ThemePalette (this fork)", () => {
     const savedLook = localStorage.getItem(LOOK_STORAGE_KEY);
     await user.click(card("Material desktop"));
     expect(card("Material desktop")).toHaveAttribute("aria-pressed", "true");
-    expect(document.documentElement.dataset.ttSurfaces).toBe("off");
-    expect(document.querySelector("[data-tt-aurora]")).toBeNull();
+    expect(document.documentElement.dataset.ttSurfaces).toBe("on");
+    expect(document.querySelector("[data-tt-aurora]")).toBeTruthy();
     expect(localStorage.getItem(LOOK_STORAGE_KEY)).toBe(savedLook);
     expect(worn().id).toBe("sea-salt");
     view.unmount();
@@ -367,16 +367,31 @@ describe("the glass and the corners on the Theme page (this fork)", () => {
     expect(slider(copy("settings.theme.look.radius"))).toHaveValue("42");
   });
 
-  it("keeps glass untouched in Material and returns directly to Standard", async () => {
+  it("can carry a custom backdrop and glass through built-in and default color changes", async () => {
+    const user = userEvent.setup({ delay: null });
+    mount();
+    await user.click(card(copy("settings.theme.look.backdrop_aurora")));
+    move(copy("settings.theme.look.blur"), "28");
+    await user.click(screen.getByRole("switch", { name: copy("settings.theme.lockMaterial") }));
+    await user.click(card(copy("settings.theme.name.sea-salt")));
+    expect(kept().glass.blur).toBe(28);
+    await user.click(card(copy("settings.theme.default_name")));
+    expect(kept().backdrop.kind).toBe("aurora");
+    expect(slider(copy("settings.theme.look.blur"))).toHaveValue("28");
+    localStorage.removeItem("tt.keepSurface.v1");
+  });
+
+  it("adjusts and restores glass in Material, preserving the desktop style", async () => {
     const user = userEvent.setup({ delay: null });
     mount();
     move(copy("settings.theme.look.blur"), "33");
     move(copy("settings.theme.look.radius"), "45");
     await user.click(card("Material desktop"));
     await user.click(card(copy("settings.theme.look.restore")));
-    expect(kept().glass.blur).toBe(33);
+    expect(kept().glass.blur).toBe(18);
     expect(kept().shape.radius).toBe(1);
-    await user.click(card(copy("settings.theme.style.resume")));
+    expect(document.documentElement.dataset.ttStyle).toBe("material");
+    await user.click(card(copy("settings.theme.look.undo")));
     expect(slider(copy("settings.theme.look.blur"))).toHaveValue("33");
     expect(document.documentElement.dataset.ttSurfaces).toBe("on");
   });

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { isNativeEmbed, isNativeWindowsApp, onNativeSettings, requestNativeSettings, setNativeSetting } from "../../lib/native-bridge.js";
 import { retryGlassSurface, useGlassRenderer } from "./glass-health.js";
-import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 
 export const APPEARANCE_KEY = "tokentracker-appearance";
 const AppearanceContext = createContext(null);
@@ -67,10 +66,8 @@ function afterEditing(activate) {
 
 export function AppearanceProvider({ children }) {
   const [appearance, apply] = useState(readAppearance);
-  // Suspend glass locally; never send an unsupported appearance to the host
-  // or erase the user's choice when switching between interface styles.
-  const material = useMaterialDesktop();
-  const useLiquid = !material && appearance === "glass";
+  // Desktop geometry, glass controls and panel surfaces are independent.
+  const useLiquid = appearance === "glass";
   const [kit, setKit] = useState(null);
   const surfaceReady = useGlassRenderer("surface");
   const native = isNativeEmbed() || isNativeWindowsApp();

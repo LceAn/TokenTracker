@@ -1,7 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { copy } from "../../lib/copy";
-import { useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { findSettings } from "./settings-index.js";
 
 export function SettingsSearch({ sections, onSelect, ...availability }) {
@@ -10,9 +9,8 @@ export function SettingsSearch({ sections, onSelect, ...availability }) {
   const resultsBox = useRef(null);
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
-  const material = useMaterialDesktop();
   const [index, setIndex] = useState(0);
-  const results = open ? findSettings(text, sections, { ...availability, material }) : [];
+  const results = open ? findSettings(text, sections, availability) : [];
   const active = Math.min(index, results.length - 1);
   const optionId = (i) => `${listId}-${i}`;
 

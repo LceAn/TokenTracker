@@ -24,7 +24,7 @@ import { downloadBlobAsFile } from "../../ui/share/capture-share-card";
 import { showToast } from "../../ui/components/Toast.jsx";
 import { Control } from "../../ui/components/GlassControls.jsx";
 import { useThemeUnlock } from "../../hooks/use-theme-unlock.js";
-import { setMaterialDesktop, useMaterialDesktop } from "../../hooks/use-interface-style.js";
+import { setMaterialDesktop, useKeepSurface, useMaterialDesktop } from "../../hooks/use-interface-style.js";
 import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
 import { useThemeSchema } from "../../ui/foundation/ThemeSchemaProvider.jsx";
 import { askedLabel, unlockText, unlockOf } from "../../ui/theme/unlock.js";
@@ -142,6 +142,7 @@ function ThemeCard({ name, author, preview, selected, onPick, shut, shutLabel })
 }
 
 function ThemeCards() {
+  const [retain, setRetain] = useKeepSurface();
   const palette = useThemeSchema();
   const mode = palette.mode;
   const current = palette.theme;
@@ -180,11 +181,16 @@ function ThemeCards() {
   function pick(theme, keepLook) {
     if (theme) {
       if (!gate.open(theme)) return;
-      palette.setTheme(theme, { keepLook });
-    } else palette.resetTheme();
+      palette.setTheme(theme, { keepLook: retain || keepLook });
+    } else palette.resetTheme({ keepLook: retain });
   }
   return (
     <>
+      <SettingsRow
+        label={copy("settings.theme.lockMaterial")}
+        hint={copy("settings.theme.lockMaterialHint")}
+        control={<ToggleSwitch checked={retain} onChange={() => setRetain(!retain)} ariaLabel={copy("settings.theme.lockMaterial")} />}
+      />
       <div className="tt-theme-grid grid grid-cols-2 gap-3">
         {cards.map((card) => (
           <ThemeCard
@@ -495,7 +501,7 @@ function GlassSettings() {
   const glass = look.glass;
   return (
     <>
-      <LiquidSwitch />
+      <BackdropRow />
       <SettingsRow
         label={copy("settings.theme.look.surfaces")}
         hint={copy("settings.theme.look.surfaces_hint")}
@@ -511,30 +517,21 @@ function GlassSettings() {
         hint={copy("settings.theme.look.blur_hint")}
         control={<Slider label={copy("settings.theme.look.blur")} min={0} max={40} value={Math.round(glass.blur)} text={copy("settings.theme.look.px", { n: Math.round(glass.blur) })} onChange={(next) => setLook({ glass: { blur: next } })} />}
       />
+      <LiquidSwitch />
       <SettingsRow
         label={copy("settings.theme.look.liquid")}
         hint={copy("settings.theme.look.liquid_hint")}
         control={<Slider label={copy("settings.theme.look.liquid")} min={0} max={200} value={Math.round(liquidOf(look) * 100)} text={percent(liquidOf(look))} onChange={(next) => setLook(withLiquid(look, next / 100))} />}
       />
-      <BackdropRow />
     </>
   );
 }
 
-function LookSettings({ material }) {
+function LookSettings() {
   const { look, setLook } = useThemeSchema();
   return (
     <>
-      {material ? (
-        <SettingsRow
-          label={copy("settings.theme.style.paused")}
-          control={
-            <Control type="button" className={BUTTON_CLASS} onClick={() => setMaterialDesktop(false)}>
-              {copy("settings.theme.style.resume")}
-            </Control>
-          }
-        />
-      ) : <GlassSettings />}
+      <GlassSettings />
       <SettingsRow
         label={copy("settings.theme.look.radius")}
         hint={copy("settings.theme.look.radius_hint")}
@@ -632,14 +629,12 @@ function ThemeFiles() {
 
 /** The Theme page. */
 export function ThemePalette({ modeControl }) {
-  const material = useMaterialDesktop();
   const current = useThemeSchema().theme;
   const hint = current
     ? copy("settings.theme.wearing", { name: themeName(current.id, current.name || current.id) })
     : copy("settings.theme.default_hint");
   return (
     <div className="space-y-4">
-      <InterfaceStyle material={material} />
       <SectionCard title={copy("settings.theme.built_in")} subtitle={hint} action={modeControl}>
         <ThemeCards />
       </SectionCard>
@@ -655,19 +650,19 @@ export function ThemePalette({ modeControl }) {
 
 // Restore exactly what the visible sliders edit. A saved background,
 // hidden glass switches and an imported palette must survive either action.
-function sliderValues(look, material) {
+function sliderValues(look) {
   const { transparency, blur, refraction, rim, light, dispersion } = look.glass;
   return {
     shape: { radius: look.shape.radius },
-    ...(!material && { glass: { transparency, blur, refraction, rim, light, dispersion } }),
+    glass: { transparency, blur, refraction, rim, light, dispersion },
   };
 }
 
-function RestoreSliders({ material, onRestore }) {
+function RestoreSliders({ onRestore }) {
   const { look, theme, setLook } = useThemeSchema();
   const [previous, setPrevious] = useState(null);
-  const initial = sliderValues(lookOf(theme), material);
-  const current = sliderValues(look, material);
+  const initial = sliderValues(lookOf(theme));
+  const current = sliderValues(look);
   const changed = JSON.stringify(initial) !== JSON.stringify(current);
   const canUndo = !changed && previous && previous.theme === theme;
   const Icon = canUndo ? Undo2 : RotateCcw;
@@ -695,12 +690,15 @@ export function GlassSettingsPage() {
   // at its default. Its persistent value has not changed in that case.
   const [revision, resetInputs] = React.useReducer(nextRevision, 0);
   return (
-    <SectionCard
-      title={copy("settings.theme.look_title")}
-      subtitle={material ? undefined : copy("settings.theme.look_hint")}
-      action={<RestoreSliders key={String(material)} material={material} onRestore={resetInputs} />}
-    >
-      <LookSettings key={revision} material={material} />
-    </SectionCard>
+    <div className="space-y-4">
+      <InterfaceStyle material={material} />
+      <SectionCard
+        title={copy("settings.theme.look_title")}
+        subtitle={copy("settings.theme.look_hint")}
+        action={<RestoreSliders onRestore={resetInputs} />}
+      >
+        <LookSettings key={revision} />
+      </SectionCard>
+    </div>
   );
 }

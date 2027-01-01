@@ -3,20 +3,20 @@ import { isNativeWindowsApp } from "../../lib/native-bridge.js";
 
 // Index the translated names of settings, never the values entered by the user.
 // A blank view opens the section's default, just like a click in the rail.
-function destinations({ native, local, hasServer, signedIn, showCloudSync, material }) {
+function destinations({ native, local, hasServer, signedIn, showCloudSync }) {
   const windows = isNativeWindowsApp() || native.settings?.platform === "windows";
   return {
     appearance: [
-      ["", "settings.appearance.view.palette", "settings.theme.style.title", "settings.theme.built_in",
-        "settings.theme.style.material", "settings.theme.style.standard",
+      ["", "settings.appearance.view.palette", "settings.theme.built_in", "settings.theme.lockMaterial",
         "settings.appearance.theme.light", "settings.appearance.theme.dark", "settings.appearance.theme.system",
         "settings.theme.accent", "settings.theme.hex", "settings.theme.tone", "settings.theme.custom_title",
         "settings.theme.import", "settings.theme.export", "settings.theme.io_title"],
-      ["glass", "settings.appearance.view.glass", "settings.theme.look.radius", "settings.theme.look.restore",
-        ...(material ? [] : ["settings.appearance.glass.label", "settings.theme.look.surfaces",
+      ["glass", "settings.appearance.view.glass", "settings.theme.style.title",
+        "settings.theme.style.material", "settings.theme.style.standard", "settings.theme.look.radius", "settings.theme.look.restore",
+        "settings.appearance.glass.label", "settings.theme.look.surfaces",
           "settings.theme.look.backdrop", "settings.theme.look.backdrop_dunes", "settings.theme.look.backdrop_aurora",
           "settings.theme.look.backdrop_image", "settings.theme.look.backdrop_none", "settings.theme.look.transparency", "settings.theme.look.blur",
-          "settings.theme.look.liquid"])],
+          "settings.theme.look.liquid"],
       ["theme", "settings.appearance.view.theme", "settings.appearance.language.label",
         "settings.usage.layout", "settings.usage.toolbar", "settings.usage.classic", "usage.overview.tablist_aria",
         "settings.usage.density", "settings.usage.standard", "settings.usage.compact", "settings.usage.list",
