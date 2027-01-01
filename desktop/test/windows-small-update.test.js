@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const os = require("node:os");
 const path = require("node:path");
 const { prepare } = require("../TokenTrackerWin/scripts/update-packages.cjs");
@@ -19,9 +20,9 @@ function fixture(t) {
   for (const name of ["TokenTracker.exe", "TokenTracker.dll", "coreclr.dll", "EmbeddedServer/node.exe",
     "EmbeddedServer/tokentracker/bin/tracker.js", "EmbeddedServer/tokentracker/node_modules/lib/index.js",
     ...["index", "pet", "quota"].map((page) => dashboard + "/dist/" + page + ".html")]) put(name, name);
-  function build(source = "host") {
+  function build(source = "host", previousRuntime) {
     const lite = fs.mkdtempSync(path.join(root, "lite-"));
-    return { ...prepare(publish, lite, source), lite };
+    return { ...prepare(publish, lite, source, previousRuntime), lite };
   }
   return { build, publish, put, dashboard };
 }
@@ -59,6 +60,40 @@ test("UI, CLI, native and dependency changes select the correct download", (t) =
   assert.notEqual(next.hostKey, app.hostKey);
   put("unexpected.dll", "new runtime dependency");
   assert.notEqual(build().runtimeKey, next.runtimeKey);
+});
+
+test("npm's generated lock follows the CLI, while all installed dependencies remain verified", (t) => {
+  const { build, publish, put } = fixture(t);
+  const lock = "EmbeddedServer/tokentracker/node_modules/.package-lock.json";
+  const sum = (value) => createHash("sha256").update(value).digest("hex");
+  put(lock, "old lock");
+  const base = build();
+  const runtime = JSON.parse(fs.readFileSync(path.join(publish, "TokenTracker.runtime.json")));
+  assert.equal(runtime[lock], undefined);
+  assert.equal(base.updateRuntimeKey, base.runtimeKey);
+  // 2.2.11 and 2.2.12 verified npm's generated metadata with the runtime.
+  const previous = Buffer.from(JSON.stringify({ ...runtime, [lock]: sum("old lock") }));
+  put(lock, "new lock");
+  const next = build("host", previous);
+  assert.equal(next.updateRuntimeKey, sum(previous));
+  assert.equal(next.runtimeKey, base.runtimeKey);
+  assert.notEqual(next.hostKey, base.hostKey);
+  assert.equal(fs.readFileSync(path.join(next.lite, lock), "utf8"), "new lock");
+  const host = JSON.parse(fs.readFileSync(path.join(next.lite, "TokenTracker.host.json")));
+  assert.equal(host.Files[lock], sum("new lock"));
+  assert.equal(host.RuntimeKey, next.runtimeKey);
+  assert.equal(sum(fs.readFileSync(path.join(next.lite, "TokenTracker.runtime.json"))), next.runtimeKey);
+  assert.equal(build().updateRuntimeKey, next.runtimeKey);
+  assert.throws(() => build("host", Buffer.from(JSON.stringify({ ...runtime, [lock]: "invalid" }))), /runtime/i);
+  for (const other of [{ ...runtime, "extra.dll": sum("extra") }, { ...runtime, "coreclr.dll": sum("old") }]) {
+    assert.throws(() => build("host", Buffer.from(JSON.stringify({ ...other, [lock]: sum("old lock") }))), /runtime/i);
+  }
+  put("new-runtime.dll", "new dependency");
+  assert.throws(() => build("host", previous), /runtime/i);
+  fs.unlinkSync(path.join(publish, "new-runtime.dll"));
+  put("EmbeddedServer/tokentracker/node_modules/lib/index.js", "real dependency update");
+  assert.throws(() => build("host", previous), /runtime/i);
+  assert.notEqual(build().runtimeKey, base.runtimeKey);
 });
 
 test("a running server uses a complete dashboard for this native build and falls back on a broken pointer", async (t) => {

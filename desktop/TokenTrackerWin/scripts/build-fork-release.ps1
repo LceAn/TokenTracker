@@ -2,6 +2,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-release.ps1
 #   ... -SkipTests     # skip the test suites, when they were already run on this commit
+#   ... -PreviousRuntimeManifest <path>  # target a verified earlier portable build
 #
 # Mirrors .github/workflows/release-windows.yml, on the machine instead of CI,
 # and adds the fork's identity. The fork numbers its own releases: the version
@@ -22,7 +23,8 @@
 # commit hash is embedded in the build and names the source it came from.
 
 param(
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    [string]$PreviousRuntimeManifest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,6 +34,9 @@ $ScriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WinProjDir = Split-Path -Parent $ScriptDir
 $RepoRoot   = Split-Path -Parent $WinProjDir
 $ForkRepo   = 'LceAn/TokenTracker'
+if ($PreviousRuntimeManifest) {
+    $PreviousRuntimeManifest = (Resolve-Path -LiteralPath $PreviousRuntimeManifest).Path
+}
 
 function Step([string]$Label) {
     Write-Host ''
@@ -180,12 +185,17 @@ try {
     $liteName = 'lite-' + [Guid]::NewGuid().ToString('N')
     $liteDir = Join-Path $WinProjDir "installer\Output\$liteName"
     New-Item -ItemType Directory -Path $liteDir | Out-Null
-    $keys = & node (Join-Path $ScriptDir 'update-packages.cjs') 'TokenTrackerWin/publish' $liteDir
+    $packageArgs = @('TokenTrackerWin/publish', $liteDir)
+    if ($PreviousRuntimeManifest) { $packageArgs += $PreviousRuntimeManifest }
+    $keys = & node (Join-Path $ScriptDir 'update-packages.cjs') @packageArgs
     if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare the update packages.' }
     $keys = $keys | ConvertFrom-Json
-    if ($keys.runtimeKey -notmatch '^[0-9a-f]{64}$' -or $keys.hostKey -notmatch '^[0-9a-f]{64}$') {
+    if ($keys.runtimeKey -notmatch '^[0-9a-f]{64}$' -or $keys.hostKey -notmatch '^[0-9a-f]{64}$' -or
+        $keys.updateRuntimeKey -notmatch '^[0-9a-f]{64}$') {
         throw 'Invalid Windows update compatibility key.'
     }
+    Write-Host "Update source runtime: $($keys.updateRuntimeKey)"
+    Write-Host "Installed runtime    : $($keys.runtimeKey)"
     New-Zip 'TokenTrackerWin/publish/EmbeddedServer/tokentracker/dashboard/dist' (Join-Path $outDir "TokenTracker-Dashboard-$($keys.hostKey).zip")
 
     $zipPath = Join-Path $outDir 'TokenTracker-win-x64.zip'
@@ -208,8 +218,8 @@ try {
             "/DPayloadDir=$WinProjDir\publish", 'installer\TokenTracker.iss')
         Step 'Small installer (reuse the verified runtime)'
         Run $iscc @("/DMyAppVersion=$forkVersion", "/DMyAppUpstreamVersion=v$upstreamVersion",
-            "/DRuntimeKey=$($keys.runtimeKey)", "/DPayloadDir=$liteDir", "/O$outDir", 'installer\TokenTracker.iss')
-        if (-not (Test-Path -LiteralPath (Join-Path $outDir "TokenTracker-Update-$($keys.runtimeKey).exe"))) {
+            "/DRuntimeKey=$($keys.updateRuntimeKey)", "/DPayloadDir=$liteDir", "/O$outDir", 'installer\TokenTracker.iss')
+        if (-not (Test-Path -LiteralPath (Join-Path $outDir "TokenTracker-Update-$($keys.updateRuntimeKey).exe"))) {
             throw 'The small installer was not produced.'
         }
     } finally {
