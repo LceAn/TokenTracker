@@ -6,7 +6,7 @@ import { ReleaseNotes } from "./ReleaseNotes.jsx";
 const NOTES = [
   "## What is new",
   "",
-  "The **update dialog** and a [guide](https://github.com/LceAn/TokenTracker/blob/main/server/README.en.md).",
+  "The **update dialog** and a [guide](https://github.com/LceAn/DuneTally/blob/main/server/README.en.md).",
   "",
   "- first",
   "- second `tokentracker sync`",
@@ -44,7 +44,7 @@ describe("ReleaseNotes", () => {
     const heading = screen.getByRole("heading", { level: 3, name: "What is new" });
     expect(heading.tagName).toBe("H3");
     expect(container.querySelector("strong")).toHaveTextContent("update dialog");
-    expect(screen.getByRole("link", { name: "guide" })).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/blob/main/server/README.en.md");
+    expect(screen.getByRole("link", { name: "guide" })).toHaveAttribute("href", "https://github.com/LceAn/DuneTally/blob/main/server/README.en.md");
     expect(screen.getAllByRole("list")).toHaveLength(2);
     expect(container.querySelectorAll("li")).toHaveLength(3);
     expect(container.querySelector("code")).toHaveTextContent("tokentracker sync");

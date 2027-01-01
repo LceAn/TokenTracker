@@ -9,7 +9,7 @@ import { compareReleaseVersions } from "./release-version.js";
 vi.mock("./copy", () => ({ copy: (key) => key, getCopyLocale: () => "en" }));
 
 // The changelog that ships with the build, read as releases.
-const PAGE = "https://github.com/LceAn/TokenTracker/releases/tag";
+const PAGE = "https://github.com/LceAn/DuneTally/releases/tag";
 const UNRELEASED = "未发布";
 const section = (version, zhGroups, enGroups, { date = "2026-11-30", upstream = "v1.5.34" } = {}) => {
   const groups = (language, names) => names.map(([name, item]) => `#### ${name}\n\n- ${item}\n`).join("\n");

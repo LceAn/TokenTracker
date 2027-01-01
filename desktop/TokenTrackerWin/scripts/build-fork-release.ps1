@@ -11,11 +11,12 @@
 # edition, so a build can be traced to the upstream code it carries.
 #
 # Output, in TokenTrackerWin\installer\Output\<fork version>\:
-#   TokenTracker-Setup.exe    the per-user installer
-#   TokenTracker-win-x64.zip  the same build as a portable zip
+#   DuneTally-Setup.exe       the per-user installer
+#   TokenTracker-Setup.exe    the identical 2.x update alias
+#   DuneTally-win-x64.zip  the same build as a portable zip
 #   TokenTracker-Dashboard-<host>.zip  UI-only update
 #   TokenTracker-Update-<runtime>.exe  installer without reusable runtimes
-#   SHA256SUMS                sha256sum-format checksums of all four
+#   SHA256SUMS                sha256sum-format checksums of all files
 # The names are the ones UpdateReleaseClient looks for in a release.
 #
 # The script only builds. Publishing (tag + GitHub release) is a separate step.
@@ -33,7 +34,7 @@ $ProgressPreference = 'SilentlyContinue'
 $ScriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WinProjDir = Split-Path -Parent $ScriptDir
 $RepoRoot   = Split-Path -Parent $WinProjDir
-$ForkRepo   = 'LceAn/TokenTracker'
+$ForkRepo   = 'LceAn/DuneTally'
 if ($PreviousRuntimeManifest) {
     $PreviousRuntimeManifest = (Resolve-Path -LiteralPath $PreviousRuntimeManifest).Path
 }
@@ -166,7 +167,7 @@ try {
     # check both on the file that ships: the informational version, and the
     # marker that makes the running app a fork build (its strings sit in the
     # assembly's attribute blob as UTF-8).
-    $assemblyPath = Join-Path $RepoRoot 'TokenTrackerWin\publish\TokenTracker.dll'
+    $assemblyPath = Join-Path $RepoRoot 'TokenTrackerWin\publish\DuneTally.dll'
     $productVersion = (Get-Item $assemblyPath).VersionInfo.ProductVersion
     if ($productVersion -notmatch ('^' + [regex]::Escape($forkVersion) + '(\+.*)?$')) {
         throw "The published app reports '$productVersion', expected '$forkVersion' or '$forkVersion+<commit>'."
@@ -198,7 +199,7 @@ try {
     Write-Host "Installed runtime    : $($keys.runtimeKey)"
     New-Zip 'TokenTrackerWin/publish/EmbeddedServer/tokentracker/dashboard/dist' (Join-Path $outDir "TokenTracker-Dashboard-$($keys.hostKey).zip")
 
-    $zipPath = Join-Path $outDir 'TokenTracker-win-x64.zip'
+    $zipPath = Join-Path $outDir 'DuneTally-win-x64.zip'
     New-Zip 'TokenTrackerWin/publish' $zipPath
 
     Step 'Installer (Inno Setup)'
@@ -225,10 +226,16 @@ try {
     } finally {
         Pop-Location
     }
-    $setupBuilt = Join-Path $WinProjDir "installer\Output\TokenTracker-Setup-v$forkVersion.exe"
+    $setupBuilt = Join-Path $WinProjDir "installer\Output\DuneTally-Setup-v$forkVersion.exe"
     if (-not (Test-Path $setupBuilt)) { throw "The installer was not produced at $setupBuilt." }
-    $setupPath = Join-Path $outDir 'TokenTracker-Setup.exe'
+    $setupPath = Join-Path $outDir 'DuneTally-Setup.exe'
     Copy-Item $setupBuilt $setupPath -Force
+    # Previous Windows clients require this exact entry in SHA256SUMS.
+    $legacySetup = Join-Path $outDir 'TokenTracker-Setup.exe'
+    Copy-Item $setupPath $legacySetup -Force
+    if ((Get-FileHash -LiteralPath $setupPath).Hash -ne (Get-FileHash -LiteralPath $legacySetup).Hash) {
+        throw 'The update alias does not match the branded installer.'
+    }
 
     Step 'Checksums'
     $sums = Get-ChildItem $outDir -File | Where-Object { $_.Name -ne 'SHA256SUMS' } | Sort-Object Name | ForEach-Object {

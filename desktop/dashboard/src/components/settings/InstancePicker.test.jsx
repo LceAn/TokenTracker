@@ -339,7 +339,7 @@ describe("InstancePicker", () => {
     expect(instance.save).not.toHaveBeenCalled();
     expect(trigger().textContent).toBe(`${OFFICIAL_LABEL}${withHost(OFFICIAL_HOST)}`);
     expect(screen.getByRole("link", { name: "settings.instance.guide" }).getAttribute("href"))
-      .toBe("https://github.com/LceAn/TokenTracker/blob/main/server/README.md");
+      .toBe("https://github.com/LceAn/DuneTally/blob/main/server/README.md");
 
     await act(async () => {
       await user.type(screen.getByLabelText("settings.instance.field.url"), SELF_HOSTED);

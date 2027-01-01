@@ -20,7 +20,7 @@ internal sealed record UpdateChannel(string Id, string OwnerRepo)
     public const string CustomId = "custom";
 
     public static readonly UpdateChannel Official = new("official", "xiufengsun/TokenTracker");
-    public static readonly UpdateChannel Fork = new("fork", "LceAn/TokenTracker");
+    public static readonly UpdateChannel Fork = new("fork", "LceAn/DuneTally");
 
     /// <summary>
     /// A repository the user named. Its numbers do not order against this
@@ -115,7 +115,8 @@ internal sealed record UpdateChannel(string Id, string OwnerRepo)
         if (!IsGitHubOwner(owner) || !IsGitHubRepo(repo)) return false;
         ownerRepo = owner + "/" + repo;
         return !string.Equals(ownerRepo, Official.OwnerRepo, StringComparison.OrdinalIgnoreCase)
-               && !string.Equals(ownerRepo, Fork.OwnerRepo, StringComparison.OrdinalIgnoreCase);
+               && !string.Equals(ownerRepo, Fork.OwnerRepo, StringComparison.OrdinalIgnoreCase)
+               && !string.Equals(ownerRepo, "LceAn/TokenTracker", StringComparison.OrdinalIgnoreCase);
     }
 
     // A GitHub account or organization name: letters and digits, with hyphens

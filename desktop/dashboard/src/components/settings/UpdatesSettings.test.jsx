@@ -51,7 +51,7 @@ const release = (tag, body = `Notes of ${tag}`) => ({
   name: tag,
   body,
   publishedAt: "2026-11-20T00:00:00Z",
-  htmlUrl: `https://github.com/LceAn/TokenTracker/releases/tag/${tag}`,
+  htmlUrl: `https://github.com/LceAn/DuneTally/releases/tag/${tag}`,
   prerelease: false,
   draft: false,
 });
@@ -250,7 +250,7 @@ describe("UpdatesSettings in a browser", () => {
 
     expect(screen.getByText('updates.available:{"version":"v2.1.0"}')).toBeInTheDocument();
     const download = screen.getByRole("link", { name: "updates.download" });
-    expect(download).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/releases/tag/v2.1.0");
+    expect(download).toHaveAttribute("href", "https://github.com/LceAn/DuneTally/releases/tag/v2.1.0");
   });
 });
 
@@ -323,7 +323,7 @@ describe("UpdatesSettings release notes", () => {
     expect(screen.getByText('updates.current:{"version":"2.0.0"}')).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "updates.allReleases" })).toHaveAttribute(
       "href",
-      "https://github.com/LceAn/TokenTracker/releases",
+      "https://github.com/LceAn/DuneTally/releases",
     );
   });
 
@@ -446,7 +446,7 @@ describe("UpdatesSettings custom update channel", () => {
     ["gitlab.com/someone/TokenTracker-Build", "error.shape"],
     ["https://gitlab.com/someone/TokenTracker-Build", "error.not_github"],
     ["ftp://github.com/someone/TokenTracker-Build", "error.not_github"],
-    ["LceAn/TokenTracker", "error.builtin"],
+    ["LceAn/DuneTally", "error.builtin"],
     ["https://github.com/xiufengsun/TokenTracker", "error.builtin"],
   ])("refuses %s and says why", async (value, reason) => {
     renderPage();

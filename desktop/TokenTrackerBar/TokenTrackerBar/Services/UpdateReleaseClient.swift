@@ -47,10 +47,10 @@ final class UpdateReleaseClient {
     // This app is built from the fork, and its DMGs are published there. The
     // dashboard's own check reads the same releases; pointed at the original
     // project it would find nothing newer than 1.5.x and call 2.1.1 the latest.
-    static let releasePageURL = "https://github.com/LceAn/TokenTracker/releases/latest"
-    private static let apiURL = "https://api.github.com/repos/LceAn/TokenTracker/releases/latest"
-    private static let tagPath = "/LceAn/TokenTracker/releases/tag/"
-    private static let downloadBase = "https://github.com/LceAn/TokenTracker/releases/download/"
+    static let releasePageURL = "https://github.com/LceAn/DuneTally/releases/latest"
+    private static let apiURL = "https://api.github.com/repos/LceAn/DuneTally/releases/latest"
+    private static let tagPath = "/LceAn/DuneTally/releases/tag/"
+    private static let downloadBase = "https://github.com/LceAn/DuneTally/releases/download/"
     /// Single universal DMG built by release-dmg.yml; download URLs depend on
     /// this stable name (see the PRODUCT_NAME comment in project.yml).
     private static let dmgAssetName = "TokenTrackerBar.dmg"

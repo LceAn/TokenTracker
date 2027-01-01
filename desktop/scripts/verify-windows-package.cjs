@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, "..");
 const publish = path.resolve(process.argv[2] || "TokenTrackerWin/publish");
 const reportPath = process.argv[3];
 const runtime = path.join(publish, "EmbeddedServer", "tokentracker");
-const required = ["TokenTracker.exe", "TokenTracker.dll", "EmbeddedServer/node.exe",
+const required = ["DuneTally.exe", "DuneTally.dll", "EmbeddedServer/node.exe",
   "EmbeddedServer/tokentracker/bin/tracker.js", "EmbeddedServer/tokentracker/package-lock.json",
   ...["index.html", "pet.html", "quota.html", "pricing.html", "terms.html", "privacy.html"]
     .map(name => `EmbeddedServer/tokentracker/dashboard/dist/${name}`)];

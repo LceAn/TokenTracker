@@ -18,14 +18,16 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>TokenTracker</AssemblyName>
+    <AssemblyName>DuneTally</AssemblyName>
     <RootNamespace>TokenTrackerWin</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\trayicon.ico</ApplicationIcon>
     <!-- Keep in sync with package.json / project.yml on release. -->
     <Version>1.5.77</Version>
-    <Product>TokenTracker</Product>
-    <Company>TokenTracker</Company>
+    <Product>DuneTally</Product>
+    <AssemblyTitle>DuneTally</AssemblyTitle>
+    <Description>DuneTally desktop usage tracker</Description>
+    <Company>LceAn</Company>
     <!-- App UI strings live in TrayStrings/NativeLocalization (no .resx), so the
          self-contained publish only needs English framework satellite resources;
          the other ~35 framework locale folders are dead weight in the installer. -->

@@ -6,7 +6,7 @@
   "landing.wrapped.create": "Mein Rückblick {{year}}",
   "landing.wrapped.desktop": "Desktop-App",
   "landing.nav.signup": "Registrieren",
-  "landing.install.command": "https://github.com/LceAn/TokenTracker/releases/latest",
+  "landing.install.command": "https://github.com/LceAn/DuneTally/releases/latest",
   "landing.install.action.copy": "Link kopieren",
   "landing.install.action.copied": "Kopiert",
   "landing.meta.title": "Token Tracker — KI-Token-Verbrauch für Coding-CLIs",

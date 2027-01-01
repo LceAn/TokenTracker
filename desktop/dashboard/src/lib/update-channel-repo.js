@@ -4,7 +4,7 @@
 
 const HOST = "github.com/";
 // Each is a channel of its own, with its own meaning, picked from the list.
-const BUILTIN = ["xiufengsun/TokenTracker", "LceAn/TokenTracker"];
+const BUILTIN = ["xiufengsun/TokenTracker", "LceAn/DuneTally", "LceAn/TokenTracker"];
 // A GitHub account or organization: letters and digits, hyphens in between.
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 // A GitHub repository: letters, digits, dots, underscores and hyphens.

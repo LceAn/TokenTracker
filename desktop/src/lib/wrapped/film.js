@@ -365,7 +365,7 @@ function buildScene() {
 // This fork's own hosted site and repository (not upstream's).
 const homepage = "https://token.lcean.com/";
 const host = new URL(homepage).host;
-const repository = "https://github.com/LceAn/TokenTracker";
+const repository = "https://github.com/LceAn/DuneTally";
 function productLinks(homeLabel=tr("about.start")) {
   const link=(url,label,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="${title}">
     ${label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`;

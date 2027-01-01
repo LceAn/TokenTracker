@@ -1601,7 +1601,7 @@ final class StatusBarController: NSObject {
     #endif
 
     @objc private func openGitHub() {
-        if let url = URL(string: "https://github.com/LceAn/TokenTracker") {
+        if let url = URL(string: "https://github.com/LceAn/DuneTally") {
             NSWorkspace.shared.open(url)
         }
     }

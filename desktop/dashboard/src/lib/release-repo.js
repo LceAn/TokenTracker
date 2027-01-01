@@ -5,7 +5,7 @@
 // build names the upstream repository through VITE_RELEASE_REPO). The original
 // project is credited with a link of its own, UPSTREAM_REPO_URL, and keeps its
 // service and documentation links where they are.
-export const RELEASE_REPO = import.meta.env.VITE_RELEASE_REPO || "LceAn/TokenTracker";
+export const RELEASE_REPO = import.meta.env.VITE_RELEASE_REPO || "LceAn/DuneTally";
 export const REPO_URL = `https://github.com/${RELEASE_REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`;

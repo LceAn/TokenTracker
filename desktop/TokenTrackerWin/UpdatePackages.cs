@@ -46,7 +46,7 @@ internal sealed class UpdatePackages(string root)
         // .NET and node_modules. A matching manifest alone is not sufficient.
         var files = JsonSerializer.Deserialize<Dictionary<string, string>>(runtime);
         if (files is null || !files.ContainsKey("EmbeddedServer/node.exe") || !Matches(files)) yield break;
-        if (uiAvailable && host?.Files is { } appFiles && appFiles.ContainsKey("TokenTracker.dll") && Matches(appFiles))
+        if (uiAvailable && host?.Files is { } appFiles && appFiles.ContainsKey("DuneTally.dll") && Matches(appFiles))
             yield return uiName;
         if (appAvailable) yield return appName;
     }

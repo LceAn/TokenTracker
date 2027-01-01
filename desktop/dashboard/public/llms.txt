@@ -17,7 +17,7 @@ at https://github.com/xiufengsun/TokenTracker.
 
 ## Priority URLs
 - [Homepage](__TOKENTRACKER_SITE_ORIGIN__/)
-- [Source and releases](https://github.com/LceAn/TokenTracker)
+- [Source and releases](https://github.com/LceAn/DuneTally)
 - [Leaderboard](__TOKENTRACKER_SITE_ORIGIN__/leaderboard)
 - [Reset Radar](__TOKENTRACKER_SITE_ORIGIN__/reset-radar)
 - [What the community edition adds](__TOKENTRACKER_SITE_ORIGIN__/features) — the highlights, the comparison with the original project's cloud, and which way to run it is for whom
@@ -29,8 +29,8 @@ at https://github.com/xiufengsun/TokenTracker.
 ## Product
 - Downloads: `TokenTracker-Setup.exe` (Windows), `TokenTrackerBar.dmg` (macOS),
   `.AppImage` / `.deb` / `.rpm` (Linux) from
-  [Releases](https://github.com/LceAn/TokenTracker/releases/latest)
-- [Latest release](https://github.com/LceAn/TokenTracker/releases/latest)
+  [Releases](https://github.com/LceAn/DuneTally/releases/latest)
+- [Latest release](https://github.com/LceAn/DuneTally/releases/latest)
 - The npm package `tokentracker-cli` is the official upstream build and does not
   include this fork's changes.
 - The cloud can be self-hosted; see the server guide in the repository.
@@ -109,4 +109,4 @@ limits, projects, heatmap, skills, achievements, widgets, and settings.
 - Token counts only; prompts and conversation content are never collected.
 
 ## Contact
-- [GitHub issues](https://github.com/LceAn/TokenTracker/issues)
+- [GitHub issues](https://github.com/LceAn/DuneTally/issues)

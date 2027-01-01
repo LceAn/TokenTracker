@@ -33,7 +33,7 @@ const release = (tag, body = `Notes of ${tag}`) => ({
   name: tag,
   body,
   publishedAt: "2026-11-20T00:00:00Z",
-  htmlUrl: `https://github.com/LceAn/TokenTracker/releases/tag/${tag}`,
+  htmlUrl: `https://github.com/LceAn/DuneTally/releases/tag/${tag}`,
   prerelease: false,
   draft: false,
 });
@@ -121,7 +121,7 @@ describe("UpdatesDialog with an update to install", () => {
   it("leads a reader without the native updater to the release page", () => {
     renderDialog();
     const download = screen.getByRole("link", { name: "updates.download" });
-    expect(download).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/releases/tag/v2.1.0");
+    expect(download).toHaveAttribute("href", "https://github.com/LceAn/DuneTally/releases/tag/v2.1.0");
     expect(screen.queryByRole("button", { name: "updates.updateInApp" })).toBeNull();
   });
 

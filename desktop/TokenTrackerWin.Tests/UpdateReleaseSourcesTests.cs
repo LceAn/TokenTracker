@@ -14,9 +14,9 @@ namespace TokenTrackerWin.Tests;
 /// </summary>
 public sealed class UpdateReleaseSourcesTests
 {
-    private const string GiteeList = "https://gitee.com/api/v5/repos/LceAn/TokenTracker/releases?per_page=10";
-    private const string GitHubList = "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10";
-    private const string SetupUrl = "https://gitee.com/lcean/TokenTracker/releases/download/v2.1.2/TokenTracker-Setup.exe";
+    private const string GiteeList = "https://gitee.com/api/v5/repos/LceAn/DuneTally/releases?per_page=10";
+    private const string GitHubList = "https://api.github.com/repos/LceAn/DuneTally/releases?per_page=10";
+    private const string SetupUrl = "https://gitee.com/lcean/DuneTally/releases/download/v2.1.2/TokenTracker-Setup.exe";
     private const long SetupSize = 86_938_397;
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class UpdateReleaseSourcesTests
         Assert.Equal("2.1.2", release.Version);
         Assert.Equal(SetupUrl, release.SetupUrl);
         Assert.Equal(SetupSize, release.SetupSize);
-        Assert.Equal("https://gitee.com/lcean/TokenTracker/releases/download/v2.1.2/SHA256SUMS", release.ChecksumsUrl);
+        Assert.Equal("https://gitee.com/lcean/DuneTally/releases/download/v2.1.2/SHA256SUMS", release.ChecksumsUrl);
         // The list first, then the address for the length GitHub would have sent.
         Assert.Equal([(HttpMethod.Get, GiteeList), (HttpMethod.Head, SetupUrl)], calls);
     }
@@ -77,7 +77,7 @@ public sealed class UpdateReleaseSourcesTests
               "prerelease": false,
               "draft": false,
               "assets": [
-                { "name": "TokenTracker-Setup.exe", "size": 900, "browser_download_url": "https://github.com/LceAn/TokenTracker/releases/download/v2.1.5/TokenTracker-Setup.exe" }
+                { "name": "TokenTracker-Setup.exe", "size": 900, "browser_download_url": "https://github.com/LceAn/DuneTally/releases/download/v2.1.5/TokenTracker-Setup.exe" }
               ]
             }
             """);
@@ -87,7 +87,7 @@ public sealed class UpdateReleaseSourcesTests
         var release = await client.FetchLatestAsync(UpdateChannel.Fork, allowPrerelease: false, UpdateReleaseClient.Source.GitHub, default);
 
         Assert.Equal("2.1.5", release.Version);
-        Assert.Equal("https://api.github.com/repos/LceAn/TokenTracker/releases/latest", calls[^1]);
+        Assert.Equal("https://api.github.com/repos/LceAn/DuneTally/releases/latest", calls[^1]);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class UpdateReleaseSourcesTests
           "draft": false,
           "assets": [
             { "name": "TokenTracker-Setup.exe", "browser_download_url": "{{SetupUrl}}"{{size}} },
-            { "name": "SHA256SUMS", "browser_download_url": "https://gitee.com/lcean/TokenTracker/releases/download/v2.1.2/SHA256SUMS" }
+            { "name": "SHA256SUMS", "browser_download_url": "https://gitee.com/lcean/DuneTally/releases/download/v2.1.2/SHA256SUMS" }
           ]
         }]
         """;
@@ -169,7 +169,7 @@ public sealed class UpdateReleaseSourcesTests
 
     private static string GitHubReleases(bool prerelease)
     {
-        const string asset = "https://github.com/LceAn/TokenTracker/releases/download/";
+        const string asset = "https://github.com/LceAn/DuneTally/releases/download/";
         return $$"""
         [{
           "tag_name": "v2.2.0",

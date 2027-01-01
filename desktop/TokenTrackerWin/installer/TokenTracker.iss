@@ -37,9 +37,9 @@
   #define MyAppUpstreamVersion ""
 #endif
 
-#define MyAppName "TokenTracker"
-#define MyAppExeName "TokenTracker.exe"
-#define MyAppURL "https://github.com/LceAn/TokenTracker"
+#define MyAppName "DuneTally"
+#define MyAppExeName "DuneTally.exe"
+#define MyAppURL "https://github.com/LceAn/DuneTally"
 #ifndef PayloadDir
   #define PayloadDir "..\publish"
 #endif
@@ -52,12 +52,12 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ; What "Apps & features" shows: the edition is the point, so it is in the
 ; name and the publisher line.
-UninstallDisplayName={#MyAppName} Community Edition
-AppPublisher=TokenTracker Community Edition (LceAn)
+UninstallDisplayName={#MyAppName}
+AppPublisher=LceAn
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}/releases
-AppComments=Community edition of TokenTracker, maintained by LceAn. Based on upstream {#MyAppUpstreamVersion}.
+AppComments=DuneTally by LceAn, based on TokenTracker by xiufengsun (MIT).
 ; Per-user install: no admin rights, lands in %LOCALAPPDATA%\Programs.
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\{#MyAppName}
@@ -68,7 +68,7 @@ OutputDir=Output
 #ifdef RuntimeKey
 OutputBaseFilename=TokenTracker-Update-{#RuntimeKey}
 #else
-OutputBaseFilename=TokenTracker-Setup-v{#MyAppVersion}
+OutputBaseFilename=DuneTally-Setup-v{#MyAppVersion}
 #endif
 Compression=lzma2/max
 SolidCompression=yes
@@ -102,67 +102,67 @@ Name: "chinesetraditional"; MessagesFile: "ChineseTraditional.isl"
 ; The welcome page's own words, per language: the stock ones name the app
 ; only, and the edition is what someone is about to install.
 [Messages]
-english.WelcomeLabel1=Welcome to the TokenTracker Community Edition Setup Wizard
-english.WelcomeLabel2=This wizard installs TokenTracker Community Edition {#MyAppVersion} on your computer. It does not need administrator rights. The next page says what the community edition is, and what to know before installing.
-chinesesimplified.WelcomeLabel1=欢迎使用 TokenTracker 社区版安装向导
-chinesesimplified.WelcomeLabel2=这个安装程序会把 TokenTracker 社区版 {#MyAppVersion} 装到你的电脑上，不需要管理员权限。下一页说明社区版是什么，以及安装前要知道的事。
-chinesetraditional.WelcomeLabel1=歡迎使用 TokenTracker 社群版安裝精靈
-chinesetraditional.WelcomeLabel2=這個安裝程式會把 TokenTracker 社群版 {#MyAppVersion} 安裝到你的電腦，不需要系統管理員權限。下一頁說明社群版是什麼，以及安裝前要知道的事。
+english.WelcomeLabel1=Welcome to DuneTally
+english.WelcomeLabel2=Install DuneTally {#MyAppVersion} for this Windows account. No administrator access is needed.
+chinesesimplified.WelcomeLabel1=欢迎安装 DuneTally · 砂记
+chinesesimplified.WelcomeLabel2=即将为当前 Windows 用户安装 DuneTally {#MyAppVersion}，无需管理员权限。
+chinesetraditional.WelcomeLabel1=歡迎安裝 DuneTally · 砂記
+chinesetraditional.WelcomeLabel2=即將為目前的 Windows 使用者安裝 DuneTally {#MyAppVersion}，不需系統管理員權限。
 
 [CustomMessages]
-english.CommunityCaption=About this edition
-english.CommunityDescription=What the community edition is, and what was found on this computer.
-english.IntroWhat=TokenTracker Community Edition is built on the open-source project TokenTracker by @xiufengsun (MIT license) and maintained by LceAn. Token Tracker counts the usage of your AI coding tools locally, on your own computer, and never reads the conversations.
-english.IntroCloud=The edition adds a choice of cloud under Settings: the official cloud, this fork's hosted instance (free), or a server you deploy yourself. New installs start on the hosted instance.
-english.IntroBased=Based on upstream {#MyAppUpstreamVersion}. Free to use, under the MIT license.
+english.CommunityCaption=About DuneTally
+english.CommunityDescription=Check your installation before continuing.
+english.IntroWhat=DuneTally tracks AI coding usage and cost locally, with a dashboard, a system tray and desktop widgets.
+english.IntroCloud=Use it locally or connect DuneTally Server to sync devices. Choose a server in Settings.
+english.IntroBased=Based on TokenTracker by @xiufengsun (MIT).
 english.IntroLink=Project page and source code
-english.FoundCommunity=TokenTracker Community Edition %1 is already installed on this computer. %2
+english.FoundCommunity=Version %1 is installed. %2
 english.UpgradeAction=It will be upgraded in place to %1. Your usage data and settings are kept.
 english.RepairAction=%1 will be installed again over it. Your usage data and settings are kept.
 english.DowngradeAction=This is an older version than the one installed: installing it goes back to %1. Your usage data and settings are kept.
-english.FoundOfficial=The official TokenTracker %1 is installed on this computer. The community edition installs into the same place and replaces it; your usage data and settings are kept. To go back to the official release later, run its installer again.
+english.FoundOfficial=TokenTracker %1 is installed. DuneTally will replace it in its current folder and reuse its settings.
 english.DataKept=Setup replaces the program files only. Your data folder and settings are left alone, and uninstalling does not remove them either.
-english.RunningCaption=TokenTracker is running
+english.RunningCaption=Close the running app
 english.RunningDescription=It has to close before the new version can be installed.
-english.RunningText=Next asks TokenTracker to save its state and quit, then goes on with the setup; you can open it again afterwards. To install later instead, choose Cancel.
-english.RunningOldText=This version of TokenTracker cannot be asked to quit: setup closes it when it installs the files, and your usage data is not affected. To quit it yourself first, choose Cancel, then choose Quit in its tray menu.
-english.StillRunning=TokenTracker did not quit within 10 seconds. Continuing will end it by force; your usage data is not affected. Continue?
+english.RunningText=Continue to close the running app and install DuneTally. Choose Cancel to install later.
+english.RunningOldText=This older version must close before installation. You can also cancel and exit it from the tray first.
+english.StillRunning=The app is still running after 10 seconds. Continue and force it to close?
 
-chinesesimplified.CommunityCaption=关于社区版
-chinesesimplified.CommunityDescription=社区版是什么，以及这台电脑上已经装了什么。
-chinesesimplified.IntroWhat=TokenTracker 社区版基于开源项目 TokenTracker（作者 @xiufengsun，MIT 协议），由 LceAn 维护。它在你的电脑上本地统计各个 AI 编程工具的用量，不读取对话内容。
-chinesesimplified.IntroCloud=社区版多了「在设置里切换云端」：官方云、本分支的在线版（免费），或自己部署的服务器。新安装默认连在线版。
-chinesesimplified.IntroBased=基于上游 {#MyAppUpstreamVersion}。免费使用，同样以 MIT 协议发布。
+chinesesimplified.CommunityCaption=关于 DuneTally
+chinesesimplified.CommunityDescription=继续前请确认安装信息。
+chinesesimplified.IntroWhat=DuneTally 在本机统计 AI 编程用量和费用，可在用量页、系统托盘和桌面小组件中查看。
+chinesesimplified.IntroCloud=可离线使用，也可在设置中连接 DuneTally Server，同步多台设备的用量。
+chinesesimplified.IntroBased=基于 @xiufengsun 的 TokenTracker 二次开发（MIT）。
 chinesesimplified.IntroLink=项目主页与源代码
-chinesesimplified.FoundCommunity=这台电脑上已经安装了 TokenTracker 社区版 %1。%2
+chinesesimplified.FoundCommunity=已安装版本 %1。%2
 chinesesimplified.UpgradeAction=安装会原地升级到 %1，用量数据和设置都会保留。
 chinesesimplified.RepairAction=安装会在它上面重新安装 %1，用量数据和设置都会保留。
 chinesesimplified.DowngradeAction=这是比已安装版本更旧的版本，安装后会降级到 %1。用量数据和设置都会保留。
-chinesesimplified.FoundOfficial=这台电脑上已经安装了官方版 TokenTracker %1。社区版会安装在同一位置并替换它；用量数据和设置都会保留。以后想换回官方版，运行官方的安装包即可。
+chinesesimplified.FoundOfficial=检测到 TokenTracker %1。DuneTally 将安装到原目录，替换原程序并沿用设置。
 chinesesimplified.DataKept=安装只替换程序文件，不改动你的数据目录和设置；卸载时也不会删除它们。
-chinesesimplified.RunningCaption=TokenTracker 正在运行
+chinesesimplified.RunningCaption=退出正在运行的程序
 chinesesimplified.RunningDescription=安装新版本之前，需要先关闭它。
-chinesesimplified.RunningText=点「下一步」会让 TokenTracker 先保存状态并退出，然后继续安装；安装完成后可以重新打开它。想以后再安装，请点「取消」。
-chinesesimplified.RunningOldText=这个版本的 TokenTracker 不能应请求退出：安装程序会在替换文件时直接关闭它，用量数据不受影响。想先自己退出，请点「取消」，再在它的托盘菜单里点「退出」。
-chinesesimplified.StillRunning=TokenTracker 没有在 10 秒内退出。继续安装会强制结束它，用量数据不受影响。要继续吗？
+chinesesimplified.RunningText=选择「下一步」退出当前程序并继续安装。也可选择「取消」稍后再安装。
+chinesesimplified.RunningOldText=安装前需要退出旧版程序。你也可以先取消安装，再从托盘菜单退出旧版。
+chinesesimplified.StillRunning=程序在 10 秒内未退出。要强制关闭并继续安装吗？
 
-chinesetraditional.CommunityCaption=關於社群版
-chinesetraditional.CommunityDescription=社群版是什麼，以及這台電腦上已經安裝了什麼。
-chinesetraditional.IntroWhat=TokenTracker 社群版基於開源專案 TokenTracker（作者 @xiufengsun，MIT 授權），由 LceAn 維護。它在你的電腦上本機統計各個 AI 程式設計工具的用量，不讀取對話內容。
-chinesetraditional.IntroCloud=社群版多了「在設定裡切換雲端」：官方雲、本分支的線上版（免費），或自己部署的伺服器。新安裝預設連線上版。
-chinesetraditional.IntroBased=基於上游 {#MyAppUpstreamVersion}。免費使用，同樣以 MIT 授權發佈。
+chinesetraditional.CommunityCaption=關於 DuneTally
+chinesetraditional.CommunityDescription=繼續前請確認安裝資訊。
+chinesetraditional.IntroWhat=DuneTally 在本機統計 AI 程式設計用量與費用，可在用量頁面、系統匣與桌面小工具中查看。
+chinesetraditional.IntroCloud=可離線使用，也可在設定中連線至 DuneTally Server，同步多台裝置的用量。
+chinesetraditional.IntroBased=基於 @xiufengsun 的 TokenTracker 二次開發（MIT）。
 chinesetraditional.IntroLink=專案首頁與原始碼
-chinesetraditional.FoundCommunity=這台電腦上已經安裝了 TokenTracker 社群版 %1。%2
+chinesetraditional.FoundCommunity=已安裝版本 %1。%2
 chinesetraditional.UpgradeAction=安裝會原地升級到 %1，用量資料和設定都會保留。
 chinesetraditional.RepairAction=安裝會在它之上重新安裝 %1，用量資料和設定都會保留。
 chinesetraditional.DowngradeAction=這是比已安裝版本更舊的版本，安裝後會降級到 %1。用量資料和設定都會保留。
-chinesetraditional.FoundOfficial=這台電腦上已經安裝了官方版 TokenTracker %1。社群版會安裝到同一個位置並取代它；用量資料和設定都會保留。之後想換回官方版，執行官方的安裝檔即可。
+chinesetraditional.FoundOfficial=偵測到 TokenTracker %1。DuneTally 將安裝在原目錄，取代原程式並沿用設定。
 chinesetraditional.DataKept=安裝只替換程式檔案，不改動你的資料目錄和設定；解除安裝時也不會刪除它們。
-chinesetraditional.RunningCaption=TokenTracker 正在執行
+chinesetraditional.RunningCaption=結束正在執行的程式
 chinesetraditional.RunningDescription=安裝新版本之前，需要先關閉它。
-chinesetraditional.RunningText=按「下一步」會讓 TokenTracker 先儲存狀態並結束，然後繼續安裝；安裝完成後可以重新開啟它。想之後再安裝，請按「取消」。
-chinesetraditional.RunningOldText=這個版本的 TokenTracker 不能應請求退出：安裝程式會在取代檔案時直接關閉它，用量資料不受影響。想先自己退出，請按「取消」，再在它的系統匣選單裡按「退出」。
-chinesetraditional.StillRunning=TokenTracker 沒有在 10 秒內結束。繼續安裝會強制結束它，用量資料不受影響。要繼續嗎？
+chinesetraditional.RunningText=按「下一步」結束目前的程式並繼續安裝，或按「取消」稍後再安裝。
+chinesetraditional.RunningOldText=安裝前需要結束舊版程式。也可以先取消安裝，再從系統匣選單結束舊版。
+chinesetraditional.StillRunning=程式在 10 秒內未結束。要強制關閉並繼續安裝嗎？
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -171,6 +171,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 ; The fork builder passes a normalized absolute path so the extra
 ; "installer\..\" does not push long dependency paths past MAX_PATH.
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+
+; The old updater restarts the previous path. Supply an apphost for the
+; new DLL only where the legacy executable was already installed.
+Source: "{#PayloadDir}\{#MyAppExeName}"; DestDir: "{app}"; DestName: "TokenTracker.exe"; Flags: ignoreversion; Check: HasLegacyHost
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\EmbeddedServer\tokentracker\dashboard\hot"
@@ -279,12 +283,26 @@ end;
 // Anything else — an older community build, the official release, an app this
 // setup has no entry for — is closed by the Restart Manager when the files are
 // laid down (CloseApplications=force), as it always was.
+function HasLegacyHost(): Boolean;
+begin
+  Result := (InstalledDir <> '') and
+    (CompareText(RemoveBackslashUnlessRoot(InstalledDir), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0) and
+    FileExists(AddBackslash(InstalledDir) + 'TokenTracker.exe');
+end;
+
+function InstalledTrayExe(): String;
+begin
+  Result := AddBackslash(InstalledDir) + '{#MyAppExeName}';
+  if not FileExists(Result) then
+    Result := AddBackslash(InstalledDir) + 'TokenTracker.exe';
+end;
+
 function CanAskTrayToQuit(): Boolean;
 begin
   Result := IsCommunityVersion(InstalledVersion) and
     (CompareVersions(InstalledVersion, FirstQuitAwareVersion) >= 0);
   if Result then
-    Result := FileExists(AddBackslash(InstalledDir) + '{#MyAppExeName}');
+    Result := FileExists(InstalledTrayExe());
 end;
 
 function InitializeSetup(): Boolean;
@@ -303,7 +321,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Manifest: String;
 begin
-  Result := 'This update needs a matching TokenTracker installation. Please use TokenTracker-Setup.exe.';
+  Result := 'This update needs a matching DuneTally installation. Please use DuneTally-Setup.exe.';
   if CompareText(RemoveBackslashUnlessRoot(InstalledDir), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) <> 0 then Exit;
   Manifest := ExpandConstant('{app}\TokenTracker.runtime.json');
   if not FileExists(Manifest) then Exit;
@@ -419,7 +437,7 @@ begin
   Result := False;
   if not CanAskTrayToQuit() then
     Exit;
-  Exe := AddBackslash(InstalledDir) + '{#MyAppExeName}';
+  Exe := InstalledTrayExe();
   Log('Asking the running TokenTracker to quit: ' + Exe + ' --quit');
   ShellExec('open', Exe, '--quit', InstalledDir, SW_HIDE, ewNoWait, ErrorCode);
   Started := GetTickCount;

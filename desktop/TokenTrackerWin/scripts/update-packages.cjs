@@ -18,7 +18,7 @@ function partition(name) {
   // npm writes the CLI version here even if every installed dependency is identical.
   // Ship this one file with the CLI and verify it in the host manifest.
   if (name === npmLock) return "app";
-  if (/^TokenTracker\.(exe|dll|pdb|deps\.json|runtimeconfig\.json)$/.test(name)
+  if (/^DuneTally\.(exe|dll|pdb|deps\.json|runtimeconfig\.json)$/.test(name)
     || name.startsWith("assets/")
     || /^EmbeddedServer\/tokentracker\/(bin\/|src\/|package(-lock)?\.json$)/.test(name)) return "app";
   return "runtime";
@@ -43,7 +43,7 @@ function prepare(publish, lite, nativeInputs, previousRuntime) {
     if (kind === "dashboard") continue;
     (kind === "app" ? app : runtime)[name] = hash(fs.readFileSync(file));
   }
-  for (const name of ["EmbeddedServer/node.exe", "TokenTracker.dll", "TokenTracker.exe",
+  for (const name of ["EmbeddedServer/node.exe", "DuneTally.dll", "DuneTally.exe",
     "EmbeddedServer/tokentracker/bin/tracker.js", ...["index", "pet", "quota"].map((p) => dashboard + "dist/" + p + ".html")]) {
     if (!fs.existsSync(path.join(publish, name))) throw new Error("Missing " + name);
   }
@@ -65,7 +65,7 @@ function prepare(publish, lite, nativeInputs, previousRuntime) {
   // Recompiling with the next fork version changes the PE resources and PDB
   // even for a UI-only release. Use the tracked host inputs for compatibility,
   // but still check the installed binary bytes against that build's own list.
-  const stableApp = Object.entries(app).filter(([name]) => !/^TokenTracker\.(exe|dll|pdb)$/.test(name));
+  const stableApp = Object.entries(app).filter(([name]) => !/^DuneTally\.(exe|dll|pdb)$/.test(name));
   const hostKey = hash(JSON.stringify([1, runtimeKey, nativeInputs, stableApp]));
   fs.writeFileSync(path.join(publish, runtimeManifest), runtimeJson);
   fs.writeFileSync(path.join(publish, hostManifest), JSON.stringify({ Key: hostKey, RuntimeKey: runtimeKey, Files: app }));

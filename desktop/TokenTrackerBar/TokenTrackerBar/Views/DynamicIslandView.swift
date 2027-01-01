@@ -532,7 +532,7 @@ struct DynamicIslandView: View {
             Spacer()
 
             Button(action: {
-                if let url = URL(string: "https://github.com/LceAn/TokenTracker") {
+                if let url = URL(string: "https://github.com/LceAn/DuneTally") {
                     NSWorkspace.shared.open(url)
                 }
             }) {
@@ -946,7 +946,7 @@ final class GitHubStarStore: ObservableObject {
     }
 
     func fetchStars() {
-        guard let url = URL(string: "https://api.github.com/repos/LceAn/TokenTracker") else { return }
+        guard let url = URL(string: "https://api.github.com/repos/LceAn/DuneTally") else { return }
         var request = URLRequest(url: url, timeoutInterval: 10)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         Task {

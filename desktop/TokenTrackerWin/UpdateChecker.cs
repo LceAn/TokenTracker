@@ -749,7 +749,7 @@ internal sealed class UpdateChecker
     private static void LaunchSilentInstaller(string setupPath, bool openDashboardAfterUpdate)
     {
         var appExe = Environment.ProcessPath
-                     ?? Path.Combine(AppContext.BaseDirectory, "TokenTracker.exe");
+                     ?? Path.Combine(AppContext.BaseDirectory, "DuneTally.exe");
 
         var arguments = BuildSilentInstallerArguments(setupPath, appExe, openDashboardAfterUpdate);
 

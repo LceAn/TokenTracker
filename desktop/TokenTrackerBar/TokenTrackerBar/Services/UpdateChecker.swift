@@ -8,7 +8,7 @@ final class UpdateChecker {
 
     /// The fork's releases: the page this app's DMGs are published on (the
     /// dashboard's update check reads the same ones).
-    private let releaseURL: String = "https://github.com/LceAn/TokenTracker/releases/latest"
+    private let releaseURL: String = "https://github.com/LceAn/DuneTally/releases/latest"
 
     /// Observable status for menu item display
     private(set) var statusText: String? = nil {

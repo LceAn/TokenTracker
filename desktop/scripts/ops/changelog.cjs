@@ -13,7 +13,7 @@ const path = require('path');
 const DESKTOP = path.resolve(__dirname, '..', '..');
 const CHANGELOG = path.join(DESKTOP, '..', 'CHANGELOG.md');
 const FORK_VERSION = path.join(DESKTOP, 'FORK_VERSION');
-const RELEASES = 'https://github.com/LceAn/TokenTracker/releases/tag';
+const RELEASES = 'https://github.com/LceAn/DuneTally/releases/tag';
 
 const UNRELEASED = '未发布';
 const ENTRY_HEADING = /^## \[([^\]]+)\](?:\s+—\s+(\d{4}-\d{2}-\d{2}))?(?:\s+·\s+上游 (v\d+\.\d+\.\d+))?\s*$/;

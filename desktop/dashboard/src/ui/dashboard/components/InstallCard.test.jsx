@@ -80,7 +80,7 @@ describe("the card while there is nothing to show yet", () => {
 
     expect(screen.getByText(LABELS["dashboard.install.card.account_title"])).toBeInTheDocument();
     expect(screen.getByRole("link", { name: LABELS["dashboard.install.card.desktop_action"] }))
-      .toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/releases");
+      .toHaveAttribute("href", "https://github.com/LceAn/DuneTally/releases");
 
     const command = screen.getByRole("button", { name: LABELS["dashboard.install.card.cli_aria"] });
     expect(command).toHaveTextContent('export TOKENTRACKER_INSFORGE_BASE_URL="https://example.invalid"');

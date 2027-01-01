@@ -17,11 +17,11 @@ public sealed class UpdateChannelTests
     private static readonly InstalledRelease LegacyForkBuild = new(UpdateChannel.Fork, "1.5.29", 1);
     private static readonly InstalledRelease OfficialBuild = new(UpdateChannel.Official, "1.5.28", null);
 
-    private const string ForkApi = "https://api.github.com/repos/LceAn/TokenTracker/releases/latest";
-    private const string ForkPage = "https://github.com/LceAn/TokenTracker/releases/latest";
-    private const string ForkTagPage = "https://github.com/LceAn/TokenTracker/releases/tag/v2.0.1";
+    private const string ForkApi = "https://api.github.com/repos/LceAn/DuneTally/releases/latest";
+    private const string ForkPage = "https://github.com/LceAn/DuneTally/releases/latest";
+    private const string ForkTagPage = "https://github.com/LceAn/DuneTally/releases/tag/v2.0.1";
     private const string OfficialApi = "https://api.github.com/repos/xiufengsun/TokenTracker/releases/latest";
-    private const string ForkDownloads = "https://github.com/LceAn/TokenTracker/releases/download/v2.0.1/";
+    private const string ForkDownloads = "https://github.com/LceAn/DuneTally/releases/download/v2.0.1/";
     private const string OfficialDownloads = "https://github.com/xiufengsun/TokenTracker/releases/download/v1.5.28/";
 
     // ── identity ───────────────────────────────────────────────────────
@@ -197,7 +197,7 @@ public sealed class UpdateChannelTests
     [Fact]
     public async Task ForkChannelStillParsesTheTagOfTheForksFirstRelease()
     {
-        using var http = Http(_ => ApiRelease("v1.5.29-fork.1", "https://github.com/LceAn/TokenTracker/releases/download/v1.5.29-fork.1/"));
+        using var http = Http(_ => ApiRelease("v1.5.29-fork.1", "https://github.com/LceAn/DuneTally/releases/download/v1.5.29-fork.1/"));
         var resolver = new UpdateReleaseClient(http);
 
         var release = await resolver.FetchLatestAsync(UpdateChannel.Fork, CancellationToken.None);

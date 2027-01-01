@@ -17,7 +17,7 @@ function fixture(t) {
     fs.writeFileSync(file, content);
   };
   const dashboard = "EmbeddedServer/tokentracker/dashboard";
-  for (const name of ["TokenTracker.exe", "TokenTracker.dll", "coreclr.dll", "EmbeddedServer/node.exe",
+  for (const name of ["DuneTally.exe", "DuneTally.dll", "coreclr.dll", "EmbeddedServer/node.exe",
     "EmbeddedServer/tokentracker/bin/tracker.js", "EmbeddedServer/tokentracker/node_modules/lib/index.js",
     ...["index", "pet", "quota"].map((page) => dashboard + "/dist/" + page + ".html")]) put(name, name);
   function build(source = "host", previousRuntime) {
@@ -47,7 +47,7 @@ test("UI, CLI, native and dependency changes select the correct download", (t) =
   const { build, put, dashboard } = fixture(t);
   const base = build();
   put(dashboard + "/dist/index.html", "new dashboard");
-  put("TokenTracker.dll", "rebuilt with a new FileVersion");
+  put("DuneTally.dll", "rebuilt with a new FileVersion");
   assert.equal(build().hostKey, base.hostKey);
   assert.notEqual(build("new native code").hostKey, base.hostKey);
   put("EmbeddedServer/tokentracker/bin/tracker.js", "new CLI");

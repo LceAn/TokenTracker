@@ -20,7 +20,7 @@ const link = (label, href) => ({ type: "link", href, children: [text(label)] });
 
 describe("safeHref", () => {
   it("keeps the addresses a browser may follow", () => {
-    expect(safeHref("https://github.com/LceAn/TokenTracker/releases")).toBe("https://github.com/LceAn/TokenTracker/releases");
+    expect(safeHref("https://github.com/LceAn/DuneTally/releases")).toBe("https://github.com/LceAn/DuneTally/releases");
     expect(safeHref("http://example.com/a?b=1")).toBe("http://example.com/a?b=1");
     expect(safeHref("mailto:hi@example.com")).toBe("mailto:hi@example.com");
     expect(safeHref("  HTTPS://example.com  ")).toBe("HTTPS://example.com");
@@ -34,7 +34,7 @@ describe("safeHref", () => {
     "//example.com",
     "/releases",
     "#top",
-    "github.com/LceAn/TokenTracker",
+    "github.com/LceAn/DuneTally",
     "",
     "   ",
     null,
@@ -114,7 +114,7 @@ describe("parseReleaseNotes", () => {
     "> 中文在前，English after the rule.",
     "",
     "## 新功能",
-    "新增 **更新弹窗**，见 [发布页](https://github.com/LceAn/TokenTracker/releases)。",
+    "新增 **更新弹窗**，见 [发布页](https://github.com/LceAn/DuneTally/releases)。",
     "",
     "- 第一项",
     "- 第二项 `tokentracker sync`",
@@ -146,7 +146,7 @@ describe("parseReleaseNotes", () => {
       { type: "heading", level: 1, inline: [text("TokenTracker 2.1.0")] },
       { type: "quote", blocks: [{ type: "paragraph", inline: [text("中文在前，English after the rule.")] }] },
       { type: "heading", level: 2, inline: [text("新功能")] },
-      { type: "paragraph", inline: [text("新增 "), strong("更新弹窗"), text("，见 "), link("发布页", "https://github.com/LceAn/TokenTracker/releases"), text("。")] },
+      { type: "paragraph", inline: [text("新增 "), strong("更新弹窗"), text("，见 "), link("发布页", "https://github.com/LceAn/DuneTally/releases"), text("。")] },
       {
         type: "list",
         ordered: false,
@@ -248,18 +248,18 @@ const V200 = [
   "",
   "---",
   "",
-  "**2.0.0** is the first release this fork numbers itself. The previous release was [v1.5.29-fork.1](https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1).",
+  "**2.0.0** is the first release this fork numbers itself. The previous release was [v1.5.29-fork.1](https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1).",
   "",
   "## What is in it",
   "",
   "**The fork's own additions**:",
   "",
   "- Switch the cloud backend in Settings (official ⇄ self-hosted), with a connection test.",
-  "- A [server deployment guide](https://github.com/LceAn/TokenTracker/blob/main/server/README.en.md).",
+  "- A [server deployment guide](https://github.com/LceAn/DuneTally/blob/main/server/README.en.md).",
   "",
   "All three platforms are built from the same source (this tag), including switching the cloud backend under Settings → Cloud.",
   "",
-  "**Opening it on macOS the first time.** If macOS says the app is damaged, run `xattr -cr /Applications/TokenTracker.app` in Terminal and open it again. See https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0.",
+  "**Opening it on macOS the first time.** If macOS says the app is damaged, run `xattr -cr /Applications/TokenTracker.app` in Terminal and open it again. See https://github.com/LceAn/DuneTally/releases/tag/v2.0.0.",
   "",
   "## Upgrading",
   "",
@@ -336,20 +336,20 @@ describe("splitReleaseNotes", () => {
       inline: [
         strong("2.0.0"),
         text(" is the first release this fork numbers itself. The previous release was "),
-        link("v1.5.29-fork.1", "https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1"),
+        link("v1.5.29-fork.1", "https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1"),
         text("."),
       ],
     });
     expect(english[3].items[1]).toEqual({
       inline: [
         text("A "),
-        link("server deployment guide", "https://github.com/LceAn/TokenTracker/blob/main/server/README.en.md"),
+        link("server deployment guide", "https://github.com/LceAn/DuneTally/blob/main/server/README.en.md"),
         text("."),
       ],
       children: [],
     });
     // The bare address ends before the sentence's full stop.
-    expect(english[5].inline.at(-2)).toEqual(link("https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0", "https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0"));
+    expect(english[5].inline.at(-2)).toEqual(link("https://github.com/LceAn/DuneTally/releases/tag/v2.0.0", "https://github.com/LceAn/DuneTally/releases/tag/v2.0.0"));
     expect(english[5].inline.at(-1)).toEqual(text("."));
 
     const chinese = parseReleaseNotes(splitReleaseNotes(V200, "zh"));

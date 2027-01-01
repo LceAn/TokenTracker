@@ -13,7 +13,7 @@ const path = require("node:path");
 //   node --test test/fork-links.test.js
 
 const DESKTOP = path.resolve(__dirname, "..");
-const FORK = "https://github.com/LceAn/TokenTracker";
+const FORK = "https://github.com/LceAn/DuneTally";
 const UPSTREAM = "https://github.com/xiufengsun/TokenTracker";
 
 const read = (relative) => fs.readFileSync(path.join(DESKTOP, relative), "utf8");
@@ -29,7 +29,7 @@ function assertLinks(text, file, { must = [], mustNot = [UPSTREAM] } = {}) {
 
 test("the dashboard names the fork's repository in one place", () => {
   const source = read("dashboard/src/lib/release-repo.js");
-  assert.match(source, /RELEASE_REPO = import\.meta\.env\.VITE_RELEASE_REPO \|\| "LceAn\/TokenTracker"/);
+  assert.match(source, /RELEASE_REPO = import\.meta\.env\.VITE_RELEASE_REPO \|\| "LceAn\/DuneTally"/);
   assert.ok(source.includes(`export const UPSTREAM_REPO_URL = "${UPSTREAM}"`), "the original project keeps its own address for the credit");
 });
 
@@ -75,7 +75,7 @@ test("the dashboard's pages point their project links at the fork", () => {
       /lib\/config"|lib\/release-repo";/.test(text),
       `${file} should take the address from config or release-repo rather than spell it out`,
     );
-    assert.ok(!text.includes("github.com/LceAn/TokenTracker"), `${file} spells the address out instead of taking it from the one place`);
+    assert.ok(!text.includes("github.com/LceAn/DuneTally"), `${file} spells the address out instead of taking it from the one place`);
   }
 });
 
@@ -107,7 +107,7 @@ test("the macOS app's GitHub links, star count and updater lead to the fork", ()
     assertLinks(read(file), file, { must: [FORK] });
   }
   assert.ok(
-    read("TokenTrackerBar/TokenTrackerBar/Views/DynamicIslandView.swift").includes("https://api.github.com/repos/LceAn/TokenTracker"),
+    read("TokenTrackerBar/TokenTrackerBar/Views/DynamicIslandView.swift").includes("https://api.github.com/repos/LceAn/DuneTally"),
     "the star count shown should be the fork's",
   );
 });

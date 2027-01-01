@@ -33,7 +33,7 @@ it.each([
   expect(normalizeCustomRepo(input)).toEqual({ error });
 });
 
-it.each(["xiufengsun/TokenTracker", "LceAn/TokenTracker", "https://github.com/lcean/tokentracker"])(
+it.each(["xiufengsun/TokenTracker", "LceAn/DuneTally", "https://github.com/lcean/dunetally"])(
   "leaves %s to the list, where it is a channel of its own",
   (input) => {
     expect(normalizeCustomRepo(input)).toEqual({ error: "builtin" });

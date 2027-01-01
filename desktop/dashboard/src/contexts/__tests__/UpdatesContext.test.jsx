@@ -12,7 +12,7 @@ vi.mock("../../hooks/use-native-settings.js", () => ({
 const release = (tag) => ({
   tag_name: tag,
   body: `Notes of ${tag}`,
-  html_url: `https://github.com/LceAn/TokenTracker/releases/tag/${tag}`,
+  html_url: `https://github.com/LceAn/DuneTally/releases/tag/${tag}`,
 });
 const ok = (releases) => ({ ok: true, json: async () => releases });
 // What GitHub answers in these tests. The build also carries a changelog,
@@ -98,13 +98,13 @@ describe("UpdatesProvider", () => {
     await settled(result);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10",
+      "https://api.github.com/repos/LceAn/DuneTally/releases?per_page=10",
       expect.anything(),
     );
   });
 
   it("asks the fork's repository when the build says so", async () => {
-    vi.stubEnv("VITE_RELEASE_REPO", "LceAn/TokenTracker");
+    vi.stubEnv("VITE_RELEASE_REPO", "LceAn/DuneTally");
     const { UpdatesProvider, useUpdates } = await loadFresh();
     // The provider reads its request from the address, so it lives in a router.
     const Wrapper = ({ children }) => (
@@ -116,7 +116,7 @@ describe("UpdatesProvider", () => {
     await settled(result);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/LceAn/TokenTracker/releases?per_page=10",
+      "https://api.github.com/repos/LceAn/DuneTally/releases?per_page=10",
       expect.anything(),
     );
     // GitHub's answer, over the changelog the build carries: the fork's first

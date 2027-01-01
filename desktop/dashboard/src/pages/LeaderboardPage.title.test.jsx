@@ -16,7 +16,7 @@ vi.mock("../lib/api", () => ({
 vi.mock("../lib/cloud-sync", () => ({ runCloudUsageSyncNow: vi.fn() }));
 vi.mock("../lib/config", () => ({
   getLeaderboardBaseUrl: () => "https://edge.example",
-  REPO_URL: "https://github.com/LceAn/TokenTracker",
+  REPO_URL: "https://github.com/LceAn/DuneTally",
 }));
 vi.mock("../lib/mock-data", () => ({ isMockEnabled: () => false }));
 vi.mock("../contexts/LoginModalContext.jsx", () => ({ useLoginModal: () => ({ openLoginModal: vi.fn() }) }));

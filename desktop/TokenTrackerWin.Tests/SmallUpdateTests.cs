@@ -35,7 +35,7 @@ public sealed class SmallUpdateTests : IDisposable
         {
             Key = new string('a', 64),
             RuntimeKey = runtime,
-            Files = new Dictionary<string, string> { ["TokenTracker.dll"] = Put("TokenTracker.dll", "host") }
+            Files = new Dictionary<string, string> { ["DuneTally.dll"] = Put("DuneTally.dll", "host") }
         });
         _app = UpdatePackages.AppPrefix + runtime + ".exe";
         _assets[Setup] = new byte[16000];
@@ -136,7 +136,7 @@ public sealed class SmallUpdateTests : IDisposable
     [Fact]
     public async Task AChangedHostStillReusesAnUnchangedRuntime()
     {
-        Put("TokenTracker.dll", "other host");
+        Put("DuneTally.dll", "other host");
         var checker = await Download();
         Assert.Equal([_app], _downloads);
         Assert.False(checker.IsDashboardUpdate);

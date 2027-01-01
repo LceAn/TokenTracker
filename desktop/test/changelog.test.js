@@ -15,7 +15,7 @@ const {
 // into a GitHub Release body.
 //   node --test test/changelog.test.js
 
-const FORK = "https://github.com/LceAn/TokenTracker/releases/tag";
+const FORK = "https://github.com/LceAn/DuneTally/releases/tag";
 const forkVersion = fs.readFileSync(path.join(__dirname, "..", "FORK_VERSION"), "utf8").trim();
 
 // A small file with everything the rules are about: the unreleased section

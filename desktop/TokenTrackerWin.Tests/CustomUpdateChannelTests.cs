@@ -59,8 +59,8 @@ public sealed class CustomUpdateChannelTests
     [InlineData("someone-/Repo")]
     [InlineData("someone/Repo-Extra-That-Goes-On-For-Far-More-Than-One-Hundred-Characters-In-Its-Name-And-Then-Some-More-And-Still-More")]
     [InlineData("xiufengsun/TokenTracker")]                    // a channel of its own, picked from the list
-    [InlineData("LceAn/TokenTracker")]
-    [InlineData("https://github.com/lcean/tokentracker")]
+    [InlineData("LceAn/DuneTally")]
+    [InlineData("https://github.com/lcean/dunetally")]
     public void AnythingElseIsNotARepositoryThisBuildWillFollow(string? input)
     {
         Assert.False(UpdateChannel.TryNormalizeCustomRepo(input, out _));
@@ -74,9 +74,9 @@ public sealed class CustomUpdateChannelTests
     [InlineData("custom", null, false, "xiufengsun/TokenTracker")]
     [InlineData("custom", "", false, "xiufengsun/TokenTracker")]
     [InlineData("custom", "not a repository", false, "xiufengsun/TokenTracker")]
-    [InlineData("custom", "LceAn/TokenTracker", false, "xiufengsun/TokenTracker")]
-    [InlineData("fork", "someone/TokenTracker-Build", false, "LceAn/TokenTracker")]
-    [InlineData("fork", null, false, "LceAn/TokenTracker")]
+    [InlineData("custom", "LceAn/DuneTally", false, "xiufengsun/TokenTracker")]
+    [InlineData("fork", "someone/TokenTracker-Build", false, "LceAn/DuneTally")]
+    [InlineData("fork", null, false, "LceAn/DuneTally")]
     [InlineData("official", "nonsense", false, "xiufengsun/TokenTracker")]
     [InlineData("Custom", "someone/TokenTracker-Build", false, "xiufengsun/TokenTracker")]
     public void APersistedCustomChannelResolvesOnlyWithItsRepository(string? id, string? repo, bool isCustom, string ownerRepo)

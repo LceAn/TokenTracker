@@ -9,16 +9,16 @@
 
     <item>
       <title>v2.0.0 — 社区分支第一个独立编号版本（基于上游 v1.5.34）</title>
-      <link>https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0</link>
-      <guid isPermaLink="false">https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0</guid>
+      <link>https://github.com/LceAn/DuneTally/releases/tag/v2.0.0</link>
+      <guid isPermaLink="false">https://github.com/LceAn/DuneTally/releases/tag/v2.0.0</guid>
       <pubDate>Sat, 29 Nov 2026 00:00:00 GMT</pubDate>
       <description>Windows、macOS 和 Linux 安装包；云端后端可自部署；设置里可以切换服务器；本站是社区版实例，全部免费。</description>
     </item>
 
     <item>
       <title>v1.5.29-fork.1 — 社区分支首个版本（基于上游 v1.5.29）</title>
-      <link>https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1</link>
-      <guid isPermaLink="false">https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1</guid>
+      <link>https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1</link>
+      <guid isPermaLink="false">https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
       <description>第一次发布：Windows 安装包，以及在设置里切换云端后端的改动。</description>
     </item>

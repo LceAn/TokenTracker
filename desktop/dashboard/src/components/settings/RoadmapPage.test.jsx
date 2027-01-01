@@ -71,7 +71,7 @@ describe("RoadmapPage", () => {
     render(<RoadmapPage />);
 
     const link = screen.getByRole("link", { name: "settings.roadmap.link" });
-    expect(link).toHaveAttribute("href", "https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md");
+    expect(link).toHaveAttribute("href", "https://github.com/LceAn/DuneTally/blob/main/ROADMAP.md");
     expect(link).toHaveAttribute("target", "_blank");
   });
 

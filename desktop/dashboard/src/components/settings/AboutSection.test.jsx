@@ -125,7 +125,7 @@ describe("AboutSection", () => {
     expect(screen.getByText("settings.about.intro.upstreamVersion:{" + '"version":"1.5.34"}')).toBeTruthy();
 
     const repo = screen.getByRole("link", { name: /settings.about.intro.github/i });
-    expect(repo.getAttribute("href")).toBe("https://github.com/LceAn/TokenTracker");
+    expect(repo.getAttribute("href")).toBe("https://github.com/LceAn/DuneTally");
     const site = screen.getByRole("link", { name: "settings.about.intro.website" });
     expect(site.getAttribute("href")).toBe("https://token.lcean.com");
     const upstream = screen.getByRole("link", { name: "settings.about.intro.upstreamLink" });
@@ -333,7 +333,7 @@ describe("AboutSection", () => {
     ]);
     expect(screen.queryByText("dependabot[bot]")).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/LceAn/TokenTracker/contributors?per_page=100",
+      "https://api.github.com/repos/LceAn/DuneTally/contributors?per_page=100",
       expect.objectContaining({ headers: expect.anything() }),
     );
     expect(screen.queryByText(/settings.about.contributors.topNote/)).toBeNull();
@@ -361,7 +361,7 @@ describe("AboutSection", () => {
     expect(within(screen.getByRole("list")).queryByText("person-00")).toBeNull();
 
     const viewAll = screen.getByRole("link", { name: /settings.about.contributors.viewAll/i });
-    expect(viewAll.getAttribute("href")).toBe("https://github.com/LceAn/TokenTracker/graphs/contributors");
+    expect(viewAll.getAttribute("href")).toBe("https://github.com/LceAn/DuneTally/graphs/contributors");
   });
 
   it("falls back to a readable message when the contributors request fails", async () => {

@@ -207,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File TokenTrackerWin\scripts\build-fork-rele
 ```bash
 curl -sS -X POST \
   -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/LceAn/TokenTracker/actions/workflows/fork-build-mac-linux.yml/dispatches \
+  https://api.github.com/repos/LceAn/DuneTally/actions/workflows/fork-build-mac-linux.yml/dispatches \
   --data '{"ref":"main","inputs":{"tag":"v<版本号>","run_tests":true,"only":"all"}}'
 ```
 
@@ -422,7 +422,7 @@ Push `main` and the tag first, then trigger it. Without `gh`, use the API:
 ```bash
 curl -sS -X POST \
   -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/LceAn/TokenTracker/actions/workflows/fork-build-mac-linux.yml/dispatches \
+  https://api.github.com/repos/LceAn/DuneTally/actions/workflows/fork-build-mac-linux.yml/dispatches \
   --data '{"ref":"main","inputs":{"tag":"v<version>","run_tests":true,"only":"all"}}'
 ```
 

@@ -7,4 +7,4 @@ Sitemap: __TOKENTRACKER_SITE_ORIGIN__/sitemap.xml
 
 # AI/agent discovery helpers
 # llms: __TOKENTRACKER_SITE_ORIGIN__/llms.txt
-# source: https://github.com/LceAn/TokenTracker
+# source: https://github.com/LceAn/DuneTally

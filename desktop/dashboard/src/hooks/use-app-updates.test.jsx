@@ -18,7 +18,7 @@ vi.mock("../lib/changelog", async (importOriginal) => {
   return { ...actual, changelogReleases: () => [], mergeReleases: (changelog, live) => [...(live || [])] };
 });
 
-const REPO = "LceAn/TokenTracker";
+const REPO = "LceAn/DuneTally";
 const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
 
 const release = (tag, extra = {}) => ({

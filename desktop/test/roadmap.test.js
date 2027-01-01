@@ -86,7 +86,7 @@ test("its links lead to this fork, to upstream, or to files in the repository", 
   for (const href of links) {
     if (/^https:\/\//.test(href)) {
       assert.ok(
-        href.startsWith("https://github.com/LceAn/TokenTracker/") || href.startsWith("https://github.com/xiufengsun/TokenTracker/"),
+        href.startsWith("https://github.com/LceAn/DuneTally/") || href.startsWith("https://github.com/xiufengsun/TokenTracker/"),
         `${href} is neither this fork nor upstream`,
       );
       continue;

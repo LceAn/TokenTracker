@@ -37,7 +37,7 @@ vi.mock("../lib/cloud-sync", () => ({
 vi.mock("../lib/config", async (importOriginal) => ({
   ...await importOriginal(),
   getLeaderboardBaseUrl: () => "https://edge.example",
-  REPO_URL: "https://github.com/LceAn/TokenTracker",
+  REPO_URL: "https://github.com/LceAn/DuneTally",
 }));
 
 vi.mock("../lib/mock-data", () => ({

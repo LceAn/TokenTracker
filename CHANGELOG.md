@@ -12,7 +12,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.13] — 2027-01-01 · 上游 v1.5.77
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.13
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.13
 
 ### 这一版有什么
 
@@ -58,7 +58,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.12] — 2027-01-01 · 上游 v1.5.72
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.12
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.12
 
 ### 这一版有什么
 
@@ -100,7 +100,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.11] — 2026-12-31 · 上游 v1.5.72
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.11
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.11
 
 ### 这一版有什么
 
@@ -146,7 +146,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.10] — 2026-12-30 · 上游 v1.5.72
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.10
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.10
 
 ### 这一版有什么
 
@@ -166,7 +166,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.9] — 2026-12-29 · 上游 v1.5.72
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.9
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.9
 
 ### 这一版有什么
 
@@ -184,7 +184,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.8] — 2026-12-26 · 上游 v1.5.72
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.8
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.8
 
 ### 这一版有什么
 
@@ -198,7 +198,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### 修复
 
-- **年度回顾最后一页的按钮改成了本分支的在线版和仓库。** 年度回顾（Wrapped）的最后一页有两个链接：「前往 TokenTracker 官网」和「在 GitHub 查看源码」，原来都还指向上游——官网是上游的 tokentracker.cc，源码是上游的 xiufengsun/TokenTracker，点进去是另一个项目和另一份代码。现在两个链接分别指向本分支的在线版（token.lcean.com）和仓库（github.com/LceAn/TokenTracker），最后一页上官网按钮的文字也换成了 `token.lcean.com`。同一处的其它地方一并改了：左上角点开「了解 TokenTracker」弹窗里的两个链接、分享菜单里复制的文案（里面带的两个地址）、存下来的海报和年度徽章图片左下角的签名（`token.lcean.com`），以及分享出去的回顾页上「生成我的年度回顾」的去向。网页版要随下一版发布一起换线上；桌面程序也一样，要等下一版装上才生效。
+- **年度回顾最后一页的按钮改成了本分支的在线版和仓库。** 年度回顾（Wrapped）的最后一页有两个链接：「前往 TokenTracker 官网」和「在 GitHub 查看源码」，原来都还指向上游——官网是上游的 tokentracker.cc，源码是上游的 xiufengsun/TokenTracker，点进去是另一个项目和另一份代码。现在两个链接分别指向本分支的在线版（token.lcean.com）和仓库（github.com/LceAn/DuneTally），最后一页上官网按钮的文字也换成了 `token.lcean.com`。同一处的其它地方一并改了：左上角点开「了解 TokenTracker」弹窗里的两个链接、分享菜单里复制的文案（里面带的两个地址）、存下来的海报和年度徽章图片左下角的签名（`token.lcean.com`），以及分享出去的回顾页上「生成我的年度回顾」的去向。网页版要随下一版发布一起换线上；桌面程序也一样，要等下一版装上才生效。
 
 ---
 
@@ -214,12 +214,12 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 #### Fixed
 
-- **The buttons on the Wrapped film's last page now lead to the fork's site and repository.** The last page of the annual review (Wrapped) carries two links, "Visit token.lcean.com" and "Source on GitHub"; they still pointed upstream — the original project's tokentracker.cc for the site and xiufengsun/TokenTracker for the source, which is another project and another codebase. They now lead to this fork's hosted site (token.lcean.com) and repository (github.com/LceAn/TokenTracker), and the site button's label on that page reads `token.lcean.com`. Everything else that shares those two addresses came along: the links in the About dialog opened from the top-left brand, the caption copied from the share menu, the signature on the saved poster and badge images (`token.lcean.com`), and where the "Create my recap" button on a shared recap page goes. The hosted web page takes it when the next version ships, and the desktop apps when they update to it.
+- **The buttons on the Wrapped film's last page now lead to the fork's site and repository.** The last page of the annual review (Wrapped) carries two links, "Visit token.lcean.com" and "Source on GitHub"; they still pointed upstream — the original project's tokentracker.cc for the site and xiufengsun/TokenTracker for the source, which is another project and another codebase. They now lead to this fork's hosted site (token.lcean.com) and repository (github.com/LceAn/DuneTally), and the site button's label on that page reads `token.lcean.com`. Everything else that shares those two addresses came along: the links in the About dialog opened from the top-left brand, the caption copied from the share menu, the signature on the saved poster and badge images (`token.lcean.com`), and where the "Create my recap" button on a shared recap page goes. The hosted web page takes it when the next version ships, and the desktop apps when they update to it.
 
 
 ## [2.2.7] — 2026-12-26 · 上游 v1.5.67
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.7
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.7
 
 ### 这一版有什么
 
@@ -251,7 +251,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.6] — 2026-12-21 · 上游 v1.5.59
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.6
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.6
 
 ### 这一版有什么
 
@@ -375,7 +375,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.5] — 2026-12-17 · 上游 v1.5.57
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.5
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.5
 
 ### 这一版有什么
 
@@ -529,7 +529,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.4] — 2026-12-14 · 上游 v1.5.44
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.4
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.4
 
 ### 这一版有什么
 
@@ -627,7 +627,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.2] — 2026-12-12 · 上游 v1.5.44
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.2
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.2
 
 ### 这一版有什么
 
@@ -709,7 +709,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.1] — 2026-12-10 · 上游 v1.5.44
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.1
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.1
 
 ### 这一版有什么
 
@@ -839,7 +839,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.2.0] — 2026-12-09 · 上游 v1.5.42
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.2.0
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.2.0
 
 ### 这一版有什么
 
@@ -931,7 +931,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.1.2] — 2026-12-07 · 上游 v1.5.42
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.2
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.1.2
 
 ### 这一版有什么
 
@@ -1007,7 +1007,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.1.1] — 2026-12-05 · 上游 v1.5.42
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.1
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.1.1
 
 ### 这一版有什么
 
@@ -1022,7 +1022,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - 侧边栏可以隐藏：「设置 → 外观」里关掉后页面更宽，左下角的按钮随时把它调回来。
 - 「静默启动」：Windows 的托盘菜单和「设置 → App 与更新」里各有一个开关，macOS 在菜单栏，Linux 在托盘菜单。开着时，启动后只待在托盘里，不打开面板，也不显示桌面宠物；再次手动启动时照常打开面板。
 - 「用量限制」里可以接入一个按模型上报额度的网关：填网关地址和 API 密钥（密钥只保存在本机），设每日、每周、每月的额度，额度消耗会显示在用量限制页和 macOS 的灵动岛里；网关临时不通时，保留故障前有效的读数。
-- 仓库里有了[路线图](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md)和[更新日志](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md)：接下来要做什么、每一版改了什么，都写在仓库里。发布页的说明由更新日志生成，和「更新内容」页是同一份。
+- 仓库里有了[路线图](https://github.com/LceAn/DuneTally/blob/main/ROADMAP.md)和[更新日志](https://github.com/LceAn/DuneTally/blob/main/CHANGELOG.md)：接下来要做什么、每一版改了什么，都写在仓库里。发布页的说明由更新日志生成，和「更新内容」页是同一份。
 
 #### 改进
 
@@ -1078,7 +1078,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 - The sidebar can be hidden: turn it off under Settings → Appearance for a wider page; the button at the bottom left brings it back.
 - Silent Start: on Windows a switch in the tray menu and under Settings → App & Updates; a menu bar item on macOS and a tray menu item on Linux. While it is on, a launch stays in the tray without opening the dashboard or the pet; a later manual launch still opens the dashboard.
 - Usage limits can follow a gateway that reports credits by model: give its address and API key (the key stays on this device), set a daily, weekly and monthly limit, and the spend shows on the usage limits page and in the Dynamic Island on macOS; when the gateway is unreachable, the last valid reading is kept.
-- The repository has a [roadmap](https://github.com/LceAn/TokenTracker/blob/main/ROADMAP.md) and a [changelog](https://github.com/LceAn/TokenTracker/blob/main/CHANGELOG.md): what comes next and what each release changed are written there. The notes on the release page are generated from the changelog, so they are the same text the What's new page shows.
+- The repository has a [roadmap](https://github.com/LceAn/DuneTally/blob/main/ROADMAP.md) and a [changelog](https://github.com/LceAn/DuneTally/blob/main/CHANGELOG.md): what comes next and what each release changed are written there. The notes on the release page are generated from the changelog, so they are the same text the What's new page shows.
 
 #### Improved
 
@@ -1121,7 +1121,7 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.1.0] — 2026-11-30 · 上游 v1.5.34
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.1.0
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.1.0
 
 ### 这一版有什么
 
@@ -1213,9 +1213,9 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 ## [2.0.0] — 2026-11-28 · 上游 v1.5.34
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v2.0.0
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v2.0.0
 
-本分支第一个自己编号的版本，内容是上游 v1.5.34 加上本分支的功能。上一个版本是 [v1.5.29-fork.1](https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1)。
+本分支第一个自己编号的版本，内容是上游 v1.5.34 加上本分支的功能。上一个版本是 [v1.5.29-fork.1](https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1)。
 
 ### 为什么是 2.0.0
 
@@ -1263,11 +1263,11 @@ This fork is built on [TokenTracker](https://github.com/xiufengsun/TokenTracker)
 
 - macOS 和 Linux 的包是在 GitHub 的构建机器上打出来的。机器上跑了两套测试（Node 包和网页面板），解包核对过版本、签名和内容，并从打好的包里启动过内置服务。程序本身还没有在真实的 Mac 或 Linux 桌面上手动运行过。
 - 自托管服务端目前是技术预览，说明见部署指南。
-- 这个安装包由自动化流程构建和验证：单元测试、界面测试、完整的打包流程，以及用包里的更新代码对 GitHub 做的实测。托盘里的更新菜单和确认弹窗只做了代码走查和单元测试，没有在真实桌面上手动点过。遇到问题请[提 issue](https://github.com/LceAn/TokenTracker/issues)。
+- 这个安装包由自动化流程构建和验证：单元测试、界面测试、完整的打包流程，以及用包里的更新代码对 GitHub 做的实测。托盘里的更新菜单和确认弹窗只做了代码走查和单元测试，没有在真实桌面上手动点过。遇到问题请[提 issue](https://github.com/LceAn/DuneTally/issues)。
 
 ---
 
-The first release this fork numbers itself. It carries upstream v1.5.34 plus the fork's additions. The previous release was [v1.5.29-fork.1](https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1).
+The first release this fork numbers itself. It carries upstream v1.5.34 plus the fork's additions. The previous release was [v1.5.29-fork.1](https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1).
 
 ### Why 2.0.0
 
@@ -1315,11 +1315,11 @@ From upstream v1.5.30 → v1.5.34:
 
 - The macOS and Linux packages were built on GitHub's build machines. There the test suites ran (the Node package and the dashboard), each package was unpacked to check its version, signature and contents, and the bundled server was started from the finished package. The apps themselves have not been run by hand on a real Mac or Linux desktop.
 - The self-hosted server is a technical preview; see the deployment guide.
-- This build was made and verified by automation: unit tests, dashboard tests, the complete packaging pipeline, and a live check against GitHub with the updater code from the package itself. The tray's update menu and confirmation dialogs were only desk-checked and unit-tested, never clicked through on a real desktop. If something goes wrong, please [open an issue](https://github.com/LceAn/TokenTracker/issues).
+- This build was made and verified by automation: unit tests, dashboard tests, the complete packaging pipeline, and a live check against GitHub with the updater code from the package itself. The tray's update menu and confirmation dialogs were only desk-checked and unit-tested, never clicked through on a real desktop. If something goes wrong, please [open an issue](https://github.com/LceAn/DuneTally/issues).
 
 ## [1.5.29-fork.1] — 2026-11-27 · 上游 v1.5.29
 
-发布页 / Release page: https://github.com/LceAn/TokenTracker/releases/tag/v1.5.29-fork.1
+发布页 / Release page: https://github.com/LceAn/DuneTally/releases/tag/v1.5.29-fork.1
 
 社区分支的第一个版本，不是官方发布。基于上游 v1.5.29（MIT 协议），包含上游 v1.5.29 的全部内容。
 
