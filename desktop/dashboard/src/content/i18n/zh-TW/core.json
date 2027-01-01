@@ -1750,5 +1750,7 @@
   "settings.usage.standard": "標準",
   "settings.usage.compact": "緊湊",
   "settings.usage.list": "清單",
-  "settings.search.quick": "常用設定"
+  "settings.search.quick": "常用設定",
+  "settings.theme.hex": "強調色色碼",
+  "settings.theme.hex_invalid": "請輸入 3 位或 6 位十六進位色碼，例如 #247AC8。"
 }

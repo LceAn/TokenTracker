@@ -2,6 +2,7 @@
    available sheet for navigation, and the individual cards for their controls. */
 .tt-preferences {
   container: preferences / inline-size;
+  --settings-error: #962618;
   --settings-bar: 4.375rem;
   --settings-bg: var(--tt-base, var(--tt-rgb-oai-white, 255 255 255));
   --settings-inset: 1.5rem;
@@ -17,6 +18,7 @@
   padding-inline: var(--settings-inset);
 }
 html.dark .tt-preferences {
+  --settings-error: #ffaba2;
   --settings-bg: var(--tt-base, var(--tt-rgb-oai-gray-900, 23 23 23));
 }
 @media (max-width: 639px) {
@@ -303,6 +305,52 @@ html[data-tt-surfaces="on"] .tt-preferences[data-scrolled] :is(.tt-settings-head
 }
 .tt-settings-card .tt-theme-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tt-accent-choices {
+  max-width: 100%;
+  row-gap: 0.75rem;
+}
+.tt-accent-code {
+  display: grid;
+  gap: 0.375rem;
+}
+.tt-preferences .tt-settings-entry {
+  max-width: 100%;
+  height: 2.125rem;
+  padding-inline: 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  border-radius: 0.625rem;
+  border: 1px solid color-mix(in srgb, currentColor 21%, transparent);
+  background: rgb(var(--settings-bg) / 0.6);
+  color: inherit;
+}
+.tt-accent-code input {
+  width: 11ch;
+  text-align: center;
+}
+.tt-preferences .tt-settings-entry:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+.tt-preferences .tt-settings-entry[aria-invalid] {
+  border-color: currentColor;
+  color: var(--settings-error);
+}
+.tt-preferences .tt-accent-code [role="alert"] {
+  font-size: 0.75rem;
+  max-width: 17rem;
+  color: var(--settings-error);
+}
+@container settings-card (max-width: 680px) {
+  .tt-preferences .tt-settings-row:has(.tt-accent-choices) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .tt-preferences .tt-settings-row:has(.tt-accent-choices) > :first-child {
+    flex-basis: auto;
+  }
 }
 .tt-theme-sample {
   box-shadow: 0 0 0 1px var(--settings-rule);

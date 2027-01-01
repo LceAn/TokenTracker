@@ -1809,5 +1809,7 @@
   "settings.usage.standard": "标准",
   "settings.usage.compact": "紧凑",
   "settings.usage.list": "列表",
-  "settings.search.quick": "常用设置"
+  "settings.search.quick": "常用设置",
+  "settings.theme.hex": "强调色色值",
+  "settings.theme.hex_invalid": "请输入 3 位或 6 位十六进制色值，例如 #247AC8。"
 }

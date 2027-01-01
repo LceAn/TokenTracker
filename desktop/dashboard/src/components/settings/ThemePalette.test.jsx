@@ -123,6 +123,26 @@ describe("ThemePalette (this fork)", () => {
     expect(screen.getByLabelText(copy("settings.theme.accent_pick"))).toBeTruthy();
   });
 
+  it("commits a hex accent on Enter or blur, preserving the last good value on invalid input or Escape", async () => {
+    const user = userEvent.setup({ delay: null });
+    mount();
+    const field = () => screen.getByRole("textbox", { name: copy("settings.theme.hex") });
+    await user.click(field());
+    await user.keyboard("48C{Enter}");
+    expect(worn().colors.light.accent).toBe("#4488cc");
+    await user.click(field());
+    await user.keyboard("nope{Enter}");
+    expect(field()).toHaveAttribute("aria-invalid", "true");
+    expect(field()).toHaveAccessibleDescription(copy("settings.theme.hex_invalid"));
+    expect(worn().colors.light.accent).toBe("#4488cc");
+    await user.keyboard("{Escape}");
+    expect(field()).toHaveValue("#4488cc");
+    await user.clear(field());
+    await user.type(field(), "#d62Ec9");
+    await user.tab();
+    expect(worn().colors.light.accent).toBe("#d62ec9");
+  });
+
   it("remembers the accent and the tone chosen for a theme of one's own", async () => {
     mount();
     const user = userEvent.setup();

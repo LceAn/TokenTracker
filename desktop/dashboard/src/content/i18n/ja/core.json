@@ -1516,5 +1516,7 @@
   "settings.usage.standard": "標準",
   "settings.usage.compact": "コンパクト",
   "settings.usage.list": "リスト",
-  "settings.search.quick": "よく使う設定"
+  "settings.search.quick": "よく使う設定",
+  "settings.theme.hex": "アクセントカラーの HEX 値",
+  "settings.theme.hex_invalid": "3 桁または 6 桁の 16 進数を入力してください（例 #247AC8）。"
 }

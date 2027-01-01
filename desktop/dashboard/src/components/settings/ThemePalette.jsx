@@ -11,11 +11,12 @@
 // The validator that counts raw text in a JSX file takes anything between a
 // closing angle bracket and the next opening one for words, so every block of
 // markup here sits directly inside a function of its own.
-import React, { useMemo, useRef, useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
 import { Check, Lock, Pipette } from "lucide-react";
 import { copy } from "../../lib/copy";
 import { cn } from "../../lib/cn";
 import { MAX_IMAGE, parseTheme, serializeTheme } from "../../lib/theme/schema";
+import { parseHex, toHex } from "../../lib/theme/color";
 import { liquidOf, withLiquid } from "../../lib/theme/look";
 import { ACCENT_PRESETS, CUSTOM_THEME_ID, previewOf, themeFromAccent, toneOf } from "../../lib/theme/tokens";
 import { BUILT_IN_THEMES, DEFAULT_PREVIEW } from "../../content/themes/built-ins.js";
@@ -255,6 +256,56 @@ function ColourPicker({ value, label, onPick }) {
   );
 }
 
+function AccentField({ value, onPick }) {
+  const [draft, setDraft] = useState(null);
+  const [invalid, setInvalid] = useState(false);
+  const errorId = useId();
+
+  function commit() {
+    if (draft === null) return;
+    const trimmed = draft.trim();
+    const rgb = parseHex(trimmed.startsWith("#") ? trimmed : "#" + trimmed);
+    if (!rgb) {
+      setInvalid(true);
+      return;
+    }
+    setDraft(null);
+    setInvalid(false);
+    const colour = toHex(rgb);
+    if (colour !== value) onPick(colour);
+  }
+
+  return (
+    <span className="tt-accent-code">
+      <input
+        type="text"
+        aria-label={copy("settings.theme.hex")}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
+        className="tt-settings-entry font-mono"
+        autoComplete="off"
+        spellCheck={false}
+        value={draft ?? value}
+        onFocus={(event) => event.target.select()}
+        onChange={(event) => { setDraft(event.target.value); setInvalid(false); }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            setDraft(null);
+            setInvalid(false);
+          }
+        }}
+      />
+      {invalid && <span role="alert" id={errorId}>{copy("settings.theme.hex_invalid")}</span>}
+    </span>
+  );
+}
+
 function CustomTheme() {
   const palette = useThemeSchema();
   const draft = useRef(null);
@@ -277,10 +328,11 @@ function CustomTheme() {
         label={copy("settings.theme.accent")}
         hint={copy("settings.theme.accent_hint")}
         control={
-          <span className="flex flex-wrap items-center gap-2" role="group" aria-label={copy("settings.theme.accent")}>
+          <span className="tt-accent-choices flex flex-wrap items-center gap-2" role="group" aria-label={copy("settings.theme.accent")}>
             {ACCENT_PRESETS.map((colour) => (
               <Swatch key={colour} colour={colour} label={colour} selected={accent === colour} onPick={(next) => make(next, tone)} />
             ))}
+            <AccentField key={accent} value={accent} onPick={(next) => make(next, tone)} />
             <ColourPicker value={accent} label={copy("settings.theme.accent_pick")} onPick={(next) => make(next, tone)} />
           </span>
         }

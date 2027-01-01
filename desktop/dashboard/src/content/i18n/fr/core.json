@@ -1475,5 +1475,7 @@
   "settings.usage.standard": "Standard",
   "settings.usage.compact": "Compact",
   "settings.usage.list": "Liste",
-  "settings.search.quick": "Réglages courants"
+  "settings.search.quick": "Réglages courants",
+  "settings.theme.hex": "Code hexadécimal de la couleur",
+  "settings.theme.hex_invalid": "Saisissez 3 ou 6 chiffres hexadécimaux, par exemple #247AC8."
 }
