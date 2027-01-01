@@ -67,6 +67,7 @@ test("Session buckets and aggregates retain usage dates across the Ultrafast cut
   const source = fs.readFileSync(path.join(__dirname, "../src/lib/session-analytics.js"), "utf8");
   const helper = source.slice(source.indexOf("function sessionModelCost("), source.indexOf("function repriceSessionRecord("));
   const context = vm.createContext({ computeRowCost: pricing.computeRowCost,
+    usesSessionPriceSchedule: pricing.usesSessionPriceSchedule,
     MODEL_USAGE_SUM_FIELDS: ["input_tokens", "ultrafast_input_tokens"], finite: n => Number(n) || 0 });
   vm.runInContext(helper, context);
   const row = { model: "gpt-6.2-astra", input_tokens: 100000, ultrafast_input_tokens: 100000 };

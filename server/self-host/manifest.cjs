@@ -149,6 +149,8 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_pricing_tier(text,timestamptz) TO p
     // The spellings of one model a user merged into one row, kept per
     // account. Appended like the seven before it.
     {id:"22-self-host-model-groups",sql:readOwn("model-groups.sql")},
+    // Append the UTC rate calendar without changing any installed step's checksum.
+    {id:"23-gemini-flash-time-pricing",sql:readMigration("migrations/20261229120000_gemini-flash-time-pricing.sql")},
   ];
 }
 // The twelve achievements the official cloud works out. Upstream defines and

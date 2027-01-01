@@ -32,7 +32,7 @@ const path = require("node:path");
 const readline = require("node:readline");
 const { listClaudeProjectFiles, listRolloutFilesDeep, claudeMessageDedupKey, claudeMessageDedupKeys, claudeMessageAlreadySeen, rememberClaudeMessage, normalizeClaudeUsage, readZcodeDbMessages, coerceEpochMs, resolveZcodeInstallPaths, normalizeOpencodeModelFields, normalizeOpencodeTokens, deriveOpencodeMessageFingerprint, resolveDshHomes, extractGrokTurnUsageEvents, resolveAntigravityDbPath } = require("./rollout");
 const { parseCodexRolloutFile } = require("./codex-rollout-parser");
-const { computeRowCost, getModelPricingInfo, getPricingRevision } = require("./pricing");
+const { computeRowCost, getModelPricingInfo, getPricingRevision, usesSessionPriceSchedule } = require("./pricing");
 const { normalizePerformance, mergePerformance, createClaudePerformanceCollector, createCodexPerformanceCollector, createZcodePerformanceCollector } = require("./session-performance");
 const { readSqliteJsonRows, readSqliteJsonRowsAsync } = require("./sqlite-reader");
 const { resolveZcodeNativeDbPath, resolveInstallPaths } = require("./install-resolver");
@@ -328,8 +328,8 @@ function serializeSessionRecord(row) {
   return JSON.stringify({ ...row, model_usage: row.model_usage.map(serializeModelUsageRow) });
 }
 
-// GPT-6.2's dated Ultrafast promotion must use usage time, never the date
-// a session is opened. Preserve all other models' existing pricing behavior.
+// GPT-6.2's Ultrafast promotion and Gemini 3.6/3.7/3.8 Flash's rate change
+// must use usage time, never the date a session is opened.
 function sessionModelCost(record, row) {
   if (record.source === "grok" && Array.isArray(record.usage_buckets)) {
     const buckets = record.usage_buckets.filter((bucket) => bucket.model === row.model);
@@ -344,7 +344,7 @@ function sessionModelCost(record, row) {
     const fromBuckets = routedSessionModelCost(record, row);
     if (fromBuckets !== null) return fromBuckets;
   }
-  if (!/gpt-6[.-]2-(?:astra|sol)/i.test(String(row.model))) {
+  if (!usesSessionPriceSchedule(row.model, record.source)) {
     return computeRowCost({ source: record.source, ...row });
   }
   const buckets = (Array.isArray(record.usage_buckets) ? record.usage_buckets : []).filter((bucket) =>

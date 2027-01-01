@@ -204,16 +204,29 @@ test("installation and function manifests exclude production data repairs and me
 test("the policy migration keeps hosted charging semantics and leaves installed usage readers intact",async()=>{
   const db=await platform();
   try {
-    // The policy step is held back and applied after the others, whichever
-    // position it holds: later steps have been appended to the installer.
-    // One list, so the step is picked out by identity rather than by equal
-    // content — steps() builds fresh objects on every call.
-    const all=steps();const policy=all.find(step=>step.id==="10-self-hosted-policy");
-    for(const step of all.filter(step=>step!==policy))await db.exec(step.sql);
-    const before=(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
-    await db.exec(policy.sql);
-    const after=(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
+    const allSteps=steps();
+    const policy=allSteps.find(step=>step.id==="10-self-hosted-policy");
+    assert.ok(policy);
+    assert.equal(allSteps.at(-1).id,"23-gemini-flash-time-pricing");
+    const provenanceIndex=allSteps.findIndex(step=>step.id==="14-usage-cost-provenance");
+    assert.ok(provenanceIndex>=0);
+    // Deliberately hold back the policy so both the provenance migration and
+    // reapplying community policy can be checked against installed readers.
+    for(const step of allSteps.slice(0,provenanceIndex))if(step!==policy)await db.exec(step.sql);
+    const definition=async()=>(await db.query("SELECT pg_get_functiondef('account_usage_grouped(uuid,uuid[],timestamptz,timestamptz,text,text,integer)'::regprocedure) AS body")).rows[0].body;
+    const before=await definition();
+    await db.exec(allSteps[provenanceIndex].sql);
+    const after=await definition();
     assert.equal(after,before);
+    for(const step of allSteps.slice(provenanceIndex+1))await db.exec(step.sql);
+    const scheduled=await definition();
+    assert.ok(scheduled.includes("public.leaderboard_pricing_tier(model,hour_start) AS pricing_tier,"));
+    await db.exec(policy.sql);
+    assert.equal(await definition(),scheduled);
+    const {rows:[tiers]}=await db.query(`SELECT
+      leaderboard_pricing_tier('gemini-3.6-flash','2026-12-31T23:59:59Z') AS previous,
+      leaderboard_pricing_tier('gemini-3.6-flash','2027-01-01T00:00:00Z') AS current_rate`);
+    assert.deepEqual(tiers,{previous:"peak",current_rate:"gemini_2027"});
     await db.exec("UPDATE tokentracker_cloud_policy SET phase='active',launch_at=clock_timestamp() WHERE environment='live'");
     const owner=randomUUID();await db.query("INSERT INTO auth.users(id) VALUES($1)",[owner]);
     const free=(await db.query("SELECT cloud_membership($1,'live') AS r",[owner])).rows[0].r;

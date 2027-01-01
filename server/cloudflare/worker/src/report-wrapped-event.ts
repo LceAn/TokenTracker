@@ -1,4 +1,4 @@
-import taxonomy from "../../../src/lib/wrapped-events.json";
+import taxonomy from "../../../../desktop/src/lib/wrapped-events.json";
 import { jsonInput } from "./auth";
 
 const headers = {

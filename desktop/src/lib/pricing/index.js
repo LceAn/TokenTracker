@@ -58,12 +58,17 @@ function loadSeedSync() {
 const seedRaw = loadSeedSync();
 
 const MAX_POSITIVE_CACHE_ENTRIES = 4096;
+// Undated UI/response caches must expire when a scheduled rate becomes current.
+const PRICE_CHANGE_TIMES = [...new Set(Object.values(curatedOverrides.exact)
+  .map((value) => Date.parse(value.price_change?.at)).filter(Number.isFinite))];
+const currentPricePeriod = () => PRICE_CHANGE_TIMES.filter((at) => Date.now() >= at).length;
 
 const state = {
   loaded: false,
   generation: 0,
   loadingPromise: null,
   revision: 0,
+  pricePeriod: currentPricePeriod(),
   litellmRawMap: seedRaw, // raw per-token; field shape from LiteLLM JSON
   litellmPerMillionMap: buildLitellmPerMillionMap(seedRaw), // USD/MTok
   source: Object.keys(seedRaw).length ? "seed-snapshot:sync" : null,
@@ -153,7 +158,7 @@ function refreshPricing(opts = {}) {
 }
 
 function getPricingHealth() {
-  return { source: state.source, revision: state.revision, fetched_at: state.fetchedAt,
+  return { source: state.source, revision: getPricingRevision(), fetched_at: state.fetchedAt,
     refreshing: !!state.refreshPromise, status: state.refreshFailed || (state.fetchedAt && Date.now() - Date.parse(state.fetchedAt) > 24 * 60 * 60_000) ? "stale" : state.fetchedAt ? "fresh" : "cached",
     known_models: Object.keys(state.litellmPerMillionMap).length };
 }
@@ -178,6 +183,11 @@ function resetPricingForTests() {
 }
 
 function getPricingRevision() {
+  const period = currentPricePeriod();
+  if (period !== state.pricePeriod) {
+    state.pricePeriod = period;
+    state.revision += 1;
+  }
   return state.revision;
 }
 
@@ -260,14 +270,22 @@ function lookupUserRule(model, sourceKey) {
     || slot.byKey.get(userOverrides.ruleKey("*", modelKey)) || null;
 }
 
+// Session summaries normally price a whole model at once. A scheduled price
+// requires dated buckets, including when the local name hides the model id.
+function usesSessionPriceSchedule(model, source) {
+  const scheduled = (name) => /gpt-6[.-]2-(?:astra|sol)/i.test(name)
+    || /(?:^|-)gemini-3[.-][678]-flash(?:-|$)/.test(String(name).toLowerCase().replace(/[^a-z0-9.]+/g, "-"));
+  if (scheduled(model)) return true;
+  const alias = lookupUserRule(model, resolveLookupSource(source))?.alias;
+  return !!alias && scheduled(alias);
+}
+
 function negativeCacheKey(lookupSource, model) {
   return lookupSource ? `${lookupSource}\0${model}` : model;
 }
 
-// The built-in tables' price for one model id, with the speed-tier promotion
-// settled. Price the recorded bucket, not today's date, across the GPT-6.2
-// launch promotion. Undated model displays use the currently effective
-// multiplier.
+// Select rates for the usage time before applying a user alias or multiplier.
+// Undated model displays use the currently effective rates.
 //
 // The tables' answer for an id is remembered: a lookup that is a hit would
 // otherwise repeat the normalizers, the regexes and the walk of the LiteLLM
@@ -285,11 +303,18 @@ function builtInPrice(model, lookupSource, opts) {
     if (!result.hit) return result;
     cached = cachePositiveLookup(cacheKey, result);
   }
-  const value = { ...cached.value };
-  if (Number.isFinite(cached.promotionEndsAtMs)) {
+  // Cache the matched schedule, never the rate selected for one usage date.
+  const { price_change, ...value } = cached.value;
+  if (price_change || Number.isFinite(cached.promotionEndsAtMs)) {
     const at = typeof opts === "object" && opts !== null ? opts.at : undefined;
     const parsed = at == null ? NaN : Date.parse(at);
     const timestamp = Number.isFinite(parsed) ? parsed : Date.now();
+    if (price_change && timestamp >= cached.priceChangeAtMs) {
+      value.input = price_change.input;
+      value.output = price_change.output;
+      value.cache_read = price_change.cache_read;
+    }
+    // Price the recorded bucket across the GPT-6.2 launch promotion too.
     if (timestamp >= cached.promotionEndsAtMs) {
       value.ultrafast_multiplier = value.ultrafast_regular_multiplier;
     }
@@ -343,7 +368,46 @@ function resolveLookupSource(opts) {
   return null;
 }
 
-function cachePositiveLookup(cacheKey, result) {
+// LiteLLM provider matches can precede curated Gemini aliases.
+// Apply the published schedule to catalog entries mirroring Standard rates.
+function withCatalogPriceSchedule(cacheKey, result) {
+  if (!result.hit || !String(result.source || "").startsWith("litellm:") || !result.value) return result;
+  const key = String(cacheKey);
+  const model = key.slice(key.indexOf("\0") + 1).toLowerCase().trim();
+  const match = model.match(/(?:^|[^a-z0-9])(gemini-3[.-]([678])-flash)(.*)$/);
+  if (!match) return result;
+  const suffix = match[3].replace(/[\s()]+/g, "-").replace(/-+/g, "-").replace(/-$/, "");
+  if (!/^(?:-(?:control|tiered)(?:-(?:thinking|minimal|low|medium|high|xhigh|fast))*|(?:-(?:thinking|minimal|low|medium|high|xhigh|fast))+(?:-(?:control|tiered))?)?$/.test(suffix)) return result;
+  if (/(?:^|[\/:-])(?:free|batch|flex)(?:[\/:-]|$)/.test(model) || /^(?:local|unpriced)\//.test(model)) return result;
+  const base = curatedOverrides.exact["gemini-3." + match[2] + "-flash"];
+  if (!base?.price_change) return result;
+  const value = result.value;
+  const mirrors = (rate) => value.input === rate.input && value.output === rate.output
+    && (value.cache_read == null || value.cache_read === rate.cache_read);
+  const prefix = model.slice(0, model.lastIndexOf(match[1]));
+  const google = /^(?:(?:openrouter|litellm)[\/-])?(?:google|gemini|vertex_ai|vertex-ai)[\/-]$/.test(prefix);
+  // Preserve free routes and distinct reseller prices. Some resellers already
+  // publish a higher rate; once Google's catalog also moves to the new rate,
+  // mirrored reseller entries follow the same usage-time schedule.
+  const catalog = state.litellmPerMillionMap;
+  const modelKey = "gemini-3." + match[2] + "-flash";
+  const googleCatalog = catalog["gemini/" + modelKey] || catalog[modelKey];
+  const catalogRolledOver = googleCatalog && googleCatalog.input === base.price_change.input
+    && googleCatalog.output === base.price_change.output;
+  if (!mirrors(base) && !((google || catalogRolledOver) && mirrors(base.price_change))) return result;
+  const valueWithSchedule = {
+    ...value,
+    input: base.input,
+    output: base.output,
+    price_change: base.price_change,
+  };
+  if (value.cache_read != null) valueWithSchedule.cache_read = base.cache_read;
+  return { ...result, value: valueWithSchedule };
+}
+
+function cachePositiveLookup(cacheKey, lookupResult) {
+  const result = withCatalogPriceSchedule(cacheKey, lookupResult);
+  const priceChangeAtMs = Date.parse(result.value?.price_change?.at);
   const promotionEndsAtMs = result.value?.ultrafast_promotion_ends_at
     ? Date.parse(result.value.ultrafast_promotion_ends_at)
     : NaN;
@@ -352,6 +416,7 @@ function cachePositiveLookup(cacheKey, result) {
     source: result.source,
     value: result.value,
     promotionEndsAtMs,
+    priceChangeAtMs,
   };
   if (state.positiveCache.has(cacheKey)) {
     state.positiveCache.delete(cacheKey);
@@ -399,17 +464,30 @@ function getModelPricingInfo(model, opts = {}) {
   }
   const source = typeof opts === "string" ? opts : opts.source;
   const sourceKey = typeof source === "string" ? source.toLowerCase() : null;
-  if (pricingInfoCache.revision !== state.revision) {
-    pricingInfoCache.revision = state.revision;
+  const revision = getPricingRevision();
+  if (pricingInfoCache.revision !== revision) {
+    pricingInfoCache.revision = revision;
     pricingInfoCache.entries.clear();
   }
   const cacheKey = `${sourceKey || ""}\0${model || ""}`;
-  let info = pricingInfoCache.entries.get(cacheKey);
-  if (!info) {
-    info = computeModelPricingInfo(model, opts, sourceKey);
-    pricingInfoCache.entries.set(cacheKey, info);
+  let cachedInfo = pricingInfoCache.entries.get(cacheKey);
+  if (!cachedInfo) {
+    const info = computeModelPricingInfo(model, opts, sourceKey);
+    // An alias caches its price schedule under the target model, while the
+    // dashboard remembers the display info under the user's original id.
+    const target = info.source === "user" ? lookupUserRule(model, sourceKey)?.alias : null;
+    const positiveKey = negativeCacheKey(sourceKey, target || model);
+    cachedInfo = { info, timePriced: !!state.positiveCache.get(positiveKey)?.value.price_change };
+    pricingInfoCache.entries.set(cacheKey, cachedInfo);
   }
+  const { info, timePriced } = cachedInfo;
   if (info.status === "unpriced" && state.refreshOptions) void refreshPricing();
+  // Re-select scheduled token rates on every dated lookup, including a return
+  // to older usage after a newer row. Preserve free/unpriced source overrides.
+  if (info.status === "priced" && timePriced) {
+    const rates = getModelPricing(model, opts);
+    return { ...info, input: Number(rates.input) || 0, output: Number(rates.output) || 0, cache_read: Number(rates.cache_read) || 0 };
+  }
   // The info cache must not freeze a time-limited speed promotion.
   const rates = info.ultrafast_multiplier == null ? null : getModelPricing(model, opts);
   return { ...info, ...(rates ? { ultrafast_multiplier: rates.ultrafast_multiplier } : null) };
@@ -639,7 +717,7 @@ function computeRowCost(row) {
   if (coverage && ["cursor", "grok"].includes(row?.source)) {
     // Only uncovered tokens are estimated. Never apply a complete bucket's
     // premiums to a partial subset, or replace an explicit reported zero.
-    const unreported = { source: row.source, model: row.model, hour_start: row.hour_start,
+    const unreported = { source: row.source, model: row.model, hour_start: row.hour_start, timestamp: row.timestamp,
       ...Object.fromEntries(Object.entries(coverage.unreported_tokens).map(([key, value]) => [key, Math.min(value, Math.max(0, Number(row[key]) || 0))])) };
     return coverage.reported_usd + (coverage.missing_events > 0 ? computeRowCost(unreported) : 0);
   }
@@ -815,6 +893,7 @@ module.exports = {
   getModelPricing,
   getModelPricingInfo,
   getRowPricing,
+  usesSessionPriceSchedule,
   computeRowCost,
   computeRowTierCosts,
   resetPricingForTests,

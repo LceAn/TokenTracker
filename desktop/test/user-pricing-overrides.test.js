@@ -67,6 +67,62 @@ function assertInfoMatchesRates(model, opts) {
   return priced;
 }
 
+test("a rate change respects gateway aliases, multipliers and fixed user prices in either date order", () => {
+  const model = "gemini-3.6-flash";
+  const source = "dsh";
+  saveRules([
+    { source, model: GATEWAY_ID, alias: model },
+    { source, model, multiplier: 0.5 },
+    { source, model: "gemini-3.7-flash", ...SOL },
+  ]);
+  const before = "2026-12-31T23:59:59.999Z";
+  const after = "2027-01-01T00:00:00Z";
+  for (const [at, input] of [[after, 1.5], [before, 0.75], [after, 1.5]]) {
+    const opts = { source, at };
+    for (const [id, factor] of [[GATEWAY_ID, 1], [model, 0.5]]) {
+      const rates = pricing.getModelPricing(id, opts);
+      const info = pricing.getModelPricingInfo(id, opts);
+      assert.equal(info.source, "user");
+      assert.equal(info.status, "priced");
+      assert.equal("price_change" in rates, false);
+      for (const [field, value] of Object.entries({
+        input, output: input * 5, cache_read: input / 10,
+      })) {
+        close(rates[field], value * factor);
+        close(info[field], value * factor);
+      }
+      // Gemini publishes no separate per-token write rate.
+      assert.equal(rates.cache_write ?? 0, 0);
+      assert.equal(info.cache_write, 0);
+    }
+    const fixed = assertInfoMatchesRates("gemini-3.7-flash", opts);
+    for (const field of RATES) assert.equal(fixed[field], SOL[field]);
+    const usage = { hour_start: at, cached_input_tokens: 0, cache_creation_input_tokens: 0 };
+    close(pricing.computeRowCost(row(source, GATEWAY_ID, usage)), input * 6);
+    close(pricing.computeRowCost(row(source, model, usage)), input * 3);
+  }
+});
+
+test("a session behind a user-defined alias sums the prices of its dated usage", () => {
+  const { listSessionsForBrowser } = require("../src/lib/session-analytics");
+  const source = "opencode";
+  const model = "custom-flash-deployment";
+  saveRules([{ source, model, alias: "gemini-3.8-flash" }]);
+  const dates = ["2026-12-31T23:00:00Z", "2027-01-01T00:00:00Z"];
+  const usage = (count) => ({ input_tokens: 1e6 * count, output_tokens: 1e6 * count,
+    cached_input_tokens: 1e6 * count, cache_creation_input_tokens: 0,
+    reasoning_output_tokens: 0, total_tokens: 3e6 * count });
+  const record = {
+    session_hash: "alias-flash", session_id: "alias-flash", model, source,
+    started_at: dates[0], ended_at: dates[1], tokens: usage(2), total_tokens: usage(2).total_tokens,
+    model_usage: [{ model, ...usage(2) }],
+    usage_buckets: dates.map(timestamp => ({ model, timestamp, ...usage(1) })),
+  };
+  const { sessions } = listSessionsForBrowser([record], { timeZone: "UTC" });
+  close(sessions[0].cost_usd, 4.575 + 9.15);
+  close(sessions[0].model_usage[0].cost_usd, 4.575 + 9.15);
+});
+
 test("an alias prices an id the tables do not know, as its target, with source user (#1194)", () => {
   assert.equal(pricing.getModelPricingInfo(GATEWAY_ID, { source: "dsh" }).status, "unpriced");
   saveRules([{ source: "dsh", model: GATEWAY_ID, alias: "gpt-6.2-sol" }]);
