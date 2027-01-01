@@ -1,4 +1,3 @@
-using System.IO;
 using Microsoft.Win32;
 
 namespace TokenTrackerWin;
@@ -27,11 +26,10 @@ internal static class LaunchAtStartup
             using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
             var value = key?.GetValue(Constants.StartupRegistryValueName) as string;
             if (string.IsNullOrEmpty(value)) return false;
-            // Only "on" if the registered command's executable is exactly this exe. Extract
-            // the path (the value also carries StartupArgument) and compare it precisely —
-            // a substring match would false-positive on any command containing this path.
+            // Read the registered path exactly, including a verified 2.x
+            // compatibility alias. Never change the user's choice on launch.
             var registeredPath = ExtractExecutablePath(value);
-            return registeredPath is not null && PathsEqual(registeredPath, ExecutablePath);
+            return registeredPath is not null && DesktopExecutable.Matches(ExecutablePath, registeredPath);
         }
     }
 
@@ -50,18 +48,12 @@ internal static class LaunchAtStartup
         return space >= 0 ? command[..space] : command;
     }
 
-    private static bool PathsEqual(string a, string b)
-    {
-        try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
-        catch { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
-    }
-
     public static void Enable()
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
         // Quote the path so spaces in the install dir don't split the command, and tag
         // the launch so we start minimized to the tray instead of popping the window.
-        key?.SetValue(Constants.StartupRegistryValueName, $"\"{ExecutablePath}\" {StartupArgument}");
+        key?.SetValue(Constants.StartupRegistryValueName, $"\"{DesktopExecutable.Preferred(ExecutablePath)}\" {StartupArgument}");
     }
 
     public static void Disable()

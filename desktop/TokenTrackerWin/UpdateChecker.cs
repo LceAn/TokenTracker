@@ -413,7 +413,7 @@ internal sealed class UpdateChecker
         }
         try
         {
-            LaunchSilentInstaller(staged.Path, OpenAfterUpdateEnabled);
+            LaunchSilentInstaller(staged.Path, staged.ChannelId, OpenAfterUpdateEnabled);
         }
         catch (Exception ex)
         {
@@ -743,13 +743,13 @@ internal sealed class UpdateChecker
     /// <c>cmd</c> we spawn is detached from this process (and from the server's job
     /// object), so it survives the tray quitting; the installer's
     /// <c>CloseApplications=force</c> and this command's <c>/FORCECLOSEAPPLICATIONS</c>
-    /// are the backstop for any instance still holding a file lock. We restart via
-    /// the current exe path so an in-place upgrade relaunches the same install location.
+    /// are the backstop for any instance still holding a file lock. Relaunch
+    /// from the same directory using the installed channel's executable name.
     /// </summary>
-    private static void LaunchSilentInstaller(string setupPath, bool openDashboardAfterUpdate)
+    private static void LaunchSilentInstaller(string setupPath, string channelId, bool openDashboardAfterUpdate)
     {
-        var appExe = Environment.ProcessPath
-                     ?? Path.Combine(AppContext.BaseDirectory, "DuneTally.exe");
+        var current = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, DesktopExecutable.Name);
+        var appExe = DesktopExecutable.AfterInstall(current, channelId);
 
         var arguments = BuildSilentInstallerArguments(setupPath, appExe, openDashboardAfterUpdate);
 

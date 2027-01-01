@@ -25,7 +25,7 @@ internal static class UrlProtocol
             var exe = Environment.ProcessPath;
             if (string.IsNullOrEmpty(exe)) return;
 
-            var command = CommandLine(exe);
+            var command = CommandLine(DesktopExecutable.Preferred(exe));
             // Already pointing at this exe? Skip the writes.
             using (var cmdRead = Registry.CurrentUser.OpenSubKey(
                 $@"Software\Classes\{Scheme}\shell\open\command"))
@@ -34,7 +34,7 @@ internal static class UrlProtocol
             }
 
             using var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{Scheme}");
-            key.SetValue(null, "URL:TokenTracker Protocol");
+            key.SetValue(null, $"URL:{Constants.AppDisplayName} Protocol");
             key.SetValue("URL Protocol", "");
             using var cmd = key.CreateSubKey(@"shell\open\command");
             cmd.SetValue(null, command);

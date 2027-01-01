@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../TokenTrackerWin/DesktopExecutable.cs" Link="DesktopExecutable.cs" />
     <Compile Include="../TokenTrackerWin/SilentStart.cs" Link="SilentStart.cs" />
     <Compile Include="../TokenTrackerWin/NativeBooleanPreference.cs" Link="NativeBooleanPreference.cs" />
     <Compile Include="../TokenTrackerWin/DashboardClosePolicy.cs" Link="DashboardClosePolicy.cs" />
