@@ -354,7 +354,7 @@ function MobileLeaderboardRow({
       )}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex w-5 shrink-0 items-center justify-center">
+        <span className="tt-board-rank flex min-w-6 shrink-0 items-center justify-center whitespace-nowrap">
           <MobileRankCell rank={entry?.rank} placeholder={placeholder} />
         </span>
         <span className="relative inline-flex shrink-0">
@@ -1269,7 +1269,7 @@ export function LeaderboardPage({
                 />
               </div>
               <div className="hidden h-5 w-px bg-oai-gray-200 dark:bg-oai-gray-800 sm:block" aria-hidden="true" />
-              <div className="flex w-full items-center justify-between sm:w-auto sm:justify-end gap-1.5">
+              <div className="tt-board-page-buttons flex w-full items-center justify-between sm:w-auto sm:justify-end gap-1.5">
                 <button type="button"
                   className={cn(
                     "whitespace-nowrap rounded-xl border border-oai-gray-100 bg-oai-gray-50/50 px-3.5 py-2 text-xs font-medium text-oai-gray-500 dark:border-oai-gray-800/80 dark:bg-white/[0.01] dark:text-oai-gray-400 transition-all duration-200 active:scale-[0.97] sm:rounded-md sm:border-0 sm:bg-transparent sm:px-3 sm:py-1.5 sm:text-sm sm:font-medium sm:active:scale-100",
@@ -1283,11 +1283,11 @@ export function LeaderboardPage({
                   {copy("leaderboard.pagination.prev")}
                 </button>
                 
-                <span className="text-xs font-semibold tabular-nums text-oai-gray-500 dark:text-oai-gray-455 px-2 sm:hidden">
+                <span className="tt-board-page-counter text-xs font-semibold tabular-nums text-oai-gray-500 dark:text-oai-gray-455 px-2 sm:hidden">
                   {currentPage} / {totalPages == null ? "?" : Math.max(1, totalPages)}
                 </span>
 
-                <div className="hidden sm:flex items-center gap-1">{pageButtons}</div>
+                <div className="tt-board-page-numbers hidden sm:flex items-center gap-1">{pageButtons}</div>
                 
                 <button type="button"
                   className={cn(

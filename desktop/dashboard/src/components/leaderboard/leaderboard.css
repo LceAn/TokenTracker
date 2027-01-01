@@ -181,7 +181,7 @@ html[data-tt-surfaces="on"] .tt-board-members .tt-leaderboard-list {
   padding-block: 6px 2px;
   scrollbar-width: thin;
 }
-.tt-board-members .tt-board-pager { border-top: 1px solid var(--board-stroke); }
+.tt-board-members .tt-board-pager { border-top: 1px solid var(--board-stroke); flex-wrap: wrap; }
 .tt-board-members .tt-board-pager [aria-current="page"] { background: var(--board-wash); }
 /* All cells can show the backdrop until the table moves under the pinned
    columns. Only the two pinned columns need an opaque background then. */
@@ -239,6 +239,18 @@ html[data-tt-surfaces="on"] .tt-board-members [data-board-row="me"] {
   }
   .tt-board-tools-grid [data-tt-ranked-tool] > span:last-child { width: 100%; margin-left: 0; }
 }
+/* A persistent sidebar can leave less space than the viewport breakpoint
+   suggests. Keep the full page picker on a second line until it no longer fits. */
+@container leaderboard (max-width: 810px) {
+  .tt-board-pager { padding-inline: var(--board-pad); justify-content: space-between; }
+  .tt-board-pager > [aria-hidden="true"] { display: none; }
+  .tt-board-pager .tt-board-page-buttons { margin-inline-start: auto; }
+}
+@container leaderboard (max-width: 576px) {
+  .tt-board-pager .tt-board-page-buttons { width: 100%; justify-content: space-between; }
+  .tt-board-pager .tt-board-page-counter { display: block; white-space: nowrap; }
+  .tt-board-pager .tt-board-page-numbers { display: none; }
+}
 @container leaderboard (max-width: 700px) {
   .tt-board-heading { column-gap: 9px; row-gap: 10px; }
   .tt-board-heading > .tt-board-actions { order: 1; }
@@ -272,7 +284,7 @@ html[data-tt-surfaces="on"] .tt-board-members [data-board-row="me"] {
   .tt-board-tools { padding-block: 12px; }
   .tt-board-members .tt-leaderboard-list > .flex.sm\:hidden { padding: 0 9px; }
   .tt-board-members-heading { padding-block: 12px 8px; }
-  .tt-board-pager { padding-inline: 10px; flex-wrap: wrap; }
+  .tt-board-pager { padding-inline: 10px; }
 }
 @container leaderboard (max-width: 524px) {
   .tt-board-period { flex-basis: 100%; }
@@ -286,6 +298,8 @@ html[data-tt-surfaces="on"] .tt-board-members [data-board-row="me"] {
   .tt-board-metrics { justify-content: flex-start; }
   .tt-board-heading > .tt-board-actions { flex-wrap: wrap; }
   .tt-board-title { flex-basis: 96px; }
+  .tt-board-pager .tt-board-page-buttons > button { padding-inline: 8px; }
+  .tt-board-pager .tt-board-page-counter { padding-inline: 0; }
   .tt-board-action { min-width: 31px; min-height: 32px; }
   .tt-board-tools-grid [data-tt-ranked-tool] > span:nth-child(2) > span:last-child { display: none; }
 }
